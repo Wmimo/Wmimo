@@ -62,7 +62,7 @@ Uint8List createIco(List<img.Image> images) {
 
 /// Creates a circular icon from an opaque master image with smooth anti-aliased edge.
 img.Image createRoundIcon(img.Image src, int size) {
-  final resized = img.copyResize(src, width: size, height: size, interpolation: img.Interpolation.linear);
+  final resized = img.copyResize(src, width: size, height: size, interpolation: img.Interpolation.average);
   final output = img.Image(width: size, height: size, numChannels: 4);
   final center = size / 2.0;
   final radius = size / 2.0;
@@ -144,20 +144,21 @@ img.Image createMonochromeSilhouette(img.Image src, int size, {bool padding = tr
     for (int x = 0; x < src.width; x++) {
       final p = src.getPixel(x, y);
       final r = p.r.toDouble();
-      final catAlpha = ((r - 30.0) / (255.0 - 30.0)).clamp(0.0, 1.0);
+      final srcA = src.numChannels >= 4 ? (p.a.toDouble() / 255.0) : 1.0;
+      final catAlpha = (((r - kBrandR) / (255.0 - kBrandR)).clamp(0.0, 1.0)) * srcA;
       silhouette.setPixelRgba(x, y, 255, 255, 255, (catAlpha * 255.0).round());
     }
   }
 
   final targetSize = size;
   if (!padding) {
-    return img.copyResize(silhouette, width: targetSize, height: targetSize, interpolation: img.Interpolation.linear);
+    return img.copyResize(silhouette, width: targetSize, height: targetSize, interpolation: img.Interpolation.average);
   }
 
   final innerSize = (targetSize * 0.85).round();
-  final resizedInner = img.copyResize(silhouette, width: innerSize, height: innerSize, interpolation: img.Interpolation.linear);
+  final resizedInner = img.copyResize(silhouette, width: innerSize, height: innerSize, interpolation: img.Interpolation.average);
   final output = img.Image(width: targetSize, height: targetSize, numChannels: 4);
-  img.fill(output, color: img.ColorRgba8(0, 0, 0, 0));
+  img.fill(output, color: img.ColorRgba8(255, 255, 255, 0));
 
   final offsetX = (targetSize - innerSize) ~/ 2;
   final offsetY = (targetSize - innerSize) ~/ 2;
@@ -172,7 +173,7 @@ img.Image createAdaptiveForeground(img.Image src, int canvasSize) {
   img.fill(output, color: img.ColorRgba8(0, 0, 0, 0));
 
   final iconSize = (canvasSize * 0.65).round();
-  final resized = img.copyResize(src, width: iconSize, height: iconSize, interpolation: img.Interpolation.linear);
+  final resized = img.copyResize(src, width: iconSize, height: iconSize, interpolation: img.Interpolation.average);
 
   final offsetX = (canvasSize - iconSize) ~/ 2;
   final offsetY = (canvasSize - iconSize) ~/ 2;
@@ -187,7 +188,7 @@ img.Image createTvBanner(img.Image src, int width, int height) {
   img.fill(output, color: img.ColorRgba8(kBrandR, kBrandG, kBrandB, 255));
 
   const iconSize = 130;
-  final resized = img.copyResize(src, width: iconSize, height: iconSize, interpolation: img.Interpolation.linear);
+  final resized = img.copyResize(src, width: iconSize, height: iconSize, interpolation: img.Interpolation.average);
   final offsetX = (width - iconSize) ~/ 2;
   final offsetY = (height - iconSize) ~/ 2;
   img.compositeImage(output, resized, dstX: offsetX, dstY: offsetY);
@@ -216,18 +217,11 @@ void saveSvgWithPng(String path, int width, int height, Uint8List pngBytes, {int
 }
 
 void main(List<String> args) async {
-  String srcPath = args.isNotEmpty ? args[0] : '';
+  final overwriteAssets = args.contains('--overwrite-assets');
+  final pathArgs = args.where((a) => !a.startsWith('--')).toList();
+  String srcPath = pathArgs.isNotEmpty ? pathArgs.first : '';
   if (srcPath.isEmpty || !File(srcPath).existsSync()) {
-    final candidatePaths = [
-      r'tool/app_icon_source.jpg',
-      r'assets/images/app_icon_1024.png',
-    ];
-    for (final p in candidatePaths) {
-      if (File(p).existsSync()) {
-        srcPath = p;
-        break;
-      }
-    }
+    srcPath = r'assets/images/app_icon_1024.png';
   }
 
   print('Reading source image from: $srcPath');
@@ -240,13 +234,6 @@ void main(List<String> args) async {
 
   print('Raw image dimensions: ${rawImage.width}x${rawImage.height}');
 
-  // Ensure tool/app_icon_source.jpg is saved for future offline runs
-  if (srcPath != 'tool/app_icon_source.jpg') {
-    File('tool/app_icon_source.jpg')
-      ..parent.createSync(recursive: true)
-      ..writeAsBytesSync(srcBytes);
-  }
-
   // Generate transparent squircle master (for macOS, Windows, Android launcher, Flutter assets)
   final masterMatted = unblackImage(rawImage);
   print('Generated master matted squircle image (1024x1024 RGBA)');
@@ -257,7 +244,7 @@ void main(List<String> args) async {
 
   void savePng(String path, int width, int height, {img.Image? source, bool grayscale = false}) {
     final base = source ?? masterMatted;
-    var resized = img.copyResize(base, width: width, height: height, interpolation: img.Interpolation.linear);
+    var resized = img.copyResize(base, width: width, height: height, interpolation: img.Interpolation.average);
     if (grayscale) {
       resized = img.grayscale(resized);
     }
@@ -279,7 +266,7 @@ void main(List<String> args) async {
     final base = source ?? masterMatted;
     final images = <img.Image>[];
     for (final size in sizes) {
-      var resized = img.copyResize(base, width: size, height: size, interpolation: img.Interpolation.linear);
+      var resized = img.copyResize(base, width: size, height: size, interpolation: img.Interpolation.average);
       if (grayscale) {
         resized = img.grayscale(resized);
       }
@@ -300,33 +287,28 @@ void main(List<String> args) async {
     print('Generated Silhouette: $path (${size}x$size)');
   }
 
-  // 1. Flutter Assets
-  savePng('assets/images/app_icon_1024.png', 1024, 1024);
-  savePng('assets/images/app_icon_512.png', 512, 512);
-  savePng('assets/images/app_icon_256.png', 256, 256);
-  savePng('assets/images/app_icon_128.png', 128, 128);
-  savePng('assets/demo/icon_256.png', 256, 256);
-  savePng('assets/images/tray.png', 128, 128);
-  savePng('assets/images/grey_tray.png', 128, 128, grayscale: true);
-  saveIco('assets/images/tray.ico', [48, 64, 128, 256]);
-  saveIco('assets/images/grey_tray.ico', [48, 64, 128, 256], grayscale: true);
+  // 1. Flutter Assets (skip overwriting hand-refined assets/images/ when reading from it unless --overwrite-assets)
+  final usingRefinedAssetMaster =
+      srcPath.replaceAll('\\', '/').endsWith('assets/images/app_icon_1024.png');
+  if (overwriteAssets || !usingRefinedAssetMaster) {
+    savePng('assets/images/app_icon_1024.png', 1024, 1024);
+    savePng('assets/images/app_icon_512.png', 512, 512);
+    savePng('assets/images/app_icon_256.png', 256, 256);
+    savePng('assets/images/app_icon_128.png', 128, 128);
+    savePng('assets/images/tray.png', 128, 128);
+    savePng('assets/images/grey_tray.png', 128, 128, grayscale: true);
+    saveIco('assets/images/tray.ico', [48, 64, 128, 256]);
+    saveIco('assets/images/grey_tray.ico', [48, 64, 128, 256], grayscale: true);
+  } else {
+    print('Preserving hand-refined master assets in assets/images/');
+  }
 
   // 2. Windows Runner Icon (High-definition multi-layer ICO)
   saveIco('windows/runner/resources/app_icon.ico', [48, 64, 128, 256]);
 
   // 3. Android Mipmaps & Drawables
-  // Standard launcher icons (squircle with transparent background)
-  savePng('android/app/src/main/res/mipmap-mdpi/ic_launcher.png', 48, 48);
-  savePng('android/app/src/main/res/mipmap-hdpi/ic_launcher.png', 72, 72);
-  savePng('android/app/src/main/res/mipmap-xhdpi/ic_launcher.png', 96, 96);
-  savePng('android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png', 144, 144);
+  // minSdk = 26 always uses mipmap-anydpi-v26 adaptive icons; keep xxxhdpi (192x192) as high-res fallback
   savePng('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', 192, 192);
-
-  // Round launcher icons (smooth circular icons for round icon launchers)
-  saveRound('android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png', 48);
-  saveRound('android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png', 72);
-  saveRound('android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png', 96);
-  saveRound('android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png', 144);
   saveRound('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png', 192);
 
   // Adaptive Icon Foreground (432x432)
@@ -355,39 +337,36 @@ void main(List<String> args) async {
 ''');
 
   // Status Bar Monochrome notification icon & Quick Settings Tile icon (pure white silhouette)
-  saveSilhouettePng('android/app/src/main/res/drawable/ic_statusbar.png', 48);
+  saveSilhouettePng('android/app/src/main/res/drawable/ic_statusbar.png', 96);
   saveSilhouettePng('android/app/src/main/res/drawable/ic_tile.png', 192);
 
   // TV Banner & Background
-  final tvBanner = createTvBanner(masterMatted, 320, 180);
+  final tvBanner = createTvBanner(masterOpaque, 320, 180);
   File('android/app/src/main/res/drawable/ic_tv_banner.png').writeAsBytesSync(img.encodePng(tvBanner));
   final tvBg = img.Image(width: 320, height: 180, numChannels: 4);
   img.fill(tvBg, color: img.ColorRgba8(kBrandR, kBrandG, kBrandB, 255));
   File('android/app/src/main/res/drawable/ic_tv_banner_background.png').writeAsBytesSync(img.encodePng(tvBg));
   print('Generated TV banners');
 
-  // 4. iOS AppIcon (Strictly 100% opaque, generated from masterOpaque)
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png', 20, 20, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png', 40, 40, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png', 60, 60, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png', 29, 29, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png', 58, 58, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png', 87, 87, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png', 40, 40, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png', 80, 80, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png', 120, 120, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-50x50@1x.png', 50, 50, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-50x50@2x.png', 100, 100, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-57x57@1x.png', 57, 57, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-57x57@2x.png', 114, 114, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png', 120, 120, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png', 180, 180, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-72x72@1x.png', 72, 72, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-72x72@2x.png', 144, 144, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png', 76, 76, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png', 152, 152, source: masterOpaque);
-  savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png', 167, 167, source: masterOpaque);
+  // 4. iOS AppIcon (Apple Single Size 1024x1024 opaque master for iOS 15+)
   savePng('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png', 1024, 1024, source: masterOpaque);
+  File('ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json')
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync('''{
+  "images" : [
+    {
+      "filename" : "Icon-App-1024x1024@1x.png",
+      "idiom" : "universal",
+      "platform" : "ios",
+      "size" : "1024x1024"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+''');
 
   // iOS LaunchImage (Squircle icon for splash screen)
   savePng('ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png', 128, 128, source: masterMatted);
@@ -413,7 +392,7 @@ void main(List<String> args) async {
     savePng('web/icons/Icon-512.png', 512, 512);
     savePng('web/icons/Icon-maskable-192.png', 192, 192);
     savePng('web/icons/Icon-maskable-512.png', 512, 512);
-    final png512Bytes = Uint8List.fromList(img.encodePng(img.copyResize(masterMatted, width: 512, height: 512, interpolation: img.Interpolation.linear)));
+    final png512Bytes = Uint8List.fromList(img.encodePng(img.copyResize(masterMatted, width: 512, height: 512, interpolation: img.Interpolation.average)));
     saveSvgWithPng('web/icon.svg', 512, 512, png512Bytes);
     saveSvgWithPng('web/favicon.svg', 512, 512, png512Bytes);
     saveSvgWithPng('web/favicon-dark.svg', 512, 512, png512Bytes);
@@ -426,7 +405,7 @@ void main(List<String> args) async {
     savePng('assets/zashboard/pwa-512x512.png', 512, 512);
     savePng('assets/zashboard/pwa-maskable-192x192.png', 192, 192);
     savePng('assets/zashboard/pwa-maskable-512x512.png', 512, 512);
-    final png512Bytes = Uint8List.fromList(img.encodePng(img.copyResize(masterMatted, width: 512, height: 512, interpolation: img.Interpolation.linear)));
+    final png512Bytes = Uint8List.fromList(img.encodePng(img.copyResize(masterMatted, width: 512, height: 512, interpolation: img.Interpolation.average)));
     saveSvgWithPng('assets/zashboard/icon.svg', 512, 512, png512Bytes);
     saveSvgWithPng('assets/zashboard/favicon.svg', 512, 512, png512Bytes);
     saveSvgWithPng('assets/zashboard/favicon-dark.svg', 512, 512, png512Bytes);
