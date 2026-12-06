@@ -113,7 +113,7 @@ abstract final class AutoupdateUtils {
     for (var port in ports) {
       try {
         final ghResponse = await HttpUtils.httpGetRequest(
-          "https://api.github.com/repos/aimy1/Wmimo/releases/latest",
+          "https://api.github.com/repos/Wmimo/Wmimo/releases/latest",
           port,
           {"Accept": "application/vnd.github.v3+json", "User-Agent": "WmimoApp"},
           const Duration(seconds: 8),
@@ -138,7 +138,7 @@ abstract final class AutoupdateUtils {
     for (var port in ports) {
       try {
         final headRes = await HttpUtils.httpHeadRequest(
-          Uri.parse("https://github.com/aimy1/Wmimo/releases/latest"),
+          Uri.parse("https://github.com/Wmimo/Wmimo/releases/latest"),
           port,
           "WmimoApp",
           false,
@@ -265,7 +265,7 @@ abstract final class AutoupdateUtils {
   static List<AutoupdateItem> _buildStandardReleaseItems(String tag) {
     final version = tag.replaceFirst(RegExp(r'^[vV]'), '');
     final cleanTag = tag.startsWith('v') ? tag : 'v$tag';
-    final baseUrl = "https://github.com/aimy1/Wmimo/releases/download/$cleanTag";
+    final baseUrl = "https://github.com/Wmimo/Wmimo/releases/download/$cleanTag";
 
     final items = [
       AutoupdateItem()

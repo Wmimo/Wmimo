@@ -13,17 +13,17 @@
   <p>Flutter와 Mihomo 코어(v1.19.34) 기반으로 제작되었습니다. 데이터 수집 제로 원칙과 멀티홉 체인 프록시, 병렬 네트워크 진단, 실시간 파형 속도 측정을 제공합니다.</p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/aimy1/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/v/release/aimy1/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
-    <a href="https://github.com/aimy1/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/aimy1/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/downloads/aimy1/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
     <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.34-FF6B6B?style=flat-square" alt="Mihomo" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
     <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   </p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/releases"><b>다운로드</b></a> ·
+    <a href="https://github.com/Wmimo/Wmimo/releases"><b>다운로드</b></a> ·
     <a href="#sec-platforms"><b>지원 플랫폼</b></a> ·
     <a href="#sec-features"><b>핵심 기능</b></a> ·
     <a href="#sec-quickstart"><b>빠른 시작</b></a> ·
@@ -53,7 +53,7 @@
 | **Android** | `arm64-v8a`, `armeabi-v7a`, `x86_64` | ABI 분할 APK 및 유니버설 `.apk` (`standard` GitHub Release 및 `fdroid` F-Droid / IzzyOnDroid 순수 소스 FOSS 플레이버 지원) | 무중단 앱별 프록시 핫스왑, 배터리 최적화 제외 확인, 빠른 설정 타일, 포그라운드 알림, 네이티브 홈 화면 위젯 |
 | **iOS** | `arm64` | 미서명 `.ipa` (TrollStore / 사이드로딩) | Network Extension VPN, 제어 센터 빠른 토글, 홈 화면 위젯 및 iCloud 동기화 ([Apple 개발 가이드](dev-docs/APPLE_DEVELOPMENT.md)) |
 
-> [GitHub Releases](https://github.com/aimy1/Wmimo/releases)에서 다운로드하고 [SECURITY.md](SECURITY.md)에서 APK SHA-256 지문을 확인하세요.
+> [GitHub Releases](https://github.com/Wmimo/Wmimo/releases)에서 다운로드하고 [SECURITY.md](SECURITY.md)에서 APK SHA-256 지문을 확인하세요.
 
 ---
 
@@ -78,7 +78,7 @@
 
 ## 빠른 시작
 
-1. **다운로드**: [GitHub Releases](https://github.com/aimy1/Wmimo/releases)에서 OS 설치 파일을 받습니다.
+1. **다운로드**: [GitHub Releases](https://github.com/Wmimo/Wmimo/releases)에서 OS 설치 파일을 받습니다.
 2. **구독 가져오기**: 구독 메뉴에 Clash/Mihomo 링크 또는 로컬 YAML을 추가합니다.
 3. **연결**: 홈 상단 스위치를 켜서 라우팅을 시작합니다.
 
@@ -101,7 +101,7 @@
 - 플랫폼별 빌드 도구 (VS 2022 C++ / Xcode / GTK3 & CMake / Android SDK)
 
 ```bash
-git clone https://github.com/aimy1/Wmimo.git && cd Wmimo
+git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 flutter pub get && dart run slang
 dart run tool/download_all_cores.dart
 flutter run
@@ -127,7 +127,7 @@ flutter run
 
 ## Star 히스토리
 
-[![Star History Chart](https://api.star-history.com/svg?repos=aimy1/Wmimo&type=Date)](https://star-history.com/#aimy1/Wmimo&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date)](https://star-history.com/#Wmimo/Wmimo&Date)
 
 ---
 
@@ -147,6 +147,6 @@ flutter run
 
 ## 커뮤니티 및 피드백
 
-- **공식 웹사이트**: [wmimo.buzz](https://wmimo.buzz) · **Telegram 채널**: [t.me/wmimoapp](https://t.me/wmimoapp) · **이메일**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **이슈 트래커**: [GitHub Issues](https://github.com/aimy1/Wmimo/issues)
+- **공식 웹사이트**: [wmimo.buzz](https://wmimo.buzz) · **Telegram 채널**: [t.me/wmimoapp](https://t.me/wmimoapp) · **이메일**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **이슈 트래커**: [GitHub Issues](https://github.com/Wmimo/Wmimo/issues)
 
 **감사의 말**: **[GooRingX (vowe)](https://github.com/GooRingX)** · **[Mihomo (MetaCubeX)](https://github.com/MetaCubeX/mihomo)** · **[Flutter](https://flutter.dev/)**

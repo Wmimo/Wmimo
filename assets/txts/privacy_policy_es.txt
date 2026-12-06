@@ -18,4 +18,4 @@ Gracias por usar Wmimo. Nos comprometemos a proteger su privacidad y a mantener 
 - Almacenamiento (bajo demanda): utilizado solo para importar/exportar copias de seguridad ZIP y reportes.
 
 4. Transparencia de código abierto
-Wmimo se distribuye bajo la licencia GNU General Public License v3.0 (GPL-3.0) utilizando el núcleo Mihomo. Puede auditar el código completo en github.com/aimy1/Wmimo.
+Wmimo se distribuye bajo la licencia GNU General Public License v3.0 (GPL-3.0) utilizando el núcleo Mihomo. Puede auditar el código completo en github.com/Wmimo/Wmimo.

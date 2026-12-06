@@ -18,4 +18,4 @@ Wmimo をご利用いただきありがとうございます。私たちはユ�
 - ストレージアクセス（必要時のみ）：バックアップ ZIP の入出力および診断ログの書き出しに使用します。
 
 四、オープンソースの透明性
-Wmimo は GNU General Public License v3.0 (GPL-3.0) に基づき公開されており、Mihomo コアを採用しています。ソースコード全体は github.com/aimy1/Wmimo にてご確認いただけます。
+Wmimo は GNU General Public License v3.0 (GPL-3.0) に基づき公開されており、Mihomo コアを採用しています。ソースコード全体は github.com/Wmimo/Wmimo にてご確認いただけます。

@@ -18,4 +18,4 @@ Wmimo 隱私權政策（Privacy Policy）
 - 本機儲存權限（按需）：用於匯出/匯入設定備份壓縮檔或產生日誌排查報告。
 
 四、開源透明性與聯絡方式
-Wmimo 依 GNU General Public License v3.0 (GPL-3.0) 開源釋出，核心路由引擎為 Mihomo。您可隨時透過公開程式碼倉庫審閱全部原始碼實作（github.com/aimy1/Wmimo）。
+Wmimo 依 GNU General Public License v3.0 (GPL-3.0) 開源釋出，核心路由引擎為 Mihomo。您可隨時透過公開程式碼倉庫審閱全部原始碼實作（github.com/Wmimo/Wmimo）。

@@ -18,4 +18,4 @@
 - دسترسی به فایل‌ها (در صورت نیاز): صرفاً برای ورود/خروج آرشیوهای پشتیبان و گزارش‌های عیب‌یابی.
 
 ۴. شفافیت متن‌باز
-Wmimo تحت مجوز GNU General Public License v3.0 (GPL-3.0) با هسته Mihomo منتشر می‌شود. کد منبع کامل در github.com/aimy1/Wmimo قابل بررسی است.
+Wmimo تحت مجوز GNU General Public License v3.0 (GPL-3.0) با هسته Mihomo منتشر می‌شود. کد منبع کامل در github.com/Wmimo/Wmimo قابل بررسی است.

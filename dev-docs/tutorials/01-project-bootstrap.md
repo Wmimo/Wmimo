@@ -34,7 +34,7 @@
 
 ```bash
 # 1. 克隆仓库并进入根目录
-git clone https://github.com/aimy1/Wmimo.git && cd Wmimo
+git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 
 # 2. 拉取 pub 依赖（含 third_party 本地包与 git override）
 flutter pub get

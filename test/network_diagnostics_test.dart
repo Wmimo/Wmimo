@@ -190,7 +190,7 @@ void main() {
 
     test('NetCheckScreen.normalizeDomainInput strips schemes, ports, and paths', () {
       expect(
-        NetCheckScreen.normalizeDomainInput('  https://www.github.com:443/aimy1/Wmimo '),
+        NetCheckScreen.normalizeDomainInput('  https://www.github.com:443/Wmimo/Wmimo '),
         'www.github.com',
       );
       expect(

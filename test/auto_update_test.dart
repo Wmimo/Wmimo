@@ -101,16 +101,16 @@ void main() {
 
     test('Parses extension from url correctly', () {
       final config = AutoUpdateCheckVersion();
-      config.url = 'https://github.com/aimy1/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.pkg.tar.zst';
+      config.url = 'https://github.com/Wmimo/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.pkg.tar.zst';
       expect(config.getExtension(), '.pkg.tar.zst');
 
-      config.url = 'https://github.com/aimy1/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.deb';
+      config.url = 'https://github.com/Wmimo/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.deb';
       expect(config.getExtension(), '.deb');
 
-      config.url = 'https://github.com/aimy1/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.rpm';
+      config.url = 'https://github.com/Wmimo/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.rpm';
       expect(config.getExtension(), '.rpm');
 
-      config.url = 'https://github.com/aimy1/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.AppImage';
+      config.url = 'https://github.com/Wmimo/Wmimo/releases/download/v1.3.7.1523/Wmimo-Linux-x64-v1.3.7.1523.AppImage';
       expect(config.getExtension(), '.AppImage');
     });
   });

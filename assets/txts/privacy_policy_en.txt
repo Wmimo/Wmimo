@@ -18,4 +18,4 @@ Thank you for using Wmimo. We are committed to protecting your privacy and keepi
 - Storage / File Access (On-Demand): Used solely when importing or exporting configuration archives and diagnostic reports.
 
 4. Open-Source Transparency
-Wmimo is released under GNU General Public License v3.0 (GPL-3.0) using the Mihomo core. You can audit the full source code at github.com/aimy1/Wmimo.
+Wmimo is released under GNU General Public License v3.0 (GPL-3.0) using the Mihomo core. You can audit the full source code at github.com/Wmimo/Wmimo.

@@ -10,11 +10,11 @@
 #endif
 
 #ifndef MyAppPublisher
-  #define MyAppPublisher "aimy1"
+  #define MyAppPublisher "Aisaniya"
 #endif
 
 #ifndef MyAppURL
-  #define MyAppURL "https://github.com/aimy1/Wmimo"
+  #define MyAppURL "https://github.com/Wmimo/Wmimo"
 #endif
 
 #ifndef MyAppExeName

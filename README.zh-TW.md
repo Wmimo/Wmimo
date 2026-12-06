@@ -13,17 +13,17 @@
   <p>基於 Flutter 與 Mihomo (v1.19.34) 核心打造。堅持資料零遙測與純本機執行，結合多跳鏈式代理、並發鏈路診斷、即時波形測速與作業系統級原生整合。</p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/aimy1/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/v/release/aimy1/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
-    <a href="https://github.com/aimy1/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/aimy1/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/downloads/aimy1/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
     <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.34-FF6B6B?style=flat-square" alt="Mihomo" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
     <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   </p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/releases"><b>下載發布版</b></a> ·
+    <a href="https://github.com/Wmimo/Wmimo/releases"><b>下載發布版</b></a> ·
     <a href="#sec-platforms"><b>支援平台</b></a> ·
     <a href="#sec-features"><b>核心能力</b></a> ·
     <a href="#sec-quickstart"><b>快速上手</b></a> ·
@@ -53,7 +53,7 @@
 | **Android** | `arm64-v8a`, `armeabi-v7a`, `x86_64` | `standard`（GitHub Release）與 `fdroid`（F-Droid / IzzyOnDroid 純原始碼 FOSS 建置）雙風味（分架構 & 通用 `.apk`） | 不斷線分應用代理熱切換（黑白名單 + 免授權預設）、電池最佳化保活偵測、原生桌面小工具、快速設定磚、前景通知控制 |
 | **iOS** | `arm64` | 未簽章 `.ipa`（TrollStore / 側載） | Network Extension VPN 通道、原生桌面小工具與控制中心快速開關、iCloud Drive 備份同步（詳見 [Apple 開發指南](dev-docs/APPLE_DEVELOPMENT.md)） |
 
-> 請至 [GitHub Releases](https://github.com/aimy1/Wmimo/releases) 下載對應安裝檔，並參考 [SECURITY.md](SECURITY.md) 驗證 Android APK SHA-256 憑證指紋與 Wintun 簽章。
+> 請至 [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) 下載對應安裝檔，並參考 [SECURITY.md](SECURITY.md) 驗證 Android APK SHA-256 憑證指紋與 Wintun 簽章。
 
 ---
 
@@ -78,7 +78,7 @@
 
 ## 快速上手
 
-1. **下載安裝**：從 [GitHub Releases](https://github.com/aimy1/Wmimo/releases) 下載對應平台的安裝套件。
+1. **下載安裝**：從 [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) 下載對應平台的安裝套件。
 2. **匯入設定檔**：於「訂閱設定」貼上 Clash/Mihomo 訂閱連結或匯入本機 YAML。
 3. **啟用連線**：點擊「首頁」主開關即可開始安全分流。
 
@@ -102,7 +102,7 @@
 - 各平台建置工具鏈（VS 2022 C++ / Xcode / GTK3 & CMake / Android SDK & NDK）
 
 ```bash
-git clone https://github.com/aimy1/Wmimo.git && cd Wmimo
+git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 flutter pub get && dart run slang
 dart run tool/download_all_cores.dart
 flutter run
@@ -128,7 +128,7 @@ flutter run
 
 ## Star 成長趨勢圖
 
-[![Star History Chart](https://api.star-history.com/svg?repos=aimy1/Wmimo&type=Date)](https://star-history.com/#aimy1/Wmimo&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date)](https://star-history.com/#Wmimo/Wmimo&Date)
 
 ---
 
@@ -148,6 +148,6 @@ flutter run
 
 ## 社群與回饋
 
-- **官方網站**: [wmimo.buzz](https://wmimo.buzz) · **Telegram 官方頻道**: [t.me/wmimoapp](https://t.me/wmimoapp) · **作者信箱**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **問題回報**: [GitHub Issues](https://github.com/aimy1/Wmimo/issues)
+- **官方網站**: [wmimo.buzz](https://wmimo.buzz) · **Telegram 官方頻道**: [t.me/wmimoapp](https://t.me/wmimoapp) · **作者信箱**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **問題回報**: [GitHub Issues](https://github.com/Wmimo/Wmimo/issues)
 
 **致謝**: **[GooRingX (vowe)](https://github.com/GooRingX)** —— 感謝開源貢獻與設計靈感。 · **[Mihomo (MetaCubeX)](https://github.com/MetaCubeX/mihomo)** —— 感謝高效能跨平台代理核心。 · **[Flutter](https://flutter.dev/)** —— 感謝現代跨平台框架支援。

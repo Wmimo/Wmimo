@@ -40,7 +40,7 @@ flowchart TD
 
     D --> E["AutoupdateUtils.getAutoupdate()"]
     E --> F["1. 请求 RemoteConfig.autoUpdate"]
-    F -->|"失败或为空"| G["2. 回退 GitHub Releases API (repos/aimy1/Wmimo/releases/latest)"]
+    F -->|"失败或为空"| G["2. 回退 GitHub Releases API (repos/Wmimo/Wmimo/releases/latest)"]
     G -->|"失败或限流"| H["3. HEAD 请求 releases/latest 从 Location Tag 拼装标准包名"]
 
     F -->|"成功"| I["按 platform + updateChannel + abis + channels 过滤匹配"]

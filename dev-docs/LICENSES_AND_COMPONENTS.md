@@ -49,6 +49,6 @@ To protect users against unauthorized tampering, the following digital certifica
 |:---|:---|:---|:---|
 | **Android** | Dedicated Release Keystore (RSA 2048-bit) | **SHA-256**: `4D:29:23:87:5A:FC:F3:44:38:B2:4A:9E:AF:81:C3:40:75:46:24:11:0D:A8:D1:E5:8E:41:2B:0D:CB:8C:75:5D` | Signs official APK binaries (V1+V2 scheme) to ensure seamless updates and anti-tamper authenticity. |
 | **Windows** | Microsoft WHQL Driver Certificate | Signed by `WireGuard LLC` | Authentic signature on `wintun.dll` for unprivileged kernel TUN virtual adapter loading. |
-| **All Platforms** | Release Checksums | SHA-256 hash manifest (`*.sha256`) | Cryptographic file integrity verification on [GitHub Releases](https://github.com/aimy1/Wmimo/releases). |
+| **All Platforms** | Release Checksums | SHA-256 hash manifest (`*.sha256`) | Cryptographic file integrity verification on [GitHub Releases](https://github.com/Wmimo/Wmimo/releases). |
 
 See [SECURITY.md](../SECURITY.md) for full fingerprint verification commands.

@@ -58,7 +58,7 @@ The output SHA-256 certificate fingerprint **must match** `4D:29:23:87:5A:FC:F3:
 - **Wintun Virtual Adapter Driver (`wintun.dll`)**:
   Bundled with the Windows release for TUN mode. Signed by **WireGuard LLC** with a Microsoft Hardware Quality Labs (WHQL) driver digital certificate, ensuring safe kernel-mode execution without untrusted driver warnings.
 - **Installer & Portable Packages**:
-  Every Windows release on [GitHub Releases](https://github.com/aimy1/Wmimo/releases) is published with corresponding SHA-256 hash checksums (`*.sha256`).
+  Every Windows release on [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) is published with corresponding SHA-256 hash checksums (`*.sha256`).
 
 ---
 

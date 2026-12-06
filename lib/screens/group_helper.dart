@@ -501,7 +501,7 @@ class GroupHelper {
             text: "Issues",
             onPush: () async {
               await UrlLauncherUtils.loadUrl(
-                "https://github.com/aimy1/Wmimo/issues",
+                "https://github.com/Wmimo/Wmimo/issues",
                 mode: LaunchMode.externalApplication,
               );
             },

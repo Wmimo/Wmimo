@@ -18,4 +18,4 @@ Vielen Dank, dass Sie Wmimo nutzen. Wir setzen uns dafür ein, Ihre Privatsphär
 - Speicher-/Dateizugriff (bei Bedarf): Wird ausschließlich beim Importieren oder Exportieren von Konfigurationsarchiven und Diagnoseberichten verwendet.
 
 4. Open-Source-Transparenz
-Wmimo wird unter der GNU General Public License v3.0 (GPL-3.0) mit dem Mihomo-Kern veröffentlicht. Sie können den vollständigen Quellcode unter github.com/aimy1/Wmimo einsehen.
+Wmimo wird unter der GNU General Public License v3.0 (GPL-3.0) mit dem Mihomo-Kern veröffentlicht. Sie können den vollständigen Quellcode unter github.com/Wmimo/Wmimo einsehen.

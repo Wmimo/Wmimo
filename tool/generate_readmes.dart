@@ -126,17 +126,17 @@ String _renderReadme(_ReadmeSpec s) {
   <p>${s.subtitle}</p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/aimy1/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/v/release/aimy1/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
-    <a href="https://github.com/aimy1/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/aimy1/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/downloads/aimy1/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
     <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.34-FF6B6B?style=flat-square" alt="Mihomo" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
     <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   </p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/releases"><b>${s.navDownloads}</b></a> ·
+    <a href="https://github.com/Wmimo/Wmimo/releases"><b>${s.navDownloads}</b></a> ·
     <a href="#sec-platforms"><b>${s.navPlatforms}</b></a> ·
     <a href="#sec-features"><b>${s.navFeatures}</b></a> ·
     <a href="#sec-quickstart"><b>${s.navQuickStart}</b></a> ·
@@ -197,7 +197,7 @@ String _renderReadme(_ReadmeSpec s) {
   }
   b.writeln();
   b.writeln('''```bash
-git clone https://github.com/aimy1/Wmimo.git && cd Wmimo
+git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 flutter pub get && dart run slang
 dart run tool/download_all_cores.dart
 flutter run
@@ -216,7 +216,7 @@ flutter run
 
   b.writeln('## ${s.starHistoryHeading}\n');
   b.writeln(
-    '[![Star History Chart](https://api.star-history.com/svg?repos=aimy1/Wmimo&type=Date)](https://star-history.com/#aimy1/Wmimo&Date)\n\n---\n',
+    '[![Star History Chart](https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date)](https://star-history.com/#Wmimo/Wmimo&Date)\n\n---\n',
   );
 
   // 6. Security, License & Community
@@ -234,7 +234,7 @@ flutter run
   b.writeln('<a id="sec-community"></a>\n');
   b.writeln('## ${s.communityTitle}\n');
   b.writeln(
-    '- **${s.labelWebsite}**: [wmimo.buzz](https://wmimo.buzz) · **${s.labelTelegram}**: [t.me/wmimoapp](https://t.me/wmimoapp) · **${s.labelEmail}**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **${s.labelIssues}**: [GitHub Issues](https://github.com/aimy1/Wmimo/issues)',
+    '- **${s.labelWebsite}**: [wmimo.buzz](https://wmimo.buzz) · **${s.labelTelegram}**: [t.me/wmimoapp](https://t.me/wmimoapp) · **${s.labelEmail}**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **${s.labelIssues}**: [GitHub Issues](https://github.com/Wmimo/Wmimo/issues)',
   );
   b.writeln('\n**${s.ackTitle}**: ${s.ackBullets.join(' · ')}');
 
@@ -298,7 +298,7 @@ void main() {
         ),
       ],
       platformReleaseNote:
-          'Download official binaries from [GitHub Releases](https://github.com/aimy1/Wmimo/releases) and verify Android APK SHA-256 / Wintun signatures against [SECURITY.md](SECURITY.md).',
+          'Download official binaries from [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) and verify Android APK SHA-256 / Wintun signatures against [SECURITY.md](SECURITY.md).',
       featuresTitle: 'Core Capabilities & Feature Highlights',
       colModule: 'Module',
       colCapability: 'Key Capabilities',
@@ -338,7 +338,7 @@ void main() {
       ],
       quickStartTitle: 'Quick Start',
       quickSteps: [
-        '**Download & Install**: Grab the matching package for your OS from [GitHub Releases](https://github.com/aimy1/Wmimo/releases).',
+        '**Download & Install**: Grab the matching package for your OS from [GitHub Releases](https://github.com/Wmimo/Wmimo/releases).',
         '**Import Profile**: Open `Subscriptions` and paste a Clash/Mihomo URL or import a local YAML file.',
         '**Connect**: Toggle the master switch on `Overview` to start routing immediately.',
       ],
@@ -454,7 +454,7 @@ void main() {
         ),
       ],
       platformReleaseNote:
-          '请前往 [GitHub Releases](https://github.com/aimy1/Wmimo/releases) 下载对应平台安装包，并参考 [SECURITY.md](SECURITY.md) 校验 Android APK SHA-256 签名指纹与 Wintun 驱动签名。',
+          '请前往 [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) 下载对应平台安装包，并参考 [SECURITY.md](SECURITY.md) 校验 Android APK SHA-256 签名指纹与 Wintun 驱动签名。',
       featuresTitle: '核心能力矩阵与特性详解',
       colModule: '功能模块',
       colCapability: '核心能力摘要',
@@ -494,7 +494,7 @@ void main() {
       ],
       quickStartTitle: '三步快速上手',
       quickSteps: [
-        '**下载安装**：前往 [GitHub Releases](https://github.com/aimy1/Wmimo/releases) 获取对应操作系统安装包。',
+        '**下载安装**：前往 [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) 获取对应操作系统安装包。',
         '**导入配置**：进入「订阅配置」，粘贴 Clash/Mihomo 订阅链接或导入本地 YAML 文件。',
         '**连接使用**：点击「首页」主连接开关即可启用代理分流。',
       ],
@@ -610,7 +610,7 @@ void main() {
         ),
       ],
       platformReleaseNote:
-          '請至 [GitHub Releases](https://github.com/aimy1/Wmimo/releases) 下載對應安裝檔，並參考 [SECURITY.md](SECURITY.md) 驗證 Android APK SHA-256 憑證指紋與 Wintun 簽章。',
+          '請至 [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) 下載對應安裝檔，並參考 [SECURITY.md](SECURITY.md) 驗證 Android APK SHA-256 憑證指紋與 Wintun 簽章。',
       featuresTitle: '核心能力矩陣與特性詳解',
       colModule: '功能模組',
       colCapability: '核心能力摘要',
@@ -650,7 +650,7 @@ void main() {
       ],
       quickStartTitle: '快速上手',
       quickSteps: [
-        '**下載安裝**：從 [GitHub Releases](https://github.com/aimy1/Wmimo/releases) 下載對應平台的安裝套件。',
+        '**下載安裝**：從 [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) 下載對應平台的安裝套件。',
         '**匯入設定檔**：於「訂閱設定」貼上 Clash/Mihomo 訂閱連結或匯入本機 YAML。',
         '**啟用連線**：點擊「首頁」主開關即可開始安全分流。',
       ],
@@ -728,7 +728,7 @@ void main() {
         ('**iOS**', '`arm64`', '未署名 `.ipa`（TrollStore / サイドロード）', 'Network Extension VPN トンネル・iCloud 同期（[Apple 開発ガイド](dev-docs/APPLE_DEVELOPMENT.md)参照）'),
       ],
       platformReleaseNote:
-          '公式バイナリは [GitHub Releases](https://github.com/aimy1/Wmimo/releases) から入手し、[SECURITY.md](SECURITY.md) の APK SHA-256 フィンガープリントで検証できます。',
+          '公式バイナリは [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) から入手し、[SECURITY.md](SECURITY.md) の APK SHA-256 フィンガープリントで検証できます。',
       featuresTitle: '主要機能一覧',
       colModule: 'モジュール',
       colCapability: '概要',
@@ -744,7 +744,7 @@ void main() {
       ],
       quickStartTitle: 'クイックスタート',
       quickSteps: [
-        '**ダウンロード**: [GitHub Releases](https://github.com/aimy1/Wmimo/releases) から OS 用パッケージを入手。',
+        '**ダウンロード**: [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) から OS 用パッケージを入手。',
         '**プロファイル追加**: 「サブスクリプション」で URL またはローカル YAML をインポート。',
         '**接続**: ホーム画面のスイッチをオンにして通信を開始します。',
       ],
@@ -819,7 +819,7 @@ void main() {
         ('**iOS**', '`arm64`', '미서명 `.ipa` (TrollStore / 사이드로딩)', 'Network Extension VPN 및 iCloud 동기화 ([Apple 개발 가이드](dev-docs/APPLE_DEVELOPMENT.md))'),
       ],
       platformReleaseNote:
-          '[GitHub Releases](https://github.com/aimy1/Wmimo/releases)에서 다운로드하고 [SECURITY.md](SECURITY.md)에서 APK SHA-256 지문을 확인하세요.',
+          '[GitHub Releases](https://github.com/Wmimo/Wmimo/releases)에서 다운로드하고 [SECURITY.md](SECURITY.md)에서 APK SHA-256 지문을 확인하세요.',
       featuresTitle: '핵심 기능 매트릭스',
       colModule: '모듈',
       colCapability: '핵심 기능',
@@ -835,7 +835,7 @@ void main() {
       ],
       quickStartTitle: '빠른 시작',
       quickSteps: [
-        '**다운로드**: [GitHub Releases](https://github.com/aimy1/Wmimo/releases)에서 OS 설치 파일을 받습니다.',
+        '**다운로드**: [GitHub Releases](https://github.com/Wmimo/Wmimo/releases)에서 OS 설치 파일을 받습니다.',
         '**구독 가져오기**: 구독 메뉴에 Clash/Mihomo 링크 또는 로컬 YAML을 추가합니다.',
         '**연결**: 홈 상단 스위치를 켜서 라우팅을 시작합니다.',
       ],
@@ -910,7 +910,7 @@ void main() {
         ('**iOS**', '`arm64`', 'Неподписанный `.ipa` (TrollStore / Sideload)', 'Network Extension VPN и синхронизация iCloud Drive ([dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md))'),
       ],
       platformReleaseNote:
-          'Скачивайте релизы на [GitHub Releases](https://github.com/aimy1/Wmimo/releases) и проверяйте подписи APK (SHA-256) / Wintun по [SECURITY.md](SECURITY.md).',
+          'Скачивайте релизы на [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) и проверяйте подписи APK (SHA-256) / Wintun по [SECURITY.md](SECURITY.md).',
       featuresTitle: 'Ключевые возможности',
       colModule: 'Модуль',
       colCapability: 'Описание',
@@ -926,7 +926,7 @@ void main() {
       ],
       quickStartTitle: 'Быстрый старт',
       quickSteps: [
-        '**Установка**: скачайте сборку для вашей ОС с [GitHub Releases](https://github.com/aimy1/Wmimo/releases).',
+        '**Установка**: скачайте сборку для вашей ОС с [GitHub Releases](https://github.com/Wmimo/Wmimo/releases).',
         '**Импорт профиля**: добавьте ссылку подписки или YAML-файл в разделе подписок.',
         '**Подключение**: активируйте главный переключатель на главном экране.',
       ],
@@ -1001,7 +1001,7 @@ void main() {
         ('**iOS**', '`arm64`', '`.ipa` sin firmar (TrollStore / Sideload)', 'Túnel VPN Network Extension y sincronización iCloud ([dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md))'),
       ],
       platformReleaseNote:
-          'Descargue los binarios desde [GitHub Releases](https://github.com/aimy1/Wmimo/releases) y verifique las firmas APK (SHA-256) y Wintun en [SECURITY.md](SECURITY.md).',
+          'Descargue los binarios desde [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) y verifique las firmas APK (SHA-256) y Wintun en [SECURITY.md](SECURITY.md).',
       featuresTitle: 'Matriz de Capacidades y Características',
       colModule: 'Módulo',
       colCapability: 'Capacidades Clave',
@@ -1017,7 +1017,7 @@ void main() {
       ],
       quickStartTitle: 'Inicio Rápido',
       quickSteps: [
-        '**Descargar**: Obtenga el instalador en [GitHub Releases](https://github.com/aimy1/Wmimo/releases).',
+        '**Descargar**: Obtenga el instalador en [GitHub Releases](https://github.com/Wmimo/Wmimo/releases).',
         '**Importar Suscripción**: Pegue su enlace Clash/Mihomo o archivo YAML en Suscripciones.',
         '**Conectar**: Active el interruptor principal en la vista general.',
       ],
@@ -1092,7 +1092,7 @@ void main() {
         ('**iOS**', '`arm64`', 'ملف `.ipa` غير موقع (TrollStore / Sideload)', 'نفق Network Extension VPN ومزامنة iCloud ([dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md))'),
       ],
       platformReleaseNote:
-          'حمّل الإصدارات من [GitHub Releases](https://github.com/aimy1/Wmimo/releases) وتحقق من بصمات APK SHA-256 وWintun في [SECURITY.md](SECURITY.md).',
+          'حمّل الإصدارات من [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) وتحقق من بصمات APK SHA-256 وWintun في [SECURITY.md](SECURITY.md).',
       featuresTitle: 'مصفوفة القدرات والمميزات الأساسية',
       colModule: 'الوحدة',
       colCapability: 'أبرز القدرات',
@@ -1108,7 +1108,7 @@ void main() {
       ],
       quickStartTitle: 'البدء السريع',
       quickSteps: [
-        '**التنزيل**: احصل على حزمة نظامك من [GitHub Releases](https://github.com/aimy1/Wmimo/releases).',
+        '**التنزيل**: احصل على حزمة نظامك من [GitHub Releases](https://github.com/Wmimo/Wmimo/releases).',
         '**استيراد الاشتراك**: أضف رابط Clash/Mihomo أو ملف YAML من قسم الاشتراكات.',
         '**الاتصال**: فعّل المفتاح الرئيسي في الواجهة الرئيسية.',
       ],
@@ -1183,7 +1183,7 @@ void main() {
         ('**iOS**', '`arm64`', '`.ipa` امضانشده (TrollStore / Sideload)', 'تونل VPN اکستنشن شبکه و همگام‌سازی iCloud ([dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md))'),
       ],
       platformReleaseNote:
-          'فایل‌های رسمی را از [GitHub Releases](https://github.com/aimy1/Wmimo/releases) دریافت کرده و اثرانگشت SHA-256 را با [SECURITY.md](SECURITY.md) تطبیق دهید.',
+          'فایل‌های رسمی را از [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) دریافت کرده و اثرانگشت SHA-256 را با [SECURITY.md](SECURITY.md) تطبیق دهید.',
       featuresTitle: 'ماتریس قابلیت‌ها و ویژگی‌های کلیدی',
       colModule: 'بخش',
       colCapability: 'قابلیت‌های اصلی',
@@ -1199,7 +1199,7 @@ void main() {
       ],
       quickStartTitle: 'شروع سریع',
       quickSteps: [
-        '**دانلود و نصب**: فایل متناسب با سیستم خود را از [GitHub Releases](https://github.com/aimy1/Wmimo/releases) بگیرید.',
+        '**دانلود و نصب**: فایل متناسب با سیستم خود را از [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) بگیرید.',
         '**افزودن اشتراک**: لینک Clash/Mihomo یا فایل YAML را در بخش اشتراک‌ها وارد کنید.',
         '**اتصال**: کلید اصلی صفحه اول را روشن کنید.',
       ],

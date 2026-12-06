@@ -13,17 +13,17 @@
   <p>ساخته‌شده با Flutter و هسته Mihomo (v1.19.34). اجرای کاملاً محلی بدون تله‌متری، پروکسی زنجیره‌ای چندگامی، عیب‌یابی هم‌زمان شبکه و تست سرعت با نمودار موجی زنده.</p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/aimy1/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/v/release/aimy1/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
-    <a href="https://github.com/aimy1/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/aimy1/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/downloads/aimy1/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
     <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.34-FF6B6B?style=flat-square" alt="Mihomo" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
     <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   </p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/releases"><b>دانلود</b></a> ·
+    <a href="https://github.com/Wmimo/Wmimo/releases"><b>دانلود</b></a> ·
     <a href="#sec-platforms"><b>پلتفرم‌ها</b></a> ·
     <a href="#sec-features"><b>امکانات</b></a> ·
     <a href="#sec-quickstart"><b>شروع سریع</b></a> ·
@@ -53,7 +53,7 @@
 | **Android** | `arm64-v8a`, `armeabi-v7a`, `x86_64` | APK تفکیک‌شده و نسخه جامع `.apk` (با دو نسخه `standard` برای GitHub Release و `fdroid` کاملاً متن‌باز برای F-Droid / IzzyOnDroid) | تغییر زنده پروکسی برنامه‌ای بدون ری‌استارت هسته، معافیت بهینه‌سازی باتری، ویجت‌های بومی صفحه اصلی و کاشی تنظیمات سریع |
 | **iOS** | `arm64` | `.ipa` امضانشده (TrollStore / Sideload) | تونل VPN اکستنشن شبکه، ویجت‌های بومی صفحه اصلی، کلید سریع مرکز کنترل و همگام‌سازی iCloud ([dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md)) |
 
-> فایل‌های رسمی را از [GitHub Releases](https://github.com/aimy1/Wmimo/releases) دریافت کرده و اثرانگشت SHA-256 را با [SECURITY.md](SECURITY.md) تطبیق دهید.
+> فایل‌های رسمی را از [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) دریافت کرده و اثرانگشت SHA-256 را با [SECURITY.md](SECURITY.md) تطبیق دهید.
 
 ---
 
@@ -78,7 +78,7 @@
 
 ## شروع سریع
 
-1. **دانلود و نصب**: فایل متناسب با سیستم خود را از [GitHub Releases](https://github.com/aimy1/Wmimo/releases) بگیرید.
+1. **دانلود و نصب**: فایل متناسب با سیستم خود را از [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) بگیرید.
 2. **افزودن اشتراک**: لینک Clash/Mihomo یا فایل YAML را در بخش اشتراک‌ها وارد کنید.
 3. **اتصال**: کلید اصلی صفحه اول را روشن کنید.
 
@@ -101,7 +101,7 @@
 - ابزارهای کامپایل پلتفرم (VS 2022 C++ / Xcode / GTK3 & CMake / Android SDK)
 
 ```bash
-git clone https://github.com/aimy1/Wmimo.git && cd Wmimo
+git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 flutter pub get && dart run slang
 dart run tool/download_all_cores.dart
 flutter run
@@ -126,7 +126,7 @@ flutter run
 
 ## نمودار ستاره‌ها
 
-[![Star History Chart](https://api.star-history.com/svg?repos=aimy1/Wmimo&type=Date)](https://star-history.com/#aimy1/Wmimo&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date)](https://star-history.com/#Wmimo/Wmimo&Date)
 
 ---
 
@@ -146,6 +146,6 @@ flutter run
 
 ## انجمن و پشتیبانی
 
-- **وب‌سایت رسمی**: [wmimo.buzz](https://wmimo.buzz) · **کانال تلگرام**: [t.me/wmimoapp](https://t.me/wmimoapp) · **ایمیل نویسنده**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **گزارش خطا**: [GitHub Issues](https://github.com/aimy1/Wmimo/issues)
+- **وب‌سایت رسمی**: [wmimo.buzz](https://wmimo.buzz) · **کانال تلگرام**: [t.me/wmimoapp](https://t.me/wmimoapp) · **ایمیل نویسنده**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **گزارش خطا**: [GitHub Issues](https://github.com/Wmimo/Wmimo/issues)
 
 **قدردانی**: **[GooRingX (vowe)](https://github.com/GooRingX)** · **[Mihomo (MetaCubeX)](https://github.com/MetaCubeX/mihomo)** · **[Flutter](https://flutter.dev/)**

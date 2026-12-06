@@ -18,4 +18,4 @@ Wmimo를 이용해 주셔서 감사합니다. 당사는 사용자의 개인정�
 - 저장소 접근 권한 (필요 시): 백업 ZIP 파일 가져오기/내보내기 및 진단 보고서 저장에만 사용됩니다.
 
 4. 오픈소스 투명성
-Wmimo는 GNU General Public License v3.0 (GPL-3.0) 라이선스로 배포되며 Mihomo 코어를 사용합니다. 전체 소스 코드는 github.com/aimy1/Wmimo에서 투명하게 확인하실 수 있습니다.
+Wmimo는 GNU General Public License v3.0 (GPL-3.0) 라이선스로 배포되며 Mihomo 코어를 사용합니다. 전체 소스 코드는 github.com/Wmimo/Wmimo에서 투명하게 확인하실 수 있습니다.

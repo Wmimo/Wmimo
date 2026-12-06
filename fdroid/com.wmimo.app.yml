@@ -1,16 +1,16 @@
 Categories:
   - Internet
 License: GPL-3.0-or-later
-AuthorName: Wmimo Authors
+AuthorName: Aisaniya
 WebSite: https://wmimo.buzz
-SourceCode: https://github.com/aimy1/Wmimo
-IssueTracker: https://github.com/aimy1/Wmimo/issues
-Changelog: https://github.com/aimy1/Wmimo/releases
+SourceCode: https://github.com/Wmimo/Wmimo
+IssueTracker: https://github.com/Wmimo/Wmimo/issues
+Changelog: https://github.com/Wmimo/Wmimo/releases
 
 AutoName: Wmimo
 
 RepoType: git
-Repo: https://github.com/aimy1/Wmimo.git
+Repo: https://github.com/Wmimo/Wmimo.git
 
 Builds:
   - versionName: 1.4.7

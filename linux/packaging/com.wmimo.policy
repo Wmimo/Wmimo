@@ -4,7 +4,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>Wmimo</vendor>
-  <vendor_url>https://github.com/aimy1/Wmimo</vendor_url>
+  <vendor_url>https://github.com/Wmimo/Wmimo</vendor_url>
   <action id="com.wmimo.setcap">
     <description>Grant network administration capabilities to Wmimo service core</description>
     <message>Authentication is required to enable TUN mode in Wmimo</message>

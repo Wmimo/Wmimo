@@ -13,17 +13,17 @@
   <p>Built with Flutter & Mihomo Core (v1.19.34). Designed for zero telemetry, multi-hop chaining, real-time diagnostics, and native OS integration across desktop and mobile.</p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/aimy1/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/v/release/aimy1/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
-    <a href="https://github.com/aimy1/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/aimy1/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
-    <a href="https://github.com/aimy1/Wmimo/releases"><img src="https://img.shields.io/github/downloads/aimy1/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
+    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
     <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.34-FF6B6B?style=flat-square" alt="Mihomo" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
     <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   </p>
 
   <p>
-    <a href="https://github.com/aimy1/Wmimo/releases"><b>Download</b></a> ·
+    <a href="https://github.com/Wmimo/Wmimo/releases"><b>Download</b></a> ·
     <a href="#sec-platforms"><b>Platforms</b></a> ·
     <a href="#sec-features"><b>Features</b></a> ·
     <a href="#sec-quickstart"><b>Quick Start</b></a> ·
@@ -53,7 +53,7 @@
 | **Android** | `arm64-v8a`, `armeabi-v7a`, `x86_64` | `standard` (GitHub Release) & `fdroid` (F-Droid / IzzyOnDroid pure-source FOSS) Split ABI & Universal `.apk` | Live hot-swap Per-App Proxy (Whitelist/Blacklist + presets), Battery Optimization Keep-Alive, Home Screen Widget, Quick Settings Tile, Foreground notification |
 | **iOS** | `arm64` | Unsigned `.ipa` (TrollStore / Sideload) | Network Extension VPN tunnel, Home Screen Widget & Control Center quick toggle, iCloud Drive backup sync (see [Apple Dev Guide](dev-docs/APPLE_DEVELOPMENT.md)) |
 
-> Download official binaries from [GitHub Releases](https://github.com/aimy1/Wmimo/releases) and verify Android APK SHA-256 / Wintun signatures against [SECURITY.md](SECURITY.md).
+> Download official binaries from [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) and verify Android APK SHA-256 / Wintun signatures against [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -78,7 +78,7 @@
 
 ## Quick Start
 
-1. **Download & Install**: Grab the matching package for your OS from [GitHub Releases](https://github.com/aimy1/Wmimo/releases).
+1. **Download & Install**: Grab the matching package for your OS from [GitHub Releases](https://github.com/Wmimo/Wmimo/releases).
 2. **Import Profile**: Open `Subscriptions` and paste a Clash/Mihomo URL or import a local YAML file.
 3. **Connect**: Toggle the master switch on `Overview` to start routing immediately.
 
@@ -102,7 +102,7 @@
 - Platform toolchains: Visual Studio 2022 C++ (Windows), Xcode (macOS/iOS), GTK3/Clang/CMake/Ninja (Linux), Android SDK & NDK (Android)
 
 ```bash
-git clone https://github.com/aimy1/Wmimo.git && cd Wmimo
+git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 flutter pub get && dart run slang
 dart run tool/download_all_cores.dart
 flutter run
@@ -128,7 +128,7 @@ Full benchmark methodology & hardware details: [dev-docs/BENCHMARKS.md](dev-docs
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=aimy1/Wmimo&type=Date)](https://star-history.com/#aimy1/Wmimo&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date)](https://star-history.com/#Wmimo/Wmimo&Date)
 
 ---
 
@@ -148,6 +148,6 @@ Full benchmark methodology & hardware details: [dev-docs/BENCHMARKS.md](dev-docs
 
 ## Community & Feedback
 
-- **Official Website**: [wmimo.buzz](https://wmimo.buzz) · **Telegram Channel**: [t.me/wmimoapp](https://t.me/wmimoapp) · **Author Email**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **Issue Tracker**: [GitHub Issues](https://github.com/aimy1/Wmimo/issues)
+- **Official Website**: [wmimo.buzz](https://wmimo.buzz) · **Telegram Channel**: [t.me/wmimoapp](https://t.me/wmimoapp) · **Author Email**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **Issue Tracker**: [GitHub Issues](https://github.com/Wmimo/Wmimo/issues)
 
 **Acknowledgements**: **[GooRingX (vowe)](https://github.com/GooRingX)** — architectural insights and open-source inspiration. · **[Mihomo (MetaCubeX)](https://github.com/MetaCubeX/mihomo)** — high-performance core routing & protocol engine. · **[Flutter](https://flutter.dev/)** — cross-platform UI framework.

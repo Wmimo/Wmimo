@@ -1,16 +1,16 @@
-# Maintainer: Wmimo <https://github.com/aimy1/Wmimo>
+# Maintainer: Wmimo <https://github.com/Wmimo/Wmimo>
 pkgname=wmimo-bin
 pkgver=1.4.7.1533
 pkgrel=1
 pkgdesc="A modern, sleek cross-platform Clash/Mihomo GUI proxy client."
 arch=('x86_64')
-url="https://github.com/aimy1/Wmimo"
+url="https://github.com/Wmimo/Wmimo"
 license=('GPL3')
 depends=('gtk3' 'libayatana-appindicator' 'libkeybinder3' 'libsecret')
 provides=('wmimo')
 conflicts=('wmimo')
 install=wmimo.install
-source=("https://github.com/aimy1/Wmimo/releases/download/v${pkgver}/Wmimo-Linux-x64-v${pkgver}.tar.gz")
+source=("https://github.com/Wmimo/Wmimo/releases/download/v${pkgver}/Wmimo-Linux-x64-v${pkgver}.tar.gz")
 sha256sums=('SKIP')
 
 package() {

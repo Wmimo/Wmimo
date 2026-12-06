@@ -140,7 +140,7 @@ class AboutScreenState extends LasyRenderingState<AboutScreen> {
       GroupItemOptions(
         textOptions: GroupItemTextOptions(
           name: tcontext.meta.author,
-          text: "aimy1",
+          text: "Aisaniya",
         ),
       ),
       GroupItemOptions(
@@ -155,9 +155,9 @@ class AboutScreenState extends LasyRenderingState<AboutScreen> {
       GroupItemOptions(
         pushOptions: GroupItemPushOptions(
           name: tcontext.meta.githubRepo,
-          text: "aimy1/Wmimo",
+          text: "Wmimo/Wmimo",
           onPush: () async {
-            await UrlLauncherUtils.loadUrl("https://github.com/aimy1/Wmimo");
+            await UrlLauncherUtils.loadUrl("https://github.com/Wmimo/Wmimo");
           },
         ),
       ),

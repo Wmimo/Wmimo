@@ -185,8 +185,8 @@ Section: net
 Priority: optional
 Architecture: $DEB_ARCH
 Depends: libgtk-3-0, libayatana-appindicator3-1, libkeybinder-3.0-0, libsecret-1-0, libstdc++6, libcap2-bin
-Maintainer: Wmimo <https://github.com/aimy1/Wmimo>
-Homepage: https://github.com/aimy1/Wmimo
+Maintainer: Wmimo <https://github.com/Wmimo/Wmimo>
+Homepage: https://github.com/Wmimo/Wmimo
 Description: Modern cross-platform Clash/Mihomo GUI proxy client.
  A sleek, modern proxy GUI client crafted with Flutter and Mihomo core.
 EOF
@@ -209,7 +209,7 @@ if command -v fpm >/dev/null 2>&1; then
     -a "$RPM_ARCH" \
     --license "GPL-3.0" \
     --vendor "Wmimo" \
-    --url "https://github.com/aimy1/Wmimo" \
+    --url "https://github.com/Wmimo/Wmimo" \
     --description "Modern cross-platform Clash/Mihomo GUI proxy client." \
     --category "Network" \
     --depends gtk3 \
@@ -234,7 +234,7 @@ if command -v fpm >/dev/null 2>&1; then
       -a "$RPM_ARCH" \
       --license "GPL-3.0" \
       --vendor "Wmimo" \
-      --url "https://github.com/aimy1/Wmimo" \
+      --url "https://github.com/Wmimo/Wmimo" \
       --description "Modern cross-platform Clash/Mihomo GUI proxy client." \
       --category "Network" \
       --after-install "$AFTER_INSTALL_SCRIPT" \

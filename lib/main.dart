@@ -106,7 +106,7 @@ GNU General Public License for more details.
 
 Rust Workspace Crates: Dual-licensed under MIT OR Apache-2.0.
 Core Proxy Engine: Mihomo (MetaCubeX) licensed under GPL-3.0-or-later.
-Project repository: https://github.com/aimy1/Wmimo''',
+Project repository: https://github.com/Wmimo/Wmimo''',
     );
   });
 }
