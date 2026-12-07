@@ -46,7 +46,7 @@ jobs:
         run: flutter test
 
   build-windows:
-    name: Build Windows Release (x64 & arm64)
+    name: Build Windows Release (x64 Installer & Portable)
     runs-on: windows-latest
 
     steps:
@@ -80,6 +80,7 @@ jobs:
           if (-not $pubBuild) { $pubBuild = "1" }
           Write-Host "Building Windows Application version $pubVer+$pubBuild..."
           flutter build windows --release --build-name=$pubVer --build-number=$pubBuild
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Package Windows Artifacts (Installer & Portable)
         shell: pwsh
@@ -128,39 +129,18 @@ jobs:
             } elseif (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") {
               $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
             } else {
-              choco install innosetup --no-progress
+              choco install innosetup -y --no-progress
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
             }
           }
 
-          # 1. Package Windows x64 (Installer & Portable)
+          # Package Windows x64 (Installer & Portable)
           Write-Host "Compiling Inno Setup Installer for x64 ($tag, rawVersion: $rawVer)..." -ForegroundColor Cyan
           & $iscc "/DMyAppVersion=$rawVer" "/DMyAppArch=x64" "/DSourceDir=$releasePath" "/DOutputDir=$distPath" packaging/windows/setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $zipNameX64 = "Wmimo-Windows-x64-$tag.zip"
           Compress-Archive -Path "$releasePath/*" -DestinationPath "$distPath/$zipNameX64" -Force
-
-          # 2. Package Windows ARM64 (Only when a true native Windows ARM64 runner bundle exists)
-          $arm64NativeExe = "build/windows/arm64/runner/Release/wmimo.exe"
-          if (Test-Path $arm64NativeExe) {
-            $arm64ReleasePath = "build/windows/arm64/Release"
-            New-Item -ItemType Directory -Force -Path $arm64ReleasePath | Out-Null
-            Copy-Item -Path "build/windows/arm64/runner/Release/*" -Destination $arm64ReleasePath -Recurse -Force
-            $arm64CorePath = "bind/windows/core_arm64/wmimoService.exe"
-            if (Test-Path $arm64CorePath) {
-              Copy-Item -Path $arm64CorePath -Destination "$arm64ReleasePath/wmimoService.exe" -Force
-            }
-            $arm64WintunPath = "bind/windows/core_arm64/wintun.dll"
-            if (Test-Path $arm64WintunPath) {
-              Copy-Item -Path $arm64WintunPath -Destination "$arm64ReleasePath/wintun.dll" -Force
-            }
-            $arm64Resolved = (Resolve-Path $arm64ReleasePath).Path
-            Write-Host "Compiling Inno Setup Installer for ARM64 ($tag, rawVersion: $rawVer)..." -ForegroundColor Cyan
-            & $iscc "/DMyAppVersion=$rawVer" "/DMyAppArch=arm64" "/DSourceDir=$arm64Resolved" "/DOutputDir=$distPath" packaging/windows/setup.iss
-            $zipNameArm64 = "Wmimo-Windows-arm64-$tag.zip"
-            Compress-Archive -Path "$arm64Resolved/*" -DestinationPath "$distPath/$zipNameArm64" -Force
-          } else {
-            Write-Host "Skipping Windows ARM64 packaging: native ARM64 Flutter runner build is not present (avoiding mispackaging x64 binaries as arm64)." -ForegroundColor Yellow
-          }
 
           Write-Host "Created Windows artifacts in dist/:" -ForegroundColor Green
           Get-ChildItem -Path $distPath | Select-Object Name, Length
@@ -169,6 +149,179 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-release
+          path: dist/*
+
+  build-windows-arm64:
+    name: Build Windows ARM64 Release (Installer & Portable)
+    runs-on: windows-11-arm
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - name: Ensure NuGet is Available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command nuget -ErrorAction SilentlyContinue)) {
+            Write-Host "NuGet not found in PATH, installing via Chocolatey..." -ForegroundColor Yellow
+            choco install nuget.commandline -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
+          }
+          nuget help | Select-Object -First 3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Setup Flutter (Windows ARM64)
+        shell: pwsh
+        run: |
+          if ($env:PROCESSOR_ARCHITECTURE -ne "ARM64") {
+            throw "Expected PROCESSOR_ARCHITECTURE=ARM64 on windows-11-arm runner, got '$env:PROCESSOR_ARCHITECTURE'."
+          }
+          $flutterRoot = Join-Path $env:USERPROFILE "flutter"
+          $flutterBin = Join-Path $flutterRoot "bin"
+          if (Test-Path $flutterRoot) {
+            Remove-Item -Path $flutterRoot -Recurse -Force
+          }
+          git clone https://github.com/flutter/flutter.git --depth 1 -b 3.47.9 $flutterRoot
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Add-Content -Path $env:GITHUB_PATH -Value $flutterBin
+          $env:Path = "$flutterBin;$env:Path"
+          & "$flutterBin\flutter.bat" config --no-analytics --enable-windows-desktop
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$flutterBin\flutter.bat" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dartVersion = (& "$flutterBin\dart.bat" --version 2>&1 | Out-String).Trim()
+          Write-Host "Dart version: $dartVersion"
+          if ($dartVersion -notmatch "windows_arm64") {
+            throw "Expected native windows_arm64 Dart SDK, got: $dartVersion"
+          }
+          & "$flutterBin\flutter.bat" doctor -v
+          $global:LASTEXITCODE = 0
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Generate Translations
+        run: dart run slang
+
+      - name: Download Multiplatform Mihomo Cores
+        run: dart run tool/download_all_cores.dart
+
+      - name: Build Windows ARM64 Application
+        shell: pwsh
+        run: |
+          $pubVer = (Get-Content "pubspec.yaml" | Select-String -Pattern '^version:\s*(\S+)').Matches.Groups[1].Value.Split('+')[0]
+          $pubBuild = (Get-Content "pubspec.yaml" | Select-String -Pattern '^version:\s*(\S+)').Matches.Groups[1].Value.Split('+')[1]
+          if (-not $pubBuild) { $pubBuild = "1" }
+          Write-Host "Building Windows ARM64 Application version $pubVer+$pubBuild..."
+          flutter build windows --release --build-name=$pubVer --build-number=$pubBuild
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package Windows ARM64 Artifacts (Installer & Portable)
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag_name }}"
+          if (-not $tag -or $tag -eq "" -or $tag -eq "main") {
+            $tag = "${{ github.ref_name }}"
+          }
+          if ($tag -eq "main" -or -not $tag -or $tag -eq "") {
+            if (Test-Path "pubspec.yaml") {
+              $pubVer = (Get-Content "pubspec.yaml" | Select-String -Pattern '^version:\s*(\S+)').Matches.Groups[1].Value.Split('+')[0]
+              $pubBuild = (Get-Content "pubspec.yaml" | Select-String -Pattern '^version:\s*(\S+)').Matches.Groups[1].Value.Split('+')[1]
+              if ($pubBuild) {
+                $tag = "v$pubVer.$pubBuild"
+              } else {
+                $tag = "v$pubVer"
+              }
+            } else {
+              throw "pubspec.yaml not found and no release tag provided."
+            }
+          }
+          if (-not $tag.StartsWith("v")) {
+            $tag = "v$tag"
+          }
+          $rawVer = $tag.TrimStart('v')
+
+          $arm64ExeRel = "build/windows/arm64/runner/Release/wmimo.exe"
+          if (-not (Test-Path $arm64ExeRel)) {
+            throw "Native Windows ARM64 runner binary not found at $arm64ExeRel"
+          }
+          $releasePath = (Resolve-Path "build/windows/arm64/runner/Release").Path
+          $distDir = New-Item -ItemType Directory -Force -Path "dist"
+          $distPath = $distDir.FullName
+
+          $arm64CorePath = "bind/windows/core_arm64/wmimoService.exe"
+          if (-not (Test-Path $arm64CorePath)) {
+            throw "Windows ARM64 core binary not found at $arm64CorePath"
+          }
+          Copy-Item -Path $arm64CorePath -Destination "$releasePath/wmimoService.exe" -Force
+
+          $arm64WintunPath = "bind/windows/core_arm64/wintun.dll"
+          if (-not (Test-Path $arm64WintunPath)) {
+            throw "Windows ARM64 wintun.dll not found at $arm64WintunPath"
+          }
+          Copy-Item -Path $arm64WintunPath -Destination "$releasePath/wintun.dll" -Force
+
+          foreach ($pePath in @("$releasePath/wmimo.exe", "$releasePath/wmimoService.exe", "$releasePath/wintun.dll")) {
+            $bytes = [System.IO.File]::ReadAllBytes($pePath)
+            $peOffset = [BitConverter]::ToInt32($bytes, 0x3C)
+            $machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+            Write-Host ("{0}: PE Machine = 0x{1:X4}" -f $pePath, $machine)
+            if ($machine -ne 0xAA64) {
+              throw ("Expected ARM64 PE (0xAA64) for {0}, got 0x{1:X4}" -f $pePath, $machine)
+            }
+          }
+
+          $findIscc = {
+            $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+            if ($cmd) { return $cmd.Source }
+            foreach ($candidate in @(
+              "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+              "C:\Program Files\Inno Setup 6\ISCC.exe",
+              "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+            )) {
+              if (Test-Path $candidate) { return $candidate }
+            }
+            return $null
+          }
+
+          $iscc = & $findIscc
+          if (-not $iscc) {
+            Write-Host "Inno Setup not found, installing via Chocolatey..." -ForegroundColor Yellow
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
+            $iscc = & $findIscc
+            if (-not $iscc) {
+              throw "ISCC.exe not found even after Chocolatey innosetup install."
+            }
+          }
+          Write-Host "Using Inno Setup compiler: $iscc"
+
+          Write-Host "Compiling Inno Setup Installer for ARM64 ($tag, rawVersion: $rawVer)..." -ForegroundColor Cyan
+          & $iscc "/DMyAppVersion=$rawVer" "/DMyAppArch=arm64" "/DSourceDir=$releasePath" "/DOutputDir=$distPath" packaging/windows/setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $portableDir = "build/windows/arm64/portable/Wmimo-Windows-arm64-$tag"
+          if (Test-Path $portableDir) {
+            Remove-Item -Path $portableDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+          Get-ChildItem -Path $releasePath -Exclude "*.pdb" | Copy-Item -Destination $portableDir -Recurse -Force
+
+          $zipNameArm64 = "Wmimo-Windows-arm64-$tag.zip"
+          Compress-Archive -Path "$portableDir/*" -DestinationPath "$distPath/$zipNameArm64" -Force
+
+          Write-Host "Created Windows ARM64 artifacts in dist/:" -ForegroundColor Green
+          Get-ChildItem -Path $distPath | Select-Object Name, Length
+
+      - name: Upload Windows ARM64 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-arm64-release
           path: dist/*
 
   build-linux:
@@ -751,7 +904,7 @@ jobs:
 
   publish-release:
     name: Publish GitHub Release
-    needs: [quality-gate, build-windows, build-linux, build-linux-arm64, build-android, build-macos, build-ios]
+    needs: [quality-gate, build-windows, build-windows-arm64, build-linux, build-linux-arm64, build-android, build-macos, build-ios]
     runs-on: ubuntu-latest
 
     steps:

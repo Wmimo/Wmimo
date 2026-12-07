@@ -899,8 +899,9 @@ class ProfilePatchManager {
       Log.w("evaluate ${patch.remark} filecontent($fileScriptPath) is empty");
       return corePath;
     }
-    JavascriptRuntime flutterJs = getJavascriptRuntime();
+    JavascriptRuntime? flutterJs;
     try {
+      flutterJs = getJavascriptRuntime();
       final result = EmojiUtils.unemojify(fileCoreContent);
       var doc = loadYaml(result.item1);
       if (doc == null) {
@@ -946,7 +947,7 @@ class ProfilePatchManager {
       throw 'evaluate ${patch.remark} exception: ${e.toString()}';
     } finally {
       try {
-        flutterJs.dispose();
+        flutterJs?.dispose();
       } catch (_) {}
     }
   }

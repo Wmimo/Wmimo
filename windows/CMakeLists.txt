@@ -145,25 +145,27 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/debug/")
     COMPONENT Runtime)
 endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/mscrt/x64/")
-  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/mscrt/x64/"
-    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" 
-    CONFIGURATIONS Profile;Release
-    COMPONENT Runtime)
-endif()
+if(NOT (CMAKE_GENERATOR_PLATFORM MATCHES "ARM64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64"))
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/mscrt/x64/")
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/mscrt/x64/"
+      DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" 
+      CONFIGURATIONS Profile;Release
+      COMPONENT Runtime)
+  endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/ucrt/x64/")
-  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/ucrt/x64/"
-    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" 
-    CONFIGURATIONS Profile;Release
-    COMPONENT Runtime)
-endif()
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/ucrt/x64/")
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/ucrt/x64/"
+      DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" 
+      CONFIGURATIONS Profile;Release
+      COMPONENT Runtime)
+  endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/icu/x64/")
-  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/icu/x64/"
-    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" 
-    CONFIGURATIONS Debug;Profile;Release
-    COMPONENT Runtime)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/icu/x64/")
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/icu/x64/"
+      DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" 
+      CONFIGURATIONS Debug;Profile;Release
+      COMPONENT Runtime)
+  endif()
 endif()
 
 if(CMAKE_GENERATOR_PLATFORM MATCHES "ARM64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64")
