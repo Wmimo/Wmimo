@@ -10,6 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 OUTPUT_DIR="${ROOT_DIR}/bind/apple"
 BUILD_TMP_DIR="${ROOT_DIR}/build/apple_core_tmp"
+APPLE_CORE_TARGETS="${APPLE_CORE_TARGETS:-ios,iossimulator,macos}"
 
 MIHOMO_TAG="v1.19.34"
 MIHOMO_REPO="https://github.com/MetaCubeX/mihomo.git"
@@ -45,10 +46,15 @@ cd "${BUILD_TMP_DIR}/mihomo"
 mkdir -p "${BUILD_TMP_DIR}/mihomo/libclash"
 cp "${ROOT_DIR}/tool/apple_bridge/libclash.go" "${BUILD_TMP_DIR}/mihomo/libclash/libclash.go"
 
+echo "=== [3.5/5] Registering golang.org/x/mobile in Go module ==="
+go get -tool golang.org/x/mobile/cmd/gobind@latest || go get golang.org/x/mobile/bind@latest
+go get golang.org/x/mobile/bind@latest
+
 echo "=== [4/5] Building Libclash.xcframework via gomobile bind ==="
-# Target iOS devices (arm64), iOS Simulator (arm64, x86_64), and macOS (arm64, x86_64)
+rm -rf "${OUTPUT_DIR}/Libclash.xcframework"
 gomobile bind \
-    -target=ios,iossimulator,macos \
+    -target="${APPLE_CORE_TARGETS}" \
+    -iosversion=15.0 \
     -bundleid=com.wmimo.app.libclash \
     -ldflags="-s -w" \
     -o "${OUTPUT_DIR}/Libclash.xcframework" \

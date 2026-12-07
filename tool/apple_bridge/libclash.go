@@ -15,8 +15,8 @@ var (
 	mu      sync.Mutex
 )
 
-// LibclashStart initializes and starts the Mihomo core with the given config file path and home directory.
-func LibclashStart(homeDir, configPath string) string {
+// Start initializes and starts the Mihomo core with the given config file path and home directory.
+func Start(homeDir, configPath string) string {
 	mu.Lock()
 	defer mu.Unlock()
 
@@ -41,8 +41,8 @@ func LibclashStart(homeDir, configPath string) string {
 	return ""
 }
 
-// LibclashStop gracefully stops the Mihomo core.
-func LibclashStop() {
+// Stop gracefully stops the Mihomo core.
+func Stop() {
 	mu.Lock()
 	defer mu.Unlock()
 
@@ -54,13 +54,13 @@ func LibclashStop() {
 	running.Store(false)
 }
 
-// LibclashIsRunning returns true if Mihomo is running.
-func LibclashIsRunning() bool {
+// IsRunning returns true if Mihomo is running.
+func IsRunning() bool {
 	return running.Load()
 }
 
-// LibclashGetTrafficUp returns current upload traffic speed in bytes/sec.
-func LibclashGetTrafficUp() int64 {
+// GetTrafficUp returns current upload traffic speed in bytes/sec.
+func GetTrafficUp() int64 {
 	if !running.Load() {
 		return 0
 	}
@@ -68,8 +68,8 @@ func LibclashGetTrafficUp() int64 {
 	return up
 }
 
-// LibclashGetTrafficDown returns current download traffic speed in bytes/sec.
-func LibclashGetTrafficDown() int64 {
+// GetTrafficDown returns current download traffic speed in bytes/sec.
+func GetTrafficDown() int64 {
 	if !running.Load() {
 		return 0
 	}

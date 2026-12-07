@@ -1,7 +1,9 @@
 import Foundation
 import NetworkExtension
 import os.log
-
+#if os(iOS)
+import Libclash
+#else
 @_silgen_name("LibclashStart")
 func LibclashStart(_ homeDir: NSString, _ configPath: NSString) -> NSString?
 
@@ -13,6 +15,7 @@ func LibclashIsRunning() -> Bool
 
 @_silgen_name("LibclashGetTraffic")
 func LibclashGetTraffic(_ up: UnsafeMutablePointer<Int64>, _ down: UnsafeMutablePointer<Int64>)
+#endif
 
 open class ExtensionProvider: NEPacketTunnelProvider {
     private let log = OSLog(subsystem: "com.wmimo.app.wmimoService", category: "ExtensionProvider")
@@ -75,6 +78,22 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             
             // 2. Start core bridge if config is available
             if !configPath.isEmpty {
+                #if os(iOS)
+                let err = LibclashStart(homeDir, configPath)
+                if !err.isEmpty {
+                    os_log("LibclashStart failed: %{public}@", log: self.log, type: .error, err)
+                    self.isTunnelActive = false
+                    LibVpnCore.shared.updateState(.error)
+                    completionHandler(
+                        NSError(
+                            domain: "com.wmimo.app.wmimoService",
+                            code: -1,
+                            userInfo: [NSLocalizedDescriptionKey: err]
+                        )
+                    )
+                    return
+                }
+                #else
                 let err = LibclashStart(homeDir as NSString, configPath as NSString)
                 if let err = err, !(err as String).isEmpty {
                     os_log("LibclashStart failed: %{public}@", log: self.log, type: .error, err as String)
@@ -89,6 +108,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
                     )
                     return
                 }
+                #endif
                 os_log("Libclash core started successfully", log: self.log, type: .info)
             }
             
@@ -116,9 +136,14 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             self?.trafficTimer?.invalidate()
             self?.trafficTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
                 guard let self = self, self.isTunnelActive else { return }
+                #if os(iOS)
+                let up = LibclashGetTrafficUp()
+                let down = LibclashGetTrafficDown()
+                #else
                 var up: Int64 = 0
                 var down: Int64 = 0
                 LibclashGetTraffic(&up, &down)
+                #endif
                 LibVpnCore.shared.updateTraffic(up: up, down: down)
             }
         }

@@ -695,6 +695,8 @@ jobs:
           go-version: '1.26'
 
       - name: Build Apple Mihomo Core (Libclash.xcframework)
+        env:
+          APPLE_CORE_TARGETS: ios
         run: |
           chmod +x tool/build_apple_core.sh
           bash tool/build_apple_core.sh
