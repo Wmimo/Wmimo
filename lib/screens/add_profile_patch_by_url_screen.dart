@@ -225,8 +225,11 @@ class _AddProfilePatchByUrlScreenState
                                   onEditingComplete: () async {
                                     String url = _textControllerLink.text
                                         .trim();
-                                    if (url.isNotEmpty ||
-                                        null != Uri.tryParse(url)) {
+                                    final parsedUri = Uri.tryParse(url);
+                                    if (url.isNotEmpty &&
+                                        parsedUri != null &&
+                                        (parsedUri.scheme == 'http' ||
+                                            parsedUri.scheme == 'https')) {
                                       final userAgent =
                                           SettingManager.getConfig()
                                               .userAgent();

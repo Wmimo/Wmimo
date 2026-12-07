@@ -95,14 +95,24 @@ abstract final class ICloudUtils {
         onProgress: (stream) {
           stream.listen(
             (progress) {},
-            onDone: () => completer.complete(null),
-            onError: (e) => completer.complete(ReturnResultError(e.toString())),
+            onDone: () {
+              if (!completer.isCompleted) {
+                completer.complete(null);
+              }
+            },
+            onError: (e) {
+              if (!completer.isCompleted) {
+                completer.complete(ReturnResultError(e.toString()));
+              }
+            },
             cancelOnError: true,
           );
         },
       );
     } catch (err) {
-      completer.complete(ReturnResultError(err.toString()));
+      if (!completer.isCompleted) {
+        completer.complete(ReturnResultError(err.toString()));
+      }
     }
     return completer.future;
   }

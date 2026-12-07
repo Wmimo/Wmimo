@@ -163,6 +163,7 @@ class GroupScreenState extends LasyRenderingState<GroupScreen>
 
   Future<List<GroupItem>> getGroupOptions() async {
     var groups = await widget.getOptions(context, () {
+      if (!mounted) return;
       setState(() {});
     });
     for (var group in groups) {

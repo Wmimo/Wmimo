@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fast_cached_network_image/fast_cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/clash_setting_manager.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/i18n/strings.g.dart';
@@ -209,7 +210,8 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
       target.isTesting = true;
     });
 
-    final port = _effectivePort;
+    final vpnStarted = await VPNService.getStarted();
+    final port = vpnStarted ? _effectivePort : null;
     final latency = await _measureLatency(target.url, port);
 
     if (!mounted) return;
@@ -229,7 +231,8 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
       }
     });
 
-    final port = _effectivePort;
+    final vpnStarted = await VPNService.getStarted();
+    final port = vpnStarted ? _effectivePort : null;
     await Future.wait(_targets.map((t) async {
       final latency = await _measureLatency(t.url, port);
       if (mounted) {
@@ -254,7 +257,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
       client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 4);
       if (proxyPort != null && proxyPort > 0) {
-        client.findProxy = (uri) => 'PROXY 127.0.0.1:$proxyPort';
+        client.findProxy = (uri) => 'PROXY 127.0.0.1:$proxyPort; DIRECT';
       } else {
         client.findProxy = (uri) => 'DIRECT';
       }
@@ -555,7 +558,11 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      nameController.dispose();
+      urlController.dispose();
+      iconController.dispose();
+    });
   }
 
   void _showEditTargetDialog(WebsiteTarget target) {
@@ -734,7 +741,11 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      nameController.dispose();
+      urlController.dispose();
+      iconController.dispose();
+    });
   }
 
   void _showDeleteTargetDialog(WebsiteTarget target) {
@@ -1129,7 +1140,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              tcontext.meta.noMatchingProfiles,
+                              tcontext.meta.none,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5),

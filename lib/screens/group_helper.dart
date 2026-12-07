@@ -22,7 +22,6 @@ import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/backup_and_sync_utils.dart';
 import 'package:wmimo/app/utils/desktop_autostart_manager.dart';
 import 'package:wmimo/app/utils/device_utils.dart';
-import 'package:wmimo/app/utils/did.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/network_utils.dart';
@@ -331,7 +330,7 @@ class GroupHelper {
       }
     } catch (err) {
       if (!exist && created) {
-        await dir!.delete();
+        await dir!.delete(recursive: true);
       }
       if (!context.mounted) {
         return;
@@ -544,7 +543,7 @@ class GroupHelper {
                 context,
                 tcontext.meta.resetConfirm,
               );
-              if (confirm != true) {
+              if (confirm != true || !context.mounted) {
                 return;
               }
               SettingManager.reset();
@@ -916,17 +915,17 @@ class GroupHelper {
               },
             ),
           ),
-        ],
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: tcontext.meta.showTrayTraffic,
-            switchValue: setting.showTrayTraffic,
-            onSwitch: (bool value) async {
-              setting.showTrayTraffic = value;
-              await SettingManager.save();
-            },
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: tcontext.meta.showTrayTraffic,
+              switchValue: setting.showTrayTraffic,
+              onSwitch: (bool value) async {
+                setting.showTrayTraffic = value;
+                await SettingManager.save();
+              },
+            ),
           ),
-        ),
+        ],
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
             name: tcontext.meta.autoSetSystemProxy,
@@ -934,6 +933,9 @@ class GroupHelper {
             onSwitch: (bool value) async {
               setting.autoSetSystemProxy = value;
               await SettingManager.save();
+              if (await VPNService.getStarted()) {
+                await VPNService.setSystemProxy(value);
+              }
             },
           ),
         ),
@@ -1056,6 +1058,9 @@ class GroupHelper {
                   await platform.invokeMethod('requestIgnoreBatteryOptimizations');
                 } catch (_) {}
                 await Future.delayed(const Duration(milliseconds: 500));
+                if (!context.mounted) {
+                  return;
+                }
                 setstate?.call();
               },
             ),
@@ -1185,7 +1190,7 @@ class GroupHelper {
               if (confirm != true) {
                 return;
               }
-              ClashSettingManager.reset();
+              await ClashSettingManager.reset();
               ProfilePatchManager.reset();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1224,7 +1229,8 @@ class GroupHelper {
               } catch (e) {}
             },
             onLongPress: () async {
-              setting.Secret = Did.newUUID().substring(8, 24);
+              setting.Secret = ClashSettingManager.generateRandomSecret();
+              await ClashSettingManager.save();
               setstate?.call();
             },
           ),
@@ -1296,7 +1302,7 @@ class GroupHelper {
             name: tcontext.meta.tun,
             tips: "tun",
             onPush: () async {
-              showClashSettingsTUN(context);
+              await showClashSettingsTUN(context);
             },
           ),
         ),
@@ -1306,7 +1312,7 @@ class GroupHelper {
             pushOptions: GroupItemPushOptions(
               name: tcontext.meta.allowLanAccess,
               onPush: () async {
-                showClashSettingsLanAccess(context);
+                await showClashSettingsLanAccess(context);
               },
             ),
           ),
@@ -1319,7 +1325,7 @@ class GroupHelper {
                 ? "${tcontext.meta.geoRulesetTips}\n${tcontext.meta.asnNotSupportInIosTips}"
                 : tcontext.meta.geoRulesetTips,
             onPush: () async {
-              showClashSettingsGEORuleset(context);
+              await showClashSettingsGEORuleset(context);
             },
           ),
         ),
@@ -1327,7 +1333,7 @@ class GroupHelper {
           pushOptions: GroupItemPushOptions(
             name: tcontext.meta.diversionTemplates,
             onPush: () async {
-              showClashSettingsDiversionTemplates(context);
+              await showClashSettingsDiversionTemplates(context);
             },
           ),
         ),
@@ -1417,7 +1423,7 @@ class GroupHelper {
             name: tcontext.meta.dns,
             tips: "dns",
             onPush: () async {
-              showClashSettingsDNS(context);
+              await showClashSettingsDNS(context);
             },
           ),
         ),
@@ -1426,7 +1432,7 @@ class GroupHelper {
             name: tcontext.meta.ntp,
             tips: "ntp",
             onPush: () async {
-              showClashSettingsNTP(context);
+              await showClashSettingsNTP(context);
             },
           ),
         ),
@@ -1435,7 +1441,7 @@ class GroupHelper {
             name: tcontext.meta.tls,
             tips: "tls",
             onPush: () async {
-              showClashSettingsTLS(context);
+              await showClashSettingsTLS(context);
             },
           ),
         ),
@@ -1444,7 +1450,7 @@ class GroupHelper {
             name: tcontext.meta.sniffer,
             tips: "sniffer",
             onPush: () async {
-              showClashSettingsSniffer(context);
+              await showClashSettingsSniffer(context);
             },
           ),
         ),
@@ -1476,7 +1482,7 @@ class GroupHelper {
                 ? ProfilePatchManager.appendRulesApplePush()
                 : null;
             final result = await ClashSettingManager.getPatchContent(
-              currentPatch.id,
+              profile?.id ?? "",
               currentPatch.id.isEmpty ||
                   currentPatch.id == kProfilePatchBuildinOverwrite,
               profile != null && profile.overwriteRules
@@ -1622,17 +1628,22 @@ class GroupHelper {
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
             name: tcontext.tun.inet4Address,
+            readOnly: tun.OverWrite != true || tun.Enable != true,
             text: tun.Inet4Address?.first ?? ClashSettingManager.iNet4Address,
             textWidthPercent: 0.6,
             onChanged: (String value) {
-              final parts = value.split('/');
+              final parts = value.trim().split('/');
               if (parts.length != 2) {
                 return;
               }
               if (!NetworkUtils.isIpv4(parts[0])) {
                 return;
               }
-              tun.Inet4Address = [value];
+              final prefix = int.tryParse(parts[1]);
+              if (prefix == null || prefix < 0 || prefix > 32) {
+                return;
+              }
+              tun.Inet4Address = [value.trim()];
             },
           ),
         ),
@@ -1657,6 +1668,7 @@ class GroupHelper {
             name: "MTU",
             tips: tcontext.meta.tunMtuTips,
             hint: "1280-9000",
+            readOnly: tun.OverWrite != true || tun.Enable != true,
             keyboardType: TextInputType.number,
             text: tun.MTU?.toString() ?? "1500",
             textWidthPercent: 0.6,
@@ -1775,7 +1787,9 @@ class GroupHelper {
               tips: tcontext.meta.hideVpnTips,
               switchValue: tun.RouteExcludeAddress?.contains("0.0.0.0/31"),
               onSwitch: (bool value) async {
-                tun.RouteExcludeAddress = ["0.0.0.0/31", "::/127"];
+                tun.RouteExcludeAddress = value
+                    ? ["0.0.0.0/31", "::/127"]
+                    : null;
               },
             ),
           ),
@@ -1796,6 +1810,7 @@ class GroupHelper {
             GroupScreen(title: tcontext.meta.tun, getOptions: getOptions),
       ),
     );
+    await ClashSettingManager.save();
   }
 
   static Future<void> showClashSettingsDNS(BuildContext context) async {

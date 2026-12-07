@@ -231,6 +231,10 @@ class BoardProviderNoticeLoadAndCheck {
         did: await Did.getDid(),
         pid: providerId,
       );
+      if (urlAndbody.item1.isEmpty) {
+        _checking = false;
+        return;
+      }
       var result = await HttpUtils.httpPostRequest(
         urlAndbody.item1,
         null,
@@ -323,6 +327,16 @@ class BoardProviderNoticeManager {
     _selfNotice.filePath = await PathUtils.providerNoticeFilePath();
     _selfNotice.checkUpdate = _onCheckUpdate;
     await _selfNotice.load();
+
+    final noticeEndpoint = BoardProviderPrivate.getNoticePushUrlAndBody(
+      app: "",
+      version: "",
+      did: "",
+      pid: "",
+    ).item1;
+    if (noticeEndpoint.isEmpty) {
+      return;
+    }
 
     if (!VPNService.onEventStateChanged.contains(_onVpnStateChanged)) {
       VPNService.onEventStateChanged.add(_onVpnStateChanged);

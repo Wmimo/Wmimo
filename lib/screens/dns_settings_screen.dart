@@ -254,11 +254,22 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
           children: [
             _buildCoreCard(tcontext, theme),
             const SizedBox(height: 16),
-            _buildPresetSchemesCard(tcontext, theme),
-            const SizedBox(height: 16),
-            _buildServerListsCard(tcontext, theme),
-            const SizedBox(height: 16),
-            _buildFakeIpFilterCard(tcontext, theme),
+            IgnorePointer(
+              ignoring: dns.OverWrite != true,
+              child: AnimatedOpacity(
+                opacity: dns.OverWrite == true ? 1.0 : 0.45,
+                duration: const Duration(milliseconds: 150),
+                child: Column(
+                  children: [
+                    _buildPresetSchemesCard(tcontext, theme),
+                    const SizedBox(height: 16),
+                    _buildServerListsCard(tcontext, theme),
+                    const SizedBox(height: 16),
+                    _buildFakeIpFilterCard(tcontext, theme),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             _buildDnsQuerySandboxCard(tcontext, theme),
             const SizedBox(height: 24),
@@ -305,106 +316,134 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
                 await _saveSettings();
               },
             ),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tcontext.meta.enable, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                tcontext.dns.enableDesc,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            IgnorePointer(
+              ignoring: dns.OverWrite != true,
+              child: AnimatedOpacity(
+                opacity: dns.OverWrite == true ? 1.0 : 0.45,
+                duration: const Duration(milliseconds: 150),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(tcontext.meta.enable, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(
+                        tcontext.dns.enableDesc,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                      value: dns.Enable ?? true,
+                      onChanged: dns.OverWrite != true
+                          ? null
+                          : (val) async {
+                              dns.Enable = val;
+                              await _saveSettings();
+                            },
+                    ),
+                    const Divider(height: 20),
+                    Text(
+                      tcontext.dns.enhancedMode,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Center(child: Text("Fake-IP")),
+                            selected: (dns.EnhancedMode ?? ClashDnsEnhancedMode.fakeIp.name) ==
+                                ClashDnsEnhancedMode.fakeIp.name,
+                            onSelected: dns.OverWrite != true
+                                ? null
+                                : (selected) async {
+                                    if (selected) {
+                                      dns.EnhancedMode = ClashDnsEnhancedMode.fakeIp.name;
+                                      await _saveSettings();
+                                    }
+                                  },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Center(child: Text("Redir-Host")),
+                            selected: dns.EnhancedMode == ClashDnsEnhancedMode.redirHost.name,
+                            onSelected: dns.OverWrite != true
+                                ? null
+                                : (selected) async {
+                                    if (selected) {
+                                      dns.EnhancedMode = ClashDnsEnhancedMode.redirHost.name;
+                                      await _saveSettings();
+                                    }
+                                  },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Center(child: Text("Normal")),
+                            selected: dns.EnhancedMode == ClashDnsEnhancedMode.normal.name,
+                            onSelected: dns.OverWrite != true
+                                ? null
+                                : (selected) async {
+                                    if (selected) {
+                                      dns.EnhancedMode = ClashDnsEnhancedMode.normal.name;
+                                      await _saveSettings();
+                                    }
+                                  },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        FilterChip(
+                          label: Text("HTTP/3 (DoH3)"),
+                          selected: dns.PreferH3 == true,
+                          onSelected: dns.OverWrite != true
+                              ? null
+                              : (val) async {
+                                  dns.PreferH3 = val;
+                                  await _saveSettings();
+                                },
+                        ),
+                        FilterChip(
+                          label: Text("IPv6 DNS"),
+                          selected: dns.IPv6 == true,
+                          onSelected: dns.OverWrite != true
+                              ? null
+                              : (val) async {
+                                  dns.IPv6 = val;
+                                  await _saveSettings();
+                                },
+                        ),
+                        FilterChip(
+                          label: Text(tcontext.dns.useSystemHosts),
+                          selected: dns.UseSystemHosts == true,
+                          onSelected: dns.OverWrite != true
+                              ? null
+                              : (val) async {
+                                  dns.UseSystemHosts = val;
+                                  await _saveSettings();
+                                },
+                        ),
+                        FilterChip(
+                          label: Text(tcontext.dns.respectRules),
+                          selected: dns.RespectRules == true,
+                          onSelected: dns.OverWrite != true
+                              ? null
+                              : (val) async {
+                                  dns.RespectRules = val;
+                                  await _saveSettings();
+                                },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              value: dns.Enable ?? true,
-              onChanged: (val) async {
-                dns.Enable = val;
-                await _saveSettings();
-              },
-            ),
-            const Divider(height: 20),
-            Text(
-              tcontext.dns.enhancedMode,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: ChoiceChip(
-                    label: const Center(child: Text("Fake-IP")),
-                    selected: (dns.EnhancedMode ?? ClashDnsEnhancedMode.fakeIp.name) ==
-                        ClashDnsEnhancedMode.fakeIp.name,
-                    onSelected: (selected) async {
-                      if (selected) {
-                        dns.EnhancedMode = ClashDnsEnhancedMode.fakeIp.name;
-                        await _saveSettings();
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ChoiceChip(
-                    label: const Center(child: Text("Redir-Host")),
-                    selected: dns.EnhancedMode == ClashDnsEnhancedMode.redirHost.name,
-                    onSelected: (selected) async {
-                      if (selected) {
-                        dns.EnhancedMode = ClashDnsEnhancedMode.redirHost.name;
-                        await _saveSettings();
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ChoiceChip(
-                    label: const Center(child: Text("Normal")),
-                    selected: dns.EnhancedMode == ClashDnsEnhancedMode.normal.name,
-                    onSelected: (selected) async {
-                      if (selected) {
-                        dns.EnhancedMode = ClashDnsEnhancedMode.normal.name;
-                        await _saveSettings();
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilterChip(
-                  label: Text("HTTP/3 (DoH3)"),
-                  selected: dns.PreferH3 == true,
-                  onSelected: (val) async {
-                    dns.PreferH3 = val;
-                    await _saveSettings();
-                  },
-                ),
-                FilterChip(
-                  label: Text("IPv6 DNS"),
-                  selected: dns.IPv6 == true,
-                  onSelected: (val) async {
-                    dns.IPv6 = val;
-                    await _saveSettings();
-                  },
-                ),
-                FilterChip(
-                  label: Text(tcontext.dns.useSystemHosts),
-                  selected: dns.UseSystemHosts == true,
-                  onSelected: (val) async {
-                    dns.UseSystemHosts = val;
-                    await _saveSettings();
-                  },
-                ),
-                FilterChip(
-                  label: Text(tcontext.dns.respectRules),
-                  selected: dns.RespectRules == true,
-                  onSelected: (val) async {
-                    dns.RespectRules = val;
-                    await _saveSettings();
-                  },
-                ),
-              ],
             ),
           ],
         ),

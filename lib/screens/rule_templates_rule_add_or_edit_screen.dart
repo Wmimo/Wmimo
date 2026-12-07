@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 
 class RuleTemplatesRuleAddOrEditScreen extends LasyRenderingStatefulWidget {
   static RouteSettings routSettings() {
-    return RouteSettings(name: "RuleTemplateAddOrEditScreen");
+    return const RouteSettings(name: "RuleTemplatesRuleAddOrEditScreen");
   }
 
   final String rule;
@@ -94,26 +94,28 @@ class _RuleTemplatesRuleAddOrEditScreenState
                 ),
               ),
               const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
-                child: SingleChildScrollView(
-                  child: FutureBuilder(
-                    future: getGroupOptions(),
-                    builder:
-                        (
-                          BuildContext context,
-                          AsyncSnapshot<List<GroupItem>> snapshot,
-                        ) {
-                          List<GroupItem> data = snapshot.hasData
-                              ? snapshot.data!
-                              : [];
-                          return Column(
-                            children: GroupItemCreator.createGroups(
-                              context,
-                              data,
-                            ),
-                          );
-                        },
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
+                  child: SingleChildScrollView(
+                    child: FutureBuilder(
+                      future: getGroupOptions(),
+                      builder:
+                          (
+                            BuildContext context,
+                            AsyncSnapshot<List<GroupItem>> snapshot,
+                          ) {
+                            List<GroupItem> data = snapshot.hasData
+                                ? snapshot.data!
+                                : [];
+                            return Column(
+                              children: GroupItemCreator.createGroups(
+                                context,
+                                data,
+                              ),
+                            );
+                          },
+                    ),
                   ),
                 ),
               ),

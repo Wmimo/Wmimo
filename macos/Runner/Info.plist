@@ -65,6 +65,7 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>ar</string>
+		<string>de</string>
 		<string>en</string>
 		<string>es</string>
 		<string>fa</string>

@@ -77,7 +77,7 @@ class BackupHelper {
         return stageError;
       }
     } finally {
-      await FileUtils.deletePath(stagingDir);
+      await FileUtils.deletePath(stagingDir, recursive: true);
     }
 
     await VPNService.stop();
@@ -105,6 +105,13 @@ class BackupHelper {
     Uri? downloadUri = Uri.tryParse(url);
     if (downloadUri == null) {
       return ReturnResultError("invalid URL: $url");
+    }
+    final isLoopback = downloadUri.host == '127.0.0.1' ||
+        downloadUri.host == 'localhost' ||
+        downloadUri.host == '::1';
+    if (!downloadUri.isScheme('https') &&
+        !(downloadUri.isScheme('http') && isLoopback)) {
+      return ReturnResultError("Only HTTPS backup URLs are allowed: $url");
     }
     if (!context.mounted) {
       return null;

@@ -65,6 +65,25 @@ using fnAllowDarkModeForApp = BOOL(WINAPI*)(BOOL allow);
 using fnAllowDarkModeForWindow = BOOL(WINAPI*)(HWND hWnd, BOOL allow);
 using fnFlushMenuThemes = void(WINAPI*)();
 using fnShouldAppsUseDarkMode = BOOL(WINAPI*)();
+using fnRtlGetNtVersionNumbers = void(WINAPI*)(LPDWORD major, LPDWORD minor, LPDWORD build);
+
+DWORD GetWindowsBuildNumber() {
+  HMODULE ntdll = ::GetModuleHandleW(L"ntdll.dll");
+  if (!ntdll) {
+    return 0;
+  }
+  auto rtl_get_nt_version_numbers =
+      reinterpret_cast<fnRtlGetNtVersionNumbers>(
+          ::GetProcAddress(ntdll, "RtlGetNtVersionNumbers"));
+  if (rtl_get_nt_version_numbers == nullptr) {
+    return 0;
+  }
+  DWORD major = 0;
+  DWORD minor = 0;
+  DWORD build = 0;
+  rtl_get_nt_version_numbers(&major, &minor, &build);
+  return build & 0xFFFF;
+}
 
 using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
 
@@ -174,21 +193,24 @@ void Win32Window::EnableDarkModeForApp() {
     is_dark = (result == ERROR_SUCCESS && light_mode == 0);
   }
 
-  // Windows 10 1903 (18362) and newer (including Windows 11): ordinal 135 is SetPreferredAppMode
-  auto set_preferred_app_mode = reinterpret_cast<fnSetPreferredAppMode>(
-      GetProcAddress(uxtheme_module, MAKEINTRESOURCEA(135)));
-  if (set_preferred_app_mode != nullptr) {
-    if (g_app_theme_mode == "light") {
-      set_preferred_app_mode(PreferredAppMode::ForceLight);
-    } else {
-      set_preferred_app_mode(is_dark ? PreferredAppMode::ForceDark : PreferredAppMode::AllowDark);
+  // Ordinal 135 is SetPreferredAppMode on Windows 10 1903+ (build >= 18362),
+  // and AllowDarkModeForApp(BOOL) on Windows 10 1809 (build 17763..18361).
+  DWORD build = GetWindowsBuildNumber();
+  if (build >= 18362) {
+    auto set_preferred_app_mode = reinterpret_cast<fnSetPreferredAppMode>(
+        GetProcAddress(uxtheme_module, MAKEINTRESOURCEA(135)));
+    if (set_preferred_app_mode != nullptr) {
+      if (g_app_theme_mode == "light") {
+        set_preferred_app_mode(PreferredAppMode::ForceLight);
+      } else {
+        set_preferred_app_mode(is_dark ? PreferredAppMode::ForceDark : PreferredAppMode::AllowDark);
+      }
     }
-  } else {
-    // Windows 10 1809 (17763): ordinal 135 is AllowDarkModeForApp
+  } else if (build >= 17763) {
     auto allow_dark_mode_for_app = reinterpret_cast<fnAllowDarkModeForApp>(
         GetProcAddress(uxtheme_module, MAKEINTRESOURCEA(135)));
     if (allow_dark_mode_for_app != nullptr) {
-      allow_dark_mode_for_app(TRUE);
+      allow_dark_mode_for_app(is_dark ? TRUE : FALSE);
     }
   }
 
@@ -328,7 +350,7 @@ Win32Window::MessageHandler(HWND hwnd,
     case WM_SETTINGCHANGE:
     case WM_DWMCOLORIZATIONCOLORCHANGED:
       UpdateTheme(hwnd);
-      return 0;
+      break;
   }
 
   return DefWindowProc(window_handle_, message, wparam, lparam);
@@ -436,11 +458,14 @@ void Win32Window::UpdateTheme(HWND const window) {
 
   HMODULE uxtheme_module = LoadLibraryExW(L"uxtheme.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
   if (uxtheme_module) {
-    auto set_preferred_app_mode = reinterpret_cast<fnSetPreferredAppMode>(
-        GetProcAddress(uxtheme_module, MAKEINTRESOURCEA(135)));
-    if (set_preferred_app_mode != nullptr) {
-      set_preferred_app_mode(preferred_mode);
-    } else {
+    DWORD build = GetWindowsBuildNumber();
+    if (build >= 18362) {
+      auto set_preferred_app_mode = reinterpret_cast<fnSetPreferredAppMode>(
+          GetProcAddress(uxtheme_module, MAKEINTRESOURCEA(135)));
+      if (set_preferred_app_mode != nullptr) {
+        set_preferred_app_mode(preferred_mode);
+      }
+    } else if (build >= 17763) {
       auto allow_dark_mode_for_app = reinterpret_cast<fnAllowDarkModeForApp>(
           GetProcAddress(uxtheme_module, MAKEINTRESOURCEA(135)));
       if (allow_dark_mode_for_app != nullptr) {

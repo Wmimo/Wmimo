@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:wmimo/app/clash/clash_config.dart';
 import 'package:wmimo/app/clash/clash_http_api.dart';
@@ -11,7 +12,6 @@ import 'package:wmimo/app/modules/diversion_template_manager.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
-import 'package:wmimo/app/utils/did.dart';
 import 'package:wmimo/app/utils/geo_asset_manager.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
@@ -52,6 +52,10 @@ class ClashSettingManager {
           final filePath = File(path.join(homePath, fileName));
           final isExists = await filePath.exists();
           if (isExists) {
+            if (fileName == "ASN.mmdb") {
+              // Never downgrade user-updated ASN database with older bundled asset
+              continue;
+            }
             final stat = await filePath.stat();
             final dur = DateTime.now().difference(stat.modified);
             if (dur.inDays < 7) {
@@ -72,9 +76,18 @@ class ClashSettingManager {
     }
   }
 
+  static final Random _secureRandom = Random.secure();
+
+  static String generateRandomSecret([int length = 32]) {
+    const hexChars = '0123456789abcdef';
+    return List<String>.generate(
+      length,
+      (_) => hexChars[_secureRandom.nextInt(hexChars.length)],
+    ).join();
+  }
+
   static Future<String> getSecretFromDid() async {
-    String secret = await Did.getDid();
-    return secret.substring(8, 24);
+    return generateRandomSecret();
   }
 
   static Future<void> reload() async {
@@ -95,7 +108,7 @@ class ClashSettingManager {
   }
 
   static RawDNS defaultDNS() {
-    const List<String> nameServer = [
+    final List<String> nameServer = [
       "223.5.5.5",
       "119.29.29.29",
       "8.8.8.8",
@@ -112,7 +125,7 @@ class ClashSettingManager {
       "quic://dns.adguard.com:784",
       "system",
     ];
-    const List<String> defaultNameserver = [
+    final List<String> defaultNameserver = [
       "223.5.5.5",
       "119.29.29.29",
       "8.8.8.8",
@@ -121,7 +134,7 @@ class ClashSettingManager {
       "1.1.1.1",
       "system",
     ];
-    const List<String> proxyServerNameserver = [
+    final List<String> proxyServerNameserver = [
       "223.5.5.5",
       "119.29.29.29",
       "8.8.8.8",
@@ -133,7 +146,7 @@ class ClashSettingManager {
       "tls://223.5.5.5:853",
       "https://dns.alidns.com/dns-query#h3=true",
     ];
-    const List<String> directNameServer = [
+    final List<String> directNameServer = [
       "223.5.5.5",
       "119.29.29.29",
       "8.8.8.8",
@@ -142,14 +155,8 @@ class ClashSettingManager {
       "1.1.1.1",
       "system",
     ];
-    const List<String> fallback = [
-      /*"tls://223.5.5.5:853",
-        "https://dns.alidns.com/dns-query#h3=true",
-        "https://cloudflare-dns.com/dns-query",
-        "https://1.12.12.12/dns-query",
-        "https://120.53.53.53/dns-query"*/
-    ];
-    const List<String> fakeIPFilter = [
+    final List<String> fallback = [];
+    final List<String> fakeIPFilter = [
       "*.lan",
       "*.local",
       "time.*.com",
@@ -337,6 +344,13 @@ class ClashSettingManager {
       UnifiedDelay: _setting.UnifiedDelay,
       FindProcessMode: _setting.FindProcessMode,
       Profile: _setting.Profile,
+      OverWriteRules: _setting.OverWriteRules,
+      OverWriteRuleProviders: _setting.OverWriteRuleProviders,
+      OverWriteProxyGroups: _setting.OverWriteProxyGroups,
+      OverWriteSubRules: _setting.OverWriteSubRules,
+      Rules: _setting.Rules,
+      RuleProviders: _setting.RuleProviders,
+      ProxyGroups: _setting.ProxyGroups,
     );
   }
 
@@ -365,7 +379,7 @@ class ClashSettingManager {
     if (Platform.isIOS || Platform.isMacOS) {
       _setting.Tun?.Stack = ClashTunStack.gvisor.name;
     }
-    _setting.DNS?.IPv6 = _setting.IPv6;
+    _setting.DNS?.IPv6 ??= _setting.IPv6;
     if (_setting.IPv6 == true) {
       _setting.Tun?.Inet6Address = [iNet6Address];
     } else {
@@ -385,6 +399,7 @@ class ClashSettingManager {
     _setting.OverWriteRuleProviders = false;
     _setting.OverWriteRules = false;
     _setting.OverWriteSubRules = false;
+    _setting.OverWriteProxyGroups = false;
     _setting.Rules = null;
     _setting.RuleProviders = null;
     _setting.ProxyGroups = null;
@@ -445,30 +460,30 @@ class ClashSettingManager {
           _setting.RuleProviders![provider.name] = provider.toJsonNoName();
         }
       }
-      if (overwriteProxyGroups != null && overwriteProxyGroups.isNotEmpty) {
-        _setting.OverWriteProxyGroups = true;
-        final pgTemplates = DiversionTemplateManager.getProxyGroupTemplates();
-        _setting.ProxyGroups ??= [];
-        for (var template in pgTemplates) {
-          final pg = overwriteProxyGroups[template.name];
-          if (pg == null) {
-            return ReturnResult(
-              error: ReturnResultError(
-                "${t.meta.proxyGroups} [${template.name}]: not exist",
-              ),
-            );
-          }
-          if (pg.proxies.isEmpty) {
-            return ReturnResult(
-              error: ReturnResultError(
-                "${t.meta.proxyGroups} [${template.name}]->[${t.meta.proxyNodeList}] is empty",
-              ),
-            );
-          }
-          var newTemplate = template.clone();
-          newTemplate.proxies = pg.proxies;
-          _setting.ProxyGroups!.add(newTemplate.toJson());
+    }
+    if (overwriteProxyGroups != null && overwriteProxyGroups.isNotEmpty) {
+      _setting.OverWriteProxyGroups = true;
+      final pgTemplates = DiversionTemplateManager.getProxyGroupTemplates();
+      _setting.ProxyGroups ??= [];
+      for (var template in pgTemplates) {
+        final pg = overwriteProxyGroups[template.name];
+        if (pg == null) {
+          return ReturnResult(
+            error: ReturnResultError(
+              "${t.meta.proxyGroups} [${template.name}]: not exist",
+            ),
+          );
         }
+        if (pg.proxies.isEmpty) {
+          return ReturnResult(
+            error: ReturnResultError(
+              "${t.meta.proxyGroups} [${template.name}]->[${t.meta.proxyNodeList}] is empty",
+            ),
+          );
+        }
+        var newTemplate = template.clone();
+        newTemplate.proxies = pg.proxies;
+        _setting.ProxyGroups!.add(newTemplate.toJson());
       }
     }
     _setting.Extension?.AppendRules = appendRules;
@@ -487,6 +502,7 @@ class ClashSettingManager {
     final setting = defaultConfigNoOverwrite();
     final map = setting.toJson();
     MapHelper.removeNullOrEmpty(map, true, true);
+    map['wmimo-no-overwrite'] = true;
     const JsonEncoder encoder = JsonEncoder.withIndent('  ');
     String content = encoder.convert(map);
     return content;
@@ -597,7 +613,7 @@ class ClashSettingManager {
   }
 
   static Future<void> _initFixed() async {
-    if (_setting.LogLevel == null || _setting.LogLevel == ClashLogLevel.error.name) {
+    if (_setting.LogLevel == null || _setting.LogLevel!.isEmpty) {
       _setting.LogLevel = ClashLogLevel.info.name;
     }
     if (_setting.Secret == null || _setting.Secret!.isEmpty) {
@@ -676,9 +692,11 @@ class ClashSettingManager {
   }
 
   static int getControlPort() {
-    final parts = _setting.ExternalController?.split(':');
-    if (parts?.length == 2) {
-      return int.tryParse(parts![1]) ?? 0;
+    final ec = _setting.ExternalController?.trim();
+    if (ec == null || ec.isEmpty) return 0;
+    final idx = ec.lastIndexOf(':');
+    if (idx > 0 && idx < ec.length - 1) {
+      return int.tryParse(ec.substring(idx + 1)) ?? 0;
     }
     return 0;
   }

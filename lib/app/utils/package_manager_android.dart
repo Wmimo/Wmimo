@@ -53,7 +53,7 @@ class PackageInfoEx {
 class PackageManagerAndroid {
   static const int kAndroidFlagSystem = 1;
   static const kRemoved = "[removed]";
-  static AndroidPackageManager? _pkgMgr;
+  static const int _maxIconCacheSize = 200;
   static final Map<String, String> _appNameCache = {};
   static final Map<String, Image> _appIconCache = {};
 
@@ -156,18 +156,15 @@ class PackageManagerAndroid {
     if (_appNameCache.containsKey(packageName)) {
       return _appNameCache[packageName]!;
     }
-    if (_pkgMgr == null) {
-      return packageName;
-    }
-    try {
-      final label =
-          await _pkgMgr!.getApplicationLabel(packageName: packageName) ?? "";
-      if (label.isNotEmpty) {
-        _appNameCache[packageName] = label;
-        return label;
-      }
-    } catch (_) {}
     return packageName;
+  }
+
+  static void _putIconCache(String packageName, Image img) {
+    if (_appIconCache.length >= _maxIconCacheSize &&
+        !_appIconCache.containsKey(packageName)) {
+      _appIconCache.remove(_appIconCache.keys.first);
+    }
+    _appIconCache[packageName] = img;
   }
 
   static Future<Image?> getAppIcon(String? packageName, {int size = 96}) async {
@@ -193,32 +190,11 @@ class PackageManagerAndroid {
           cacheWidth: size,
           gaplessPlayback: true,
         );
-        _appIconCache[packageName] = img;
+        _putIconCache(packageName, img);
         return img;
       }
     } catch (_) {}
 
-    // 2. Plugin Fallback
-    if (_pkgMgr != null) {
-      try {
-        var data = await _pkgMgr!
-            .getApplicationIcon(
-              packageName: packageName,
-              format: BitmapCompressFormat.png,
-            )
-            .timeout(const Duration(seconds: 2));
-        if (data != null) {
-          final img = Image.memory(
-            data,
-            cacheHeight: size,
-            cacheWidth: size,
-            gaplessPlayback: true,
-          );
-          _appIconCache[packageName] = img;
-          return img;
-        }
-      } catch (_) {}
-    }
     return null;
   }
 }

@@ -358,20 +358,6 @@ class _AddProfileByUrlScreenState
         ),
       ),
       GroupItemOptions(
-        switchOptions: GroupItemSwitchOptions(
-          name: tcontext.meta.profileDownloadBackupChannel,
-          tips: tcontext.meta.profileDownloadBackupChannelTips,
-          switchValue:
-              _boardProviderId == BoardProviderManager.unknownProviderId,
-          onSwitch: (bool value) async {
-            _boardProviderId = value
-                ? BoardProviderManager.unknownProviderId
-                : "";
-            setState(() {});
-          },
-        ),
-      ),
-      GroupItemOptions(
         textFormFieldOptions: GroupItemTextFieldOptions(
           name: tcontext.meta.decryptPassword,
           text: _decryptPassword,

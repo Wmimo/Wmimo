@@ -184,6 +184,7 @@ class BoardSessionPersistentManager implements BoardSessionPersistent {
   final BoardSessionConfig _config = BoardSessionConfig();
 
   bool _isSaving = false;
+  bool _hasPendingSave = false;
   List<Function()> onEventReloginRequired = [];
 
   @override
@@ -486,14 +487,23 @@ class BoardSessionPersistentManager implements BoardSessionPersistent {
   }
 
   Future<void> _save() async {
-    if (_isSaving) return;
+    if (_isSaving) {
+      _hasPendingSave = true;
+      return;
+    }
     _isSaving = true;
-    final filePath = await PathUtils.boardSessionFilePath();
-    final file = File(filePath);
-    const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    String content = encoder.convert(_config);
-    await file.writeAsString(content);
-    _isSaving = false;
+    try {
+      do {
+        _hasPendingSave = false;
+        final filePath = await PathUtils.boardSessionFilePath();
+        final file = File(filePath);
+        const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+        String content = encoder.convert(_config);
+        await file.writeAsString(content, flush: true);
+      } while (_hasPendingSave);
+    } finally {
+      _isSaving = false;
+    }
   }
 
   Future<void> _load() async {

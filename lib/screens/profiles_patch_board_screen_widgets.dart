@@ -231,7 +231,11 @@ class _ProfilesPatchBoardScreenWidget
           child: ReorderableListView(
             children: widgets,
             onReorderItem: (int oldIndex, int newIndex) {
-              ProfilePatchManager.reorder(oldIndex, newIndex);
+              if (oldIndex < 2 || newIndex < 2) {
+                return;
+              }
+              ProfilePatchManager.reorder(oldIndex - 2, newIndex - 2);
+              ProfilePatchManager.save();
 
               setState(() {});
             },
@@ -321,6 +325,7 @@ class _ProfilesPatchBoardScreenWidget
                   ProfilesPatchSettingsEditScreen(profileid: setting.id),
             ),
           );
+          if (!mounted) return;
           setState(() {});
         },
       ),

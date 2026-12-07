@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
 import 'dart:io';
+import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:yaml/yaml.dart';
 import 'state.dart';
 
 enum VpnServiceWaitType {
@@ -74,6 +76,7 @@ class VpnServiceConfig {
         'work_dir': work_dir,
         'cache_dir': cache_dir,
         'core_path': core_path,
+        'core_path_patch': core_path_patch,
         'core_path_patch_final': core_path_patch_final,
         'secret': secret,
         'log_path': log_path,
@@ -82,6 +85,8 @@ class VpnServiceConfig {
         'tun_stack': tun_stack,
         'tun_mtu': tun_mtu,
         'keep_vpn_on_task_removed': keep_vpn_on_task_removed,
+        'wake_lock': wake_lock,
+        'auto_connect_at_boot': auto_connect_at_boot,
         'per_app_enable': per_app_enable,
         'per_app_whitelist': per_app_whitelist,
         'per_app_packages': per_app_packages,
@@ -94,6 +99,9 @@ class VpnServiceConfig {
     if (json['work_dir'] != null) work_dir = json['work_dir'];
     if (json['cache_dir'] != null) cache_dir = json['cache_dir'];
     if (json['core_path'] != null) core_path = json['core_path'];
+    if (json['core_path_patch'] != null) {
+      core_path_patch = json['core_path_patch'];
+    }
     if (json['core_path_patch_final'] != null) core_path_patch_final = json['core_path_patch_final'];
     if (json['secret'] != null) secret = json['secret'];
     if (json['log_path'] != null) log_path = json['log_path'];
@@ -103,6 +111,10 @@ class VpnServiceConfig {
     if (json['tun_mtu'] != null) tun_mtu = json['tun_mtu'];
     if (json['keep_vpn_on_task_removed'] != null) {
       keep_vpn_on_task_removed = json['keep_vpn_on_task_removed'];
+    }
+    if (json['wake_lock'] != null) wake_lock = json['wake_lock'];
+    if (json['auto_connect_at_boot'] != null) {
+      auto_connect_at_boot = json['auto_connect_at_boot'];
     }
     if (json['per_app_enable'] != null) per_app_enable = json['per_app_enable'];
     if (json['per_app_whitelist'] != null) per_app_whitelist = json['per_app_whitelist'];
@@ -196,7 +208,12 @@ class FlutterVpnService {
                 _trafficMonitoring) {
               _stopTrafficMonitor();
             }
-            _notifyState(nativeState);
+            _notifyState(
+              nativeState,
+              nativeState == FlutterVpnServiceState.disconnected
+                  ? const {'source': 'native'}
+                  : const {},
+            );
           }
         }
       } catch (_) {}
@@ -204,8 +221,45 @@ class FlutterVpnService {
     return _state;
   }
 
-  static Future<String> getSystemVersion() async => "1.0.0";
-  static Future<String> getABIs() async => "[arm64-v8a, armeabi-v7a, x86_64]";
+  static Future<String> getSystemVersion() async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      try {
+        const platform = MethodChannel('com.wmimo.app/native_helper');
+        final ver = await platform.invokeMethod<String>('getSystemVersion');
+        if (ver != null && ver.trim().isNotEmpty) {
+          return ver.trim();
+        }
+      } catch (_) {}
+    }
+    final raw = Platform.operatingSystemVersion;
+    final match = RegExp(r'\d+(?:\.\d+)*').firstMatch(raw);
+    return match?.group(0) ?? "1.0.0";
+  }
+
+  static Future<String> getABIs() async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      try {
+        const platform = MethodChannel('com.wmimo.app/native_helper');
+        final dynamic res = await platform.invokeMethod('getSupportedAbis');
+        if (res is List && res.isNotEmpty) {
+          return "[${res.map((e) => e.toString()).join(', ')}]";
+        } else if (res is String && res.trim().isNotEmpty) {
+          return res.trim();
+        }
+      } catch (_) {}
+    }
+    final ver = Platform.version.toLowerCase();
+    if (ver.contains('arm64') || ver.contains('aarch64')) {
+      return Platform.isAndroid ? "[arm64-v8a]" : "[arm64]";
+    }
+    if (ver.contains('arm')) {
+      return "[armeabi-v7a]";
+    }
+    if (ver.contains('x64') || ver.contains('x86_64')) {
+      return "[x86_64]";
+    }
+    return "[arm64-v8a, armeabi-v7a, x86_64]";
+  }
 
   static Future<bool> isRunAsAdmin() async {
     if (Platform.isWindows) {
@@ -355,16 +409,23 @@ class FlutterVpnService {
         return VpnServiceResultError(500, "提权执行异常: $e");
       }
     } else if (Platform.isLinux) {
+      String setcapBin = 'setcap';
+      for (final candidate in ['/usr/sbin/setcap', '/sbin/setcap']) {
+        if (File(candidate).existsSync()) {
+          setcapBin = candidate;
+          break;
+        }
+      }
       // 1. Try pkexec first (invokes native graphical PolicyKit authentication dialog)
       try {
-        final res = await Process.run('pkexec', ['setcap', 'cap_net_admin,cap_net_bind_service=+ep', path]);
+        final res = await Process.run('pkexec', [setcapBin, 'cap_net_admin,cap_net_bind_service=+ep', path]);
         if (res.exitCode == 0) return null;
       } catch (_) {}
 
       // 2. If password provided, try sudo via stdin without shell interpolation
       if (password.isNotEmpty) {
         try {
-          if (await _runWithSudo(password, 'setcap', ['cap_net_admin,cap_net_bind_service=+ep', path]) == 0) {
+          if (await _runWithSudo(password, setcapBin, ['cap_net_admin,cap_net_bind_service=+ep', path]) == 0) {
             return null;
           }
           if (await _runWithSudo(password, 'chown', ['root:root', path]) == 0 &&
@@ -373,7 +434,7 @@ class FlutterVpnService {
           }
         } catch (_) {}
       }
-      return VpnServiceResultError(1, "Linux 提权失败，请检查密码或执行 sudo setcap cap_net_admin,cap_net_bind_service=+ep $path");
+      return VpnServiceResultError(1, "Linux 提权失败，请检查密码或执行 sudo $setcapBin cap_net_admin,cap_net_bind_service=+ep $path");
     }
     return null;
   }
@@ -485,6 +546,8 @@ class FlutterVpnService {
         'perAppPackages': _savedConfig!.per_app_packages,
         'mtu': _savedConfig!.tun_mtu,
         'keepVpnOnTaskRemoved': _savedConfig!.keep_vpn_on_task_removed,
+        'wakeLock': _savedConfig!.wake_lock,
+        'autoConnectAtBoot': _savedConfig!.auto_connect_at_boot,
         'notificationContent': _savedConfig!.notification_content,
         'notificationDisconnect': _savedConfig!.notification_disconnect,
       });
@@ -657,6 +720,7 @@ class FlutterVpnService {
   }
 
   static Future<String?> _autoDownloadCore() async {
+    HttpClient? client;
     try {
       final exeName = Platform.isWindows ? "wmimoService.exe" : "wmimoService";
       final appSupport = await getApplicationSupportDirectory();
@@ -667,29 +731,40 @@ class FlutterVpnService {
 
       const String kVersion = 'v1.19.34';
       const String kBaseUrl = 'https://github.com/MetaCubeX/mihomo/releases/download/$kVersion';
+      final ver = Platform.version.toLowerCase();
+      final isArm64 = ver.contains('arm64') || ver.contains('aarch64');
 
       String? url;
-      if (Platform.isAndroid) {
-        url = '$kBaseUrl/mihomo-android-arm64-v8-$kVersion.gz';
-      } else if (Platform.isWindows) {
-        url = '$kBaseUrl/mihomo-windows-amd64-$kVersion.zip';
+      if (Platform.isWindows) {
+        final arch = isArm64 ? 'arm64' : 'amd64';
+        url = '$kBaseUrl/mihomo-windows-$arch-$kVersion.zip';
       } else if (Platform.isLinux) {
-        url = '$kBaseUrl/mihomo-linux-amd64-$kVersion.gz';
+        final arch = isArm64 ? 'arm64' : 'amd64';
+        url = '$kBaseUrl/mihomo-linux-$arch-$kVersion.gz';
       } else if (Platform.isMacOS) {
-        url = '$kBaseUrl/mihomo-darwin-arm64-$kVersion.gz';
+        final arch = isArm64 ? 'arm64' : 'amd64';
+        url = '$kBaseUrl/mihomo-darwin-$arch-$kVersion.gz';
       }
 
       if (url == null) return null;
 
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
+      client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
       final req = await client.getUrl(Uri.parse(url));
       req.followRedirects = true;
-      final resp = await req.close();
+      final resp = await req.close().timeout(const Duration(seconds: 60));
       if (resp.statusCode == 200) {
         final bytes = await resp.fold<List<int>>([], (prev, elem) => prev..addAll(elem));
         List<int>? decompressed;
         if (url.endsWith('.gz')) {
           decompressed = gzip.decode(bytes);
+        } else if (url.endsWith('.zip')) {
+          final archive = ZipDecoder().decodeBytes(bytes);
+          for (final entry in archive) {
+            if (entry.isFile && entry.name.toLowerCase().endsWith('.exe')) {
+              decompressed = entry.content as List<int>;
+              break;
+            }
+          }
         }
         if (decompressed != null && decompressed.isNotEmpty) {
           await targetFile.writeAsBytes(decompressed, flush: true);
@@ -701,7 +776,10 @@ class FlutterVpnService {
           return targetFile.path;
         }
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      client?.close(force: true);
+    }
     return null;
   }
 
@@ -709,7 +787,10 @@ class FlutterVpnService {
     if (!Platform.isWindows) return;
     try {
       final currentDir = Directory.current.path;
+      final ver = Platform.version.toLowerCase();
+      final isArm64 = ver.contains('arm64') || ver.contains('aarch64');
       final candidateSources = [
+        if (isArm64) "$currentDir/bind/windows/core_arm64/wintun.dll",
         "$currentDir/bind/windows/core/wintun.dll",
         "$currentDir/wintun.dll",
         "${File(coreExePath).parent.path}/wintun.dll",
@@ -738,6 +819,166 @@ class FlutterVpnService {
         }
       }
     } catch (_) {}
+  }
+
+  static Future<String> resolveConfigFile() => _resolveConfigFile();
+
+  static dynamic _yamlToDart(dynamic value) {
+    if (value is YamlMap) {
+      final result = <String, dynamic>{};
+      for (final entry in value.entries) {
+        result[entry.key.toString()] = _yamlToDart(entry.value);
+      }
+      return result;
+    }
+    if (value is YamlList) {
+      return value.map(_yamlToDart).toList();
+    }
+    return value;
+  }
+
+  static Map<String, dynamic> _deepMergeMap(
+    Map<String, dynamic> base,
+    Map<String, dynamic> overlay,
+  ) {
+    final merged = Map<String, dynamic>.from(base);
+    overlay.forEach((key, val) {
+      final existing = merged[key];
+      if (existing is Map && val is Map) {
+        merged[key] = _deepMergeMap(
+          Map<String, dynamic>.from(existing),
+          Map<String, dynamic>.from(val),
+        );
+      } else if (val is Map) {
+        merged[key] = _deepMergeMap({}, Map<String, dynamic>.from(val));
+      } else if (val is List) {
+        merged[key] = List<dynamic>.from(val);
+      } else {
+        merged[key] = val;
+      }
+    });
+    return merged;
+  }
+
+  static String _yamlQuote(String value) {
+    final escaped = value
+        .replaceAll('\\', '\\\\')
+        .replaceAll('"', '\\"')
+        .replaceAll('\r', '\\r')
+        .replaceAll('\n', '\\n')
+        .replaceAll('\t', '\\t');
+    return '"$escaped"';
+  }
+
+  static final RegExp _plainYamlScalarRe = RegExp(r'^[A-Za-z_][A-Za-z0-9._/,+-]*$');
+  static const Set<String> _yamlReservedWords = {
+    'true',
+    'false',
+    'null',
+    'yes',
+    'no',
+    'on',
+    'off',
+  };
+
+  static String _formatYamlScalar(dynamic value) {
+    if (value == null) return 'null';
+    if (value is bool || value is num) return value.toString();
+    final str = value.toString();
+    if (_plainYamlScalarRe.hasMatch(str) &&
+        !_yamlReservedWords.contains(str.toLowerCase())) {
+      return str;
+    }
+    return _yamlQuote(str);
+  }
+
+  static void _writeYamlEntry(
+    StringBuffer buf,
+    String key,
+    dynamic val,
+    int indent,
+  ) {
+    final pad = '  ' * indent;
+    final keyStr = RegExp(r'^[A-Za-z0-9_.-]+$').hasMatch(key)
+        ? key
+        : _yamlQuote(key);
+    if (val is Map) {
+      if (val.isEmpty) {
+        buf.writeln('$pad$keyStr: {}');
+        return;
+      }
+      buf.writeln('$pad$keyStr:');
+      val.forEach((k, v) {
+        _writeYamlEntry(buf, k.toString(), v, indent + 1);
+      });
+    } else if (val is List) {
+      if (val.isEmpty) {
+        buf.writeln('$pad$keyStr: []');
+        return;
+      }
+      buf.writeln('$pad$keyStr:');
+      _writeYamlListItems(buf, val, indent + 1);
+    } else {
+      buf.writeln('$pad$keyStr: ${_formatYamlScalar(val)}');
+    }
+  }
+
+  static void _writeYamlListItems(
+    StringBuffer buf,
+    List<dynamic> list,
+    int indent,
+  ) {
+    final pad = '  ' * indent;
+    for (final item in list) {
+      if (item is Map) {
+        if (item.isEmpty) {
+          buf.writeln('$pad- {}');
+          continue;
+        }
+        bool first = true;
+        item.forEach((k, v) {
+          final keyStr = RegExp(r'^[A-Za-z0-9_.-]+$').hasMatch(k.toString())
+              ? k.toString()
+              : _yamlQuote(k.toString());
+          if (first) {
+            first = false;
+            if (v is Map && v.isNotEmpty) {
+              buf.writeln('$pad- $keyStr:');
+              v.forEach((ck, cv) {
+                _writeYamlEntry(buf, ck.toString(), cv, indent + 2);
+              });
+            } else if (v is List && v.isNotEmpty) {
+              buf.writeln('$pad- $keyStr:');
+              _writeYamlListItems(buf, v, indent + 2);
+            } else if (v is Map) {
+              buf.writeln('$pad- $keyStr: {}');
+            } else if (v is List) {
+              buf.writeln('$pad- $keyStr: []');
+            } else {
+              buf.writeln('$pad- $keyStr: ${_formatYamlScalar(v)}');
+            }
+          } else {
+            _writeYamlEntry(buf, k.toString(), v, indent + 1);
+          }
+        });
+      } else if (item is List) {
+        if (item.isEmpty) {
+          buf.writeln('$pad- []');
+        } else {
+          buf.writeln('$pad-');
+          _writeYamlListItems(buf, item, indent + 1);
+        }
+      } else {
+        buf.writeln('$pad- ${_formatYamlScalar(item)}');
+      }
+    }
+  }
+
+  static String _sanitizePort53Line(String line) {
+    return line.replaceAllMapped(
+      RegExp(r':53(?=$|[\s"\x27,#\]}])'),
+      (_) => ':1053',
+    );
   }
 
   static Future<String> _resolveConfigFile() async {
@@ -775,41 +1016,83 @@ class FlutterVpnService {
         final patchStr =
             await File(_savedConfig!.core_path_patch_final).readAsString();
         if (patchStr.trim().isNotEmpty) {
-          patchJson = jsonDecode(patchStr) as Map<String, dynamic>;
+          final decoded = jsonDecode(patchStr);
+          if (decoded is Map) {
+            patchJson = Map<String, dynamic>.from(decoded);
+          }
         }
       } catch (_) {}
     }
 
+    if (_savedConfig?.core_path_patch != null &&
+        _savedConfig!.core_path_patch.isNotEmpty &&
+        File(_savedConfig!.core_path_patch).existsSync()) {
+      try {
+        final yamlPatchStr =
+            await File(_savedConfig!.core_path_patch).readAsString();
+        if (yamlPatchStr.trim().isNotEmpty) {
+          final parsed = _yamlToDart(loadYaml(yamlPatchStr));
+          if (parsed is Map) {
+            final yamlMap = Map<String, dynamic>.from(parsed);
+            patchJson = _deepMergeMap(
+              patchJson ?? <String, dynamic>{},
+              yamlMap,
+            );
+          }
+        }
+      } catch (_) {}
+    }
+
+    final patch = patchJson;
+    final noOverwrite = patch?['wmimo-no-overwrite'] == true;
     final port = _savedConfig?.control_port ?? 9090;
-    final mixedPort = _savedConfig?.mixed_port ?? (patchJson?['mixed-port'] ?? 7890);
-    final secret = _savedConfig?.secret ?? "";
+    final mixedPort =
+        _savedConfig?.mixed_port ?? (patch?['mixed-port'] ?? 7890);
+    final secret = _savedConfig?.secret ?? '';
     final mode = (_savedConfig?.mode.isNotEmpty == true)
         ? _savedConfig!.mode
-        : (patchJson?['mode'] ?? "rule");
+        : (patch?['mode']?.toString() ?? 'rule');
     final tunMode = _savedConfig?.tun_mode ?? false;
 
-    final logLevel = patchJson?['log-level'] ?? 'info';
-    final ipv6 = patchJson?['ipv6'] ?? false;
-    final allowLan = patchJson?['allow-lan'] ?? false;
-    final tcpConcurrent = patchJson?['tcp-concurrent'] ?? true;
-    final unifiedDelay = patchJson?['unified-delay'] ?? true;
-    final findProcessMode = patchJson?['find-process-mode'] ?? 'always';
+    final logLevel = patch?['log-level']?.toString() ?? 'info';
+    final allowLan = patch?['allow-lan'] ?? false;
+    final unifiedDelay = patch?['unified-delay'] ?? true;
     final fingerprint =
-        patchJson?['global-client-fingerprint']?.toString() ?? '';
+        patch?['global-client-fingerprint']?.toString() ?? '';
 
-    // Header parameters matching Clash Verge standards
-    var header = '''
-mixed-port: $mixedPort
-allow-lan: $allowLan
-mode: $mode
-log-level: $logLevel
-external-controller: 127.0.0.1:$port
-secret: "$secret"
-ipv6: $ipv6
-unified-delay: $unifiedDelay
-tcp-concurrent: $tcpConcurrent
-find-process-mode: $findProcessMode
-''';
+    final headerBuf = StringBuffer()
+      ..writeln('mixed-port: $mixedPort')
+      ..writeln('allow-lan: $allowLan')
+      ..writeln('mode: ${_formatYamlScalar(mode)}')
+      ..writeln('log-level: ${_formatYamlScalar(logLevel)}')
+      ..writeln('external-controller: 127.0.0.1:$port')
+      ..writeln('secret: ${_yamlQuote(secret)}')
+      ..writeln('unified-delay: $unifiedDelay');
+
+    if (patch != null && patch.containsKey('ipv6')) {
+      headerBuf.writeln('ipv6: ${patch['ipv6'] == true}');
+    } else if (!noOverwrite) {
+      headerBuf.writeln('ipv6: false');
+    }
+    if (patch != null && patch.containsKey('tcp-concurrent')) {
+      headerBuf.writeln('tcp-concurrent: ${patch['tcp-concurrent'] == true}');
+    } else if (!noOverwrite) {
+      headerBuf.writeln('tcp-concurrent: true');
+    }
+    if (patch != null && patch.containsKey('find-process-mode')) {
+      headerBuf.writeln(
+        'find-process-mode: ${_formatYamlScalar(patch['find-process-mode'])}',
+      );
+    } else if (!noOverwrite) {
+      headerBuf.writeln('find-process-mode: always');
+    }
+    if (fingerprint.isNotEmpty &&
+        fingerprint != 'none' &&
+        fingerprint != 'no-overwrite') {
+      headerBuf.writeln(
+        'global-client-fingerprint: ${_formatYamlScalar(fingerprint)}',
+      );
+    }
 
     String normalizeGeoUrl(String? raw, String fallback) {
       final t = raw?.trim() ?? '';
@@ -823,8 +1106,8 @@ find-process-mode: $findProcessMode
       return t;
     }
 
-    final geox = (patchJson != null && patchJson['geox-url'] is Map)
-        ? (patchJson['geox-url'] as Map)
+    final geox = (patch != null && patch['geox-url'] is Map)
+        ? (patch['geox-url'] as Map)
         : const {};
     final geoip = normalizeGeoUrl(
       geox['geoip']?.toString(),
@@ -842,84 +1125,29 @@ find-process-mode: $findProcessMode
       geox['asn']?.toString(),
       'https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/GeoLite2-ASN.mmdb',
     );
-    header += 'geox-url:\n';
-    header += '  geoip: "$geoip"\n';
-    header += '  geosite: "$geosite"\n';
-    header += '  mmdb: "$mmdb"\n';
-    header += '  asn: "$asn"\n';
+    headerBuf
+      ..writeln('geox-url:')
+      ..writeln('  geoip: ${_yamlQuote(geoip)}')
+      ..writeln('  geosite: ${_yamlQuote(geosite)}')
+      ..writeln('  mmdb: ${_yamlQuote(mmdb)}')
+      ..writeln('  asn: ${_yamlQuote(asn)}');
 
-    if (patchJson != null && patchJson['sniffer'] is Map) {
-      final sniffer = patchJson['sniffer'] as Map;
-      if (sniffer['enable'] == true) {
-        header += 'sniffer:\n';
-        header += '  enable: true\n';
-        if (sniffer['sniffing'] is List) {
-          header += '  sniffing:\n';
-          for (var s in sniffer['sniffing']) {
-            header += '    - "$s"\n';
-          }
-        }
-        if (sniffer['override-destination'] != null) {
-          header += '  override-destination: ${sniffer['override-destination']}\n';
-        }
-      }
-    }
-
-    if (patchJson != null && patchJson['ntp'] is Map) {
-      final ntp = patchJson['ntp'] as Map;
-      if (ntp['enable'] == true) {
-        header += 'ntp:\n';
-        header += '  enable: true\n';
-        if (ntp['server'] != null) header += '  server: "${ntp['server']}"\n';
-        if (ntp['server-port'] != null) header += '  server-port: ${ntp['server-port']}\n';
-      }
-    }
-
-    if (patchJson != null && patchJson['tls'] is Map) {
-      final tls = patchJson['tls'] as Map;
-      if (tls['certificate'] != null &&
-          tls['certificate'].toString().isNotEmpty) {
-        header += 'tls:\n';
-        header += '  certificate: "${tls['certificate']}"\n';
-        if (tls['private-key'] != null &&
-            tls['private-key'].toString().isNotEmpty) {
-          header += '  private-key: "${tls['private-key']}"\n';
-        }
-      }
-    }
-
-    final tunStack = (_savedConfig?.tun_stack.isNotEmpty == true)
-        ? _savedConfig!.tun_stack
-        : 'mixed';
-    final tunMtu = (_savedConfig?.tun_mtu ?? 1500).clamp(1280, 9000);
-
-    if (tunMode && !Platform.isAndroid) {
-      header += '''
-tun:
-  enable: true
-  stack: $tunStack
-  mtu: $tunMtu
-  dns-hijack:
-    - "any:53"
-    - "tcp://any:53"
-  auto-route: true
-  auto-detect-interface: true
-  strict-route: false
-''';
-    }
-
-    // Only filter top-level keys and blocks that are actively overridden by Wmimo
     final overriddenTopLevelKeys = <String>[
       'mixed-port',
       'allow-lan',
       'mode',
       'log-level',
       'external-controller',
+      'external-controller-pipe',
+      'external-controller-unix',
+      'external-controller-tls',
+      'external-controller-cors',
+      'external-ui',
+      'external-ui-url',
+      'external-ui-name',
+      'bind-address',
       'secret',
-      'ipv6',
       'unified-delay',
-      'tcp-concurrent',
-      'find-process-mode',
       'global-client-fingerprint',
       'port',
       'socks-port',
@@ -927,33 +1155,209 @@ tun:
       'tproxy-port',
       'interface-name',
       'routing-mark',
+      'geox-url',
     ];
+    if (!noOverwrite || (patch != null && patch.containsKey('ipv6'))) {
+      overriddenTopLevelKeys.add('ipv6');
+    }
+    if (!noOverwrite || (patch != null && patch.containsKey('tcp-concurrent'))) {
+      overriddenTopLevelKeys.add('tcp-concurrent');
+    }
+    if (!noOverwrite ||
+        (patch != null && patch.containsKey('find-process-mode'))) {
+      overriddenTopLevelKeys.add('find-process-mode');
+    }
 
-    overriddenTopLevelKeys.add('geox-url');
-    if (patchJson != null && patchJson['sniffer'] is Map && (patchJson['sniffer'] as Map)['enable'] == true) {
-      overriddenTopLevelKeys.add('sniffer');
+    const simplePatchKeys = [
+      'authentication',
+      'skip-auth-prefixes',
+      'lan-allowed-ips',
+      'lan-disallowed-ips',
+      'inbound-tfo',
+      'inbound-mptcp',
+      'geodata-mode',
+      'geodata-loader',
+      'geosite-matcher',
+      'geo-auto-update',
+      'geo-update-interval',
+      'global-ua',
+      'etag-support',
+      'keep-alive-idle',
+      'keep-alive-interval',
+      'disable-keep-alive',
+    ];
+    if (patch != null) {
+      for (final key in simplePatchKeys) {
+        final val = patch[key];
+        if (val == null) continue;
+        if (val is List && val.isEmpty) continue;
+        if (val is String && val.isEmpty) continue;
+        _writeYamlEntry(headerBuf, key, val, 0);
+        overriddenTopLevelKeys.add(key);
+      }
     }
-    if (patchJson != null && patchJson['ntp'] is Map && (patchJson['ntp'] as Map)['enable'] == true) {
-      overriddenTopLevelKeys.add('ntp');
+
+    if (patch != null && patch['profile'] is Map) {
+      final profileMap = Map<String, dynamic>.from(patch['profile'] as Map);
+      profileMap.remove('overwrite');
+      if (profileMap.isNotEmpty) {
+        _writeYamlEntry(headerBuf, 'profile', profileMap, 0);
+        overriddenTopLevelKeys.add('profile');
+      }
+    } else if (!noOverwrite) {
+      _writeYamlEntry(
+        headerBuf,
+        'profile',
+        {'store-selected': true, 'store-fake-ip': true},
+        0,
+      );
+      overriddenTopLevelKeys.add('profile');
     }
-    if (patchJson != null && patchJson['tls'] is Map) {
-      overriddenTopLevelKeys.add('tls');
+
+    if (patch != null &&
+        patch['hosts'] is Map &&
+        (patch['hosts'] as Map).isNotEmpty &&
+        patch['overwrite-hosts'] != false) {
+      _writeYamlEntry(headerBuf, 'hosts', patch['hosts'], 0);
+      overriddenTopLevelKeys.add('hosts');
     }
+
+    bool emitDns = false;
+    if (patch != null && patch['dns'] is Map) {
+      final dnsMap = Map<String, dynamic>.from(patch['dns'] as Map);
+      if (dnsMap['overwrite'] == true ||
+          (!dnsMap.containsKey('overwrite') && dnsMap['enable'] == true)) {
+        emitDns = true;
+        final overwriteNsPolicy = dnsMap['overwrite-nameserver-policy'];
+        dnsMap.remove('overwrite');
+        dnsMap.remove('overwrite-nameserver-policy');
+        if (overwriteNsPolicy == false) {
+          dnsMap.remove('nameserver-policy');
+        }
+        if (dnsMap['fallback-filter'] is Map) {
+          final ff = Map<String, dynamic>.from(dnsMap['fallback-filter'] as Map);
+          if (ff.containsKey('domageositein') && !ff.containsKey('geosite')) {
+            ff['geosite'] = ff.remove('domageositein');
+          } else {
+            ff.remove('domageositein');
+          }
+          dnsMap['fallback-filter'] = ff;
+        }
+        if (!tunMode && dnsMap['listen'] is String) {
+          dnsMap['listen'] = _sanitizePort53Line(dnsMap['listen'] as String);
+        }
+        _writeYamlEntry(headerBuf, 'dns', dnsMap, 0);
+        overriddenTopLevelKeys.add('dns');
+      }
+    }
+
+    if (patch != null && patch['sniffer'] is Map) {
+      final sniffer = Map<String, dynamic>.from(patch['sniffer'] as Map);
+      if (sniffer['enable'] == true && sniffer['overwrite'] != false) {
+        sniffer.remove('overwrite');
+        _writeYamlEntry(headerBuf, 'sniffer', sniffer, 0);
+        overriddenTopLevelKeys.add('sniffer');
+      }
+    }
+
+    if (patch != null && patch['ntp'] is Map) {
+      final ntp = Map<String, dynamic>.from(patch['ntp'] as Map);
+      if (ntp['enable'] == true && ntp['overwrite'] != false) {
+        ntp.remove('overwrite');
+        if (ntp.containsKey('server-port') && !ntp.containsKey('port')) {
+          ntp['port'] = ntp.remove('server-port');
+        }
+        _writeYamlEntry(headerBuf, 'ntp', ntp, 0);
+        overriddenTopLevelKeys.add('ntp');
+      }
+    }
+
+    if (patch != null && patch['tls'] is Map) {
+      final tls = Map<String, dynamic>.from(patch['tls'] as Map);
+      if (tls['overwrite'] != false) {
+        tls.remove('overwrite');
+        final hasCert = tls['certificate']?.toString().isNotEmpty == true ||
+            tls['private-key']?.toString().isNotEmpty == true ||
+            (tls['custom-certifactes'] is List &&
+                (tls['custom-certifactes'] as List).isNotEmpty);
+        if (hasCert) {
+          _writeYamlEntry(headerBuf, 'tls', tls, 0);
+          overriddenTopLevelKeys.add('tls');
+        }
+      }
+    }
+
+    final tunPatch = (patch != null && patch['tun'] is Map)
+        ? Map<String, dynamic>.from(patch['tun'] as Map)
+        : <String, dynamic>{};
+    final tunStack = (_savedConfig?.tun_stack.isNotEmpty == true)
+        ? _savedConfig!.tun_stack
+        : (tunPatch['stack']?.toString().isNotEmpty == true
+            ? tunPatch['stack'].toString()
+            : 'mixed');
+    final tunMtu = (_savedConfig?.tun_mtu ?? 1500).clamp(1280, 9000);
+
     if (tunMode && !Platform.isAndroid) {
+      tunPatch.remove('overwrite');
+      tunPatch['enable'] = true;
+      tunPatch['stack'] = tunStack;
+      tunPatch['mtu'] = tunMtu;
+      if (tunPatch['dns-hijack'] is! List ||
+          (tunPatch['dns-hijack'] as List).isEmpty) {
+        tunPatch['dns-hijack'] = ['any:53', 'tcp://any:53'];
+      }
+      tunPatch.putIfAbsent('auto-route', () => true);
+      tunPatch.putIfAbsent('auto-detect-interface', () => true);
+      tunPatch.putIfAbsent('strict-route', () => false);
+      _writeYamlEntry(headerBuf, 'tun', tunPatch, 0);
       overriddenTopLevelKeys.add('tun');
+    }
+
+    final emitProxyGroups = patch != null &&
+        patch['proxy-groups'] is List &&
+        (patch['proxy-groups'] as List).isNotEmpty &&
+        patch['overwrite-proxy-groups'] != false;
+    if (emitProxyGroups) {
+      overriddenTopLevelKeys.add('proxy-groups');
+    }
+
+    final emitRuleProviders = patch != null &&
+        patch['rule-providers'] is Map &&
+        (patch['rule-providers'] as Map).isNotEmpty &&
+        patch['overwrite-rule-providers'] != false;
+    if (emitRuleProviders) {
+      overriddenTopLevelKeys.add('rule-providers');
+    }
+
+    final emitSubRules = patch != null &&
+        patch['sub-rules'] is Map &&
+        (patch['sub-rules'] as Map).isNotEmpty &&
+        patch['overwrite-sub-rules'] == true;
+    if (emitSubRules) {
+      overriddenTopLevelKeys.add('sub-rules');
+    }
+
+    final overwriteRules = patch != null && patch['overwrite-rules'] == true;
+    if (overwriteRules) {
+      overriddenTopLevelKeys.add('rules');
     }
 
     bool inOverriddenBlock = false;
     final List<String> resultLines = [];
-    final normalizedProfile = profileContent.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final normalizedProfile =
+        profileContent.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     final rawLines = normalizedProfile.split('\n');
 
     for (int i = 0; i < rawLines.length; i++) {
       final rawLine = rawLines[i];
       final trimmed = rawLine.trim();
 
-      // Check if this line is an un-indented root-level line
-      if (rawLine.isNotEmpty && !rawLine.startsWith(' ') && !rawLine.startsWith('\t')) {
+      if (trimmed == '---' || trimmed == '...') {
+        inOverriddenBlock = false;
+      } else if (rawLine.isNotEmpty &&
+          !rawLine.startsWith(' ') &&
+          !rawLine.startsWith('\t') &&
+          !trimmed.startsWith('#')) {
         inOverriddenBlock = false;
         for (final key in overriddenTopLevelKeys) {
           if (trimmed.startsWith('$key:') ||
@@ -962,7 +1366,7 @@ tun:
               trimmed.startsWith("'$key':") ||
               trimmed.startsWith('"$key" :') ||
               trimmed.startsWith("'$key' :") ||
-              trimmed == '$key' ||
+              trimmed == key ||
               trimmed == '"$key"' ||
               trimmed == "'$key'") {
             inOverriddenBlock = true;
@@ -971,28 +1375,27 @@ tun:
         }
       }
 
-      // If we are inside an overridden block (root key and all its indented children), skip!
       if (inOverriddenBlock) {
         continue;
       }
 
-      // Sanitize privileged port 53 binding on Android / Linux non-root if not in tun
       String processedLine = rawLine;
       if (!tunMode) {
-        if (trimmed.startsWith('listen:') && trimmed.contains(':53')) {
-          processedLine = rawLine.replaceAll(':53', ':1053');
-        } else if (trimmed.startsWith('bind-address:') && trimmed.contains(':53')) {
-          processedLine = rawLine.replaceAll(':53', ':1053');
+        if ((trimmed.startsWith('listen:') || trimmed.startsWith('bind-address:')) &&
+            trimmed.contains(':53')) {
+          processedLine = _sanitizePort53Line(rawLine);
         }
       }
 
       resultLines.add(processedLine);
     }
 
+    final header = headerBuf.toString();
     var filteredLines = resultLines.join('\n');
 
-    // Ensure fallback DNS with Fake-IP if not defined or if TUN is active
-    if (!filteredLines.contains('dns:') && !filteredLines.contains('nameserver:')) {
+    if (!emitDns &&
+        !RegExp(r'^dns\s*:', multiLine: true).hasMatch(filteredLines) &&
+        !filteredLines.contains('nameserver:')) {
       filteredLines += '''\n
 dns:
   enable: true
@@ -1010,8 +1413,10 @@ dns:
 ''';
     }
 
-    // Ensure fallback proxy-groups if not defined in subscription
-    if (!filteredLines.contains('proxy-groups:') && !filteredLines.contains('"proxy-groups":')) {
+    // Ensure fallback proxy-groups if not defined in subscription or patch
+    if (!emitProxyGroups &&
+        !RegExp(r'^proxy-groups\s*:', multiLine: true).hasMatch(filteredLines) &&
+        !filteredLines.contains('"proxy-groups":')) {
       final List<String> proxyNames = [];
       final lines = filteredLines.split('\n');
       final nameRegex = RegExp(r'^\s*-\s*(?:name:\s*["'']?([^"''\n]+)["'']?|{[^}]*name:\s*["'']?([^,"''}\n]+))');
@@ -1178,95 +1583,186 @@ rules:
     if (fingerprint.isNotEmpty &&
         fingerprint != 'none' &&
         fingerprint != 'no-overwrite') {
-      final fpRegex = RegExp(r'client-fingerprint:\s*[^,}\s]+');
+      final fpRegex = RegExp(r'client-fingerprint:\s*[^,}\s#]+');
       final lines = filteredLines.split('\n');
       final newLines = <String>[];
       bool inProxies = false;
-      for (var line in lines) {
+      bool blockHasTlsHint = false;
+      bool blockHasFp = false;
+      String? blockIndent;
+      String? blockFieldIndent;
+
+      void flushMultilineProxy() {
+        if (blockIndent != null &&
+            blockHasTlsHint &&
+            !blockHasFp &&
+            blockFieldIndent != null) {
+          newLines.add(
+            '${blockFieldIndent}client-fingerprint: ${_formatYamlScalar(fingerprint)}',
+          );
+        }
+        blockIndent = null;
+        blockFieldIndent = null;
+        blockHasTlsHint = false;
+        blockHasFp = false;
+      }
+
+      for (final line in lines) {
         final tr = line.trim();
         if (tr.startsWith('proxies:')) {
+          flushMultilineProxy();
           inProxies = true;
           newLines.add(line);
           continue;
-        } else if (inProxies && tr.isNotEmpty && !line.startsWith(' ') && !line.startsWith('\t')) {
+        }
+        if (inProxies &&
+            tr.isNotEmpty &&
+            !tr.startsWith('#') &&
+            !line.startsWith(' ') &&
+            !line.startsWith('\t')) {
+          flushMultilineProxy();
           inProxies = false;
         }
 
-        if (inProxies) {
+        if (!inProxies) {
+          newLines.add(line);
+          continue;
+        }
+
+        final inlineStart = RegExp(r'^(\s*-\s*)\{').firstMatch(line);
+        if (inlineStart != null) {
+          flushMultilineProxy();
+          String updated = line;
           if (fpRegex.hasMatch(line)) {
-            newLines.add(line.replaceAll(fpRegex, 'client-fingerprint: $fingerprint'));
-            continue;
-          } else if (line.contains('type:') && (line.contains('tls') || line.contains('sni:') || line.contains(': 443'))) {
-            if (line.trim().endsWith('}')) {
-              final lastBrace = line.lastIndexOf('}');
-              newLines.add('${line.substring(0, lastBrace)}, client-fingerprint: $fingerprint}');
-              continue;
+            updated = line.replaceAll(
+              fpRegex,
+              'client-fingerprint: ${_formatYamlScalar(fingerprint)}',
+            );
+          } else if (line.contains('type:') &&
+              (line.contains('tls') ||
+                  line.contains('sni:') ||
+                  line.contains('servername:') ||
+                  line.contains(': 443'))) {
+            final braceIdx = line.lastIndexOf('}');
+            if (braceIdx >= 0) {
+              updated =
+                  '${line.substring(0, braceIdx)}, client-fingerprint: ${_formatYamlScalar(fingerprint)}${line.substring(braceIdx)}';
             }
+          }
+          newLines.add(updated);
+          continue;
+        }
+
+        final listItemMatch = RegExp(r'^(\s*)-\s+\S').firstMatch(line);
+        if (listItemMatch != null) {
+          flushMultilineProxy();
+          blockIndent = listItemMatch.group(1);
+          blockFieldIndent = '${blockIndent ?? ''}  ';
+          blockHasTlsHint = tr.contains('type:') &&
+              (tr.contains('tls') ||
+                  tr.contains('sni:') ||
+                  tr.contains('servername:') ||
+                  tr.contains(': 443'));
+          blockHasFp = fpRegex.hasMatch(line);
+          newLines.add(
+            blockHasFp
+                ? line.replaceAll(
+                    fpRegex,
+                    'client-fingerprint: ${_formatYamlScalar(fingerprint)}',
+                  )
+                : line,
+          );
+          continue;
+        }
+
+        if (blockIndent != null) {
+          final fieldMatch = RegExp(r'^(\s+)\S').firstMatch(line);
+          if (fieldMatch != null &&
+              (blockFieldIndent == null ||
+                  fieldMatch.group(1)!.length >= blockIndent!.length + 1)) {
+            blockFieldIndent ??= fieldMatch.group(1);
+          }
+          if (fpRegex.hasMatch(line)) {
+            blockHasFp = true;
+            newLines.add(
+              line.replaceAll(
+                fpRegex,
+                'client-fingerprint: ${_formatYamlScalar(fingerprint)}',
+              ),
+            );
+            continue;
+          }
+          if ((tr.startsWith('tls:') && tr.contains('true')) ||
+              tr.startsWith('sni:') ||
+              tr.startsWith('servername:') ||
+              tr == 'port: 443') {
+            blockHasTlsHint = true;
           }
         }
         newLines.add(line);
       }
+      flushMultilineProxy();
       filteredLines = newLines.join('\n');
     }
 
-    // Merge custom rules from patchJson (Diversion templates & custom overwrites)
-    if (patchJson != null &&
-        patchJson['rules'] is List &&
-        (patchJson['rules'] as List).isNotEmpty) {
-      final customRules =
-          (patchJson['rules'] as List).map((r) => r.toString()).toList();
-      final rulesRegex = RegExp(r'^rules:\s*$', multiLine: true);
-      if (rulesRegex.hasMatch(filteredLines)) {
-        final rulesBuf = StringBuffer('rules:\n');
-        for (var r in customRules) {
-          rulesBuf.writeln('  - $r');
-        }
-        filteredLines =
-            filteredLines.replaceFirst(rulesRegex, rulesBuf.toString().trimRight());
-      } else {
-        final rulesBuf = StringBuffer('\nrules:\n');
-        for (var r in customRules) {
-          rulesBuf.writeln('  - $r');
-        }
-        filteredLines += rulesBuf.toString();
+    final tailBuf = StringBuffer();
+    if (emitProxyGroups) {
+      _writeYamlEntry(tailBuf, 'proxy-groups', patch['proxy-groups'], 0);
+    }
+    if (emitRuleProviders) {
+      _writeYamlEntry(tailBuf, 'rule-providers', patch['rule-providers'], 0);
+    }
+    if (emitSubRules) {
+      _writeYamlEntry(tailBuf, 'sub-rules', patch['sub-rules'], 0);
+    }
+
+    final mergedRules = <dynamic>[];
+    final extMap = (patch != null && patch['extension'] is Map)
+        ? (patch['extension'] as Map)
+        : null;
+    if (extMap != null && extMap['append_rules'] is List) {
+      for (final r in extMap['append_rules'] as List) {
+        final s = r?.toString().trim() ?? '';
+        if (s.isNotEmpty) mergedRules.add(s);
+      }
+    }
+    if (patch != null && patch['rules'] is List) {
+      for (final r in patch['rules'] as List) {
+        final s = r?.toString().trim() ?? '';
+        if (s.isNotEmpty) mergedRules.add(s);
       }
     }
 
-    // Merge custom rule-providers from patchJson
-    if (patchJson != null &&
-        patchJson['rule-providers'] is Map &&
-        (patchJson['rule-providers'] as Map).isNotEmpty) {
-      final providers = patchJson['rule-providers'] as Map;
-      final provRegex = RegExp(r'^rule-providers:\s*$', multiLine: true);
-      final provBuf = StringBuffer();
-      if (!provRegex.hasMatch(filteredLines)) {
-        provBuf.writeln('\nrule-providers:');
-      }
-      providers.forEach((key, val) {
-        if (val is Map) {
-          provBuf.writeln('  $key:');
-          val.forEach((k, v) {
-            if (v is List) {
-              provBuf.writeln('    $k:');
-              for (var item in v) {
-                provBuf.writeln('      - "$item"');
-              }
-            } else if (v is bool || v is num) {
-              provBuf.writeln('    $k: $v');
-            } else {
-              provBuf.writeln('    $k: "$v"');
-            }
-          });
-        }
-      });
-      if (provRegex.hasMatch(filteredLines)) {
-        filteredLines = filteredLines.replaceFirst(
-          provRegex,
-          'rule-providers:\n${provBuf.toString().trimRight()}',
-        );
+    if (mergedRules.isNotEmpty) {
+      final rulesItemsBuf = StringBuffer();
+      _writeYamlListItems(rulesItemsBuf, mergedRules, 1);
+      final rulesItemsStr = rulesItemsBuf.toString().trimRight();
+      if (overwriteRules) {
+        tailBuf.writeln('rules:');
+        tailBuf.writeln(rulesItemsStr);
       } else {
-        filteredLines += provBuf.toString();
+        final rulesEmptyRe = RegExp(r'^rules\s*:\s*\[\s*\].*$', multiLine: true);
+        final rulesHeaderRe = RegExp(r'^rules\s*:(?:\s*#.*)?$', multiLine: true);
+        if (rulesEmptyRe.hasMatch(filteredLines)) {
+          filteredLines = filteredLines.replaceFirst(
+            rulesEmptyRe,
+            'rules:\n$rulesItemsStr',
+          );
+        } else if (rulesHeaderRe.hasMatch(filteredLines)) {
+          filteredLines = filteredLines.replaceFirst(
+            rulesHeaderRe,
+            'rules:\n$rulesItemsStr',
+          );
+        } else {
+          tailBuf.writeln('rules:');
+          tailBuf.writeln(rulesItemsStr);
+        }
       }
+    }
+
+    final tailStr = tailBuf.toString().trimRight();
+    if (tailStr.isNotEmpty) {
+      filteredLines = '${filteredLines.trimRight()}\n\n$tailStr\n';
     }
 
     final baseDir = _savedConfig?.base_dir.isNotEmpty == true
@@ -1277,12 +1773,20 @@ rules:
         Directory(baseDir).createSync(recursive: true);
       }
     } catch (_) {}
-    final runtimePath = "$baseDir/runtime_active_config.yaml";
+    final runtimePath = '$baseDir/runtime_active_config.yaml';
+    final tmpPath = '$runtimePath.tmp';
     try {
       final combined = '${header.trimRight()}\n\n${filteredLines.trimLeft()}';
-      await File(runtimePath).writeAsString(combined, flush: true);
+      await File(tmpPath).writeAsString(combined, flush: true);
+      await File(tmpPath).rename(runtimePath);
       return runtimePath;
     } catch (_) {
+      try {
+        final tmpFile = File(tmpPath);
+        if (tmpFile.existsSync()) {
+          await tmpFile.delete();
+        }
+      } catch (_) {}
       return profileFile;
     }
   }
@@ -1291,29 +1795,38 @@ rules:
   static int _lastUp = 0;
   static int _lastDown = 0;
   static bool _trafficMonitoring = false;
+  static int _trafficGeneration = 0;
   static StreamSubscription? _trafficSub;
   static HttpClient? _trafficClient;
 
   static void _startTrafficMonitor(int port, String secret) {
+    _trafficGeneration++;
     _trafficMonitoring = true;
-    _listenTraffic(port, secret);
+    _listenTraffic(port, secret, _trafficGeneration);
   }
 
-  static void _listenTraffic(int port, String secret) {
-    if (!_trafficMonitoring) return;
+  static void _listenTraffic(int port, String secret, int gen) {
+    if (!_trafficMonitoring || gen != _trafficGeneration) return;
     _trafficSub?.cancel();
+    _trafficSub = null;
     _trafficClient?.close(force: true);
-    _trafficClient = HttpClient()..connectionTimeout = const Duration(seconds: 3);
-    _trafficClient!.getUrl(Uri.parse("http://127.0.0.1:$port/traffic")).then((req) {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    _trafficClient = client;
+    client.getUrl(Uri.parse("http://127.0.0.1:$port/traffic")).then((req) {
       if (secret.isNotEmpty) {
         req.headers.set('Authorization', 'Bearer $secret');
       }
       return req.close();
     }).then((resp) {
+      if (!_trafficMonitoring || gen != _trafficGeneration) {
+        client.close(force: true);
+        return;
+      }
       _trafficSub = resp
           .transform(utf8.decoder)
           .transform(const LineSplitter())
           .listen((line) {
+        if (gen != _trafficGeneration) return;
         try {
           if (line.trim().isNotEmpty) {
             final json = jsonDecode(line.trim());
@@ -1322,22 +1835,32 @@ rules:
           }
         } catch (_) {}
       }, onDone: () {
-        if (_trafficMonitoring) {
-          Future.delayed(const Duration(seconds: 1), () => _listenTraffic(port, secret));
+        if (_trafficMonitoring && gen == _trafficGeneration) {
+          Future.delayed(
+            const Duration(seconds: 1),
+            () => _listenTraffic(port, secret, gen),
+          );
         }
       }, onError: (_) {
-        if (_trafficMonitoring) {
-          Future.delayed(const Duration(seconds: 1), () => _listenTraffic(port, secret));
+        if (_trafficMonitoring && gen == _trafficGeneration) {
+          Future.delayed(
+            const Duration(seconds: 1),
+            () => _listenTraffic(port, secret, gen),
+          );
         }
       });
     }).catchError((_) {
-      if (_trafficMonitoring) {
-        Future.delayed(const Duration(seconds: 1), () => _listenTraffic(port, secret));
+      if (_trafficMonitoring && gen == _trafficGeneration) {
+        Future.delayed(
+          const Duration(seconds: 1),
+          () => _listenTraffic(port, secret, gen),
+        );
       }
     });
   }
 
   static void _stopTrafficMonitor() {
+    _trafficGeneration++;
     _trafficMonitoring = false;
     _trafficSub?.cancel();
     _trafficSub = null;
@@ -1345,6 +1868,52 @@ rules:
     _trafficClient = null;
     _lastUp = 0;
     _lastDown = 0;
+  }
+
+  static String? _pidFilePath([String? workDir]) {
+    final dir = (workDir != null && workDir.isNotEmpty)
+        ? workDir
+        : (_savedConfig?.work_dir.isNotEmpty == true
+            ? _savedConfig!.work_dir
+            : (_savedConfig?.base_dir.isNotEmpty == true
+                ? _savedConfig!.base_dir
+                : null));
+    if (dir == null || dir.isEmpty) return null;
+    return '$dir/wmimoService.pid';
+  }
+
+  static Future<void> cleanupOrphanedCore([String? workDir]) async {
+    if (Platform.isIOS) return;
+    final pidPath = _pidFilePath(workDir);
+    if (pidPath == null) return;
+    final pidFile = File(pidPath);
+    if (!pidFile.existsSync()) return;
+    try {
+      final raw = (await pidFile.readAsString()).trim();
+      final pid = int.tryParse(raw);
+      if (pid != null && pid > 0 && pid != dartPid()) {
+        if (Platform.isWindows) {
+          await Process.run('taskkill', ['/F', '/PID', '$pid']);
+        } else {
+          final killed = Process.killPid(pid, ProcessSignal.sigterm);
+          if (killed) {
+            await Future.delayed(const Duration(milliseconds: 150));
+            try {
+              Process.killPid(pid, ProcessSignal.sigkill);
+            } catch (_) {}
+          }
+        }
+      }
+    } catch (_) {}
+    try {
+      if (pidFile.existsSync()) {
+        await pidFile.delete();
+      }
+    } catch (_) {}
+  }
+
+  static int dartPid() {
+    return pid;
   }
 
   static bool _isOperating = false;
@@ -1363,11 +1932,14 @@ rules:
     if (profileName != null && profileName.isNotEmpty) activeProfileName = profileName;
   }
 
-  static void _notifyState(FlutterVpnServiceState newState) {
+  static void _notifyState(
+    FlutterVpnServiceState newState, [
+    Map<String, String> params = const {},
+  ]) {
     _state = newState;
     for (var l in _listeners) {
       try {
-        l(_state, {});
+        l(_state, params);
       } catch (_) {}
     }
   }
@@ -1396,14 +1968,27 @@ rules:
         await widgetChannel.invokeMethod('registerCorePid', {'pid': 0});
       } catch (_) {}
     }
-    if (_coreProcess != null) {
+    final proc = _coreProcess;
+    _coreProcess = null;
+    if (proc != null) {
       try {
-        _coreProcess?.kill(ProcessSignal.sigterm);
+        proc.kill(ProcessSignal.sigterm);
+        await proc.exitCode.timeout(
+          const Duration(milliseconds: 300),
+          onTimeout: () {
+            try {
+              proc.kill(ProcessSignal.sigkill);
+            } catch (_) {}
+            return -1;
+          },
+        );
       } catch (_) {
-        _coreProcess?.kill();
+        try {
+          proc.kill();
+        } catch (_) {}
       }
-      _coreProcess = null;
     }
+    await cleanupOrphanedCore();
     if (Platform.isWindows) {
       try {
         await Process.run('taskkill', ['/F', '/IM', 'wmimoService.exe']);
@@ -1470,9 +2055,52 @@ rules:
           });
 
           if (success == true) {
-            _startTrafficMonitor(controlPort, secret);
-            _notifyState(FlutterVpnServiceState.connected);
-            return VpnServiceWaitResult(type: VpnServiceWaitType.done);
+            final stopwatch = Stopwatch()..start();
+            String lastStatus = 'connecting';
+            bool connected = false;
+            while (stopwatch.elapsed < timeout && !_cancelRequested) {
+              try {
+                final statusStr =
+                    await platform.invokeMethod<String>('getVpnStatus');
+                if (statusStr != null && statusStr.isNotEmpty) {
+                  lastStatus = statusStr;
+                  if (statusStr == 'connected') {
+                    connected = true;
+                    break;
+                  }
+                  if (statusStr == 'disconnected' &&
+                      stopwatch.elapsed > const Duration(seconds: 2)) {
+                    break;
+                  }
+                }
+              } catch (_) {}
+              await Future.delayed(const Duration(milliseconds: 200));
+            }
+
+            if (_cancelRequested) {
+              await _stopInternal();
+              _notifyState(FlutterVpnServiceState.disconnected);
+              return VpnServiceWaitResult(
+                type: VpnServiceWaitType.error,
+                err: VpnServiceResultError(499, "操作已取消"),
+              );
+            }
+
+            if (connected) {
+              _startTrafficMonitor(controlPort, secret);
+              _notifyState(FlutterVpnServiceState.connected);
+              return VpnServiceWaitResult(type: VpnServiceWaitType.done);
+            } else {
+              await _stopInternal();
+              _notifyState(FlutterVpnServiceState.disconnected);
+              return VpnServiceWaitResult(
+                type: VpnServiceWaitType.error,
+                err: VpnServiceResultError(
+                  500,
+                  "iOS NetworkExtension VPN 启动未就绪 ($lastStatus)",
+                ),
+              );
+            }
           } else {
             _notifyState(FlutterVpnServiceState.disconnected);
             return VpnServiceWaitResult(
@@ -1501,6 +2129,12 @@ rules:
       final args = ['-d', workDir, '-f', configFile];
       final spawnedProcess = await Process.start(coreExe, args, mode: ProcessStartMode.normal);
       _coreProcess = spawnedProcess;
+      final pidPath = _pidFilePath(workDir);
+      if (pidPath != null) {
+        try {
+          await File(pidPath).writeAsString('${spawnedProcess.pid}', flush: true);
+        } catch (_) {}
+      }
       if (Platform.isAndroid) {
         try {
           const widgetChannel = MethodChannel('com.wmimo.app/widget');
@@ -1514,35 +2148,50 @@ rules:
 
       final outBuffer = StringBuffer();
       final errBuffer = StringBuffer();
-      final logFile = (_savedConfig?.log_path.isNotEmpty == true)
-          ? File(_savedConfig!.log_path)
-          : null;
+      IOSink? logSink;
+      if (_savedConfig?.log_path.isNotEmpty == true) {
+        try {
+          final logFile = File(_savedConfig!.log_path);
+          if (logFile.existsSync() && logFile.lengthSync() > 5 * 1024 * 1024) {
+            final oldFile = File('${_savedConfig!.log_path}.old');
+            if (oldFile.existsSync()) {
+              oldFile.deleteSync();
+            }
+            logFile.renameSync(oldFile.path);
+          }
+          logSink = logFile.openWrite(mode: FileMode.append);
+        } catch (_) {}
+      }
 
       spawnedProcess.stdout.transform(utf8.decoder).listen((data) {
         if (outBuffer.length < 16384) {
           outBuffer.write(data);
         }
-        if (logFile != null) {
-          unawaited(
-            logFile
-                .writeAsString(data, mode: FileMode.append)
-                .catchError((_) => logFile),
-          );
-        }
+        try {
+          logSink?.write(data);
+        } catch (_) {}
       });
       spawnedProcess.stderr.transform(utf8.decoder).listen((data) {
         if (errBuffer.length < 16384) {
           errBuffer.write(data);
         }
-        if (logFile != null) {
-          unawaited(
-            logFile
-                .writeAsString(data, mode: FileMode.append)
-                .catchError((_) => logFile),
-          );
-        }
+        try {
+          logSink?.write(data);
+        } catch (_) {}
       });
-      spawnedProcess.exitCode.then((code) {
+      spawnedProcess.exitCode.then((code) async {
+        try {
+          await logSink?.flush();
+          await logSink?.close();
+        } catch (_) {}
+        if (pidPath != null) {
+          try {
+            final f = File(pidPath);
+            if (f.existsSync() && f.readAsStringSync().trim() == '${spawnedProcess.pid}') {
+              await f.delete();
+            }
+          } catch (_) {}
+        }
         if (identical(_coreProcess, spawnedProcess)) {
           _coreProcess = null;
           _stopTrafficMonitor();
@@ -1559,8 +2208,9 @@ rules:
         if (_coreProcess == null || _cancelRequested) {
           break;
         }
+        HttpClient? client;
         try {
-          final client = HttpClient()
+          client = HttpClient()
             ..connectionTimeout = const Duration(milliseconds: 200);
           final req = await client
               .getUrl(Uri.parse("http://127.0.0.1:$port/version"));
@@ -1570,11 +2220,12 @@ rules:
           final resp = await req.close();
           if (resp.statusCode == 200) {
             ready = true;
-            client.close();
             break;
           }
-          client.close();
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          client?.close(force: true);
+        }
         await Future.delayed(const Duration(milliseconds: 100));
       }
 
@@ -1680,6 +2331,8 @@ rules:
       'mixedPort': _savedConfig?.mixed_port ?? 7890,
       'mtu': mtu,
       'keepVpnOnTaskRemoved': _savedConfig?.keep_vpn_on_task_removed ?? true,
+      'wakeLock': _savedConfig?.wake_lock ?? false,
+      'autoConnectAtBoot': _savedConfig?.auto_connect_at_boot ?? false,
       'notificationContent': _savedConfig?.notification_content,
       'notificationDisconnect': _savedConfig?.notification_disconnect,
       'perAppEnable': perAppEnable ?? (_savedConfig?.per_app_enable ?? false),
@@ -1743,7 +2396,14 @@ rules:
     }
   }
 
-  static Future<void> setAlwaysOn(bool enable) async {}
+  static Future<void> setAlwaysOn(bool enable) async {
+    if (Platform.isIOS || Platform.isMacOS) {
+      try {
+        const platform = MethodChannel('com.wmimo.app/native_helper');
+        await platform.invokeMethod('setAlwaysOn', {'enable': enable});
+      } catch (_) {}
+    }
+  }
   static Future<String?> setExcludeFromRecents(bool enable) async {
     if (!Platform.isAndroid) return null;
     try {
@@ -2026,6 +2686,24 @@ rules:
   }
 
   static Future<bool> getSystemProxyEnable(dynamic options) async {
+    String? expectedHost;
+    int? expectedPort;
+    try {
+      if (options is Map) {
+        expectedHost = options['host']?.toString();
+        final p = options['port'];
+        expectedPort = p is int ? p : int.tryParse(p?.toString() ?? '');
+      } else if (options != null) {
+        try {
+          expectedHost = options.host?.toString();
+        } catch (_) {}
+        try {
+          final p = options.port;
+          expectedPort = p is int ? p : int.tryParse(p?.toString() ?? '');
+        } catch (_) {}
+      }
+    } catch (_) {}
+
     if (Platform.isWindows) {
       try {
         final result = await Process.run('reg', [
@@ -2035,6 +2713,22 @@ rules:
           'ProxyEnable'
         ]);
         if (result.stdout != null && result.stdout.toString().contains('0x1')) {
+          if (expectedPort != null) {
+            final serverRes = await Process.run('reg', [
+              'query',
+              r'HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings',
+              '/v',
+              'ProxyServer'
+            ]);
+            final out = serverRes.stdout?.toString() ?? '';
+            if (out.contains(':$expectedPort') &&
+                (expectedHost == null ||
+                    expectedHost.isEmpty ||
+                    out.contains(expectedHost))) {
+              return true;
+            }
+            return false;
+          }
           return true;
         }
       } catch (_) {}
@@ -2043,7 +2737,16 @@ rules:
         final services = await _getMacNetworkServices();
         for (final service in services) {
           final res = await Process.run('networksetup', ['-getwebproxy', service]);
-          if (res.stdout != null && res.stdout.toString().contains('Enabled: Yes')) {
+          final out = res.stdout?.toString() ?? '';
+          if (out.contains('Enabled: Yes')) {
+            if (expectedPort != null && !out.contains('Port: $expectedPort')) {
+              continue;
+            }
+            if (expectedHost != null &&
+                expectedHost.isNotEmpty &&
+                !out.contains('Server: $expectedHost')) {
+              continue;
+            }
             return true;
           }
         }
@@ -2052,6 +2755,12 @@ rules:
       try {
         final res = await Process.run('gsettings', ['get', 'org.gnome.system.proxy', 'mode']);
         if (res.stdout != null && res.stdout.toString().contains('manual')) {
+          if (expectedPort != null) {
+            final portRes = await Process.run('gsettings', ['get', 'org.gnome.system.proxy.http', 'port']);
+            if (portRes.stdout?.toString().trim() != '$expectedPort') {
+              return false;
+            }
+          }
           return true;
         }
       } catch (_) {}
@@ -2080,9 +2789,10 @@ rules:
       final res = await Process.run('networksetup', ['-listallnetworkservices']);
       if (res.exitCode == 0 && res.stdout != null) {
         final lines = res.stdout.toString().split('\n');
-        for (var line in lines) {
-          line = line.trim();
-          if (line.isNotEmpty && !line.startsWith('*') && !line.contains('An asterisk')) {
+        // Line 0 is a localized header ("An asterisk (*) denotes..."), so always skip it.
+        for (int i = 1; i < lines.length; i++) {
+          final line = lines[i].trim();
+          if (line.isNotEmpty && !line.startsWith('*')) {
             services.add(line);
           }
         }
@@ -2097,18 +2807,20 @@ rules:
   static Future<String> clashiApiConnections(bool full) async {
     final port = _savedConfig?.control_port ?? 9090;
     final secret = _savedConfig?.secret ?? "";
+    HttpClient? client;
     try {
-      final client = HttpClient()..connectionTimeout = const Duration(milliseconds: 600);
+      client = HttpClient()..connectionTimeout = const Duration(milliseconds: 600);
       final req = await client.getUrl(Uri.parse("http://127.0.0.1:$port/connections"));
       if (secret.isNotEmpty) {
         req.headers.set('Authorization', 'Bearer $secret');
       }
       final resp = await req.close();
       final body = await resp.transform(utf8.decoder).join();
-      client.close();
       return body;
     } catch (_) {
       return "{}";
+    } finally {
+      client?.close(force: true);
     }
   }
 
@@ -2125,10 +2837,40 @@ rules:
     final taskName = name.toString();
     final execPath = exec.toString();
     if (Platform.isWindows) {
+      final argsStr = processArgs != null ? processArgs.toString().trim() : '';
+      final cmd = argsStr.isNotEmpty ? '"$execPath" $argsStr' : '"$execPath"';
+      if (runElevated == true) {
+        try {
+          await Process.run('reg', [
+            'delete',
+            r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run',
+            '/v',
+            taskName,
+            '/f',
+          ]);
+        } catch (_) {}
+        try {
+          final res = await Process.run('schtasks', [
+            '/Create',
+            '/TN',
+            taskName,
+            '/TR',
+            cmd,
+            '/SC',
+            'ONLOGON',
+            '/RL',
+            'HIGHEST',
+            '/F',
+          ]);
+          if (res.exitCode == 0) {
+            return;
+          }
+        } catch (_) {}
+      }
       try {
-        final cmd = processArgs != null && processArgs.toString().isNotEmpty
-            ? '"$execPath" $processArgs'
-            : '"$execPath"';
+        await Process.run('schtasks', ['/Delete', '/TN', taskName, '/F']);
+      } catch (_) {}
+      try {
         await Process.run('reg', [
           'add',
           r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run',
@@ -2147,6 +2889,9 @@ rules:
   static Future<void> autoStartDelete(String name) async {
     if (Platform.isWindows) {
       try {
+        await Process.run('schtasks', ['/Delete', '/TN', name, '/F']);
+      } catch (_) {}
+      try {
         await Process.run('reg', [
           'delete',
           r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run',
@@ -2160,6 +2905,13 @@ rules:
 
   static Future<bool> autoStartIsActive(String name) async {
     if (Platform.isWindows) {
+      try {
+        final taskRes = await Process.run('schtasks', ['/Query', '/TN', name]);
+        if (taskRes.exitCode == 0 &&
+            taskRes.stdout.toString().contains(name)) {
+          return true;
+        }
+      } catch (_) {}
       try {
         final res = await Process.run('reg', [
           'query',

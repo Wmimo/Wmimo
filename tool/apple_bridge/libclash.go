@@ -7,6 +7,7 @@ import (
 
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/hub/executor"
+	"github.com/metacubex/mihomo/tunnel/statistic"
 )
 
 var (
@@ -58,7 +59,20 @@ func LibclashIsRunning() bool {
 	return running.Load()
 }
 
-// LibclashGetTraffic returns current traffic deltas.
-func LibclashGetTraffic(up, down *int64) {
-	// Optional traffic metrics query
+// LibclashGetTrafficUp returns current upload traffic speed in bytes/sec.
+func LibclashGetTrafficUp() int64 {
+	if !running.Load() {
+		return 0
+	}
+	up, _ := statistic.DefaultManager.Now()
+	return up
+}
+
+// LibclashGetTrafficDown returns current download traffic speed in bytes/sec.
+func LibclashGetTrafficDown() int64 {
+	if !running.Load() {
+		return 0
+	}
+	_, down := statistic.DefaultManager.Now()
+	return down
 }

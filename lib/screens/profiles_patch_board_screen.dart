@@ -16,7 +16,7 @@ import 'package:flutter/services.dart';
 
 class ProfilesPatchBoardScreen extends LasyRenderingStatefulWidget {
   static RouteSettings routSettings() {
-    return const RouteSettings(name: "/");
+    return const RouteSettings(name: "ProfilesPatchBoardScreen");
   }
 
   const ProfilesPatchBoardScreen({super.key});

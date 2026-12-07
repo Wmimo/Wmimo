@@ -49,6 +49,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance,
   Win32Window::Point origin(100, 100);
   Win32Window::Size size(1020, 680);
   if (!window->Create(kWindowName, origin, size)) {
+    uninitializeWindow(window);
+    ::CoUninitialize();
     return EXIT_FAILURE;
   }
   ::ChangeWindowMessageFilterEx(window->GetHandle(), WM_COPYDATA, MSGFLT_ALLOW,
@@ -60,8 +62,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance,
     ::DispatchMessage(&msg);
   }
 
-  ::CoUninitialize();
   uninitializeWindow(window);
+  ::CoUninitialize();
 
   return EXIT_SUCCESS;
 }

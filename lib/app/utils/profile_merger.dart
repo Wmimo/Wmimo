@@ -173,6 +173,8 @@ class ProfileMerger {
 
       var count = 0;
       final srcNodeList = <String>[];
+      final srcAddedStartIdx = mergedProxies.length;
+      final origToFinalName = <String, String>{};
       for (var pIdx = 0; pIdx < rawProxies.length; pIdx++) {
         final item = rawProxies[pIdx];
         if (item is! Map) continue;
@@ -193,6 +195,7 @@ class ProfileMerger {
         }
         usedProxyNames.add(finalName);
 
+        origToFinalName.putIfAbsent(origName, () => finalName);
         proxyClone['name'] = finalName;
         mergedProxies.add(proxyClone);
         taggedProxies.add(
@@ -204,6 +207,13 @@ class ProfileMerger {
         );
         srcNodeList.add(finalName);
         count++;
+      }
+
+      for (var i = srcAddedStartIdx; i < mergedProxies.length; i++) {
+        final dp = mergedProxies[i]['dialer-proxy']?.toString();
+        if (dp != null && origToFinalName.containsKey(dp)) {
+          mergedProxies[i]['dialer-proxy'] = origToFinalName[dp];
+        }
       }
 
       if (srcNodeList.isNotEmpty) {

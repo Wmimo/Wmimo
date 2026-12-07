@@ -92,7 +92,11 @@ abstract final class AppRegistryUtils {
 
     try {
       final key = Registry.currentUser.createKey(_registryPath);
-      key.createValue(RegistryValue(name, type, value as Object));
+      try {
+        key.createValue(RegistryValue(name, type, value as Object));
+      } finally {
+        key.close();
+      }
     } catch (_) {
       // Handle other errors silently
     }

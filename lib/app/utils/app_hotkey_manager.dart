@@ -367,13 +367,17 @@ class AppHotkeyManager {
           modifiers: [HotKeyModifier.meta],
           scope: HotKeyScope.inapp,
         );
-        hotKeyManager.register(
-          macClose,
-          keyDownHandler: (_) {
-            if (_isRecording) return;
-            windowManager.hide();
-          },
-        );
+        hotKeyManager
+            .register(
+              macClose,
+              keyDownHandler: (_) {
+                if (_isRecording) return;
+                windowManager.hide();
+              },
+            )
+            .catchError((err) {
+              Log.w("AppHotkeyManager macOS Cmd+W register error: $err");
+            });
       } catch (_) {}
     }
   }

@@ -84,14 +84,18 @@ class _AnimatedIndexedStackState extends State<AnimatedIndexedStack>
 
   @override
   Widget build(BuildContext context) {
-    final effectiveChildren = widget.lazy
-        ? List<Widget>.generate(
-            widget.children.length,
-            (i) => _activatedIndices.contains(i)
-                ? widget.children[i]
-                : const SizedBox.shrink(),
-          )
-        : widget.children;
+    final effectiveChildren = List<Widget>.generate(
+      widget.children.length,
+      (i) {
+        final child = widget.lazy && !_activatedIndices.contains(i)
+            ? const SizedBox.shrink()
+            : widget.children[i];
+        return TickerMode(
+          enabled: i == widget.index,
+          child: child,
+        );
+      },
+    );
 
     return FadeTransition(
       opacity: _fadeAnimation,

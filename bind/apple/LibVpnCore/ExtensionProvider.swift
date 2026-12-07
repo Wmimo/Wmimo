@@ -76,11 +76,20 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             // 2. Start core bridge if config is available
             if !configPath.isEmpty {
                 let err = LibclashStart(homeDir as NSString, configPath as NSString)
-                if let err = err {
-                    os_log("LibclashStart returned warning: %{public}@", log: self.log, type: .error, err as String)
-                } else {
-                    os_log("Libclash core started successfully", log: self.log, type: .info)
+                if let err = err, !(err as String).isEmpty {
+                    os_log("LibclashStart failed: %{public}@", log: self.log, type: .error, err as String)
+                    self.isTunnelActive = false
+                    LibVpnCore.shared.updateState(.error)
+                    completionHandler(
+                        NSError(
+                            domain: "com.wmimo.app.wmimoService",
+                            code: -1,
+                            userInfo: [NSLocalizedDescriptionKey: err as String]
+                        )
+                    )
+                    return
                 }
+                os_log("Libclash core started successfully", log: self.log, type: .info)
             }
             
             // 3. Start packet read flow

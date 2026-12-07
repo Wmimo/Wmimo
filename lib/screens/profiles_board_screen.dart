@@ -14,7 +14,6 @@ import 'package:wmimo/screens/add_profile_by_scan_qrcode_screen.dart';
 import 'package:wmimo/screens/add_profile_by_url_screen.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/group_helper.dart';
-import 'package:wmimo/screens/login_step_provider_screen.dart';
 import 'package:wmimo/screens/profiles_board_screen_widgets.dart';
 import 'package:wmimo/screens/profiles_patch_board_screen.dart';
 import 'package:wmimo/screens/widgets/sheet.dart';
@@ -24,7 +23,7 @@ import 'package:flutter/services.dart';
 
 class ProfilesBoardScreen extends StatefulWidget {
   static RouteSettings routSettings() {
-    return const RouteSettings(name: "/");
+    return const RouteSettings(name: "ProfilesBoardScreen");
   }
 
   final bool navigateToAdd;
@@ -208,25 +207,7 @@ class _ProfilesBoardScreenState extends State<ProfilesBoardScreen>
 
   void onTapAdd() async {
     final tcontext = Translations.of(context);
-    final cn =
-        WidgetsBinding.instance.platformDispatcher.locale.countryCode == "CN";
-    final login = ListTile(
-      leading: const Icon(Icons.login_outlined),
-      title: Text(tcontext.loginScreen.login),
-      onTap: () async {
-        Navigator.of(context).pop();
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            settings: LoginStepProviderScreen.routSettings(),
-            builder: (context) => const LoginStepProviderScreen(),
-          ),
-        );
-        await _reloadProfiles();
-      },
-    );
     var widgets = [
-      if (cn) ...[login],
       ListTile(
         leading: const Icon(Icons.add_link_outlined),
         title: Text(tcontext.meta.profileAddUrlOrContent),
@@ -342,7 +323,6 @@ class _ProfilesBoardScreenState extends State<ProfilesBoardScreen>
           await _reloadProfiles();
         },
       ),
-      if (!cn) ...[login],
     ];
 
     showSheet(

@@ -3,23 +3,36 @@ pkgname=wmimo-bin
 pkgver=1.4.7.1533
 pkgrel=1
 pkgdesc="A modern, sleek cross-platform Clash/Mihomo GUI proxy client."
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/Wmimo/Wmimo"
 license=('GPL3')
 depends=('gtk3' 'libayatana-appindicator' 'libkeybinder3' 'libsecret')
 provides=('wmimo')
 conflicts=('wmimo')
 install=wmimo.install
-source=("https://github.com/Wmimo/Wmimo/releases/download/v${pkgver}/Wmimo-Linux-x64-v${pkgver}.tar.gz")
-sha256sums=('SKIP')
+source_x86_64=("https://github.com/Wmimo/Wmimo/releases/download/v${pkgver}/Wmimo-Linux-x64-v${pkgver}.tar.gz")
+source_aarch64=("https://github.com/Wmimo/Wmimo/releases/download/v${pkgver}/Wmimo-Linux-arm64-v${pkgver}.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
 
 package() {
-  mkdir -p "${pkgdir}/opt/wmimo" "${pkgdir}/usr/bin" "${pkgdir}/usr/share/applications" "${pkgdir}/usr/share/icons/hicolor/256x256/apps"
-  cp -r "${srcdir}/Wmimo-Linux-x64-v${pkgver}"/* "${pkgdir}/opt/wmimo/"
+  local _arch_dir="x64"
+  if [ "${CARCH}" = "aarch64" ]; then
+    _arch_dir="arm64"
+  fi
+
+  mkdir -p "${pkgdir}/opt/wmimo" "${pkgdir}/usr/bin" "${pkgdir}/usr/share/applications" "${pkgdir}/usr/share/icons/hicolor/256x256/apps" "${pkgdir}/usr/share/polkit-1/actions"
+  cp -r "${srcdir}/Wmimo-Linux-${_arch_dir}-v${pkgver}"/* "${pkgdir}/opt/wmimo/"
   ln -sf /opt/wmimo/wmimo "${pkgdir}/usr/bin/wmimo"
   
   if [ -f "${pkgdir}/opt/wmimo/wmimo.png" ]; then
     cp "${pkgdir}/opt/wmimo/wmimo.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/wmimo.png"
+  fi
+
+  if [ -f "${pkgdir}/opt/wmimo/com.wmimo.policy" ]; then
+    install -Dm644 "${pkgdir}/opt/wmimo/com.wmimo.policy" "${pkgdir}/usr/share/polkit-1/actions/com.wmimo.policy"
+  elif [ -f "${startdir}/../com.wmimo.policy" ]; then
+    install -Dm644 "${startdir}/../com.wmimo.policy" "${pkgdir}/usr/share/polkit-1/actions/com.wmimo.policy"
   fi
   
   cat << EOF > "${pkgdir}/usr/share/applications/wmimo.desktop"
@@ -31,6 +44,7 @@ Icon=wmimo
 Terminal=false
 Type=Application
 Categories=Network;Utility;
+MimeType=x-scheme-handler/wmimo;x-scheme-handler/clash;
 StartupNotify=true
 EOF
 }

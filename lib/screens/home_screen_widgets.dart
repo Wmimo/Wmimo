@@ -7,7 +7,6 @@ import 'package:path/path.dart' as path;
 import 'package:wmimo/app/clash/clash_config.dart';
 import 'package:wmimo/app/clash/clash_http_api.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
-import 'package:wmimo/app/modules/auto_update_manager.dart';
 import 'package:wmimo/app/modules/biz.dart';
 import 'package:wmimo/app/modules/board_provider_notice_manager.dart';
 import 'package:wmimo/app/modules/clash_setting_manager.dart';
@@ -573,6 +572,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                                     builder: (context) => const PerAppAndroidScreen(),
                                   ),
                                 );
+                                if (!mounted) return;
                                 setState(() {});
                               },
                               onSettingsTap: () async {
@@ -583,12 +583,14 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                                     builder: (context) => const PerAppAndroidScreen(),
                                   ),
                                 );
+                                if (!mounted) return;
                                 setState(() {});
                               },
                               onChanged: (bool value) async {
                                 if (perapp != null) {
                                   perapp.Enable = value;
                                   await ClashSettingManager.save();
+                                  if (!mounted) return;
                                   setState(() {});
                                   if (_state == FlutterVpnServiceState.connected) {
                                     final applied = await VPNService.updateAndroidPerApp();
@@ -617,6 +619,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                             if (_state == FlutterVpnServiceState.connected) {
                               await VPNService.setSystemProxy(value);
                             }
+                            if (!mounted) return;
                             setState(() {});
                           },
                         ),
@@ -634,6 +637,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                             ClashSettingManager.getConfig().Tun?.Enable == true),
                         onSettingsTap: () async {
                           await GroupHelper.showClashSettingsTUN(context);
+                          if (!mounted) return;
                           setState(() {});
                         },
                         onChanged: (bool value) async {
@@ -642,6 +646,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                             tun.OverWrite = true;
                             tun.Enable = value;
                             await ClashSettingManager.save();
+                            if (!mounted) return;
                             setState(() {});
                             if (_state == FlutterVpnServiceState.connected) {
                               VpnActionHandler.vpnReconnect?.call("tun", false);
@@ -972,6 +977,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
               builder: (context) => const ProfilesBoardScreen(),
             ),
           );
+          if (!mounted) return;
           setState(() {});
         },
         child: Container(
@@ -1199,6 +1205,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
               builder: (context) => const ProfilesBoardScreen(),
             ),
           );
+          if (!mounted) return;
           setState(() {});
         },
         child: AnimatedSize(
@@ -1551,20 +1558,10 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
         await ClashSettingManager.save();
         SettingManager.getConfig().autoSetSystemProxy = true;
         await SettingManager.save();
+        if (!mounted) return false;
         setState(() {});
       }
       if ((Platform.isLinux || Platform.isMacOS) && isTunEnabled) {
-        String? installer = await AutoUpdateManager.checkReplace();
-        if (installer != null) {
-          if (mounted) {
-            setState(() {
-              _desiredConnected = null;
-              _state = FlutterVpnServiceState.disconnected;
-            });
-            _syncUiStatus();
-          }
-          return false;
-        }
         final servicePath = PathUtils.serviceExePath();
         if (!await FlutterVpnService.isServiceAuthorized(servicePath)) {
           if (!mounted) {
@@ -1809,14 +1806,17 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
   }
 
   Future<void> _onUpdate(String id, bool finish) async {
+    if (!mounted) return;
     setState(() {});
   }
 
   Future<void> _onNoticeUpdate() async {
+    if (!mounted) return;
     setState(() {});
   }
 
   Future<void> _onNoticeReaded() async {
+    if (!mounted) return;
     setState(() {});
   }
 
@@ -1825,26 +1825,23 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       return;
     }
     var state = await VPNService.getState();
+    if (!mounted) return;
     await _onStateChanged(state, {});
   }
 
   void _startStateCheckTimer() {
     const Duration duration = Duration(seconds: 1);
     _timerStateChecker ??= Timer.periodic(duration, (timer) async {
-      if (!Platform.isMacOS) {
-        if (AppLifecycleStateNofity.isPaused()) {
-          return;
-        }
+      if (AppLifecycleStateNofity.isPaused()) {
+        return;
       }
       await _checkState();
     });
   }
 
   void _stopStateCheckTimer() {
-    if (!Platform.isMacOS) {
-      _timerStateChecker?.cancel();
-      _timerStateChecker = null;
-    }
+    _timerStateChecker?.cancel();
+    _timerStateChecker = null;
   }
 
   bool _isUpdatingConnections = false;
@@ -1859,6 +1856,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
         FlutterVpnService.clashiApiConnections(false),
         FlutterVpnService.clashiApiTraffic(),
       ]);
+      if (!mounted) return;
       final String connections = results[0];
       final String tranffic = results[1];
 
@@ -1885,12 +1883,13 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
           upload: traffic.upload.toDouble(),
           download: traffic.download.toDouble(),
         ));
-        if (_trafficHistory.length > 600) {
+        if (_trafficHistory.length > 3600) {
           _trafficHistory.removeAt(0);
         }
         trafficSpeedNew =
             "↑ ${ClashHttpApi.convertTrafficToStringDouble(traffic.upload)}/s  ↓ ${ClashHttpApi.convertTrafficToStringDouble(traffic.download)}/s";
       } catch (err) {}
+      if (!mounted) return;
       if (_lastNotifiedTrafficTotal != trafficTotalNew ||
           _lastNotifiedTrafficSpeed != trafficSpeedNew) {
         _lastNotifiedTrafficTotal = trafficTotalNew;
@@ -1927,18 +1926,23 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
 
   Future<void> _connectToCore() async {
     bool started = await VPNService.getStarted();
-    if (!started) {
+    if (!started || !mounted) {
       return;
     }
-    if (AppLifecycleStateNofity.isPaused()) {
+    final keepMacTray =
+        Platform.isMacOS && SettingManager.getConfig().showTrayTraffic;
+    if (AppLifecycleStateNofity.isPaused() && !keepMacTray) {
       return;
     }
     final savedMode = ClashSettingManager.getConfigsMode();
     unawaited(ClashHttpApi.setConfigsMode(savedMode.name));
     await _updateConnections();
+    if (!mounted) return;
     const Duration duration = Duration(seconds: 1);
     _timerConnectToCore ??= Timer.periodic(duration, (timer) async {
-      if (AppLifecycleStateNofity.isPaused()) {
+      final keepTray =
+          Platform.isMacOS && SettingManager.getConfig().showTrayTraffic;
+      if (AppLifecycleStateNofity.isPaused() && !keepTray) {
         return;
       }
       await _updateConnections();

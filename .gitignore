@@ -91,3 +91,15 @@ dist/
 /dist/
 mihomo-alpha-bin/
 tool/ssh_proxy.py
+
+# Signing secrets (never commit)
+android/key.properties
+android/app/*.keystore
+android/app/*.jks
+
+# Local test/runtime JSON outputs at repo root
+/auto_update.json
+/board_sessions.json
+/providers.json
+/remote_config.json
+/setting.json

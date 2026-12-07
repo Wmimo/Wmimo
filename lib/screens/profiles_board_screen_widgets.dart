@@ -82,7 +82,7 @@ class ProfilesBoardItem extends StatelessWidget {
               ],
             ),
           ),
-        if (setting.isRemote())
+        if (setting.isRemote() || setting.isMerged())
           PopupMenuItem(
             value: 'update',
             child: Row(
@@ -1255,6 +1255,7 @@ class _ProfilesBoardScreenWidget extends State<ProfilesBoardScreenWidget> {
         final res = await ProfileManager.duplicateProfile(setting.id);
         if (res.error == null && mounted) {
           await _loadNodeCounts();
+          if (!mounted) return;
           setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

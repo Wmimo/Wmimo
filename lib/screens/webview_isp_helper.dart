@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:wmimo/app/modules/board_provider_manager.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/profile_patch_manager.dart';
+import 'package:wmimo/i18n/strings.g.dart';
+import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:flutter/material.dart';
 
 class WebviewISPHelper {
@@ -53,6 +55,24 @@ class WebviewISPHelper {
           javaScriptHandlerArguments as BoardProviderConfig;
       try {
         String urlOrContent = arguments[2] as String;
+        final uri = Uri.tryParse(urlOrContent.trim());
+        if (uri == null || (!uri.isScheme('https') && !uri.isScheme('http'))) {
+          result = "Only http/https profile URLs are allowed";
+          break;
+        }
+        if (!context.mounted) {
+          result = "cancelled";
+          break;
+        }
+        final tcontext = Translations.of(context);
+        final confirmed = await DialogUtils.showConfirmDialog(
+          context,
+          "${tcontext.meta.add}\n${provider.name}\n$urlOrContent",
+        );
+        if (confirmed != true) {
+          result = "cancelled";
+          break;
+        }
         final patch = provider.overwrite
             ? kProfilePatchBuildinOverwrite
             : kProfilePatchBuildinNoOverwrite;

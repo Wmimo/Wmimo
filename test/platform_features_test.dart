@@ -237,9 +237,15 @@ void main() {
     test('Security hardening: Crypto encrypts credentials, RemoteConfig.isSelfHost blocks subdomain spoofing, Fake-IP uses 198.18.0.1/16', () {
       const secret = 'my_super_secret_token_123';
       final encrypted = Crypto.encrypt('custom_key', secret);
+      final encrypted2 = Crypto.encrypt('custom_key', secret);
       expect(encrypted, isNot(equals(secret)));
-      expect(encrypted, startsWith('WMIMO_ENC_V1:'));
+      expect(encrypted, startsWith('WMIMO_ENC_V2:'));
+      expect(encrypted2, startsWith('WMIMO_ENC_V2:'));
+      expect(encrypted, isNot(equals(encrypted2)));
       expect(Crypto.decrypt('custom_key', encrypted), equals(secret));
+      expect(Crypto.decrypt('custom_key', encrypted2), equals(secret));
+      // Tampered V2 ciphertext must fail authentication cleanly
+      expect(Crypto.decrypt('custom_key', '${encrypted.substring(0, encrypted.length - 4)}AAAA'), isEmpty);
       // Legacy plaintext fallback
       expect(Crypto.decrypt('custom_key', 'legacy_plain_token'), equals('legacy_plain_token'));
 
@@ -248,7 +254,7 @@ void main() {
         ..user = 'alice'
         ..password = 'webdav_pass_456';
       final json = webdav.toJson();
-      expect(json['password'], startsWith('WMIMO_ENC_V1:'));
+      expect(json['password'], startsWith('WMIMO_ENC_V2:'));
       final restored = SettingConfigItemWebDev.fromJsonStatic(json);
       expect(restored.password, equals('webdav_pass_456'));
 

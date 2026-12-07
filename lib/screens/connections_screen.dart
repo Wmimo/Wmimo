@@ -205,6 +205,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
   Future<void> _closeConnection(ClashConnectionsTrack conn) async {
     if (conn.id.isEmpty) return;
     final err = await ClashHttpApi.closeConnection(conn.id);
+    if (!mounted) return;
     if (err == null) {
       setState(() {
         _connections.removeWhere((c) => c.id == conn.id);
@@ -221,9 +222,10 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
       context,
       tcontext.meta.closeAllConnections,
     );
-    if (confirm != true) return;
+    if (confirm != true || !mounted) return;
 
     final err = await ClashHttpApi.closeAllConnections();
+    if (!mounted) return;
     if (err == null) {
       setState(() {
         _connections.clear();

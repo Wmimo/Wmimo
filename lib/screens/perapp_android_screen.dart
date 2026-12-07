@@ -34,6 +34,7 @@ class _PerAppAndroidScreenState
     extends LasyRenderingState<PerAppAndroidScreen>
     with WidgetsBindingObserver {
   bool _loading = true;
+  bool _isLoadingPackages = false;
   bool _applying = false;
   bool _hasAppListPermission = true;
   bool _needPermission = false;
@@ -261,6 +262,9 @@ class _PerAppAndroidScreenState
   }
 
   Future<void> getInstalledPackages() async {
+    if (_isLoadingPackages) return;
+    _isLoadingPackages = true;
+    _loading = true;
     _loadingTimeoutTimer?.cancel();
     _loadingTimeoutTimer = Timer(const Duration(milliseconds: 3500), () {
       if (mounted && _loading) {
@@ -276,7 +280,6 @@ class _PerAppAndroidScreenState
     _applicationInfoList.clear();
     _searchedData.clear();
     final perapp = ClashSettingManager.getConfig().Extension!.Tun.perApp;
-    _loading = true;
     setState(() {});
     try {
       _hasAppListPermission = await PackageManagerAndroid.hasAppListPermission();
@@ -344,6 +347,7 @@ class _PerAppAndroidScreenState
       // ignore
     } finally {
       _loadingTimeoutTimer?.cancel();
+      _isLoadingPackages = false;
       _loading = false;
       if (mounted) {
         setState(() {});
@@ -1194,7 +1198,7 @@ class _PerAppAndroidScreenState
           ],
         );
       },
-    );
+    ).whenComplete(controller.dispose);
   }
 
   void _showPresetAppsDialog() {

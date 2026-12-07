@@ -629,7 +629,52 @@ class ChainProxyManager {
           break;
         }
       }
-      if (proxiesKeyLine == -1) continue;
+      if (proxiesKeyLine == -1) {
+        final isFlowGroup = end - start == 1 &&
+            RegExp(r'^\s*-\s*\{').hasMatch(lines[start]);
+        if (isFlowGroup) {
+          final dashPad = ' ' * groupDashIndentLen;
+          final fieldPad = ' ' * (groupDashIndentLen + 2);
+          final itemPad = ' ' * (groupDashIndentLen + 4);
+          final existingList = (parsedGroup['proxies'] is List)
+              ? (parsedGroup['proxies'] as List).map((e) => e.toString()).toList()
+              : <String>[];
+          final replacement = <String>[
+            '$dashPad- name: ${jsonEncode(parsedGroup['name'] ?? groupName)}',
+          ];
+          parsedGroup.forEach((k, v) {
+            if (k == 'name' || k == 'proxies') return;
+            replacement.add('$fieldPad$k: ${jsonEncode(v)}');
+          });
+          replacement.add('${fieldPad}proxies:');
+          for (final p in existingList) {
+            replacement.add('$itemPad- ${jsonEncode(p)}');
+          }
+          for (final n in toInsert) {
+            replacement.add('$itemPad- ${jsonEncode(n)} $_kGroupItemMarker');
+          }
+          lines.replaceRange(start, end, replacement);
+          continue;
+        }
+        if (parsedGroup['use'] != null ||
+            parsedGroup['include-all'] == true ||
+            parsedGroup['include-all-proxies'] == true) {
+          int insertAt = end;
+          while (insertAt > start &&
+              (lines[insertAt - 1].trim().isEmpty ||
+                  lines[insertAt - 1].trim().startsWith('#'))) {
+            insertAt--;
+          }
+          final fieldPad = ' ' * (groupDashIndentLen + 2);
+          final itemPad = ' ' * (groupDashIndentLen + 4);
+          final newLines = <String>[
+            '${fieldPad}proxies: $_kGroupItemMarker',
+            ...toInsert.map((n) => '$itemPad- ${jsonEncode(n)} $_kGroupItemMarker'),
+          ];
+          lines.insertAll(insertAt, newLines);
+        }
+        continue;
+      }
 
       final keyLine = lines[proxiesKeyLine];
       final flowMatch = RegExp(r'''^([ \t]*["']?proxies["']?\s*:)\s*\[([^\[\]\n]*)\]\s*(?:#.*)?$''').firstMatch(keyLine);
@@ -753,9 +798,9 @@ class ChainProxyManager {
     return null;
   }
 
-  /// Switches the active profile's primary selector group away from [chainName]
-  /// back to the first non-chain proxy/group option.
-  static Future<String?> deactivateChainInPrimaryGroup(String chainName) async {
+  static Future<({String group, String node})?> deactivateChainInPrimaryGroupWithGroup(
+    String chainName,
+  ) async {
     final res = await ClashHttpApi.getProxies();
     if (res.error != null || res.data == null || res.data!.isEmpty) {
       return null;
@@ -789,12 +834,19 @@ class ChainProxyManager {
         if (fallback.isNotEmpty) {
           final err = await ClashHttpApi.setProxiesNode(g.name, fallback);
           if (err == null) {
-            return fallback;
+            return (group: g.name, node: fallback);
           }
         }
       }
     }
     return null;
+  }
+
+  /// Switches the active profile's primary selector group away from [chainName]
+  /// back to the first non-chain proxy/group option.
+  static Future<String?> deactivateChainInPrimaryGroup(String chainName) async {
+    final res = await deactivateChainInPrimaryGroupWithGroup(chainName);
+    return res?.node;
   }
 
   static Map<String, dynamic> _deepConvertMap(Map<dynamic, dynamic> raw) {

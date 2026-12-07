@@ -78,7 +78,7 @@ class ProfilePatchSetting {
     var updateIntervalTime = map['update_interval'];
     if (updateIntervalTime is int) {
       if (updateIntervalTime < 60) {
-        updateIntervalTime = 24 * 60;
+        updateIntervalTime = 24 * 3600;
       }
       updateInterval = Duration(seconds: updateIntervalTime);
     }
@@ -157,6 +157,7 @@ class ProfilePatchSetting {
       updateFailed: updateFailed,
       url: url,
       type: type,
+      appendPatchBuildin: appendPatchBuildin,
     );
   }
 }
@@ -171,6 +172,7 @@ class ProfilePatchConfig {
   };
 
   void fromJson(Map<String, dynamic>? map) {
+    profiles.clear();
     if (map == null) {
       return;
     }
@@ -199,6 +201,7 @@ class ProfilePatchManager {
   static final Set<String> updating = {};
   static Timer? _timerChecker;
   static bool _saving = false;
+  static bool _hasPendingSave = false;
 
   static Future<void> init() async {
     await load();
@@ -257,18 +260,25 @@ class ProfilePatchManager {
 
   static Future<void> save() async {
     if (_saving) {
+      _hasPendingSave = true;
       return;
     }
     _saving = true;
-    String filePath = await PathUtils.profilePatchsConfigFilePath();
-    const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    String content = encoder.convert(_config);
     try {
-      await File(filePath).writeAsString(content, flush: true);
-    } catch (err) {
-      Log.w("ProfilePatchManager.save exception ${err.toString()} ");
+      do {
+        _hasPendingSave = false;
+        String filePath = await PathUtils.profilePatchsConfigFilePath();
+        const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+        String content = encoder.convert(_config);
+        try {
+          await File(filePath).writeAsString(content, flush: true);
+        } catch (err) {
+          Log.w("ProfilePatchManager.save exception ${err.toString()} ");
+        }
+      } while (_hasPendingSave);
+    } finally {
+      _saving = false;
     }
-    _saving = false;
   }
 
   static Future<void> load() async {
@@ -412,6 +422,9 @@ class ProfilePatchManager {
     if (kProfilePatchBuildinOverwrite == id ||
         kProfilePatchBuildinNoOverwrite == id) {
       _config._currentId = id;
+      for (var event in onEventCurrentChanged) {
+        event(id);
+      }
       return;
     }
     int index = _config.profiles.indexWhere((value) {
@@ -701,11 +714,13 @@ class ProfilePatchManager {
         break;
       }
     }
-    profile.update = DateTime.now();
     if (result.error == null) {
+      profile.update = DateTime.now();
+      profile.updateFailed = null;
       if (profile.type == ProfilePatchFileType.yaml) {
         final err = await validFileContentFormat(savePathTmp);
         if (err != null) {
+          profile.updateFailed = DateTime.now();
           updating.remove(id);
           await FileUtils.deletePath(savePathTmp);
 
@@ -730,6 +745,7 @@ class ProfilePatchManager {
         }
       }
       if (renameError.isNotEmpty) {
+        profile.updateFailed = DateTime.now();
         updating.remove(id);
         await FileUtils.deletePath(savePathTmp);
 
@@ -753,6 +769,8 @@ class ProfilePatchManager {
           profile.remark = result.data!;
         }
       }
+    } else {
+      profile.updateFailed = DateTime.now();
     }
     await save();
     updating.remove(id);
@@ -926,14 +944,17 @@ class ProfilePatchManager {
       return newCorePath;
     } catch (e) {
       throw 'evaluate ${patch.remark} exception: ${e.toString()}';
+    } finally {
+      try {
+        flutterJs.dispose();
+      } catch (_) {}
     }
   }
 
   static void reorder(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
-    if (oldIndex >= _config.profiles.length ||
+    if (oldIndex < 0 ||
+        newIndex < 0 ||
+        oldIndex >= _config.profiles.length ||
         newIndex >= _config.profiles.length) {
       return;
     }

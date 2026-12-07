@@ -70,10 +70,10 @@ class SpeedTestServer {
       regionEn: 'Media Streaming Backbone',
       icon: '🎬',
       pingUrls: [
-        'https://api.fast.com/netflix/speedtest/v2',
+        'https://fast.com/',
         'https://speed.cloudflare.com/__down?bytes=0',
       ],
-      downloadUrl: 'https://ipv4-c001-sjc001-ix.1.oca.nflxvideo.net/speedtest?size=25000000',
+      downloadUrl: 'https://speed.cloudflare.com/__down?bytes=25000000',
       uploadUrl: 'https://speed.cloudflare.com/__up',
     ),
     SpeedTestServer(
@@ -96,10 +96,10 @@ class SpeedTestServer {
       regionEn: 'Global Backbone CDN',
       icon: '🚀',
       pingUrls: [
-        'https://testfile.cachefly.net/10mb.test',
+        'https://cachefly.cachefly.net/100kb.test',
         'https://speed.cloudflare.com/__down?bytes=0',
       ],
-      downloadUrl: 'https://testfile.cachefly.net/100mb.test',
+      downloadUrl: 'https://cachefly.cachefly.net/100mb.test',
       uploadUrl: 'https://speed.cloudflare.com/__up',
     ),
   ];

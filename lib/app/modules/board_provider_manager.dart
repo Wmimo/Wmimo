@@ -223,6 +223,7 @@ class BoardProviderManager {
   static final Map<String, BoardProviderType> _providerTypeCache = {};
   static final Set<String> _notifyProviderIntegrationCache = {};
   static bool _saving = false;
+  static bool _hasPendingSave = false;
   static Future<void> updateSessionProviders() async {
     await BoardSessionPersistentManager.instance().updateProviders(_providers);
   }
@@ -415,6 +416,16 @@ class BoardProviderManager {
       did: await Did.getDid(),
       code: name,
     );
+    if (urlAndbody.item1.isEmpty && urlAndbody.item2.isEmpty) {
+      for (final provider in _providers) {
+        if (provider.names.contains(name)) {
+          return ReturnResult(data: provider);
+        }
+      }
+      return ReturnResult(
+        error: ReturnResultError("provider service unavailable"),
+      );
+    }
     var result = await HttpUtils.httpPostRequest(
       urlAndbody.item1,
       null,
@@ -540,6 +551,9 @@ class BoardProviderManager {
       url: "https://$domain",
       type: type,
     );
+    if (urlAndbody.item1.isEmpty) {
+      return;
+    }
     final result = await HttpUtils.httpPostRequest(
       urlAndbody.item1,
       null,
@@ -562,14 +576,21 @@ class BoardProviderManager {
 
   static Future<void> _save() async {
     if (_saving) {
+      _hasPendingSave = true;
       return;
     }
     _saving = true;
-    final file = File(await PathUtils.providersConfigFilePath());
-    const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    String content = encoder.convert(_providers);
-    await file.writeAsString(content);
-    _saving = false;
+    try {
+      do {
+        _hasPendingSave = false;
+        final file = File(await PathUtils.providersConfigFilePath());
+        const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+        String content = encoder.convert(_providers);
+        await file.writeAsString(content, flush: true);
+      } while (_hasPendingSave);
+    } finally {
+      _saving = false;
+    }
   }
 
   static Future<void> _load() async {

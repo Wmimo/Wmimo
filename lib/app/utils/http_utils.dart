@@ -1,5 +1,6 @@
 // ignore_for_file: empty_catches
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -122,48 +123,51 @@ abstract final class HttpUtils {
     Duration? timeout,
   ) async {
     timeout ??= const Duration(seconds: 60);
-    var client = HttpClient();
-    client.userAgent = userAgent == null || userAgent.isEmpty
-        ? await getUserAgent()
-        : userAgent;
-    if ((proxyPort != null) && (proxyPort != 0)) {
-      setProxy(client, proxyPort);
-    }
+    final client = HttpClient()..connectionTimeout = timeout;
+    IOSink? sink;
     try {
-      uri = uri.punyEncoded;
-    } catch (err) {}
-    try {
+      client.userAgent = userAgent == null || userAgent.isEmpty
+          ? await getUserAgent()
+          : userAgent;
+      if ((proxyPort != null) && (proxyPort != 0)) {
+        setProxy(client, proxyPort);
+      }
+      try {
+        uri = uri.punyEncoded;
+      } catch (err) {}
       HttpClientRequest request = await client.getUrl(uri).timeout(timeout);
       request.headers.set(HttpHeaders.acceptHeader, "*/*");
       if (xhwid) {
         final hwidHeaders = await HwidUtils.getHwidHeaders();
         hwidHeaders.forEach((key, value) => request.headers.set(key, value));
       }
-      //request.cookies.add(Cookie("expire_in", "1689576560"));
-      HttpClientResponse? response = await Future.any([
-        waitResponseDone(request, path),
-        waitResponseTimeout(request, timeout),
-      ]);
-
-      if (response == null) {
-        return ReturnResult(
-          error: ReturnResultError(
-            "http response timeout after ${timeout.inSeconds} seconds",
-          ),
-        );
-      }
+      final response = await request.close().timeout(timeout);
       if (response.statusCode != 200) {
         return ReturnResult(
           error: ReturnResultError("$kStatusError ${response.statusCode}"),
         );
       }
+      if (path.isNotEmpty) {
+        sink = File(path).openWrite();
+        await response.pipe(sink).timeout(timeout);
+        sink = null;
+      }
       return ReturnResult(data: response.headers);
+    } on TimeoutException {
+      return ReturnResult(
+        error: ReturnResultError(
+          "http response timeout after ${timeout.inSeconds} seconds",
+        ),
+      );
     } catch (err) {
       Log.i('http Download ${uri.toString()} exception: ${err.toString()}');
       return ReturnResult(
         error: ReturnResultError("http exception: ${err.toString()}"),
       );
     } finally {
+      try {
+        await sink?.close();
+      } catch (_) {}
       client.close(force: true);
     }
   }
@@ -215,19 +219,18 @@ abstract final class HttpUtils {
     bool checkStatuscode = true,
   }) async {
     timeout ??= const Duration(seconds: 30);
-    var client = HttpClient();
-    client.userAgent = userAgent == null || userAgent.isEmpty
-        ? await getUserAgent()
-        : userAgent;
-    client.connectionTimeout = timeout;
-    if ((proxyPort != null) && (proxyPort != 0)) {
-      setProxy(client, proxyPort);
-    }
-    var uri = Uri.parse(url);
+    final client = HttpClient()..connectionTimeout = timeout;
     try {
-      uri = uri.punyEncoded;
-    } catch (err) {}
-    try {
+      client.userAgent = userAgent == null || userAgent.isEmpty
+          ? await getUserAgent()
+          : userAgent;
+      if ((proxyPort != null) && (proxyPort != 0)) {
+        setProxy(client, proxyPort);
+      }
+      var uri = Uri.parse(url);
+      try {
+        uri = uri.punyEncoded;
+      } catch (err) {}
       HttpClientRequest request = await client.getUrl(uri).timeout(timeout);
       request.headers.set(HttpHeaders.acceptHeader, "*/*");
       if (headers != null) {
@@ -260,7 +263,10 @@ abstract final class HttpUtils {
       if (noResponseBody == true) {
         return ReturnResult(data: Tuple2(response.statusCode, ""));
       }
-      var stringData = await response.transform(utf8.decoder).join();
+      var stringData = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
       return ReturnResult(data: Tuple2(response.statusCode, stringData));
     } catch (err) {
       Log.i('http GetRequest $url exception: ${err.toString()}');
@@ -284,19 +290,18 @@ abstract final class HttpUtils {
     bool checkStatuscode = true,
   }) async {
     timeout ??= const Duration(seconds: 30);
-    var client = HttpClient();
-    client.userAgent = userAgent == null || userAgent.isEmpty
-        ? await getUserAgent()
-        : userAgent;
-    client.connectionTimeout = timeout;
-    if ((proxyPort != null) && (proxyPort != 0)) {
-      setProxy(client, proxyPort);
-    }
-    var uri = Uri.parse(url);
+    final client = HttpClient()..connectionTimeout = timeout;
     try {
-      uri = uri.punyEncoded;
-    } catch (err) {}
-    try {
+      client.userAgent = userAgent == null || userAgent.isEmpty
+          ? await getUserAgent()
+          : userAgent;
+      if ((proxyPort != null) && (proxyPort != 0)) {
+        setProxy(client, proxyPort);
+      }
+      var uri = Uri.parse(url);
+      try {
+        uri = uri.punyEncoded;
+      } catch (err) {}
       HttpClientRequest request = await client.postUrl(uri).timeout(timeout);
       request.headers.set(HttpHeaders.acceptHeader, "*/*");
       if (headers != null) {
@@ -333,7 +338,10 @@ abstract final class HttpUtils {
         if (response.statusCode != 200) {
           String stringData = "";
           try {
-            stringData = await response.transform(utf8.decoder).join();
+            stringData = await response
+                .transform(utf8.decoder)
+                .join()
+                .timeout(timeout);
           } catch (err) {}
           return ReturnResult(
             error: ReturnResultError("$kStatusError ${response.statusCode}"),
@@ -343,7 +351,10 @@ abstract final class HttpUtils {
           );
         }
       }
-      var stringData = await response.transform(utf8.decoder).join();
+      var stringData = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
       if (responseCookies != null) {
         for (var cookie in response.cookies) {
           responseCookies.add(Cookie(cookie.name, cookie.value));
@@ -372,19 +383,18 @@ abstract final class HttpUtils {
     List<Cookie>? responseCookies,
   ) async {
     timeout ??= const Duration(seconds: 20);
-    var client = HttpClient();
-    client.userAgent = userAgent == null || userAgent.isEmpty
-        ? await getUserAgent()
-        : userAgent;
-    client.connectionTimeout = timeout;
-    if ((proxyPort != null) && (proxyPort != 0)) {
-      setProxy(client, proxyPort);
-    }
-    var uri = Uri.parse(url);
+    final client = HttpClient()..connectionTimeout = timeout;
     try {
-      uri = uri.punyEncoded;
-    } catch (err) {}
-    try {
+      client.userAgent = userAgent == null || userAgent.isEmpty
+          ? await getUserAgent()
+          : userAgent;
+      if ((proxyPort != null) && (proxyPort != 0)) {
+        setProxy(client, proxyPort);
+      }
+      var uri = Uri.parse(url);
+      try {
+        uri = uri.punyEncoded;
+      } catch (err) {}
       HttpClientRequest request = await client.putUrl(uri).timeout(timeout);
       request.headers.set(HttpHeaders.acceptHeader, "*/*");
       if (headers != null) {
@@ -422,7 +432,10 @@ abstract final class HttpUtils {
           error: ReturnResultError("$kStatusError ${response.statusCode}"),
         );
       }
-      var stringData = await response.transform(utf8.decoder).join();
+      var stringData = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
       if (responseCookies != null) {
         for (var cookie in response.cookies) {
           responseCookies.add(Cookie(cookie.name, cookie.value));
@@ -450,19 +463,18 @@ abstract final class HttpUtils {
     List<Cookie>? cookies,
   ) async {
     timeout ??= const Duration(seconds: 20);
-    var client = HttpClient();
-    client.userAgent = userAgent == null || userAgent.isEmpty
-        ? await getUserAgent()
-        : userAgent;
-    client.connectionTimeout = timeout;
-    if ((proxyPort != null) && (proxyPort != 0)) {
-      setProxy(client, proxyPort);
-    }
-    var uri = Uri.parse(url);
+    final client = HttpClient()..connectionTimeout = timeout;
     try {
-      uri = uri.punyEncoded;
-    } catch (err) {}
-    try {
+      client.userAgent = userAgent == null || userAgent.isEmpty
+          ? await getUserAgent()
+          : userAgent;
+      if ((proxyPort != null) && (proxyPort != 0)) {
+        setProxy(client, proxyPort);
+      }
+      var uri = Uri.parse(url);
+      try {
+        uri = uri.punyEncoded;
+      } catch (err) {}
       HttpClientRequest request = await client.patchUrl(uri).timeout(timeout);
       if (headers != null) {
         headers.forEach((key, value) {
@@ -505,7 +517,10 @@ abstract final class HttpUtils {
           error: ReturnResultError("$kStatusError ${response.statusCode}"),
         );
       }
-      var stringData = await response.transform(utf8.decoder).join();
+      var stringData = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
       return ReturnResult(data: stringData);
     } catch (err) {
       Log.i('http PatchRequest $url exception: ${err.toString()}');
@@ -527,19 +542,18 @@ abstract final class HttpUtils {
     List<Cookie>? cookies,
   ) async {
     timeout ??= const Duration(seconds: 20);
-    var client = HttpClient();
-    client.userAgent = userAgent == null || userAgent.isEmpty
-        ? await getUserAgent()
-        : userAgent;
-    client.connectionTimeout = timeout;
-    if ((proxyPort != null) && (proxyPort != 0)) {
-      setProxy(client, proxyPort);
-    }
-    var uri = Uri.parse(url);
+    final client = HttpClient()..connectionTimeout = timeout;
     try {
-      uri = uri.punyEncoded;
-    } catch (err) {}
-    try {
+      client.userAgent = userAgent == null || userAgent.isEmpty
+          ? await getUserAgent()
+          : userAgent;
+      if ((proxyPort != null) && (proxyPort != 0)) {
+        setProxy(client, proxyPort);
+      }
+      var uri = Uri.parse(url);
+      try {
+        uri = uri.punyEncoded;
+      } catch (err) {}
       HttpClientRequest request = await client.deleteUrl(uri).timeout(timeout);
       if (headers != null) {
         headers.forEach((key, value) {
@@ -581,7 +595,10 @@ abstract final class HttpUtils {
           error: ReturnResultError("$kStatusError ${response.statusCode}"),
         );
       }
-      var stringData = await response.transform(utf8.decoder).join();
+      var stringData = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(timeout);
       return ReturnResult(data: stringData);
     } catch (err) {
       Log.i('http DeletetRequest $url exception: ${err.toString()}');

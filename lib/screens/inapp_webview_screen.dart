@@ -1,7 +1,9 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
@@ -224,7 +226,7 @@ class InAppWebViewScreen extends StatefulWidget {
     this.localStorage,
     this.onLoadStop,
   }) {
-    if (_inited != null && _notSupportSubmited) {
+    if (_inited != true && _notSupportSubmited) {
       _notSupportSubmited = false;
       Log.w("webview is not initialized:$title");
     }
@@ -302,13 +304,14 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
       _scripts.add(
         UserScript(
           source:
-              "window.addEventListener('DOMContentLoaded', function(event) {window.${widget.jsObjectName} = window.flutter_inappwebview;});",
+              "window.addEventListener('DOMContentLoaded', function(event) {window[${jsonEncode(widget.jsObjectName)}] = window.flutter_inappwebview;});",
           injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
         ),
       );
     }
 
     if (widget.injectJs.isNotEmpty) {
+      final escapedInjectUrl = jsonEncode(widget.injectJs);
       String source = '''
           function loadInjectScript(url) {
             for (var i=0; i<document.scripts.length; i++) {
@@ -323,7 +326,7 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
             document.head.appendChild(script);
             return true;
           }
-          window.addEventListener('DOMContentLoaded', function(event) {loadInjectScript("${widget.injectJs}");});''';
+          window.addEventListener('DOMContentLoaded', function(event) {loadInjectScript($escapedInjectUrl);});''';
 
       _scripts.add(
         UserScript(
@@ -335,9 +338,11 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
 
     if (widget.cookies != null && widget.cookies!.isNotEmpty) {
       widget.cookies!.forEach((key, value) {
+        final cookiePair =
+            value.contains('=') ? value : '$key=$value';
         _scripts.add(
           UserScript(
-            source: '''document.cookie = "$value"''',
+            source: 'document.cookie = ${jsonEncode(cookiePair)};',
             injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
           ),
         );
@@ -349,7 +354,7 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
         _scripts.add(
           UserScript(
             source:
-                '''localStorage.setItem("${entry.key}", "${entry.value}");\n''',
+                'localStorage.setItem(${jsonEncode(entry.key)}, ${jsonEncode(entry.value)});\n',
             injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
           ),
         );
@@ -407,10 +412,12 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
                       ),
                     ),
                     SizedBox(
-                      width:
-                          windowSize.width -
-                          50 * (widget.showGoBackGoForward ? 4 : 2) -
-                          50 * (widget.showOpenExternal ? 1 : 0),
+                      width: math.max(
+                        0.0,
+                        windowSize.width -
+                            50 * (widget.showGoBackGoForward ? 4 : 2) -
+                            50 * (widget.showOpenExternal ? 1 : 0),
+                      ),
                       child: Text(
                         widget.title,
                         textAlign: TextAlign.center,
@@ -527,44 +534,12 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
                                                       controller,
                                                       request,
                                                     ) async {
-                                                      //https://webcamtests.com/
-                                                      final Set<
-                                                        PermissionResourceType
-                                                      >
-                                                      values = {
-                                                        PermissionResourceType
-                                                            .CAMERA,
-                                                        PermissionResourceType
-                                                            .CAMERA_AND_MICROPHONE,
-                                                        PermissionResourceType
-                                                            .GEOLOCATION,
-                                                        PermissionResourceType
-                                                            .MICROPHONE,
-                                                      };
-                                                      Set<
-                                                        PermissionResourceType
-                                                      >
-                                                      intersection = values
-                                                          .intersection(
-                                                            request.resources
-                                                                .toSet(),
-                                                          );
-                                                      if (intersection
-                                                          .isNotEmpty) {
-                                                        return PermissionResponse(
-                                                          resources:
-                                                              request.resources,
-                                                          action:
-                                                              PermissionResponseAction
-                                                                  .DENY,
-                                                        );
-                                                      }
                                                       return PermissionResponse(
                                                         resources:
                                                             request.resources,
                                                         action:
                                                             PermissionResponseAction
-                                                                .GRANT,
+                                                                .DENY,
                                                       );
                                                     },
                                                 shouldOverrideUrlLoading:
@@ -574,7 +549,11 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
                                                     ) async {
                                                       var uri = navigationAction
                                                           .request
-                                                          .url!;
+                                                          .url;
+                                                      if (uri == null) {
+                                                        return NavigationActionPolicy
+                                                            .CANCEL;
+                                                      }
 
                                                       if (![
                                                         "http",
@@ -585,14 +564,24 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
                                                         "javascript",
                                                         "about",
                                                       ].contains(uri.scheme)) {
-                                                        if (await canLaunchUrl(
-                                                          uri,
-                                                        )) {
+                                                        const allowedExternalSchemes = {
+                                                          "wmimo",
+                                                          "clash",
+                                                          "mailto",
+                                                          "tg",
+                                                        };
+                                                        if (allowedExternalSchemes
+                                                                .contains(
+                                                                  uri.scheme
+                                                                      .toLowerCase(),
+                                                                ) &&
+                                                            await canLaunchUrl(
+                                                              uri,
+                                                            )) {
                                                           await launchUrl(uri);
-
-                                                          return NavigationActionPolicy
-                                                              .CANCEL;
                                                         }
+                                                        return NavigationActionPolicy
+                                                            .CANCEL;
                                                       }
                                                       if (widget.onLoadStop !=
                                                           null) {
@@ -652,6 +641,7 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
                                                         _headers,
                                                         cookies,
                                                       )) {
+                                                        if (!mounted) return;
                                                         Navigator.pop(context);
                                                       }
                                                     }
@@ -778,6 +768,7 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
     _webViewController?.addJavaScriptHandler(
       handlerName: 'close',
       callback: (arguments) async {
+        if (!mounted) return;
         Navigator.pop(context);
       },
     );

@@ -33,6 +33,8 @@ object WmimoWidgetUpdater {
     private const val KEY_OVERRIDE_VPN_STOPPED = "override_vpn_stopped"
     private const val KEY_NATIVE_START_CONFIG = "native_start_config"
     private const val KEY_KEEP_VPN_ON_TASK_REMOVED = "keep_vpn_on_task_removed"
+    private const val KEY_WAKE_LOCK = "wake_lock"
+    private const val KEY_AUTO_CONNECT_AT_BOOT = "auto_connect_at_boot"
 
     data class NativeStartConfig(
         val configPath: String,
@@ -47,6 +49,7 @@ object WmimoWidgetUpdater {
         val perAppPackages: ArrayList<String>,
         val mtu: Int = 1500,
         val keepVpnOnTaskRemoved: Boolean = true,
+        val wakeLock: Boolean = false,
         val notificationContent: String,
         val notificationDisconnect: String
     )
@@ -95,7 +98,7 @@ object WmimoWidgetUpdater {
         try {
             val sp = prefs(context)
             val pid = sp.getInt(KEY_CORE_PID, 0)
-            if (pid <= 0) return false
+            if (pid <= 0 || pid == android.os.Process.myPid()) return false
             try {
                 val cmdlineFile = File("/proc/$pid/cmdline")
                 if (cmdlineFile.exists()) {
@@ -152,13 +155,18 @@ object WmimoWidgetUpdater {
             val rawMtu = (map["mtu"] as? Number)?.toInt() ?: 1500
             val mtu = rawMtu.coerceIn(1280, 9000)
             val keepVpnOnTaskRemoved = map["keepVpnOnTaskRemoved"] as? Boolean ?: loadVpnKeepAlive(context)
+            val wakeLock = map["wakeLock"] as? Boolean ?: loadWakeLock(context)
+            val autoConnectAtBoot = map["autoConnectAtBoot"] as? Boolean ?: loadAutoConnectAtBoot(context)
             obj.put("mtu", mtu)
             obj.put("keepVpnOnTaskRemoved", keepVpnOnTaskRemoved)
+            obj.put("wakeLock", wakeLock)
             obj.put("notificationContent", map["notificationContent"]?.toString() ?: "")
             obj.put("notificationDisconnect", map["notificationDisconnect"]?.toString() ?: "")
             prefs(context).edit()
                 .putString(KEY_NATIVE_START_CONFIG, obj.toString())
                 .putBoolean(KEY_KEEP_VPN_ON_TASK_REMOVED, keepVpnOnTaskRemoved)
+                .putBoolean(KEY_WAKE_LOCK, wakeLock)
+                .putBoolean(KEY_AUTO_CONNECT_AT_BOOT, autoConnectAtBoot)
                 .apply()
         } catch (_: Throwable) {}
     }
@@ -184,6 +192,41 @@ object WmimoWidgetUpdater {
         }
     }
 
+    fun saveWakeLock(context: Context, enable: Boolean) {
+        try {
+            val edit = prefs(context).edit().putBoolean(KEY_WAKE_LOCK, enable)
+            val raw = prefs(context).getString(KEY_NATIVE_START_CONFIG, null)
+            if (!raw.isNullOrEmpty()) {
+                val obj = JSONObject(raw)
+                obj.put("wakeLock", enable)
+                edit.putString(KEY_NATIVE_START_CONFIG, obj.toString())
+            }
+            edit.apply()
+        } catch (_: Throwable) {}
+    }
+
+    fun loadWakeLock(context: Context): Boolean {
+        return try {
+            prefs(context).getBoolean(KEY_WAKE_LOCK, false)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    fun saveAutoConnectAtBoot(context: Context, enable: Boolean) {
+        try {
+            prefs(context).edit().putBoolean(KEY_AUTO_CONNECT_AT_BOOT, enable).apply()
+        } catch (_: Throwable) {}
+    }
+
+    fun loadAutoConnectAtBoot(context: Context): Boolean {
+        return try {
+            prefs(context).getBoolean(KEY_AUTO_CONNECT_AT_BOOT, false)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     fun loadNativeStartConfig(context: Context): NativeStartConfig? {
         return try {
             val raw = prefs(context).getString(KEY_NATIVE_START_CONFIG, null)
@@ -206,6 +249,7 @@ object WmimoWidgetUpdater {
             val controlPort = obj.optInt("controlPort", 9090).let { if (it > 0) it else 9090 }
             val mtu = obj.optInt("mtu", 1500).coerceIn(1280, 9000)
             val keepVpnOnTaskRemoved = obj.optBoolean("keepVpnOnTaskRemoved", loadVpnKeepAlive(context))
+            val wakeLock = obj.optBoolean("wakeLock", loadWakeLock(context))
             NativeStartConfig(
                 configPath = configPath,
                 workDir = obj.optString("workDir", "").trim(),
@@ -219,6 +263,7 @@ object WmimoWidgetUpdater {
                 perAppPackages = pkgs,
                 mtu = mtu,
                 keepVpnOnTaskRemoved = keepVpnOnTaskRemoved,
+                wakeLock = wakeLock,
                 notificationContent = obj.optString("notificationContent", ""),
                 notificationDisconnect = obj.optString("notificationDisconnect", "")
             )

@@ -2,7 +2,6 @@
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:board_service/crypto.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
@@ -442,6 +441,7 @@ class SettingConfig {
     'auto_connect_at_boot': autoConnectAtBoot,
     'keep_vpn_on_task_removed': keepVpnOnTaskRemoved,
     'hide_vpn': hideVpn,
+    'dev_mode': devMode,
     'website_test_targets': websiteTestTargets,
     'window': window,
     'hotkeys': hotkeys,
@@ -461,7 +461,7 @@ class SettingConfig {
         (bool.fromEnvironment("dart.vm.product") ? "warning" : "info");
     autoUpdateChannel = map["auto_update_channel"] ?? "stable";
     if (autoUpdateChannel.isEmpty) {
-      autoUpdateChannel = Random().nextInt(10) < 5 ? "beta" : "stable";
+      autoUpdateChannel = "stable";
     }
     autoDownloadUpdatePkg = map["auto_download_udpate_pkg"] ?? true;
     autoConnectAfterLaunch = map["auto_connect_after_launch"] ?? true;
@@ -487,6 +487,7 @@ class SettingConfig {
     autoConnectAtBoot = map["auto_connect_at_boot"] ?? false;
     keepVpnOnTaskRemoved = map["keep_vpn_on_task_removed"] ?? true;
     hideVpn = map["hide_vpn"] ?? false;
+    devMode = map["dev_mode"] ?? false;
     if (map["website_test_targets"] is List) {
       websiteTestTargets = (map["website_test_targets"] as List)
           .whereType<Map<String, dynamic>>()

@@ -377,60 +377,64 @@ class DialogUtils {
     final tcontext = Translations.of(context);
     final textController = TextEditingController();
     textController.value = textController.value.copyWith(text: text);
-    return showDialog(
-      context: context,
-      barrierDismissible: false,
-      routeSettings: const RouteSettings(name: "showTextInputDialog"),
-      builder: (context) {
-        return SimpleDialog(
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: ThemeConfig.kFontSizeListSubItem),
-          ),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              child: TextField(
-                controller: textController,
-                keyboardType: keyboardType,
-                inputFormatters: inputFormatters,
-                textInputAction: TextInputAction.done,
-                decoration: InputDecoration(labelText: labelText),
-                textAlign: TextAlign.end,
-                obscureText: obscureText,
+    try {
+      return await showDialog(
+        context: context,
+        barrierDismissible: false,
+        routeSettings: const RouteSettings(name: "showTextInputDialog"),
+        builder: (context) {
+          return SimpleDialog(
+            title: Text(
+              title,
+              style: const TextStyle(fontSize: ThemeConfig.kFontSizeListSubItem),
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                child: TextField(
+                  controller: textController,
+                  keyboardType: keyboardType,
+                  inputFormatters: inputFormatters,
+                  textInputAction: TextInputAction.done,
+                  decoration: InputDecoration(labelText: labelText),
+                  textAlign: TextAlign.end,
+                  obscureText: obscureText,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ElevatedButton(
-                  child: Text(tcontext.meta.cancel),
-                  onPressed: () {
-                    if (!context.mounted) {
-                      return;
-                    }
-                    Navigator.pop(context, null);
-                  },
-                ),
-                const SizedBox(width: 60),
-                ElevatedButton(
-                  child: Text(tcontext.meta.ok),
-                  onPressed: () {
-                    if (!context.mounted) {
-                      return;
-                    }
-                    if (callback(textController.text)) {
-                      Navigator.pop(context, textController.text);
-                    }
-                  },
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton(
+                    child: Text(tcontext.meta.cancel),
+                    onPressed: () {
+                      if (!context.mounted) {
+                        return;
+                      }
+                      Navigator.pop(context, null);
+                    },
+                  ),
+                  const SizedBox(width: 60),
+                  ElevatedButton(
+                    child: Text(tcontext.meta.ok),
+                    onPressed: () {
+                      if (!context.mounted) {
+                        return;
+                      }
+                      if (callback(textController.text)) {
+                        Navigator.pop(context, textController.text);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      textController.dispose();
+    }
   }
 
   static Future<Tuple2<int, int>?> showTextIntRangeInputDialog(
@@ -451,97 +455,102 @@ class DialogUtils {
     textControllerR.value = textControllerR.value.copyWith(
       text: labelText != null ? labelText.item2.toString() : "",
     );
-    return showDialog(
-      context: context,
-      barrierDismissible: false,
-      routeSettings: const RouteSettings(name: "showTextIntRangeInputDialog"),
-      builder: (context) {
-        return SimpleDialog(
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: ThemeConfig.kFontSizeListSubItem),
-          ),
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
-                  child: SizedBox(
-                    width: 100,
-                    child: TextField(
-                      controller: textControllerL,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      textInputAction: TextInputAction.next,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ),
-                const Text(
-                  "-",
-                  style: TextStyle(fontSize: ThemeConfig.kFontSizeListSubItem),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
-                  child: SizedBox(
-                    width: 100,
-                    child: TextField(
-                      controller: textControllerR,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      textInputAction: TextInputAction.done,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-              ],
+    try {
+      return await showDialog(
+        context: context,
+        barrierDismissible: false,
+        routeSettings: const RouteSettings(name: "showTextIntRangeInputDialog"),
+        builder: (context) {
+          return SimpleDialog(
+            title: Text(
+              title,
+              style: const TextStyle(fontSize: ThemeConfig.kFontSizeListSubItem),
             ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ElevatedButton(
-                  child: Text(tcontext.meta.cancel),
-                  onPressed: () {
-                    if (!context.mounted) {
-                      return;
-                    }
-                    Navigator.pop(context, null);
-                  },
-                ),
-                const SizedBox(width: 60),
-                ElevatedButton(
-                  child: Text(tcontext.meta.ok),
-                  onPressed: () {
-                    if (!context.mounted) {
-                      return;
-                    }
-                    if (textControllerL.text.isNotEmpty &&
-                        textControllerR.text.isNotEmpty &&
-                        callback(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
+                    child: SizedBox(
+                      width: 100,
+                      child: TextField(
+                        controller: textControllerL,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        textInputAction: TextInputAction.next,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ),
+                  const Text(
+                    "-",
+                    style: TextStyle(fontSize: ThemeConfig.kFontSizeListSubItem),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(5, 0, 5, 0),
+                    child: SizedBox(
+                      width: 100,
+                      child: TextField(
+                        controller: textControllerR,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        textInputAction: TextInputAction.done,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton(
+                    child: Text(tcontext.meta.cancel),
+                    onPressed: () {
+                      if (!context.mounted) {
+                        return;
+                      }
+                      Navigator.pop(context, null);
+                    },
+                  ),
+                  const SizedBox(width: 60),
+                  ElevatedButton(
+                    child: Text(tcontext.meta.ok),
+                    onPressed: () {
+                      if (!context.mounted) {
+                        return;
+                      }
+                      if (textControllerL.text.isNotEmpty &&
+                          textControllerR.text.isNotEmpty &&
+                          callback(
+                            Tuple2(
+                              int.parse(textControllerL.text),
+                              int.parse(textControllerR.text),
+                            ),
+                          )) {
+                        Navigator.pop(
+                          context,
                           Tuple2(
                             int.parse(textControllerL.text),
                             int.parse(textControllerR.text),
                           ),
-                        )) {
-                      Navigator.pop(
-                        context,
-                        Tuple2(
-                          int.parse(textControllerL.text),
-                          int.parse(textControllerR.text),
-                        ),
-                      );
-                    }
-                  },
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      textControllerL.dispose();
+      textControllerR.dispose();
+    }
   }
 
   static Future<int?> showIntInputDialog(
@@ -680,7 +689,7 @@ class DialogUtils {
       textController.value = textController.value.copyWith(text: "");
     }
 
-    return showDialog(
+    return showDialog<DialogUtilsResult<Duration>>(
       context: context,
       barrierDismissible: false,
       routeSettings: const RouteSettings(name: "showTimeIntervalPickerDialog"),
@@ -739,6 +748,10 @@ class DialogUtils {
                         if (!context.mounted) {
                           return;
                         }
+                        if (selected == tcontext.meta.disable) {
+                          Navigator.pop(context, DialogUtilsResult(null));
+                          return;
+                        }
                         int? value = int.tryParse(textController.text);
                         if (value == null) {
                           Navigator.pop(context, null);
@@ -755,7 +768,7 @@ class DialogUtils {
                           duration = Duration(seconds: value);
                         } else if (selected == milliseconds) {
                           duration = Duration(milliseconds: value);
-                        } else if (selected == tcontext.meta.disable) {}
+                        }
 
                         Navigator.pop(context, DialogUtilsResult(duration));
                       },
@@ -767,7 +780,7 @@ class DialogUtils {
           ],
         );
       },
-    );
+    ).whenComplete(textController.dispose);
   }
 
   static Future<DialogUtilsResult<String>?> showStringPickerDialog(
@@ -780,9 +793,6 @@ class DialogUtils {
       return null;
     }
     final tcontext = Translations.of(context);
-    final textController = TextEditingController();
-
-    textController.value = textController.value.copyWith(text: selected ?? "");
 
     return showDialog(
       context: context,

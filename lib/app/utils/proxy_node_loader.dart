@@ -51,31 +51,28 @@ class ProxyNodeLoader {
 
   /// Fast non-allocating scanner to check if content already has a non-empty proxy-groups block
   static bool hasProxyGroups(String content) {
-    int idx = content.indexOf('proxy-groups:');
-    int startPos = -1;
-    if (idx != -1) {
-      startPos = idx + 'proxy-groups:'.length;
-    } else {
-      final match = _proxyGroupsHeader.firstMatch(content);
-      if (match != null) {
-        startPos = match.end;
+    final normalized = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final lines = normalized.split('\n');
+    int startIdx = -1;
+    final headerRe = RegExp(r'''^["']?proxy-groups["']?\s*:''', caseSensitive: false);
+    for (int i = 0; i < lines.length; i++) {
+      final raw = lines[i];
+      if (raw.startsWith(' ') || raw.startsWith('\t')) continue;
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty || trimmed.startsWith('#')) continue;
+      if (headerRe.hasMatch(trimmed)) {
+        startIdx = i + 1;
+        break;
       }
     }
-    if (startPos == -1) return false;
+    if (startIdx == -1) return false;
 
-    // Scan forward to see if there is at least one YAML list item ('-') under proxy-groups
-    int pos = startPos;
-    final len = content.length;
-    while (pos < len) {
-      final nextNewline = content.indexOf('\n', pos);
-      final lineEnd = nextNewline == -1 ? len : nextNewline;
-      final line = content.substring(pos, lineEnd).trim();
-      pos = lineEnd + 1;
-
-      if (line.isEmpty || line.startsWith('#')) continue;
-      if (line.startsWith('-')) return true;
-      // If we encounter another unindented top-level key without finding any items, then proxy-groups was empty
-      if (!line.startsWith(' ') && !line.startsWith('\t')) {
+    for (int i = startIdx; i < lines.length; i++) {
+      final raw = lines[i];
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty || trimmed.startsWith('#')) continue;
+      if (trimmed.startsWith('-')) return true;
+      if (!raw.startsWith(' ') && !raw.startsWith('\t')) {
         break;
       }
     }

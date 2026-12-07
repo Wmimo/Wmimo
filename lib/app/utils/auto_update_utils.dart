@@ -3,15 +3,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:path/path.dart' as path;
+import 'package:tuple/tuple.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/remote_config.dart';
 import 'package:wmimo/app/modules/remote_config_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
-import 'package:wmimo/app/utils/app_url_utils.dart';
 import 'package:wmimo/app/utils/http_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
-import 'package:wmimo/app/utils/url_launcher_utils.dart';
-import 'package:tuple/tuple.dart';
 
 class AutoupdateItem {
   String platform = "";
@@ -51,13 +50,10 @@ class AutoupdateItem {
 
 abstract final class AutoupdateUtils {
   static Future<ReturnResult<List<AutoupdateItem>>> getAutoupdate(
-    bool withQueryParams,
-  ) async {
+    bool withQueryParams, {
+    String channel = "stable",
+  }) async {
     String url = RemoteConfigManager.getConfig().autoUpdate;
-    if (withQueryParams) {
-      String queryParams = await AppUrlUtils.getQueryParamsForUrl(bodyLen: "1");
-      url = UrlLauncherUtils.reorganizationUrl(url, queryParams) ?? url;
-    }
 
     ReturnResult<Tuple2<int, String>>? response;
     List<int?> ports = await VPNService.getPortsByPrefer(true);
@@ -75,7 +71,10 @@ abstract final class AutoupdateUtils {
       }
     }
     List<AutoupdateItem> items = [];
-    if (response != null && response.error == null && response.data != null && response.data!.item2.isNotEmpty) {
+    if (response != null &&
+        response.error == null &&
+        response.data != null &&
+        response.data!.item2.isNotEmpty) {
       try {
         var decodedResponse = jsonDecode(response.data!.item2);
         if (decodedResponse is List) {
@@ -97,25 +96,81 @@ abstract final class AutoupdateUtils {
     }
 
     // Fallback to GitHub Releases if primary remote config failed or returned empty
-    Log.i('AutoupdateUtils: primary remote config unavailable or empty, trying GitHub Releases fallback...');
-    items = await _fetchFromGitHub(ports);
+    Log.i(
+      'AutoupdateUtils: primary remote config unavailable or empty, trying GitHub Releases fallback...',
+    );
+    items = await _fetchFromGitHub(ports, channel: channel);
     if (items.isNotEmpty) {
       return ReturnResult(data: items);
     }
 
     return ReturnResult(
-      error: response?.error ?? ReturnResultError("No update information available"),
+      error: response?.error ??
+          ReturnResultError("No update information available"),
     );
   }
 
-  static Future<List<AutoupdateItem>> _fetchFromGitHub(List<int?> ports) async {
+  static Future<Map<String, String>> _fetchSha256Sums(
+    String sumsUrl,
+    List<int?> ports,
+  ) async {
+    if (sumsUrl.isEmpty) return {};
+    for (var port in ports) {
+      try {
+        final res = await HttpUtils.httpGetRequest(
+          sumsUrl,
+          port,
+          {"User-Agent": "WmimoApp"},
+          const Duration(seconds: 8),
+          "WmimoApp",
+          null,
+          checkStatuscode: false,
+        );
+        if (res.error == null &&
+            res.data != null &&
+            res.data!.item1 == 200 &&
+            res.data!.item2.isNotEmpty) {
+          return parseSha256SumsText(res.data!.item2);
+        }
+      } catch (_) {}
+    }
+    return {};
+  }
+
+  static Map<String, String> parseSha256SumsText(String content) {
+    final map = <String, String>{};
+    for (final rawLine in content.split('\n')) {
+      final line = rawLine.trim();
+      if (line.isEmpty) continue;
+      final match =
+          RegExp(r'^([0-9a-fA-F]{64})\s+\*?(.+)$').firstMatch(line);
+      if (match != null) {
+        final hash = match.group(1)!.toLowerCase();
+        final fileName = path.basename(match.group(2)!.trim()).toLowerCase();
+        map[fileName] = hash;
+      }
+    }
+    return map;
+  }
+
+  static Future<List<AutoupdateItem>> _fetchFromGitHub(
+    List<int?> ports, {
+    String channel = "stable",
+  }) async {
+    final endpoint = channel == "beta"
+        ? "https://api.github.com/repos/Wmimo/Wmimo/releases?per_page=5"
+        : "https://api.github.com/repos/Wmimo/Wmimo/releases/latest";
+
     // 1. Try GitHub Releases API
     for (var port in ports) {
       try {
         final ghResponse = await HttpUtils.httpGetRequest(
-          "https://api.github.com/repos/Wmimo/Wmimo/releases/latest",
+          endpoint,
           port,
-          {"Accept": "application/vnd.github.v3+json", "User-Agent": "WmimoApp"},
+          {
+            "Accept": "application/vnd.github.v3+json",
+            "User-Agent": "WmimoApp",
+          },
           const Duration(seconds: 8),
           "WmimoApp",
           null,
@@ -125,7 +180,11 @@ abstract final class AutoupdateUtils {
           final statusCode = ghResponse.data!.item1;
           final body = ghResponse.data!.item2;
           if (statusCode == 200 && body.isNotEmpty) {
-            final parsed = _parseGithubReleaseJson(body);
+            final parsed = await _parseGithubReleaseJsonAsync(
+              body,
+              ports,
+              preferPrerelease: channel == "beta",
+            );
             if (parsed.isNotEmpty) {
               return parsed;
             }
@@ -148,7 +207,20 @@ abstract final class AutoupdateUtils {
           final location = headRes.data!.item2.value(HttpHeaders.locationHeader);
           if (location != null && location.contains("/tag/")) {
             final tag = location.split("/tag/").last.trim();
+            final cleanTag = tag.startsWith('v') ? tag : 'v$tag';
             final parsed = _buildStandardReleaseItems(tag);
+            final sumsUrl =
+                "https://github.com/Wmimo/Wmimo/releases/download/$cleanTag/SHA256SUMS.txt";
+            final sums = await _fetchSha256Sums(sumsUrl, ports);
+            if (sums.isNotEmpty) {
+              for (final item in parsed) {
+                final fileName =
+                    path.basename(Uri.parse(item.url).path).toLowerCase();
+                if (item.sha256.isEmpty && sums.containsKey(fileName)) {
+                  item.sha256 = sums[fileName]!;
+                }
+              }
+            }
             if (parsed.isNotEmpty) {
               return parsed;
             }
@@ -165,7 +237,9 @@ abstract final class AutoupdateUtils {
     if (lower.contains("arm64") || lower.contains("aarch64")) {
       return ["arm64", "aarch64"];
     }
-    if (lower.contains("x86_64") || lower.contains("x64") || lower.contains("amd64")) {
+    if (lower.contains("x86_64") ||
+        lower.contains("x64") ||
+        lower.contains("amd64")) {
       return ["x86_64", "x64"];
     }
     return ["*"];
@@ -174,91 +248,158 @@ abstract final class AutoupdateUtils {
   static String _extractGithubAssetSha256(Map<String, dynamic> asset) {
     final digest = asset["digest"]?.toString().trim() ?? "";
     if (digest.toLowerCase().startsWith("sha256:")) {
-      return digest.substring("sha256:".length).trim();
+      return digest.substring("sha256:".length).trim().toLowerCase();
     }
     return "";
   }
 
-  static List<AutoupdateItem> _parseGithubReleaseJson(String jsonStr) {
-    List<AutoupdateItem> list = [];
+  static Future<List<AutoupdateItem>> _parseGithubReleaseJsonAsync(
+    String jsonStr,
+    List<int?> ports, {
+    bool preferPrerelease = false,
+  }) async {
     try {
-      final map = jsonDecode(jsonStr);
-      if (map is! Map<String, dynamic>) return list;
-      String tagName = map["tag_name"] ?? "";
-      String version = tagName.replaceFirst(RegExp(r'^[vV]'), '');
-      if (version.isEmpty) return list;
+      final decoded = jsonDecode(jsonStr);
+      Map<String, dynamic>? releaseMap;
+      if (decoded is Map<String, dynamic>) {
+        releaseMap = decoded;
+      } else if (decoded is List && decoded.isNotEmpty) {
+        final candidates = decoded
+            .whereType<Map<String, dynamic>>()
+            .where((m) => m["draft"] != true)
+            .toList();
+        if (candidates.isNotEmpty) {
+          releaseMap = preferPrerelease
+              ? candidates.firstWhere(
+                  (m) => m["prerelease"] == true,
+                  orElse: () => candidates.first,
+                )
+              : candidates.firstWhere(
+                  (m) => m["prerelease"] != true,
+                  orElse: () => candidates.first,
+                );
+        }
+      }
+      if (releaseMap == null) return [];
 
-      final assets = map["assets"];
+      final parsed = parseGithubReleaseMap(releaseMap);
+      String sumsUrl = "";
+      final assets = releaseMap["assets"];
       if (assets is List) {
-        for (var asset in assets) {
+        for (final asset in assets) {
           if (asset is! Map<String, dynamic>) continue;
-          String name = (asset["name"] ?? "").toString().toLowerCase();
-          String downloadUrl = asset["browser_download_url"] ?? "";
-          if (downloadUrl.isEmpty) continue;
-
-          AutoupdateItem item = AutoupdateItem();
-          item.version = version;
-          item.url = downloadUrl;
-          item.sha256 = _extractGithubAssetSha256(asset);
-          item.updateChannel = ["stable", "beta"];
-
-          if (name.endsWith(".exe") && (name.contains("windows") || name.contains("setup"))) {
-            item.platform = "windows";
-            item.abis = _resolveArchAbis(name);
-            item.channels = ["*"];
-            list.add(item);
-          } else if (name.endsWith(".apk") && name.contains("android")) {
-            item.platform = "android";
-            if (name.contains("arm64-v8a")) {
-              item.abis = ["arm64-v8a"];
-            } else if (name.contains("armeabi-v7a")) {
-              item.abis = ["armeabi-v7a"];
-            } else if (name.contains("x86_64")) {
-              item.abis = ["x86_64"];
-            } else {
-              item.abis = ["*"];
-            }
-            item.channels = ["*"];
-            list.add(item);
-          } else if (name.endsWith(".dmg") && (name.contains("macos") || name.contains("mac"))) {
-            item.platform = "macos";
-            if (name.contains("universal")) {
-              item.abis = ["arm64", "aarch64", "x86_64", "x64", "*"];
-            } else {
-              item.abis = _resolveArchAbis(name);
-            }
-            item.channels = ["*"];
-            list.add(item);
-          } else if ((name.endsWith(".pkg.tar.zst") || name.endsWith(".pacman")) && name.contains("linux")) {
-            item.platform = "linux";
-            item.abis = _resolveArchAbis(name);
-            item.channels = ["pacman", "arch"];
-            list.add(item);
-          } else if (name.endsWith(".deb") && name.contains("linux")) {
-            item.platform = "linux";
-            item.abis = _resolveArchAbis(name);
-            item.channels = ["deb"];
-            list.add(item);
-          } else if (name.endsWith(".rpm") && name.contains("linux")) {
-            item.platform = "linux";
-            item.abis = _resolveArchAbis(name);
-            item.channels = ["rpm"];
-            list.add(item);
-          } else if (name.endsWith(".appimage") && name.contains("linux")) {
-            item.platform = "linux";
-            item.abis = _resolveArchAbis(name);
-            item.channels = ["appimage"];
-            list.add(item);
+          final name = (asset["name"] ?? "").toString().toLowerCase();
+          if (name == "sha256sums.txt" || name == "sha256sums") {
+            sumsUrl = asset["browser_download_url"]?.toString() ?? "";
+            break;
           }
         }
       }
-
-      if (list.isEmpty) {
-        return _buildStandardReleaseItems(tagName);
+      if (sumsUrl.isNotEmpty && parsed.any((e) => e.sha256.isEmpty)) {
+        final sums = await _fetchSha256Sums(sumsUrl, ports);
+        if (sums.isNotEmpty) {
+          for (final item in parsed) {
+            final fileName =
+                path.basename(Uri.parse(item.url).path).toLowerCase();
+            if (item.sha256.isEmpty && sums.containsKey(fileName)) {
+              item.sha256 = sums[fileName]!;
+            }
+          }
+        }
       }
+      return parsed;
     } catch (err) {
-      Log.i('AutoupdateUtils _parseGithubReleaseJson exception ${err.toString()}');
+      Log.i(
+        'AutoupdateUtils _parseGithubReleaseJsonAsync exception ${err.toString()}',
+      );
+      return [];
     }
+  }
+
+  static List<AutoupdateItem> parseGithubReleaseMap(
+    Map<String, dynamic> map, {
+    bool filterByCurrentOs = true,
+  }) {
+    List<AutoupdateItem> list = [];
+    String tagName = map["tag_name"] ?? "";
+    String version = tagName.replaceFirst(RegExp(r'^[vV]'), '');
+    if (version.isEmpty) return list;
+    final bool isPrerelease = map["prerelease"] == true;
+    final channelsList = isPrerelease ? ["beta"] : ["stable", "beta"];
+
+    final assets = map["assets"];
+    if (assets is List) {
+      for (var asset in assets) {
+        if (asset is! Map<String, dynamic>) continue;
+        String name = (asset["name"] ?? "").toString().toLowerCase();
+        String downloadUrl = asset["browser_download_url"] ?? "";
+        if (downloadUrl.isEmpty) continue;
+
+        AutoupdateItem item = AutoupdateItem();
+        item.version = version;
+        item.url = downloadUrl;
+        item.sha256 = _extractGithubAssetSha256(asset);
+        item.updateChannel = List<String>.from(channelsList);
+
+        if (name.endsWith(".exe") &&
+            (name.contains("windows") || name.contains("setup"))) {
+          item.platform = "windows";
+          item.abis = _resolveArchAbis(name);
+          item.channels = ["*"];
+          list.add(item);
+        } else if (name.endsWith(".apk") && name.contains("android")) {
+          item.platform = "android";
+          if (name.contains("arm64-v8a")) {
+            item.abis = ["arm64-v8a"];
+          } else if (name.contains("armeabi-v7a")) {
+            item.abis = ["armeabi-v7a"];
+          } else if (name.contains("x86_64")) {
+            item.abis = ["x86_64"];
+          } else {
+            item.abis = ["*"];
+          }
+          item.channels = ["*"];
+          list.add(item);
+        } else if (name.endsWith(".dmg") &&
+            (name.contains("macos") || name.contains("mac"))) {
+          item.platform = "macos";
+          if (name.contains("universal")) {
+            item.abis = ["arm64", "aarch64", "x86_64", "x64", "*"];
+          } else {
+            item.abis = _resolveArchAbis(name);
+          }
+          item.channels = ["*"];
+          list.add(item);
+        } else if ((name.endsWith(".pkg.tar.zst") ||
+                name.endsWith(".pacman")) &&
+            name.contains("linux")) {
+          item.platform = "linux";
+          item.abis = _resolveArchAbis(name);
+          item.channels = ["pacman", "arch"];
+          list.add(item);
+        } else if (name.endsWith(".deb") && name.contains("linux")) {
+          item.platform = "linux";
+          item.abis = _resolveArchAbis(name);
+          item.channels = ["deb"];
+          list.add(item);
+        } else if (name.endsWith(".rpm") && name.contains("linux")) {
+          item.platform = "linux";
+          item.abis = _resolveArchAbis(name);
+          item.channels = ["rpm"];
+          list.add(item);
+        } else if (name.endsWith(".appimage") && name.contains("linux")) {
+          item.platform = "linux";
+          item.abis = _resolveArchAbis(name);
+          item.channels = ["appimage"];
+          list.add(item);
+        }
+      }
+    }
+
+    if (list.isEmpty) {
+      return _buildStandardReleaseItems(tagName);
+    }
+    if (!filterByCurrentOs) return list;
     return list.where((e) => e.platform == Platform.operatingSystem).toList();
   }
 

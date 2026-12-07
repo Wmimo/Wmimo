@@ -30,6 +30,8 @@ import io.flutter.plugins.GeneratedPluginRegistrant
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.wmimo.app/native_helper"
@@ -37,10 +39,16 @@ class MainActivity : FlutterActivity() {
     private val VPN_REQUEST_CODE = 1001
     private val NOTIF_REQUEST_CODE = 1002
     private val APP_LIST_REQUEST_CODE = 1003
+    private val PERMISSION_TIMEOUT_MS = 30_000L
 
+    private val iconExecutor = Executors.newFixedThreadPool(4)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingVpnResult: MethodChannel.Result? = null
     private var pendingNotifResult: MethodChannel.Result? = null
     private var pendingAppListResult: MethodChannel.Result? = null
+    private var pendingVpnTimeout: Runnable? = null
+    private var pendingNotifTimeout: Runnable? = null
+    private var pendingAppListTimeout: Runnable? = null
     private var widgetMethodChannel: MethodChannel? = null
     private var pendingWidgetUri: String? = null
     private var widgetSyncReceiverRegistered = false
@@ -111,6 +119,12 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
+                "getSupportedAbis" -> {
+                    result.success(Build.SUPPORTED_ABIS.toList())
+                }
+                "getSystemVersion" -> {
+                    result.success(Build.VERSION.SDK_INT.toString())
+                }
                 "getNativeLibraryDir" -> {
                     result.success(applicationInfo.nativeLibraryDir)
                 }
@@ -220,21 +234,29 @@ class MainActivity : FlutterActivity() {
                             }
 
                             if (permInfo != null) {
+                                pendingAppListTimeout?.let { mainHandler.removeCallbacks(it) }
+                                pendingAppListResult?.let { prev ->
+                                    try {
+                                        prev.success(false)
+                                    } catch (_: Throwable) {}
+                                }
                                 pendingAppListResult = result
+                                val timeoutRunnable = Runnable {
+                                    if (pendingAppListResult === result) {
+                                        pendingAppListResult = null
+                                        pendingAppListTimeout = null
+                                        try {
+                                            result.success(false)
+                                        } catch (_: Throwable) {}
+                                    }
+                                }
+                                pendingAppListTimeout = timeoutRunnable
+                                mainHandler.postDelayed(timeoutRunnable, PERMISSION_TIMEOUT_MS)
                                 ActivityCompat.requestPermissions(
                                     this,
                                     arrayOf("com.android.permission.GET_INSTALLED_APPS"),
                                     APP_LIST_REQUEST_CODE
                                 )
-                                // Safety watchdog: release within 2.5s if OS suppresses dialog
-                                Handler(Looper.getMainLooper()).postDelayed({
-                                    if (pendingAppListResult != null) {
-                                        try {
-                                            pendingAppListResult?.success(false)
-                                        } catch (_: Throwable) {}
-                                        pendingAppListResult = null
-                                    }
-                                }, 2500)
                             } else {
                                 result.success(false)
                             }
@@ -246,9 +268,8 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 "getInstalledAppList" -> {
-                    val mainHandler = Handler(Looper.getMainLooper())
                     val pm = packageManager
-                    val responded = java.util.concurrent.atomic.AtomicBoolean(false)
+                    val responded = AtomicBoolean(false)
 
                     val watchdog = Runnable {
                         if (responded.compareAndSet(false, true)) {
@@ -419,41 +440,71 @@ class MainActivity : FlutterActivity() {
                 "getAppIcon" -> {
                     val pkg = call.argument<String>("packageName")
                     if (pkg != null) {
-                        Thread {
+                        val replied = AtomicBoolean(false)
+                        iconExecutor.execute {
+                            var tempBitmap: Bitmap? = null
+                            var scaledBitmap: Bitmap? = null
                             try {
                                 val pm = packageManager
                                 val iconDrawable = pm.getApplicationIcon(pkg)
-                                val bitmap = if (iconDrawable is BitmapDrawable) {
-                                    iconDrawable.bitmap
+                                val maxDim = 128
+                                val bitmapToCompress: Bitmap = if (iconDrawable is BitmapDrawable && iconDrawable.bitmap != null) {
+                                    val src = iconDrawable.bitmap
+                                    val w = src.width.coerceAtLeast(1)
+                                    val h = src.height.coerceAtLeast(1)
+                                    if (w > maxDim || h > maxDim) {
+                                        val scale = minOf(maxDim.toFloat() / w, maxDim.toFloat() / h)
+                                        val targetW = (w * scale).toInt().coerceAtLeast(1)
+                                        val targetH = (h * scale).toInt().coerceAtLeast(1)
+                                        scaledBitmap = Bitmap.createScaledBitmap(src, targetW, targetH, true)
+                                        scaledBitmap!!
+                                    } else {
+                                        src
+                                    }
                                 } else {
-                                    val bmp = Bitmap.createBitmap(
-                                        iconDrawable.intrinsicWidth.coerceAtLeast(1),
-                                        iconDrawable.intrinsicHeight.coerceAtLeast(1),
-                                        Bitmap.Config.ARGB_8888
-                                    )
+                                    val rawW = iconDrawable.intrinsicWidth.coerceAtLeast(1)
+                                    val rawH = iconDrawable.intrinsicHeight.coerceAtLeast(1)
+                                    val scale = if (rawW > maxDim || rawH > maxDim) {
+                                        minOf(maxDim.toFloat() / rawW, maxDim.toFloat() / rawH)
+                                    } else {
+                                        1.0f
+                                    }
+                                    val targetW = (rawW * scale).toInt().coerceAtLeast(1)
+                                    val targetH = (rawH * scale).toInt().coerceAtLeast(1)
+                                    val bmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888)
+                                    tempBitmap = bmp
                                     val canvas = Canvas(bmp)
                                     iconDrawable.setBounds(0, 0, canvas.width, canvas.height)
                                     iconDrawable.draw(canvas)
                                     bmp
                                 }
                                 val stream = ByteArrayOutputStream()
-                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+                                bitmapToCompress.compress(Bitmap.CompressFormat.PNG, 100, stream)
                                 val bytes = stream.toByteArray()
-                                runOnUiThread {
-                                    try {
-                                        result.success(bytes)
-                                    } catch (_: Throwable) {
-                                        result.success(null)
+                                mainHandler.post {
+                                    if (replied.compareAndSet(false, true)) {
+                                        try {
+                                            result.success(bytes)
+                                        } catch (_: Throwable) {}
                                     }
                                 }
                             } catch (_: Throwable) {
-                                runOnUiThread {
-                                    try {
-                                        result.success(null)
-                                    } catch (_: Throwable) {}
+                                mainHandler.post {
+                                    if (replied.compareAndSet(false, true)) {
+                                        try {
+                                            result.success(null)
+                                        } catch (_: Throwable) {}
+                                    }
                                 }
+                            } finally {
+                                try {
+                                    scaledBitmap?.recycle()
+                                } catch (_: Throwable) {}
+                                try {
+                                    tempBitmap?.recycle()
+                                } catch (_: Throwable) {}
                             }
-                        }.start()
+                        }
                     } else {
                         result.success(null)
                     }
@@ -465,7 +516,24 @@ class MainActivity : FlutterActivity() {
                 "requestVpnPermission" -> {
                     val vpnIntent = VpnService.prepare(this)
                     if (vpnIntent != null) {
+                        pendingVpnTimeout?.let { mainHandler.removeCallbacks(it) }
+                        pendingVpnResult?.let { prev ->
+                            try {
+                                prev.success(false)
+                            } catch (_: Throwable) {}
+                        }
                         pendingVpnResult = result
+                        val timeoutRunnable = Runnable {
+                            if (pendingVpnResult === result) {
+                                pendingVpnResult = null
+                                pendingVpnTimeout = null
+                                try {
+                                    result.success(false)
+                                } catch (_: Throwable) {}
+                            }
+                        }
+                        pendingVpnTimeout = timeoutRunnable
+                        mainHandler.postDelayed(timeoutRunnable, PERMISSION_TIMEOUT_MS)
                         startActivityForResult(vpnIntent, VPN_REQUEST_CODE)
                     } else {
                         result.success(true)
@@ -489,7 +557,24 @@ class MainActivity : FlutterActivity() {
                             Manifest.permission.POST_NOTIFICATIONS
                         ) == PackageManager.PERMISSION_GRANTED
                         if (!granted) {
+                            pendingNotifTimeout?.let { mainHandler.removeCallbacks(it) }
+                            pendingNotifResult?.let { prev ->
+                                try {
+                                    prev.success(false)
+                                } catch (_: Throwable) {}
+                            }
                             pendingNotifResult = result
+                            val timeoutRunnable = Runnable {
+                                if (pendingNotifResult === result) {
+                                    pendingNotifResult = null
+                                    pendingNotifTimeout = null
+                                    try {
+                                        result.success(false)
+                                    } catch (_: Throwable) {}
+                                }
+                            }
+                            pendingNotifTimeout = timeoutRunnable
+                            mainHandler.postDelayed(timeoutRunnable, PERMISSION_TIMEOUT_MS)
                             ActivityCompat.requestPermissions(
                                 this,
                                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
@@ -541,6 +626,8 @@ class MainActivity : FlutterActivity() {
                     val mixedPort = call.argument<Int>("mixedPort") ?: 7890
                     val mtu = (call.argument<Int>("mtu") ?: 1500).coerceIn(1280, 9000)
                     val keepVpnOnTaskRemoved = call.argument<Boolean>("keepVpnOnTaskRemoved") ?: true
+                    val wakeLock = call.argument<Boolean>("wakeLock") ?: false
+                    val autoConnectAtBoot = call.argument<Boolean>("autoConnectAtBoot") ?: false
                     val content = call.argument<String>("notificationContent")
                     val disconnect = call.argument<String>("notificationDisconnect")
                     val perAppEnable = call.argument<Boolean>("perAppEnable") ?: false
@@ -551,11 +638,14 @@ class MainActivity : FlutterActivity() {
                         .distinct()
 
                     WmimoWidgetUpdater.saveVpnKeepAlive(this, keepVpnOnTaskRemoved)
+                    WmimoWidgetUpdater.saveWakeLock(this, wakeLock)
+                    WmimoWidgetUpdater.saveAutoConnectAtBoot(this, autoConnectAtBoot)
                     val intent = Intent(this, WmimoVpnService::class.java).apply {
                         action = WmimoVpnService.ACTION_START
                         putExtra("mixedPort", mixedPort)
                         putExtra("mtu", mtu)
                         putExtra("keepVpnOnTaskRemoved", keepVpnOnTaskRemoved)
+                        putExtra("wakeLock", wakeLock)
                         if (content != null) putExtra("notificationContent", content)
                         if (disconnect != null) putExtra("notificationDisconnect", disconnect)
                         putExtra("perAppEnable", perAppEnable)
@@ -694,30 +784,46 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == VPN_REQUEST_CODE) {
+            pendingVpnTimeout?.let { mainHandler.removeCallbacks(it) }
+            pendingVpnTimeout = null
             val isGranted = (resultCode == RESULT_OK)
             if (isGranted) {
                 WmimoWidgetUpdater.refreshAllWidgets(this)
             }
-            pendingVpnResult?.success(isGranted)
+            val cb = pendingVpnResult
             pendingVpnResult = null
+            try {
+                cb?.success(isGranted)
+            } catch (_: Throwable) {}
         }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == NOTIF_REQUEST_CODE) {
+            pendingNotifTimeout?.let { mainHandler.removeCallbacks(it) }
+            pendingNotifTimeout = null
             val isGranted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            pendingNotifResult?.success(isGranted)
+            val cb = pendingNotifResult
             pendingNotifResult = null
+            try {
+                cb?.success(isGranted)
+            } catch (_: Throwable) {}
         } else if (requestCode == APP_LIST_REQUEST_CODE) {
+            pendingAppListTimeout?.let { mainHandler.removeCallbacks(it) }
+            pendingAppListTimeout = null
             val isGranted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            pendingAppListResult?.success(isGranted)
+            val cb = pendingAppListResult
             pendingAppListResult = null
+            try {
+                cb?.success(isGranted)
+            } catch (_: Throwable) {}
         }
     }
 
     override fun onDestroy() {
         if (isFinishing && !isChangingConfigurations &&
+            !WmimoWidgetUpdater.loadVpnKeepAlive(this) &&
             (WmimoVpnService.isServiceRunning || WmimoVpnService.isStarting)
         ) {
             try {
@@ -736,10 +842,20 @@ class MainActivity : FlutterActivity() {
                 unregisterReceiver(widgetSyncReceiver)
             } catch (_: Throwable) {}
         }
-        widgetMethodChannel = null
+        pendingVpnTimeout?.let { mainHandler.removeCallbacks(it) }
+        pendingNotifTimeout?.let { mainHandler.removeCallbacks(it) }
+        pendingAppListTimeout?.let { mainHandler.removeCallbacks(it) }
+        pendingVpnTimeout = null
+        pendingNotifTimeout = null
+        pendingAppListTimeout = null
+        try { pendingVpnResult?.success(false) } catch (_: Throwable) {}
+        try { pendingNotifResult?.success(false) } catch (_: Throwable) {}
+        try { pendingAppListResult?.success(false) } catch (_: Throwable) {}
         pendingVpnResult = null
         pendingNotifResult = null
         pendingAppListResult = null
+        widgetMethodChannel = null
+        iconExecutor.shutdownNow()
         super.onDestroy()
     }
 }

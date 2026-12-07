@@ -179,27 +179,28 @@ class UwpLoopbackHelper {
     final toRemove = currentExemptSids.difference(targetExemptSids);
 
     try {
-      // Execute adds and removes in parallel chunks
-      final futures = <Future<ProcessResult>>[];
-      for (final sid in toAdd) {
-        futures.add(
-          Process.run('CheckNetIsolation.exe', [
-            'LoopbackExempt',
-            '-a',
-            '-p=$sid',
-          ]),
+      final tasks = <List<String>>[
+        for (final sid in toAdd) ['LoopbackExempt', '-a', '-p=$sid'],
+        for (final sid in toRemove) ['LoopbackExempt', '-d', '-p=$sid'],
+      ];
+      const int chunkSize = 8;
+      for (int i = 0; i < tasks.length; i += chunkSize) {
+        final chunk = tasks.sublist(
+          i,
+          (i + chunkSize) > tasks.length ? tasks.length : i + chunkSize,
         );
-      }
-      for (final sid in toRemove) {
-        futures.add(
-          Process.run('CheckNetIsolation.exe', [
-            'LoopbackExempt',
-            '-d',
-            '-p=$sid',
-          ]),
+        final results = await Future.wait(
+          chunk.map((args) => Process.run('CheckNetIsolation.exe', args)),
         );
+        for (final res in results) {
+          if (res.exitCode != 0) {
+            Log.w(
+              'CheckNetIsolation.exe failed (exitCode=${res.exitCode}): ${res.stderr}',
+            );
+            return false;
+          }
+        }
       }
-      await Future.wait(futures);
 
       for (var app in allApps) {
         app.isExempt = targetExemptSids.contains(app.sid);

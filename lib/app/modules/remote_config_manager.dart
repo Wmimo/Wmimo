@@ -4,69 +4,27 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/remote_config.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/app/utils/app_distribution.dart';
-import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/app/utils/auto_update_utils.dart';
-import 'package:wmimo/app/utils/did.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
-import 'package:wmimo/app/utils/platform_utils.dart';
-import 'package:libclash_vpn_service/state.dart';
 
 class RemoteConfigManager {
   static final List<void Function()> onEventCheck = [];
-  static Timer? _timerChecker;
   static bool _checking = false;
   static Duration _duration = const Duration(hours: 1);
   static RemoteConfig _config = RemoteConfig();
 
-  static void _onVpnStateChanged(
-    FlutterVpnServiceState state,
-    Map<String, String> params,
-  ) {
-    if (state == FlutterVpnServiceState.connected) {
-      Future.delayed(const Duration(seconds: 3), () async {
-        _check();
-      });
-    }
-  }
-
   static Future<void> init() async {
     await _loadConfig();
-    if (AppDistribution.isFdroid) {
-      return;
-    }
-    if (!VPNService.onEventStateChanged.contains(_onVpnStateChanged)) {
-      VPNService.onEventStateChanged.add(_onVpnStateChanged);
-    }
-    AppLifecycleStateNofity.onStateResumed(null, () {
-      Future.delayed(const Duration(seconds: 3), () async {
-        _check();
-      });
-    });
-    bool first = await Did.getFirstTime();
-    Duration duration = first
-        ? const Duration(milliseconds: 10)
-        : const Duration(seconds: 3);
-    Future.delayed(duration, () async {
-      _check();
-    });
-    if (PlatformUtils.isPC()) {
-      _timerChecker = Timer.periodic(const Duration(minutes: 30), (timer) {
-        _check();
-      });
-    }
+    // Respect Zero Telemetry: do not automatically poll wmimo.buzz/mconfig.json
+    // on startup, resume, VPN connect, or background timers.
   }
 
-  static Future<void> uninit() async {
-    VPNService.onEventStateChanged.remove(_onVpnStateChanged);
-    _timerChecker?.cancel();
-    _timerChecker = null;
-  }
+  static Future<void> uninit() async {}
 
   static RemoteConfig getConfig() {
     return _config;
@@ -100,6 +58,10 @@ class RemoteConfigManager {
         await File(filePath).writeAsString(content, flush: true);
       }
     } catch (err) {}
+  }
+
+  static Future<void> check() async {
+    return _check();
   }
 
   static Future<void> _check() async {

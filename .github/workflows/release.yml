@@ -139,23 +139,28 @@ jobs:
           $zipNameX64 = "Wmimo-Windows-x64-$tag.zip"
           Compress-Archive -Path "$releasePath/*" -DestinationPath "$distPath/$zipNameX64" -Force
 
-          # 2. Package Windows ARM64 (Installer & Portable)
-          $arm64ReleasePath = "build/windows/arm64/Release"
-          New-Item -ItemType Directory -Force -Path $arm64ReleasePath | Out-Null
-          Copy-Item -Path "$releasePath/*" -Destination $arm64ReleasePath -Recurse -Force
-          $arm64CorePath = "bind/windows/core_arm64/wmimoService.exe"
-          if (Test-Path $arm64CorePath) {
-            Copy-Item -Path $arm64CorePath -Destination "$arm64ReleasePath/wmimoService.exe" -Force
+          # 2. Package Windows ARM64 (Only when a true native Windows ARM64 runner bundle exists)
+          $arm64NativeExe = "build/windows/arm64/runner/Release/wmimo.exe"
+          if (Test-Path $arm64NativeExe) {
+            $arm64ReleasePath = "build/windows/arm64/Release"
+            New-Item -ItemType Directory -Force -Path $arm64ReleasePath | Out-Null
+            Copy-Item -Path "build/windows/arm64/runner/Release/*" -Destination $arm64ReleasePath -Recurse -Force
+            $arm64CorePath = "bind/windows/core_arm64/wmimoService.exe"
+            if (Test-Path $arm64CorePath) {
+              Copy-Item -Path $arm64CorePath -Destination "$arm64ReleasePath/wmimoService.exe" -Force
+            }
+            $arm64WintunPath = "bind/windows/core_arm64/wintun.dll"
+            if (Test-Path $arm64WintunPath) {
+              Copy-Item -Path $arm64WintunPath -Destination "$arm64ReleasePath/wintun.dll" -Force
+            }
+            $arm64Resolved = (Resolve-Path $arm64ReleasePath).Path
+            Write-Host "Compiling Inno Setup Installer for ARM64 ($tag, rawVersion: $rawVer)..." -ForegroundColor Cyan
+            & $iscc "/DMyAppVersion=$rawVer" "/DMyAppArch=arm64" "/DSourceDir=$arm64Resolved" "/DOutputDir=$distPath" packaging/windows/setup.iss
+            $zipNameArm64 = "Wmimo-Windows-arm64-$tag.zip"
+            Compress-Archive -Path "$arm64Resolved/*" -DestinationPath "$distPath/$zipNameArm64" -Force
+          } else {
+            Write-Host "Skipping Windows ARM64 packaging: native ARM64 Flutter runner build is not present (avoiding mispackaging x64 binaries as arm64)." -ForegroundColor Yellow
           }
-          $arm64WintunPath = "bind/windows/core_arm64/wintun.dll"
-          if (Test-Path $arm64WintunPath) {
-            Copy-Item -Path $arm64WintunPath -Destination "$arm64ReleasePath/wintun.dll" -Force
-          }
-          $arm64Resolved = (Resolve-Path $arm64ReleasePath).Path
-          Write-Host "Compiling Inno Setup Installer for ARM64 ($tag, rawVersion: $rawVer)..." -ForegroundColor Cyan
-          & $iscc "/DMyAppVersion=$rawVer" "/DMyAppArch=arm64" "/DSourceDir=$arm64Resolved" "/DOutputDir=$distPath" packaging/windows/setup.iss
-          $zipNameArm64 = "Wmimo-Windows-arm64-$tag.zip"
-          Compress-Archive -Path "$arm64Resolved/*" -DestinationPath "$distPath/$zipNameArm64" -Force
 
           Write-Host "Created Windows artifacts in dist/:" -ForegroundColor Green
           Get-ChildItem -Path $distPath | Select-Object Name, Length
@@ -419,6 +424,9 @@ jobs:
       - name: Verify or Prepare Android Keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          WMIMO_KEYSTORE_PASSWORD: ${{ secrets.WMIMO_KEYSTORE_PASSWORD || 'wmimo' }}
+          WMIMO_KEY_PASSWORD: ${{ secrets.WMIMO_KEY_PASSWORD || 'wmimo' }}
+          WMIMO_KEY_ALIAS: ${{ secrets.WMIMO_KEY_ALIAS || 'wmimo' }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "Restoring Android release keystore from ANDROID_KEYSTORE_BASE64 secret..."
@@ -426,10 +434,12 @@ jobs:
           fi
           if [ -f "android/app/wmimo.release.keystore" ]; then
             echo "Verifying android/app/wmimo.release.keystore with keytool..."
-            keytool -list -v -keystore android/app/wmimo.release.keystore -storepass wmimo -alias wmimo
+            keytool -list -v -keystore android/app/wmimo.release.keystore -storepass "$WMIMO_KEYSTORE_PASSWORD" -alias "$WMIMO_KEY_ALIAS"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing on a release tag build; refusing to mint an untrusted ephemeral signing key." >&2
+            exit 1
           else
-            echo "No release keystore found; generating initial keystore via keytool..."
-            keytool -genkeypair -v -keystore android/app/wmimo.release.keystore -alias wmimo -keyalg RSA -keysize 2048 -validity 18250 -storepass wmimo -keypass wmimo -dname "CN=Wmimo, OU=Wmimo, O=Wmimo, L=Unknown, ST=Unknown, C=US"
+            echo "::warning::No release keystore configured; non-tag build will skip release keystore generation."
           fi
 
       - name: Configure Gradle Plugin Repositories
@@ -467,6 +477,10 @@ jobs:
           fi
 
       - name: Build Android APK
+        env:
+          WMIMO_KEYSTORE_PASSWORD: ${{ secrets.WMIMO_KEYSTORE_PASSWORD || 'wmimo' }}
+          WMIMO_KEY_PASSWORD: ${{ secrets.WMIMO_KEY_PASSWORD || 'wmimo' }}
+          WMIMO_KEY_ALIAS: ${{ secrets.WMIMO_KEY_ALIAS || 'wmimo' }}
         run: |
           PUBSPEC_VER=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1 | tr -d ' \r\n')
           PUBSPEC_BUILD=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2 | tr -d ' \r\n')
@@ -674,6 +688,16 @@ jobs:
 
       - name: Download Multiplatform Mihomo Cores
         run: dart run tool/download_all_cores.dart
+
+      - name: Setup Go for Apple Core Build
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - name: Build Apple Mihomo Core (Libclash.xcframework)
+        run: |
+          chmod +x tool/build_apple_core.sh
+          bash tool/build_apple_core.sh
 
       - name: Patch dependencies for Apple / Xcode 16 compatibility
         run: |

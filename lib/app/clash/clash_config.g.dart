@@ -216,7 +216,7 @@ RawFallbackFilter _$RawFallbackFilterFromJson(Map<String, dynamic> json) =>
       json['geoip-code'] as String?,
       (json['ipcidr'] as List<dynamic>?)?.map((e) => e as String).toList(),
       (json['domain'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      (json['domageositein'] as List<dynamic>?)
+      ((json['geosite'] ?? json['domageositein']) as List<dynamic>?)
           ?.map((e) => e as String)
           .toList(),
     );
@@ -227,7 +227,7 @@ Map<String, dynamic> _$RawFallbackFilterToJson(RawFallbackFilter instance) =>
       'geoip-code': instance.GeoIPCode,
       'ipcidr': instance.IPCIDR,
       'domain': instance.Domain,
-      'domageositein': instance.GeoSite,
+      'geosite': instance.GeoSite,
     };
 
 RawClashForAndroid _$RawClashForAndroidFromJson(Map<String, dynamic> json) =>

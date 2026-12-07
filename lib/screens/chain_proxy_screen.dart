@@ -141,6 +141,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
     setState(() => _testingIds.add(item.id));
 
     final isStarted = await VPNService.getStarted();
+    if (!mounted) return;
     if (!isStarted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -153,10 +154,13 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
     }
 
     final setting = SettingManager.getConfig();
+    final testUrl = setting.delayTestUrl.trim().isNotEmpty
+        ? setting.delayTestUrl
+        : 'https://www.gstatic.com/generate_204';
     try {
       final res = await ClashHttpApi.getDelay(
         item.name,
-        url: setting.delayTestUrl,
+        url: testUrl,
         timeout: Duration(milliseconds: setting.delayTestTimeout),
       );
       final delay = (res.data != null && res.data! > 0) ? res.data : -1;
@@ -176,6 +180,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
     if (enabledItems.isEmpty) return;
 
     final isStarted = await VPNService.getStarted();
+    if (!mounted) return;
     if (!isStarted) {
       final tcontext = Translations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -195,6 +200,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
     final tcontext = Translations.of(context);
 
     final isStarted = await VPNService.getStarted();
+    if (!mounted) return;
     if (!isStarted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -210,15 +216,17 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
       if (isCurrentSelected) {
         // Deactivate and switch back to normal node/group
         final fallback =
-            await ChainProxyManager.deactivateChainInPrimaryGroup(item.name);
+            await ChainProxyManager.deactivateChainInPrimaryGroupWithGroup(
+              item.name,
+            );
         await _refreshLiveStates();
         if (mounted && fallback != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
                 tcontext.chain_proxy.switched_to_chain(
-                  group: 'Proxy',
-                  name: fallback,
+                  group: fallback.group,
+                  name: fallback.node,
                 ),
               ),
               duration: const Duration(seconds: 2),

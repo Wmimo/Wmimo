@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, empty_catches
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -38,6 +39,7 @@ class _AddProfileByScanQrcodeScanScreenState
   final QrcodeScanResult _result = QrcodeScanResult();
   Barcode? result;
   QRViewController? controller;
+  StreamSubscription<Barcode>? _scanSub;
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
 
   Image? _image;
@@ -65,6 +67,12 @@ class _AddProfileByScanQrcodeScanScreenState
 
   @override
   void dispose() {
+    _scanSub?.cancel();
+    _scanSub = null;
+    try {
+      controller?.dispose();
+    } catch (_) {}
+    controller = null;
     super.dispose();
   }
 
@@ -941,9 +949,12 @@ class _AddProfileByScanQrcodeScanScreenState
   // Camera & Scan Handlers
   // ---------------------------------------------------------------------------
   void _onQRViewCreated(QRViewController controller) {
+    _scanSub?.cancel();
     this.controller = controller;
-    setState(() {});
-    controller.scannedDataStream.listen((scanData) {
+    if (mounted) {
+      setState(() {});
+    }
+    _scanSub = controller.scannedDataStream.listen((scanData) {
       if (scanData.format != BarcodeFormat.qrcode) {
         return;
       }
@@ -955,7 +966,9 @@ class _AddProfileByScanQrcodeScanScreenState
       if (_qrContent.isNotEmpty) {
         _onConfirm();
       }
-      setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
   }
 
@@ -1037,6 +1050,7 @@ class _AddProfileByScanQrcodeScanScreenState
 
       // 2. Fallback: read text URL/content from clipboard
       final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
+      if (!mounted) return;
       final text = clipboardData?.text?.trim() ?? "";
       if (text.isNotEmpty) {
         setState(() {
@@ -1147,6 +1161,7 @@ class _AddProfileByScanQrcodeScanScreenState
           _image = Image.file(file);
           _isScanning = true;
         }
+        if (!mounted) return;
         setState(() {});
 
         final qrcode = await QrcodeUtils.scanFromFile(filePath);
@@ -1230,6 +1245,7 @@ class _AddProfileByScanQrcodeScanScreenState
     } catch (_) {}
 
     if (bytes != null && bytes.isNotEmpty) {
+      if (!mounted) return;
       _imageBytes = bytes;
       _image = Image.memory(_imageBytes!);
       _isScanning = true;

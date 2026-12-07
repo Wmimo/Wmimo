@@ -455,6 +455,7 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
         .join('\n');
     if (text.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -618,6 +619,7 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
                       ),
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: log.payload));
+                        if (!mounted) return;
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(

@@ -88,11 +88,15 @@ android {
         }
         if (releaseKeyFile == null) {
             val fallbackKey = file("wmimo.release.keystore")
-            if (fallbackKey.exists()) {
+            val envStorePass = System.getenv("WMIMO_KEYSTORE_PASSWORD")
+            val envKeyPass = System.getenv("WMIMO_KEY_PASSWORD")
+            val envKeyAlias = System.getenv("WMIMO_KEY_ALIAS")
+            if (fallbackKey.exists() &&
+                !envStorePass.isNullOrEmpty() &&
+                !envKeyPass.isNullOrEmpty() &&
+                !envKeyAlias.isNullOrEmpty()
+            ) {
                 releaseKeyFile = fallbackKey
-                val envStorePass = System.getenv("WMIMO_KEYSTORE_PASSWORD") ?: "wmimo"
-                val envKeyPass = System.getenv("WMIMO_KEY_PASSWORD") ?: "wmimo"
-                val envKeyAlias = System.getenv("WMIMO_KEY_ALIAS") ?: "wmimo"
                 keystoreProps.setProperty("storePassword.release", envStorePass)
                 keystoreProps.setProperty("keyPassword.release", envKeyPass)
                 keystoreProps.setProperty("keyAlias.release", envKeyAlias)
@@ -104,9 +108,9 @@ android {
         if (!isFdroidBuild && releaseKeyFile != null) {
             create("release") {
                 storeFile = releaseKeyFile
-                storePassword = keystoreProps.getProperty("storePassword.release", "wmimo")
-                keyAlias = keystoreProps.getProperty("keyAlias.release", "wmimo")
-                keyPassword = keystoreProps.getProperty("keyPassword.release", "wmimo")
+                storePassword = keystoreProps.getProperty("storePassword.release")
+                keyAlias = keystoreProps.getProperty("keyAlias.release")
+                keyPassword = keystoreProps.getProperty("keyPassword.release")
             }
         }
     }

@@ -8,7 +8,6 @@ import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/app/utils/app_distribution.dart';
-import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/auto_update_utils.dart';
 import 'package:wmimo/app/utils/crypto_utils.dart';
@@ -20,7 +19,6 @@ import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
 import 'package:wmimo/app/utils/version_compare_utils.dart';
-import 'package:libclash_vpn_service/state.dart';
 import 'package:path/path.dart' as path;
 
 enum AutoUpdateCheckStatus {
@@ -184,9 +182,22 @@ class AutoUpdateManager {
         if (isSupport()) {
           String downloadPath = await _versionCheck.getDownloadPath();
           if (downloadPath.isNotEmpty) {
-            Future.delayed(const Duration(seconds: 10), () async {
-              await FileUtils.deletePath(downloadPath);
-            });
+            final appImageEnv = Platform.environment['APPIMAGE'] ?? '';
+            final isRunningFromDownload =
+                (appImageEnv.isNotEmpty &&
+                    path.equals(
+                      File(downloadPath).absolute.path,
+                      File(appImageEnv).absolute.path,
+                    )) ||
+                path.equals(
+                  File(downloadPath).absolute.path,
+                  File(Platform.resolvedExecutable).absolute.path,
+                );
+            if (!isRunningFromDownload) {
+              Future.delayed(const Duration(seconds: 10), () async {
+                await FileUtils.deletePath(downloadPath);
+              });
+            }
           }
         }
       }
@@ -195,41 +206,9 @@ class AutoUpdateManager {
 
       save();
     }
-    if (!VPNService.onEventStateChanged.contains(_onVpnStateChanged)) {
-      VPNService.onEventStateChanged.add(_onVpnStateChanged);
-    }
-    AppLifecycleStateNofity.onStateResumed(null, () {
-      Future.delayed(const Duration(seconds: 3), () async {
-        _check();
-      });
-    });
-    Future.delayed(const Duration(seconds: 3), () async {
-      _check();
-    });
-
-    _timerChecker = Timer.periodic(
-      PlatformUtils.isPC()
-          ? const Duration(minutes: 30)
-          : const Duration(hours: 4),
-      (timer) {
-        _check();
-      },
-    );
-  }
-
-  static void _onVpnStateChanged(
-    FlutterVpnServiceState state,
-    Map<String, String> params,
-  ) {
-    if (state == FlutterVpnServiceState.connected) {
-      Future.delayed(const Duration(seconds: 3), () async {
-        _check();
-      });
-    }
   }
 
   static Future<void> uninit() async {
-    VPNService.onEventStateChanged.remove(_onVpnStateChanged);
     _timerChecker?.cancel();
     _timerChecker = null;
   }
@@ -285,7 +264,8 @@ class AutoUpdateManager {
                   !urlLower.contains(".pkg.tar.zst") &&
                   !urlLower.contains(".pacman")) ||
               (expectedType == "deb" && !urlLower.contains(".deb")) ||
-              (expectedType == "rpm" && !urlLower.contains(".rpm"));
+              (expectedType == "rpm" && !urlLower.contains(".rpm")) ||
+              (expectedType == "appimage" && !urlLower.contains(".appimage"));
           if (isMismatched) {
             String oldPath = await _versionCheck.getDownloadPath();
             if (oldPath.isNotEmpty) {
@@ -313,6 +293,20 @@ class AutoUpdateManager {
     }
   }
 
+  static Future<bool> _verifySha256IfAvailable(String downloadPath) async {
+    if (_versionCheck.sha256.isEmpty) {
+      return false;
+    }
+    final hash = await CryptoUtils.getFileSha256(downloadPath);
+    if (hash == null ||
+        _versionCheck.sha256.trim().toLowerCase() !=
+            hash.trim().toLowerCase()) {
+      await FileUtils.deletePath(downloadPath);
+      return false;
+    }
+    return true;
+  }
+
   static Future<String?> checkReplace() async {
     if (!isSupport()) {
       return null;
@@ -330,7 +324,13 @@ class AutoUpdateManager {
       var file = File(downloadPath);
       bool exist = await file.exists();
       if (exist) {
-        await _sanitizeMacOSInstaller(downloadPath);
+        if (_versionCheck.sha256.isNotEmpty) {
+          final verified = await _verifySha256IfAvailable(downloadPath);
+          if (!verified) {
+            return null;
+          }
+          await _sanitizeMacOSInstaller(downloadPath);
+        }
         return downloadPath;
       }
     }
@@ -363,7 +363,15 @@ class AutoUpdateManager {
         return false;
       }
       if (await File(downloadPath).exists()) {
-        return true;
+        if (_versionCheck.sha256.isNotEmpty) {
+          final verified = await _verifySha256IfAvailable(downloadPath);
+          if (verified) {
+            await _sanitizeMacOSInstaller(downloadPath);
+            return true;
+          }
+        } else {
+          return true;
+        }
       }
       String dir = await PathUtils.cacheDir();
       final ext = _versionCheck.getExtension();
@@ -514,7 +522,7 @@ class AutoUpdateManager {
           _lastCheck == null ||
           DateTime.now().difference(_lastCheck!).inHours > 12;
       ReturnResult<List<AutoupdateItem>> items =
-          await AutoupdateUtils.getAutoupdate(body);
+          await AutoupdateUtils.getAutoupdate(body, channel: autoUpdateChannel);
       _lastCheck = DateTime.now();
       if (items.error != null) {
         _duration = const Duration(minutes: 10);
@@ -577,6 +585,17 @@ class AutoUpdateManager {
             if (item.platform != "linux" ||
                 !item.updateChannel.contains(autoUpdateChannel)) {
               continue;
+            }
+            if (abis.isNotEmpty && item.abis.isNotEmpty) {
+              final hasAbi = abis.any(
+                (abi) =>
+                    abi.trim().isEmpty ||
+                    item.abis.contains("*") ||
+                    item.abis.contains(abi.trim()),
+              );
+              if (!hasAbi) {
+                continue;
+              }
             }
             if (item.channels.contains("appimage")) {
               matchedItem = item;

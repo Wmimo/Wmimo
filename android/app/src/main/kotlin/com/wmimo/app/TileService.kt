@@ -119,7 +119,9 @@ class TileService : TileService() {
             val intent = Intent(this, WmimoVpnService::class.java).apply {
                 action = ACTION_STOP
             }
-            startService(intent)
+            try {
+                startService(intent)
+            } catch (_: Throwable) {}
             WmimoWidgetUpdater.recordNativeOverride(this, vpnStopped = true)
             WmimoWidgetUpdater.onVpnServiceStateChanged(this, false)
             updateTile(TileVisualState.INACTIVE)
@@ -207,7 +209,7 @@ class TileService : TileService() {
                 TileVisualState.ACTIVE -> Tile.STATE_ACTIVE
                 TileVisualState.CONNECTING -> Tile.STATE_ACTIVE
                 TileVisualState.INACTIVE -> Tile.STATE_INACTIVE
-                TileVisualState.UNAVAILABLE -> Tile.STATE_UNAVAILABLE
+                TileVisualState.UNAVAILABLE -> Tile.STATE_INACTIVE
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 subtitle = when (visualState) {

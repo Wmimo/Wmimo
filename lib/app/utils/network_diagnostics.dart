@@ -157,7 +157,7 @@ class NetworkDiagnostics {
         'rule';
     final nowRes = await ClashHttpApi.getNowProxy(effectiveMode);
     if (nowRes.error == null && nowRes.data != null && nowRes.data!.isNotEmpty) {
-      return nowRes.data!.last.name;
+      return nowRes.data!.first.name;
     }
     final proxiesRes = await ClashHttpApi.getProxies();
     if (proxiesRes.error == null && proxiesRes.data != null) {
@@ -508,7 +508,25 @@ class NetworkDiagnostics {
           suggestion: tr.NetCheckScreen.suggestCoreChangePort,
           actionLabel: tr.NetCheckScreen.actionRestartCore,
           repairAction: () async {
-            final res = await VPNService.restart(const Duration(seconds: 5));
+            final config = ClashSettingManager.getConfig();
+            if (mixedPortOpen) {
+              try {
+                final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+                final freePort = s.port;
+                await s.close();
+                config.MixedPort = freePort;
+              } catch (_) {}
+            }
+            if (apiPortOpen) {
+              try {
+                final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+                final freePort = s.port;
+                await s.close();
+                config.ExternalController = '127.0.0.1:$freePort';
+              } catch (_) {}
+            }
+            await ClashSettingManager.save();
+            final res = await VPNService.start(const Duration(seconds: 8));
             return res == null;
           },
           latencyMs: sw.elapsedMilliseconds,
@@ -541,7 +559,25 @@ class NetworkDiagnostics {
           suggestion: tr.NetCheckScreen.suggestCoreRestart,
           actionLabel: tr.NetCheckScreen.actionRestartCore,
           repairAction: () async {
-            final res = await VPNService.restart(const Duration(seconds: 5));
+            final config = ClashSettingManager.getConfig();
+            if (mixedPortOpen) {
+              try {
+                final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+                final freePort = s.port;
+                await s.close();
+                config.MixedPort = freePort;
+              } catch (_) {}
+            }
+            if (apiPortOpen) {
+              try {
+                final s = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+                final freePort = s.port;
+                await s.close();
+                config.ExternalController = '127.0.0.1:$freePort';
+              } catch (_) {}
+            }
+            await ClashSettingManager.save();
+            final res = await VPNService.start(const Duration(seconds: 8));
             return res == null;
           },
           latencyMs: sw.elapsedMilliseconds,
@@ -767,21 +803,45 @@ class NetworkDiagnostics {
     return anyRepaired;
   }
 
-  /// Platform-specific DNS cache flush
+  /// Platform-specific DNS cache flush (plus Mihomo DNS/Fake-IP cache when active)
   static Future<bool> flushDnsCache() async {
+    bool anySuccess = false;
     try {
-      if (Platform.isWindows) {
-        await Process.run('ipconfig', ['/flushdns']);
-      } else if (Platform.isMacOS) {
-        await Process.run('dscacheutil', ['-flushcache']);
-        await Process.run('killall', ['-HUP', 'mDNSResponder']);
-      } else if (Platform.isLinux) {
-        await Process.run('systemd-resolve', ['--flush-caches']);
+      if (await VPNService.getStarted()) {
+        final coreErr = await ClashHttpApi.flushDnsCache();
+        if (coreErr == null) {
+          anySuccess = true;
+        }
       }
-      return true;
+      if (Platform.isWindows) {
+        final res = await Process.run('ipconfig', ['/flushdns']);
+        if (res.exitCode == 0) anySuccess = true;
+      } else if (Platform.isMacOS) {
+        final res = await Process.run('dscacheutil', ['-flushcache']);
+        if (res.exitCode == 0) anySuccess = true;
+        try {
+          await Process.run('killall', ['-HUP', 'mDNSResponder']);
+        } catch (_) {}
+      } else if (Platform.isLinux) {
+        try {
+          final res = await Process.run('resolvectl', ['flush-caches']);
+          if (res.exitCode == 0) {
+            anySuccess = true;
+          } else {
+            final res2 = await Process.run('systemd-resolve', ['--flush-caches']);
+            if (res2.exitCode == 0) anySuccess = true;
+          }
+        } catch (_) {
+          try {
+            final res2 = await Process.run('systemd-resolve', ['--flush-caches']);
+            if (res2.exitCode == 0) anySuccess = true;
+          } catch (_) {}
+        }
+      }
+      return anySuccess;
     } catch (e) {
       Log.w("flushDnsCache error: $e");
-      return false;
+      return anySuccess;
     }
   }
 

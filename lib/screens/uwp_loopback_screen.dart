@@ -32,6 +32,12 @@ class _UwpLoopbackScreenState extends LasyRenderingState<UwpLoopbackScreen> {
     _loadApps();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadApps() async {
     setState(() => _loading = true);
     final apps = await UwpLoopbackHelper.loadInstalledUwpApps();

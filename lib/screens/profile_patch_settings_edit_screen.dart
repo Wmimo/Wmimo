@@ -47,6 +47,8 @@ class _ProfilesPatchSettingsEditScreenState
 
   @override
   void dispose() {
+    _textControllerRemark.dispose();
+    _textControllerUrl.dispose();
     super.dispose();
   }
 
@@ -163,7 +165,7 @@ class _ProfilesPatchSettingsEditScreenState
     );
   }
 
-  void onTapSave() {
+  Future<void> onTapSave() async {
     var profile = ProfilePatchManager.getProfilePatch(widget.profileid);
 
     String remarkText = _textControllerRemark.text.trim();
@@ -185,6 +187,8 @@ class _ProfilesPatchSettingsEditScreenState
     profile.updateInterval = _updateInterval;
     profile.type = _type;
     profile.appendPatchBuildin = _appendPatchBuildin;
+    await ProfilePatchManager.save();
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -235,11 +239,9 @@ class _ProfilesPatchSettingsEditScreenState
         ),
       ],
     ];
-    String currentSelectedAppend = "";
+    String currentSelectedAppend = kProfilePatchBuildinNoOverwrite;
     if (_appendPatchBuildin == kProfilePatchBuildinOverwrite) {
-      currentSelectedAppend = tcontext.profilePatchMode.overwrite;
-    } else {
-      currentSelectedAppend = tcontext.profilePatchMode.noOverwrite;
+      currentSelectedAppend = kProfilePatchBuildinOverwrite;
     }
     List<Tuple2<String?, String>> overwrite = [
       Tuple2(

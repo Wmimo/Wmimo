@@ -40,14 +40,29 @@ class AutomationCommandReceiver : BroadcastReceiver() {
     }
 
     private fun disconnect(context: Context) {
+        if (!WmimoVpnService.isServiceRunning && !WmimoVpnService.isStarting) {
+            WmimoVpnService.terminateActiveNativeCore()
+            return
+        }
         val serviceIntent = createServiceIntent(context)
         serviceIntent.action = ACTION_STOP
-        context.startService(serviceIntent)
+        try {
+            context.startService(serviceIntent)
+        } catch (_: Throwable) {
+            WmimoVpnService.terminateActiveNativeCore()
+        }
     }
 
     private fun reconnect(context: Context) {
-        disconnect(context)
-        connect(context)
+        val serviceIntent = createServiceIntent(context)
+        serviceIntent.action = WmimoVpnService.ACTION_RECONNECT
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(serviceIntent)
+            } else {
+                context.startService(serviceIntent)
+            }
+        } catch (_: Throwable) {}
     }
 
     private fun createServiceIntent(context: Context): Intent {

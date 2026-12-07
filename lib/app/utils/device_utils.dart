@@ -8,9 +8,6 @@ import 'package:libclash_vpn_service/vpn_service.dart';
 
 class DeviceUtils {
   static Future<bool> disableOrientation() async {
-    if (Platform.isWindows) {
-      return false;
-    }
     if (!PlatformUtils.isMobile()) {
       return true;
     }

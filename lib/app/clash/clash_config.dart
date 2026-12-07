@@ -675,7 +675,7 @@ class RawFallbackFilter {
   List<String>? IPCIDR;
   @JsonKey(name: 'domain')
   List<String>? Domain;
-  @JsonKey(name: 'domageositein')
+  @JsonKey(name: 'geosite')
   List<String>? GeoSite;
 
   RawFallbackFilter.by({

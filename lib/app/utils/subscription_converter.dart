@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:yaml/yaml.dart';
 import 'package:yaml_writer/yaml_writer.dart';
 
 class SubscriptionConverter {
@@ -30,37 +29,93 @@ class SubscriptionConverter {
     }
   }
 
+  static String _safeDecodeComponent(String input) {
+    if (input.isEmpty) return input;
+    try {
+      return Uri.decodeComponent(input);
+    } catch (_) {
+      return input;
+    }
+  }
+
   /// Check if the content is a standard Clash YAML containing 'proxies' or 'proxy-providers'
   static bool isClashYaml(String content) {
-    final trimmed = content.trim();
-    if (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) return false;
-
-    // Fast-path: quickly verify presence of essential keys without parsing huge YAML tree
-    final hasProxies = trimmed.contains('proxies:') || trimmed.contains('"proxies":') || trimmed.contains("'proxies':");
-    final hasProviders = trimmed.contains('proxy-providers:') || trimmed.contains('"proxy-providers":') || trimmed.contains("'proxy-providers':");
-    if (!hasProxies && !hasProviders) {
+    final trimmed = content.trimLeft();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    final prefix = (trimmed.length > 16 ? trimmed.substring(0, 16) : trimmed)
+        .toLowerCase();
+    if (prefix.startsWith('<!doctype') || prefix.startsWith('<html')) {
       return false;
     }
 
-    // Fast regex check for root-level key (99% of Clash configs)
-    final rootKeyRegex = RegExp(r'^(?:proxies|proxy-providers)\s*:', multiLine: true);
-    if (rootKeyRegex.hasMatch(trimmed)) {
-      return true;
+    final rootKeyRegex = RegExp(
+      r'''^(["']?)(proxies|proxy-providers)\1\s*:(.*)$''',
+      multiLine: true,
+    );
+    for (final match in rootKeyRegex.allMatches(content)) {
+      final key = match.group(2);
+      var inline = (match.group(3) ?? '').trim();
+      if (inline.startsWith('#')) {
+        inline = '';
+      } else {
+        inline = inline.replaceFirst(RegExp(r'\s+#.*$'), '').trim();
+      }
+      if (inline.isNotEmpty) {
+        final lowerInline = inline.toLowerCase();
+        if (lowerInline != '[]' &&
+            lowerInline != '{}' &&
+            lowerInline != 'null' &&
+            lowerInline != '~') {
+          return true;
+        }
+        continue;
+      }
+
+      int pos = match.end;
+      while (pos < content.length) {
+        final nl = content.indexOf('\n', pos);
+        final lineEnd = nl == -1 ? content.length : nl;
+        final rawLine = content.substring(pos, lineEnd);
+        pos = nl == -1 ? content.length : nl + 1;
+
+        final lineTrimmed = rawLine.trim();
+        if (lineTrimmed.isEmpty || lineTrimmed.startsWith('#')) {
+          continue;
+        }
+        if (key == 'proxies') {
+          if (!lineTrimmed.startsWith('---') &&
+              RegExp(r'^\s*-(?:\s+\S|\s*$)').hasMatch(rawLine)) {
+            return true;
+          }
+        } else if (key == 'proxy-providers') {
+          if (RegExp(r'^\s+[^#\s][^:]*:').hasMatch(rawLine)) {
+            return true;
+          }
+        }
+        break;
+      }
     }
 
-    try {
-      final parsed = loadYaml(content);
-      if (parsed is Map) {
-        if (parsed['proxies'] is List && (parsed['proxies'] as List).isNotEmpty) {
-          return true;
+    if (trimmed.startsWith('{') &&
+        (trimmed.contains('"proxies"') || trimmed.contains('"proxy-providers"'))) {
+      try {
+        final decoded = jsonDecode(trimmed);
+        if (decoded is Map) {
+          if (decoded['proxies'] is List &&
+              (decoded['proxies'] as List).isNotEmpty) {
+            return true;
+          }
+          if (decoded['proxy-providers'] is Map &&
+              (decoded['proxy-providers'] as Map).isNotEmpty) {
+            return true;
+          }
         }
-        if (parsed['proxy-providers'] is Map && (parsed['proxy-providers'] as Map).isNotEmpty) {
-          return true;
-        }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
 
-    return hasProxies || hasProviders;
+    return false;
   }
 
   /// Parse a single node URI into a Clash proxy Map
@@ -324,16 +379,19 @@ class SubscriptionConverter {
     final uri = Uri.tryParse(uriStr);
     if (uri == null) return null;
 
-    final uuid = uri.userInfo;
+    final uuid = _safeDecodeComponent(uri.userInfo);
     final server = uri.host;
     final port = uri.port > 0 ? uri.port : 443;
-    final name = uri.hasFragment ? Uri.decodeComponent(uri.fragment) : 'VLESS-$server:$port';
+    final name = uri.hasFragment
+        ? _safeDecodeComponent(uri.fragment)
+        : 'VLESS-$server:$port';
     final params = uri.queryParameters;
 
     if (uuid.isEmpty || server.isEmpty) return null;
 
     final type = params['type'] ?? 'tcp';
     final security = params['security'] ?? '';
+    final isTls = security == 'tls' || security == 'reality';
     final sni = params['sni'] ?? (params['peer'] ?? server);
     final flow = params['flow'] ?? '';
     final path = params['path'] ?? '/';
@@ -341,6 +399,12 @@ class SubscriptionConverter {
     final fp = params['fp'] ?? '';
     final pbk = params['pbk'] ?? '';
     final sid = params['sid'] ?? '';
+    final alpnRaw = params['alpn'] ?? '';
+    final insecure =
+        params['allowInsecure'] == '1' ||
+        params['allowInsecure'] == 'true' ||
+        params['insecure'] == '1' ||
+        params['insecure'] == 'true';
 
     final map = <String, dynamic>{
       'name': name,
@@ -349,13 +413,23 @@ class SubscriptionConverter {
       'port': port,
       'uuid': uuid,
       'udp': true,
-      'tls': security == 'tls' || security == 'reality',
-      'skip-cert-verify': false,
+      'tls': isTls,
+      'skip-cert-verify': insecure,
     };
 
     if (flow.isNotEmpty) map['flow'] = flow;
-    if (sni.isNotEmpty) map['servername'] = sni;
+    if (isTls && sni.isNotEmpty) map['servername'] = sni;
     if (fp.isNotEmpty) map['client-fingerprint'] = fp;
+    if (isTls && alpnRaw.isNotEmpty) {
+      final alpnList = alpnRaw
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      if (alpnList.isNotEmpty) {
+        map['alpn'] = alpnList;
+      }
+    }
 
     if (security == 'reality') {
       map['reality-opts'] = {
@@ -392,43 +466,69 @@ class SubscriptionConverter {
     final uri = Uri.tryParse(uriStr);
     if (uri == null) return null;
 
-    String name = uri.hasFragment ? Uri.decodeComponent(uri.fragment) : '';
+    String name = uri.hasFragment ? _safeDecodeComponent(uri.fragment) : '';
     String cipher = "";
     String password = "";
     String server = uri.host;
     int port = uri.port;
 
-    // SIP002: ss://BASE64(cipher:password)@server:port#name
+    // SIP002: ss://BASE64(cipher:password)@server:port?plugin=...#name
     if (uri.userInfo.isNotEmpty && server.isNotEmpty && port > 0) {
-      final decodedUserInfo = safeBase64Decode(uri.userInfo);
-      if (decodedUserInfo != null && decodedUserInfo.contains(':')) {
-        final parts = decodedUserInfo.split(':');
-        cipher = parts[0];
-        password = parts.sublist(1).join(':');
-      } else if (uri.userInfo.contains(':')) {
-        final parts = uri.userInfo.split(':');
-        cipher = parts[0];
-        password = parts.sublist(1).join(':');
+      final rawUserInfo = _safeDecodeComponent(uri.userInfo);
+      final decodedUserInfo = safeBase64Decode(rawUserInfo);
+      final credential =
+          (decodedUserInfo != null && decodedUserInfo.contains(':'))
+          ? decodedUserInfo
+          : rawUserInfo;
+      if (credential.contains(':')) {
+        final sep = credential.indexOf(':');
+        cipher = credential.substring(0, sep);
+        password = credential.substring(sep + 1);
       }
     } else {
       // Legacy: ss://BASE64(cipher:password@server:port)#name
       final withoutScheme = uriStr.substring('ss://'.length);
-      final atIndex = withoutScheme.indexOf('#');
-      final base64Part = atIndex >= 0 ? withoutScheme.substring(0, atIndex) : withoutScheme;
-      if (atIndex >= 0 && name.isEmpty) {
-        name = Uri.decodeComponent(withoutScheme.substring(atIndex + 1));
+      final hashIndex = withoutScheme.indexOf('#');
+      final base64Part = hashIndex >= 0
+          ? withoutScheme.substring(0, hashIndex)
+          : withoutScheme;
+      if (hashIndex >= 0 && name.isEmpty) {
+        name = _safeDecodeComponent(withoutScheme.substring(hashIndex + 1));
       }
 
       final decoded = safeBase64Decode(base64Part);
       if (decoded != null && decoded.contains('@')) {
-        final parts = decoded.split('@');
-        final authParts = parts[0].split(':');
-        cipher = authParts[0];
-        password = authParts.sublist(1).join(':');
+        final atIdx = decoded.lastIndexOf('@');
+        final authStr = decoded.substring(0, atIdx);
+        final hostPortStr = decoded.substring(atIdx + 1);
 
-        final hostPortParts = parts[1].split(':');
-        server = hostPortParts[0];
-        port = int.tryParse(hostPortParts.length > 1 ? hostPortParts[1] : "") ?? 8388;
+        final authSep = authStr.indexOf(':');
+        if (authSep > 0) {
+          cipher = authStr.substring(0, authSep);
+          password = authStr.substring(authSep + 1);
+        }
+
+        if (hostPortStr.startsWith('[')) {
+          final closeBracket = hostPortStr.indexOf(']');
+          if (closeBracket > 1) {
+            server = hostPortStr.substring(1, closeBracket);
+            final rest = hostPortStr.substring(closeBracket + 1);
+            if (rest.startsWith(':')) {
+              port = int.tryParse(rest.substring(1)) ?? 8388;
+            } else {
+              port = 8388;
+            }
+          }
+        } else {
+          final colonIdx = hostPortStr.lastIndexOf(':');
+          if (colonIdx > 0) {
+            server = hostPortStr.substring(0, colonIdx);
+            port = int.tryParse(hostPortStr.substring(colonIdx + 1)) ?? 8388;
+          } else {
+            server = hostPortStr;
+            port = 8388;
+          }
+        }
       }
     }
 
@@ -436,7 +536,7 @@ class SubscriptionConverter {
       return null;
     }
 
-    return <String, dynamic>{
+    final map = <String, dynamic>{
       'name': name.isNotEmpty ? name : 'SS-$server:$port',
       'type': 'ss',
       'server': server,
@@ -445,16 +545,53 @@ class SubscriptionConverter {
       'password': password,
       'udp': true,
     };
+
+    final pluginParam = uri.queryParameters['plugin'];
+    if (pluginParam != null && pluginParam.trim().isNotEmpty) {
+      final pluginParts = pluginParam.split(';');
+      final rawPlugin = pluginParts.first.trim();
+      if (rawPlugin.isNotEmpty) {
+        final pluginName =
+            rawPlugin == 'obfs-local' || rawPlugin == 'simple-obfs'
+            ? 'obfs'
+            : rawPlugin;
+        map['plugin'] = pluginName;
+        final opts = <String, dynamic>{};
+        for (int i = 1; i < pluginParts.length; i++) {
+          final kv = pluginParts[i].trim();
+          if (kv.isEmpty) continue;
+          final eq = kv.indexOf('=');
+          if (eq > 0) {
+            var k = kv.substring(0, eq).trim();
+            final v = kv.substring(eq + 1).trim();
+            if (pluginName == 'obfs') {
+              if (k == 'obfs') k = 'mode';
+              if (k == 'obfs-host') k = 'host';
+            }
+            opts[k] = v;
+          } else {
+            opts[kv] = true;
+          }
+        }
+        if (opts.isNotEmpty) {
+          map['plugin-opts'] = opts;
+        }
+      }
+    }
+
+    return map;
   }
 
   static Map<String, dynamic>? _parseTrojan(String uriStr) {
     final uri = Uri.tryParse(uriStr);
     if (uri == null) return null;
 
-    final password = uri.userInfo;
+    final password = _safeDecodeComponent(uri.userInfo);
     final server = uri.host;
     final port = uri.port > 0 ? uri.port : 443;
-    final name = uri.hasFragment ? Uri.decodeComponent(uri.fragment) : 'Trojan-$server:$port';
+    final name = uri.hasFragment
+        ? _safeDecodeComponent(uri.fragment)
+        : 'Trojan-$server:$port';
     final params = uri.queryParameters;
 
     if (password.isEmpty || server.isEmpty) return null;
@@ -505,10 +642,12 @@ class SubscriptionConverter {
     final uri = Uri.tryParse(uriStr);
     if (uri == null) return null;
 
-    final auth = uri.userInfo;
+    final auth = _safeDecodeComponent(uri.userInfo);
     final server = uri.host;
     final port = uri.port > 0 ? uri.port : 443;
-    final name = uri.hasFragment ? Uri.decodeComponent(uri.fragment) : 'Hysteria2-$server:$port';
+    final name = uri.hasFragment
+        ? _safeDecodeComponent(uri.fragment)
+        : 'Hysteria2-$server:$port';
     final params = uri.queryParameters;
 
     if (server.isEmpty) return null;
@@ -569,12 +708,14 @@ class SubscriptionConverter {
 
     final server = uri.host;
     final port = uri.port > 0 ? uri.port : 443;
-    final name = uri.hasFragment ? Uri.decodeComponent(uri.fragment) : 'Hysteria-$server:$port';
+    final name = uri.hasFragment
+        ? _safeDecodeComponent(uri.fragment)
+        : 'Hysteria-$server:$port';
     final params = uri.queryParameters;
 
     if (server.isEmpty) return null;
 
-    final auth = params['auth'] ?? uri.userInfo;
+    final auth = params['auth'] ?? _safeDecodeComponent(uri.userInfo);
     final peer = params['peer'] ?? server;
 
     return <String, dynamic>{
@@ -592,10 +733,12 @@ class SubscriptionConverter {
     final uri = Uri.tryParse(uriStr);
     if (uri == null) return null;
 
-    final userInfo = uri.userInfo;
+    final userInfo = _safeDecodeComponent(uri.userInfo);
     final server = uri.host;
     final port = uri.port > 0 ? uri.port : 8443;
-    final name = uri.hasFragment ? Uri.decodeComponent(uri.fragment) : 'TUIC-$server:$port';
+    final name = uri.hasFragment
+        ? _safeDecodeComponent(uri.fragment)
+        : 'TUIC-$server:$port';
     final params = uri.queryParameters;
 
     if (userInfo.isEmpty || server.isEmpty) return null;
@@ -609,7 +752,12 @@ class SubscriptionConverter {
     }
 
     final sni = params['sni'] ?? server;
-    final alpn = params['alpn'] ?? '';
+    final alpnRaw = params['alpn'] ?? '';
+    final alpnList = alpnRaw
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
 
     return <String, dynamic>{
       'name': name,
@@ -619,7 +767,7 @@ class SubscriptionConverter {
       'uuid': uuid,
       if (password.isNotEmpty) 'password': password,
       if (sni.isNotEmpty) 'sni': sni,
-      if (alpn.isNotEmpty) 'alpn': [alpn],
+      if (alpnList.isNotEmpty) 'alpn': alpnList,
       'skip-cert-verify': params['allow_insecure'] == '1' || params['insecure'] == '1',
     };
   }

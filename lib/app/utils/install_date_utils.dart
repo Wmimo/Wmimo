@@ -51,6 +51,7 @@ abstract final class InstallDateUtils {
     if (_ts == null) {
       await _init();
     }
+    _ts ??= (DateTime.now().millisecondsSinceEpoch / 1000).toInt();
     return _ts!;
   }
 }

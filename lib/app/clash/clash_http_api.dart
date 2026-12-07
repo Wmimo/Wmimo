@@ -459,6 +459,14 @@ class ClashHttpApi {
   static int Function()? getControlPort;
   static String Function()? getSecret;
 
+  static String? _controlBaseUrl() {
+    final port = getControlPort?.call();
+    if (port == null || port <= 0) {
+      return null;
+    }
+    return "$host:$port";
+  }
+
   static Map<String, String> getHeaders(String secret) {
     Map<String, String> headers = {};
     if (secret.isNotEmpty) {
@@ -469,11 +477,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResult<ClashConfigs>> getConfigs() async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     var result = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/configs",
+      "$baseUrl/configs",
       null,
       headers,
       const Duration(seconds: timeoutSeconds),
@@ -494,11 +506,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResult<ClashConnections>> getConnections() async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     var result = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/connections",
+      "$baseUrl/connections",
       null,
       headers,
       const Duration(seconds: timeoutSeconds),
@@ -519,11 +535,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResultError?> closeConnection(String id) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     var result = await HttpUtils.httpDeleteRequest(
-      "$host:${getControlPort?.call()}/connections/$id",
+      "$baseUrl/connections/$id",
       null,
       headers,
       "",
@@ -535,11 +555,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResultError?> closeAllConnections() async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     var result = await HttpUtils.httpDeleteRequest(
-      "$host:${getControlPort?.call()}/connections",
+      "$baseUrl/connections",
       null,
       headers,
       "",
@@ -551,11 +575,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResult<List<Map<String, dynamic>>>> getRules() async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     var result = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/rules",
+      "$baseUrl/rules",
       null,
       headers,
       const Duration(seconds: timeoutSeconds),
@@ -621,6 +649,10 @@ class ClashHttpApi {
     String url = "https://www.gstatic.com/generate_204",
     Duration timeout = const Duration(seconds: 6),
   }) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
@@ -630,7 +662,7 @@ class ClashHttpApi {
         : "https://www.gstatic.com/generate_204";
     final encodeUrl = Uri.encodeComponent(validUrl);
     var result = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/proxies/$encodeNode/delay?url=$encodeUrl&timeout=${timeout.inMilliseconds}",
+      "$baseUrl/proxies/$encodeNode/delay?url=$encodeUrl&timeout=${timeout.inMilliseconds}",
       null,
       headers,
       timeout + const Duration(seconds: 2),
@@ -666,6 +698,10 @@ class ClashHttpApi {
     String url = "https://www.gstatic.com/generate_204",
     Duration timeout = const Duration(seconds: 6),
   }) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
@@ -675,7 +711,7 @@ class ClashHttpApi {
         : "https://www.gstatic.com/generate_204";
     final encodeUrl = Uri.encodeComponent(validUrl);
     var result = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/group/$encodeGroup/delay?url=$encodeUrl&timeout=${timeout.inMilliseconds}",
+      "$baseUrl/group/$encodeGroup/delay?url=$encodeUrl&timeout=${timeout.inMilliseconds}",
       null,
       headers,
       timeout + const Duration(seconds: 3),
@@ -695,6 +731,10 @@ class ClashHttpApi {
       }
       var decodedResponse = jsonDecode(responseBody);
       if (decodedResponse is Map) {
+        final errMessage = decodedResponse["message"]?.toString();
+        if (errMessage != null && errMessage.isNotEmpty) {
+          return ReturnResult(error: ReturnResultError(errMessage));
+        }
         final Map<String, int> delays = {};
         decodedResponse.forEach((key, val) {
           if (val is num && val > 0) {
@@ -714,11 +754,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResult<List<ClashProxiesNode>>> getProxies() async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     var resultProxies = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/proxies",
+      "$baseUrl/proxies",
       null,
       headers,
       const Duration(seconds: timeoutSeconds),
@@ -736,7 +780,7 @@ class ClashHttpApi {
       return ReturnResult(error: ReturnResultError(err.toString()));
     }
     var resultProviders = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/providers/proxies",
+      "$baseUrl/providers/proxies",
       null,
       headers,
       const Duration(seconds: timeoutSeconds),
@@ -874,13 +918,17 @@ class ClashHttpApi {
     String group,
     String node,
   ) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     final encodeGroup = Uri.encodeComponent(group);
     var body = JsonEncoder().convert({"name": node});
     var result = await HttpUtils.httpPutRequest(
-      "$host:${getControlPort?.call()}/proxies/$encodeGroup",
+      "$baseUrl/proxies/$encodeGroup",
       null,
       headers,
       body,
@@ -897,10 +945,16 @@ class ClashHttpApi {
     String domain, {
     String queryType = "A",
   }) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
+    final encDomain = Uri.encodeQueryComponent(domain);
+    final encType = Uri.encodeQueryComponent(queryType);
     var result = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/dns/query?name=$domain&type=$queryType",
+      "$baseUrl/dns/query?name=$encDomain&type=$encType",
       null,
       headers,
       const Duration(seconds: timeoutSeconds),
@@ -931,12 +985,16 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResultError?> setConfigsMode(String mode) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
     var body = JsonEncoder().convert({"mode": mode});
     var result = await HttpUtils.httpPatchRequest(
-      "$host:${getControlPort?.call()}/configs",
+      "$baseUrl/configs",
       null,
       headers,
       body,
@@ -949,11 +1007,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResultError?> patchConfigs(Map<String, dynamic> patch) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
     var body = jsonEncode(patch);
     var result = await HttpUtils.httpPatchRequest(
-      "$host:${getControlPort?.call()}/configs",
+      "$baseUrl/configs",
       null,
       headers,
       body,
@@ -968,6 +1030,10 @@ class ClashHttpApi {
     bool force = true,
     String path = "",
   }) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
     var body = jsonEncode({
@@ -975,7 +1041,7 @@ class ClashHttpApi {
       "payload": "",
     });
     var result = await HttpUtils.httpPutRequest(
-      "$host:${getControlPort?.call()}/configs?force=$force",
+      "$baseUrl/configs?force=$force",
       null,
       headers,
       body,
@@ -988,10 +1054,14 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResult<Map<String, dynamic>>> getProvidersRules() async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResult(error: ReturnResultError("Core controller not ready"));
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
     var result = await HttpUtils.httpGetRequest(
-      "$host:${getControlPort?.call()}/providers/rules",
+      "$baseUrl/providers/rules",
       null,
       headers,
       const Duration(seconds: timeoutSeconds),
@@ -1016,11 +1086,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResultError?> updateRuleProvider(String name) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
     final encodeName = Uri.encodeComponent(name);
     var result = await HttpUtils.httpPutRequest(
-      "$host:${getControlPort?.call()}/providers/rules/$encodeName",
+      "$baseUrl/providers/rules/$encodeName",
       null,
       headers,
       "",
@@ -1033,11 +1107,15 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResultError?> updateProxyProvider(String name) async {
+    final baseUrl = _controlBaseUrl();
+    if (baseUrl == null) {
+      return ReturnResultError("Core controller not ready");
+    }
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
     final encodeName = Uri.encodeComponent(name);
     var result = await HttpUtils.httpPutRequest(
-      "$host:${getControlPort?.call()}/providers/proxies/$encodeName",
+      "$baseUrl/providers/proxies/$encodeName",
       null,
       headers,
       "",

@@ -26,45 +26,61 @@ class SchemeHandler {
     }
     if (uri.isScheme(SystemSchemeUtils.getWmimoScheme()) ||
         uri.isScheme(SystemSchemeUtils.getClashScheme())) {
-      if (PlatformUtils.isPC()) {
-        await windowManager.show();
-      }
+      final bool background = uri.queryParameters["background"] == "true";
       if (uri.host == AppSchemeActions.installConfigAction()) {
+        if (PlatformUtils.isPC()) {
+          await windowManager.show();
+        }
         return await _installConfig(context, uri);
       } else if (uri.host == AppSchemeActions.connectAction()) {
-        if (!context.mounted) return null;
-        final tcontext = Translations.of(context);
-        bool? ok = await DialogUtils.showConfirmDialog(
-          context,
-          tcontext.meta.schemeConnectConfirm,
-        );
-        if (ok != true) return null;
+        if (!background) {
+          if (PlatformUtils.isPC()) {
+            await windowManager.show();
+          }
+          if (!context.mounted) return null;
+          final tcontext = Translations.of(context);
+          bool? ok = await DialogUtils.showConfirmDialog(
+            context,
+            tcontext.meta.schemeConnectConfirm,
+          );
+          if (ok != true) return null;
+        }
         if (VpnActionHandler.vpnConnect != null) {
-          VpnActionHandler.vpnConnect!.call("scheme", false);
+          VpnActionHandler.vpnConnect!.call("scheme", background);
         }
         return null;
       } else if (uri.host == AppSchemeActions.disconnectAction()) {
-        if (!context.mounted) return null;
-        final tcontext = Translations.of(context);
-        bool? ok = await DialogUtils.showConfirmDialog(
-          context,
-          tcontext.meta.schemeDisconnectConfirm,
-        );
-        if (ok != true) return null;
+        if (!background) {
+          if (PlatformUtils.isPC()) {
+            await windowManager.show();
+          }
+          if (!context.mounted) return null;
+          final tcontext = Translations.of(context);
+          bool? ok = await DialogUtils.showConfirmDialog(
+            context,
+            tcontext.meta.schemeDisconnectConfirm,
+          );
+          if (ok != true) return null;
+        }
         if (VpnActionHandler.vpnDisconnect != null) {
-          VpnActionHandler.vpnDisconnect!.call("scheme", false);
+          VpnActionHandler.vpnDisconnect!.call("scheme", background);
         }
         return null;
       } else if (uri.host == AppSchemeActions.reconnectAction()) {
-        if (!context.mounted) return null;
-        final tcontext = Translations.of(context);
-        bool? ok = await DialogUtils.showConfirmDialog(
-          context,
-          tcontext.meta.schemeReconnectConfirm,
-        );
-        if (ok != true) return null;
+        if (!background) {
+          if (PlatformUtils.isPC()) {
+            await windowManager.show();
+          }
+          if (!context.mounted) return null;
+          final tcontext = Translations.of(context);
+          bool? ok = await DialogUtils.showConfirmDialog(
+            context,
+            tcontext.meta.schemeReconnectConfirm,
+          );
+          if (ok != true) return null;
+        }
         if (VpnActionHandler.vpnReconnect != null) {
-          VpnActionHandler.vpnReconnect!.call("scheme", false);
+          VpnActionHandler.vpnReconnect!.call("scheme", background);
         }
         return null;
       } else if (uri.host == AppSchemeActions.widgetAction()) {
@@ -75,9 +91,10 @@ class SchemeHandler {
         }
         return null;
       }
+      return ReturnResultError("unsupported action: ${uri.host}");
     }
 
-    return ReturnResultError("unsupport scheme: ${uri.scheme}");
+    return ReturnResultError("unsupported scheme: ${uri.scheme}");
   }
 
   static Future<ReturnResultError?> _installConfig(
@@ -124,15 +141,11 @@ class SchemeHandler {
       );
       return ReturnResultError(err.toString());
     }
+    final bool nameFromFragment = name == null && uri.fragment.isNotEmpty;
     name ??= uri.fragment;
-    if (name.isNotEmpty) {
+    if (nameFromFragment && name.isNotEmpty) {
       try {
         name = Uri.decodeComponent(name);
-      } catch (err) {}
-    }
-    if (url != null) {
-      try {
-        url = Uri.decodeComponent(url);
       } catch (err) {}
     }
 

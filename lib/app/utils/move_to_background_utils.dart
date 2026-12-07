@@ -4,20 +4,13 @@ import 'package:window_manager/window_manager.dart';
 
 abstract final class MoveToBackgroundUtils {
   static Future<void> moveToBackground({Duration? duration}) async {
-    if (duration != null) {
-      Future.delayed(const Duration(milliseconds: 300), () async {
-        if (PlatformUtils.isMobile()) {
-          await MoveToBackground.moveTaskToBack();
-        } else if (PlatformUtils.isPC()) {
-          await windowManager.hide();
-        }
-      });
-    } else {
-      if (PlatformUtils.isMobile()) {
-        await MoveToBackground.moveTaskToBack();
-      } else if (PlatformUtils.isPC()) {
-        await windowManager.hide();
-      }
+    if (duration != null && duration > Duration.zero) {
+      await Future.delayed(duration);
+    }
+    if (PlatformUtils.isMobile()) {
+      await MoveToBackground.moveTaskToBack();
+    } else if (PlatformUtils.isPC()) {
+      await windowManager.hide();
     }
   }
 }

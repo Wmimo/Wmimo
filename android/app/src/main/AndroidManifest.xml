@@ -26,9 +26,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.OBSERVE_GRANT_REVOKE_PERMISSIONS" />
-    <uses-permission android:name="android.permission.RECEIVE_USER_PRESENT" />
-    <permission android:name="com.wmimo.app.permission.AUTOMATION" android:protectionLevel="signature" />
+    <permission android:name="com.wmimo.app.permission.AUTOMATION" android:protectionLevel="normal" />
     <uses-permission android:name="com.wmimo.app.permission.AUTOMATION" />
     <!--TV-->
     <uses-feature android:name="android.software.leanback" android:required="false"/>
@@ -69,7 +67,7 @@
         </intent>
     </queries>
     <application android:label="Wmimo" android:name=".MyApplication"
-        android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:banner="@mipmap/ic_tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -90,7 +88,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" android:required="false" />  <!--  TV -->
-                <action android:name="com.android_package_installer.content.SESSION_API_PACKAGE_INSTALLED" android:exported="false"/>
+                <action android:name="com.android_package_installer.content.SESSION_API_PACKAGE_INSTALLED" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -145,6 +143,16 @@
                 <action android:name="com.wmimo.app.action.CONNECT" />
                 <action android:name="com.wmimo.app.action.DISCONNECT" />
                 <action android:name="com.wmimo.app.action.RECONNECT" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".BootCompletedReceiver"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
         <receiver

@@ -198,6 +198,7 @@ class _QrcodeScreenState extends LasyRenderingState<QrcodeScreen> {
                                   await Clipboard.setData(
                                     ClipboardData(text: _content),
                                   );
+                                  if (!mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(tcontext.meta.copiedToClipboard),

@@ -78,12 +78,23 @@ class FileLogOutput extends LogOutput {
     try {
       final fileSize = await _file!.length();
       if (fileSize > 100 * 1024) {
-        await _raf!.setPosition(0);
-      } else {
-        final pos = await _raf!.position();
-        if (pos > fileSize) {
-          await _raf!.setPosition(fileSize);
+        try {
+          await _raf!.flush();
+          await _raf!.close();
+        } catch (_) {}
+        _raf = null;
+        try {
+          final oldFile = File("${_file!.path}.old");
+          if (await oldFile.exists()) {
+            await oldFile.delete();
+          }
+          await _file!.rename(oldFile.path);
+        } catch (_) {
+          try {
+            await _file!.writeAsBytes(const [], flush: true);
+          } catch (_) {}
         }
+        _raf = await _file!.open(mode: FileMode.writeOnlyAppend);
       }
 
       await _raf!.writeString(buffer.toString());
@@ -107,10 +118,10 @@ class Printer extends LogPrinter {
 
   @override
   List<String> log(LogEvent event) {
-    String zone = event.time.timeZoneOffset.inHours.toString();
-    zone = zone.padLeft(2, '0');
-    String time =
-        "${event.time.timeZoneOffset.inHours > 0 ? "+" : "-"}$zone  ${event.time.toLocal().toString()}";
+    final offsetHours = event.time.timeZoneOffset.inHours;
+    final sign = offsetHours >= 0 ? "+" : "-";
+    final zone = offsetHours.abs().toString().padLeft(2, '0');
+    String time = "$sign$zone  ${event.time.toLocal().toString()}";
     List<String> ret = [
       time,
       pid.toString(),

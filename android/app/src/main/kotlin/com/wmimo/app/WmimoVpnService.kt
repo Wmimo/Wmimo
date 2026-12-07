@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
 import java.io.File
@@ -20,41 +21,86 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URLEncoder
 import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 class WmimoVpnService : VpnService() {
     private var vpnInterface: ParcelFileDescriptor? = null
+    @Volatile
     private var isRunning = false
+    @Volatile
     private var mixedPort = 7890
+    @Volatile
     private var vpnMtu = 1500
+    @Volatile
     private var keepVpnOnTaskRemoved = true
+    @Volatile
+    private var wakeLockEnabled = false
+    @Volatile
     private var perAppEnable = false
+    @Volatile
     private var perAppWhitelist = false
     private var perAppPackages: ArrayList<String> = ArrayList()
     private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
     private var consecutiveDeadChecks = 0
+    private var watchdogExecutor: ScheduledExecutorService? =
+        Executors.newSingleThreadScheduledExecutor()
+    private var watchdogFuture: ScheduledFuture<*>? = null
+    private var cpuWakeLock: PowerManager.WakeLock? = null
 
-    private val coreWatchdogRunnable = object : Runnable {
-        override fun run() {
-            if (!isRunning) return
-            Thread {
-                val alive = isCorePortListening(mixedPort)
-                mainHandler.post {
-                    if (!isRunning) return@post
-                    if (alive) {
-                        consecutiveDeadChecks = 0
-                        mainHandler.postDelayed(this, 2500L)
+    private fun scheduleWatchdog(delayMs: Long) {
+        watchdogFuture?.cancel(false)
+        val exec = watchdogExecutor
+        if (!isRunning || exec == null || exec.isShutdown) return
+        watchdogFuture = exec.schedule({
+            if (!isRunning) return@schedule
+            val alive = isCorePortListening(mixedPort)
+            mainHandler.post {
+                if (!isRunning) return@post
+                if (alive) {
+                    consecutiveDeadChecks = 0
+                    scheduleWatchdog(2500L)
+                } else {
+                    consecutiveDeadChecks++
+                    if (consecutiveDeadChecks >= 2) {
+                        stopVpn()
                     } else {
-                        consecutiveDeadChecks++
-                        if (consecutiveDeadChecks >= 2) {
-                            stopVpn()
-                        } else {
-                            mainHandler.postDelayed(this, 1500L)
-                        }
+                        scheduleWatchdog(1500L)
                     }
                 }
-            }.start()
+            }
+        }, delayMs, TimeUnit.MILLISECONDS)
+    }
+
+    private fun acquireWakeLockIfNeeded() {
+        if (!wakeLockEnabled) {
+            releaseWakeLock()
+            return
         }
+        try {
+            val wl = cpuWakeLock ?: run {
+                val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+                pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wmimo:vpn_wakelock")?.apply {
+                    setReferenceCounted(false)
+                }?.also { cpuWakeLock = it }
+            }
+            if (wl != null && !wl.isHeld) {
+                wl.acquire()
+            }
+        } catch (_: Throwable) {}
+    }
+
+    private fun releaseWakeLock() {
+        try {
+            val wl = cpuWakeLock
+            if (wl != null && wl.isHeld) {
+                wl.release()
+            }
+        } catch (_: Throwable) {}
     }
 
     private fun isCorePortListening(port: Int): Boolean {
@@ -75,6 +121,7 @@ class WmimoVpnService : VpnService() {
         const val ACTION_START = "com.wmimo.app.vpn.START"
         const val ACTION_START_SILENT = "com.wmimo.app.vpn.START_SILENT"
         const val ACTION_STARTING = "com.wmimo.app.vpn.STARTING"
+        const val ACTION_RECONNECT = "com.wmimo.app.vpn.RECONNECT"
         const val ACTION_STOP = "com.wmimo.app.vpn.STOP"
         const val ACTION_UPDATE = "com.wmimo.app.vpn.UPDATE"
         const val NOTIFICATION_CHANNEL_ID = "wmimo_vpn_channel"
@@ -180,6 +227,12 @@ class WmimoVpnService : VpnService() {
                 } else {
                     keepVpnOnTaskRemoved = WmimoWidgetUpdater.loadVpnKeepAlive(this)
                 }
+                if (intent?.hasExtra("wakeLock") == true) {
+                    wakeLockEnabled = intent.getBooleanExtra("wakeLock", false)
+                    WmimoWidgetUpdater.saveWakeLock(this, wakeLockEnabled)
+                } else {
+                    wakeLockEnabled = WmimoWidgetUpdater.loadWakeLock(this)
+                }
                 if (intent?.hasExtra("perAppEnable") == true) {
                     perAppEnable = intent.getBooleanExtra("perAppEnable", false)
                 }
@@ -199,6 +252,11 @@ class WmimoVpnService : VpnService() {
                 startVpn()
             }
             ACTION_START_SILENT -> {
+                startForegroundCompat(createNotification(connecting = true))
+                startSilentVpn()
+            }
+            ACTION_RECONNECT -> {
+                resetVpnState(recordOverride = false, forceNotify = false)
                 startForegroundCompat(createNotification(connecting = true))
                 startSilentVpn()
             }
@@ -327,6 +385,8 @@ class WmimoVpnService : VpnService() {
                 vpnMtu = cfg.mtu.coerceIn(1280, 9000)
                 keepVpnOnTaskRemoved = cfg.keepVpnOnTaskRemoved
                 WmimoWidgetUpdater.saveVpnKeepAlive(this, keepVpnOnTaskRemoved)
+                wakeLockEnabled = cfg.wakeLock
+                WmimoWidgetUpdater.saveWakeLock(this, wakeLockEnabled)
                 perAppEnable = cfg.perAppEnable
                 perAppWhitelist = cfg.perAppWhitelist
                 perAppPackages = ArrayList(cfg.perAppPackages)
@@ -617,8 +677,8 @@ class WmimoVpnService : VpnService() {
                 isRunning = true
                 isServiceRunning = true
                 consecutiveDeadChecks = 0
-                mainHandler.removeCallbacks(coreWatchdogRunnable)
-                mainHandler.postDelayed(coreWatchdogRunnable, 3000L)
+                acquireWakeLockIfNeeded()
+                scheduleWatchdog(3000L)
                 WmimoWidgetUpdater.onVpnServiceStateChanged(this, true)
                 notifyTileStateChanged(true)
             } else if (!isRunning) {
@@ -631,10 +691,12 @@ class WmimoVpnService : VpnService() {
         }
     }
 
-    private fun stopVpn(recordOverride: Boolean = true, forceNotify: Boolean = false) {
+    private fun resetVpnState(recordOverride: Boolean, forceNotify: Boolean) {
         startGeneration.incrementAndGet()
-        mainHandler.removeCallbacks(coreWatchdogRunnable)
+        watchdogFuture?.cancel(false)
+        watchdogFuture = null
         consecutiveDeadChecks = 0
+        releaseWakeLock()
         val wasActive = isRunning || isServiceRunning || isStarting
         isStarting = false
         isRunning = false
@@ -654,6 +716,10 @@ class WmimoVpnService : VpnService() {
             vpnInterface?.close()
             vpnInterface = null
         } catch (_: Exception) {}
+    }
+
+    private fun stopVpn(recordOverride: Boolean = true, forceNotify: Boolean = false) {
+        resetVpnState(recordOverride = recordOverride, forceNotify = forceNotify)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -686,6 +752,8 @@ class WmimoVpnService : VpnService() {
 
     override fun onDestroy() {
         stopVpn(recordOverride = false)
+        watchdogExecutor?.shutdownNow()
+        watchdogExecutor = null
         super.onDestroy()
     }
 

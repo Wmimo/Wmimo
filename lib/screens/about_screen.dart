@@ -254,6 +254,7 @@ class AboutScreenState extends LasyRenderingState<AboutScreen> {
             onLongPress: () async {
               SettingManager.getConfig().devMode =
                   !SettingManager.getConfig().devMode;
+              await SettingManager.save();
               setState(() {});
             },
           ),

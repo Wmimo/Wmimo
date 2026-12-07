@@ -194,7 +194,7 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
         client.findProxy = (Uri uri) => "PROXY 127.0.0.1:$mixedPort";
       }
     } else {
-      client.findProxy = null;
+      client.findProxy = (Uri uri) => "DIRECT";
     }
     return client;
   }
@@ -492,15 +492,28 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
         if (_aborted || !mounted) break;
         final stopwatch = Stopwatch()..start();
         try {
-          final request = await client
-              .getUrl(Uri.parse(activeUrl))
+          var request = await client
+              .headUrl(Uri.parse(activeUrl))
               .timeout(const Duration(seconds: 3));
-          final response =
+          var response =
               await request.close().timeout(const Duration(seconds: 3));
+          if (response.statusCode == 405 || response.statusCode == 501) {
+            await response.drain<void>();
+            stopwatch.reset();
+            stopwatch.start();
+            request = await client
+                .getUrl(Uri.parse(activeUrl))
+                .timeout(const Duration(seconds: 3));
+            response =
+                await request.close().timeout(const Duration(seconds: 3));
+          }
           await response.drain<void>();
           stopwatch.stop();
           final elapsedMs = stopwatch.elapsedMicroseconds / 1000.0;
-          if (response.statusCode < 500 && elapsedMs > 0 && elapsedMs < 4000) {
+          if (response.statusCode >= 200 &&
+              response.statusCode < 400 &&
+              elapsedMs > 0 &&
+              elapsedMs < 4000) {
             pingSamples.add(elapsedMs);
             final stats = SpeedTestScreen.computePingAndJitter(pingSamples);
             if (mounted) {
@@ -662,6 +675,9 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
       Future.delayed(testDuration),
     ]);
 
+    if (!testCompleter.isCompleted) {
+      testCompleter.complete();
+    }
     _sampleTimer?.cancel();
     stopwatch.stop();
 
@@ -803,6 +819,9 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
       Future.delayed(testDuration),
     ]);
 
+    if (!testCompleter.isCompleted) {
+      testCompleter.complete();
+    }
     _sampleTimer?.cancel();
     stopwatch.stop();
     client.close(force: true);
@@ -1773,7 +1792,7 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
           },
         );
       },
-    );
+    ).whenComplete(customController.dispose);
   }
 
   Widget _buildPhaseStepper(

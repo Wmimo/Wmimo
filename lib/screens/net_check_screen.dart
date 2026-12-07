@@ -23,13 +23,27 @@ class NetCheckScreen extends LasyRenderingStatefulWidget {
   /// Normalizes user input (URL or host:port/path) into a clean domain/host string.
   static String normalizeDomainInput(String raw) {
     var trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return trimmed;
+    }
     if (trimmed.contains('://')) {
-      trimmed = Uri.tryParse(trimmed)?.host ?? trimmed;
-    } else if (trimmed.contains('/')) {
+      final uri = Uri.tryParse(trimmed);
+      if (uri != null && uri.host.isNotEmpty) {
+        return uri.host.trim();
+      }
+    }
+    if (trimmed.contains('/')) {
       trimmed = trimmed.split('/').first;
     }
-    if (trimmed.contains(':')) {
-      trimmed = trimmed.split(':').first;
+    if (trimmed.startsWith('[')) {
+      final endBracket = trimmed.indexOf(']');
+      if (endBracket > 1) {
+        return trimmed.substring(1, endBracket).trim();
+      }
+    }
+    final firstColon = trimmed.indexOf(':');
+    if (firstColon != -1 && firstColon == trimmed.lastIndexOf(':')) {
+      trimmed = trimmed.substring(0, firstColon);
     }
     return trimmed.trim();
   }

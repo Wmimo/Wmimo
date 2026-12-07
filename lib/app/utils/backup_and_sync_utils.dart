@@ -57,6 +57,48 @@ class BackupAndSyncUtils {
     return list.map((tuple) => tuple.item1).toList();
   }
 
+  static Set<String> allowedRootFileNames() => {
+    PathUtils.serviceCoreSettingFileName().toLowerCase(),
+    PathUtils.settingFileName().toLowerCase(),
+    PathUtils.profilesFileName().toLowerCase(),
+    PathUtils.profilePatchsFileName().toLowerCase(),
+    PathUtils.diversionTemplateFileName().toLowerCase(),
+    PathUtils.providersConfigFileName().toLowerCase(),
+    PathUtils.boardSessionFileName().toLowerCase(),
+    chainProxiesFileName.toLowerCase(),
+  };
+
+  static bool isAllowedArchiveEntry(String rawName) {
+    var normalized = rawName.replaceAll('\\', '/').trim();
+    while (normalized.startsWith('./')) {
+      normalized = normalized.substring(2);
+    }
+    if (normalized.isEmpty ||
+        normalized.contains('..') ||
+        normalized.startsWith('/') ||
+        normalized.contains(':')) {
+      return false;
+    }
+    final parts = normalized.split('/');
+    final allowedRoots = allowedRootFileNames();
+    if (parts.length == 1) {
+      return allowedRoots.contains(parts[0].toLowerCase());
+    }
+    if (parts.length == 2 && parts[1].isNotEmpty) {
+      final dirLower = parts[0].toLowerCase();
+      final fileLower = parts[1].toLowerCase();
+      if (dirLower == PathUtils.profilesName().toLowerCase()) {
+        return fileLower.endsWith('.yaml') || fileLower.endsWith('.yml');
+      }
+      if (dirLower == PathUtils.profilePatchsName().toLowerCase()) {
+        return fileLower.endsWith('.yaml') ||
+            fileLower.endsWith('.yml') ||
+            fileLower.endsWith('.js');
+      }
+    }
+    return false;
+  }
+
   static Future<ReturnResultError?> validZip(String zipPath) async {
     final result = await ZipUtils.list(zipPath);
     if (result.error != null) {
@@ -66,7 +108,7 @@ class BackupAndSyncUtils {
       return ReturnResultError('backup zip file is empty');
     }
 
-    final expectedFileNames = getFileNamesFromList(getZipFileNameList());
+    final expectedFileNames = allowedRootFileNames();
     final actualFileNames = result.data!;
     for (final name in actualFileNames) {
       if (name.contains("..") ||
@@ -77,12 +119,17 @@ class BackupAndSyncUtils {
       }
     }
     final normalizedActual = actualFileNames
-        .map((n) => n.split(RegExp(r'[\\/]')).first)
+        .map((n) => n.split(RegExp(r'[\\/]')).first.toLowerCase())
         .toSet();
-    final intersection = expectedFileNames.toSet().intersection(normalizedActual);
+    final intersection = expectedFileNames.intersection(normalizedActual);
 
     if (intersection.isEmpty) {
       return ReturnResultError('backup zip file is not compatible');
+    }
+    for (final name in actualFileNames) {
+      if (!isAllowedArchiveEntry(name)) {
+        return ReturnResultError('Unsupported file in backup archive: $name');
+      }
     }
     return null;
   }

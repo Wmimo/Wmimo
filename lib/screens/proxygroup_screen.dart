@@ -105,9 +105,8 @@ class _ProxyGroupsScreenState extends LasyRenderingState<ProxyGroupsScreen> {
     }
 
     return Scrollbar(
-      child: ReorderableListView(
+      child: ListView(
         children: widgets,
-        onReorderItem: (int oldIndex, int newIndex) {},
       ),
     );
   }

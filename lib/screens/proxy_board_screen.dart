@@ -227,6 +227,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
   FutureOr<void> afterFirstLayout(BuildContext context) async {
     _currentMode = ClashSettingManager.getConfigsMode().name.toLowerCase();
     _isVpnStarted = await VPNService.getStarted();
+    if (!mounted) return;
     setState(() {});
     if (_isVpnStarted) {
       unawaited(ClashHttpApi.setConfigsMode(_currentMode));
@@ -279,6 +280,10 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
 
   void _onProfileChanged(String id) {
     _pendingGroupSelections.clear();
+    for (final notifier in _nodeLatencyNotifiers.values) {
+      notifier.dispose();
+    }
+    _nodeLatencyNotifiers.clear();
     if (mounted) {
       setState(() {
         _selectedSourceTag = "ALL";
@@ -307,6 +312,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       if (coreMode != savedMode) {
         // App's persisted configuration takes precedence over core default on restart
         await ClashHttpApi.setConfigsMode(savedMode);
+        if (!mounted) return;
         if (_currentMode != savedMode) {
           setState(() {
             _currentMode = savedMode;
@@ -1656,7 +1662,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
           },
         );
       },
-    );
+    ).whenComplete(customController.dispose);
   }
 
   void _showNodeDetailDialog(ClashProxiesNode group, ClashProxiesNode node) {

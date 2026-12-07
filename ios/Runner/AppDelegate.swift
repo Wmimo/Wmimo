@@ -15,9 +15,16 @@ import WidgetKit
   private let tunnelBundleId = "com.wmimo.app.wmimoService"
   private var vpnManager: NETunnelProviderManager?
   private var widgetChannel: FlutterMethodChannel?
+  private var vpnStatusObserver: NSObjectProtocol?
   private var pendingWidgetUri: String?
   private var lastWidgetReloadTime: TimeInterval = 0
   private let log = OSLog(subsystem: "com.wmimo.app", category: "AppDelegate")
+
+  deinit {
+    if let observer = vpnStatusObserver {
+      NotificationCenter.default.removeObserver(observer)
+    }
+  }
 
   override func application(
     _ application: UIApplication,
@@ -144,7 +151,46 @@ import WidgetKit
     }
   }
 
+  private func observeVpnStatusIfNeeded() {
+    guard vpnStatusObserver == nil else { return }
+    vpnStatusObserver = NotificationCenter.default.addObserver(
+      forName: .NEVPNStatusDidChange,
+      object: nil,
+      queue: .main
+    ) { [weak self] notification in
+      guard let self = self,
+            let session = notification.object as? NETunnelProviderSession else {
+        return
+      }
+      if let activeConn = self.vpnManager?.connection, session !== activeConn {
+        return
+      }
+      let status = session.status
+      var payload: [String: Any] = [:]
+      switch status {
+      case .connected:
+        payload["vpnStarted"] = true
+      case .disconnected, .invalid:
+        payload["vpnStopped"] = true
+      default:
+        break
+      }
+      if !payload.isEmpty {
+        self.widgetChannel?.invokeMethod("onNativeStateChanged", arguments: payload)
+      }
+      #if canImport(WidgetKit)
+      if #available(iOS 14.0, *) {
+        WidgetCenter.shared.reloadAllTimelines()
+      }
+      if #available(iOS 18.0, *) {
+        ControlCenter.shared.reloadAllControls()
+      }
+      #endif
+    }
+  }
+
   private func setupNativeHelperChannel(messenger: FlutterBinaryMessenger) {
+    observeVpnStatusIfNeeded()
     let channel = FlutterMethodChannel(name: CHANNEL, binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
       guard let self = self else {
@@ -218,6 +264,9 @@ import WidgetKit
                 let defaults = UserDefaults(suiteName: self.appGroupId) ?? UserDefaults.standard
                 defaults.removeObject(forKey: "override_vpn_stopped")
                 #if canImport(WidgetKit)
+                if #available(iOS 14.0, *) {
+                  WidgetCenter.shared.reloadAllTimelines()
+                }
                 if #available(iOS 18.0, *) {
                   ControlCenter.shared.reloadAllControls()
                 }
@@ -234,6 +283,9 @@ import WidgetKit
         self.loadVpnManager { manager in
           manager?.connection.stopVPNTunnel()
           #if canImport(WidgetKit)
+          if #available(iOS 14.0, *) {
+            WidgetCenter.shared.reloadAllTimelines()
+          }
           if #available(iOS 18.0, *) {
             ControlCenter.shared.reloadAllControls()
           }
@@ -249,11 +301,46 @@ import WidgetKit
           }
           switch status {
           case .connected: result("connected")
-          case .connecting: result("connecting")
+          case .connecting, .reasserting: result("connecting")
           case .disconnecting: result("disconnecting")
           default: result("disconnected")
           }
         }
+
+      case "setAlwaysOn":
+        let args = call.arguments as? [String: Any]
+        let enable = args?["enable"] as? Bool ?? false
+        self.loadOrCreateVpnManager { manager, error in
+          guard let manager = manager else {
+            result(FlutterError(code: "VPN_MANAGER_UNAVAILABLE", message: error?.localizedDescription ?? "VPN manager unavailable", details: nil))
+            return
+          }
+          manager.isOnDemandEnabled = enable
+          if enable {
+            let rule = NEOnDemandRuleConnect()
+            rule.interfaceTypeMatch = .any
+            manager.onDemandRules = [rule]
+          } else {
+            manager.onDemandRules = []
+          }
+          manager.saveToPreferences { saveErr in
+            if let saveErr = saveErr {
+              result(FlutterError(code: "SAVE_FAILED", message: saveErr.localizedDescription, details: nil))
+            } else {
+              result(true)
+            }
+          }
+        }
+
+      case "getSupportedAbis":
+        #if arch(x86_64)
+        result(["x86_64"])
+        #else
+        result(["arm64"])
+        #endif
+
+      case "getSystemVersion":
+        result(UIDevice.current.systemVersion)
 
       case "getAppGroupDirectory":
         if let containerUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: self.appGroupId) {

@@ -18,6 +18,7 @@ import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/utils/app_args.dart';
 import 'package:wmimo/app/utils/app_hotkey_manager.dart';
 import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
+import 'package:wmimo/app/utils/app_scheme_actions.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/device_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
@@ -222,15 +223,30 @@ Future<void> _ensureSingleInstanceOrExit() async {
   FlutterSingleInstance.processName = AppUtils.getId();
   FlutterSingleInstance.onFocus = (metadata) {
     var args = metadata["args"] as List<dynamic>?;
+    String schemeArg = '';
     if (args != null && args.isNotEmpty) {
-      String schemeArg = args.firstWhere((element) {
+      schemeArg = args.firstWhere((element) {
         final arg = element.toString().trim();
         return arg.startsWith(SystemSchemeUtils.getWmimoSchemeWith()) ||
             arg.startsWith(SystemSchemeUtils.getClashSchemeWith());
       }, orElse: () => '');
-      if (schemeArg.isNotEmpty) {
-        Biz.onEventSingletonInstance?.call(schemeArg);
-      }
+    }
+    final parsedScheme =
+        schemeArg.isNotEmpty ? Uri.tryParse(schemeArg) : null;
+    final isBackgroundScheme = parsedScheme != null &&
+        parsedScheme.host == AppSchemeActions.connectAction() &&
+        parsedScheme.queryParameters["background"] == "true";
+    if (!isBackgroundScheme && PlatformUtils.isPC()) {
+      unawaited(() async {
+        try {
+          await windowManager.show();
+          await windowManager.restore();
+          await windowManager.focus();
+        } catch (_) {}
+      }());
+    }
+    if (schemeArg.isNotEmpty) {
+      Biz.onEventSingletonInstance?.call(schemeArg);
     }
   };
 
@@ -284,6 +300,7 @@ class MyAppState extends State<MyApp>
   bool _windowVisibleForMac = false;
   bool _trayGrey = true;
   Menu? _menu;
+  final Map<String, ({String group, String node})> _trayNodeMap = {};
   String _trafficOld = "";
   String _speedOld = "";
   final Themes _themes = Themes();
@@ -735,6 +752,7 @@ class MyAppState extends State<MyApp>
 
     // Proxy Nodes Submenu
     List<MenuItem> nodeItems = [];
+    _trayNodeMap.clear();
     try {
       List<ClashProxiesNode> allNodes = [];
       if (!grey) {
@@ -768,6 +786,7 @@ class MyAppState extends State<MyApp>
             .toList();
 
         final displayNodes = leafNodes.take(30).toList();
+        int nodeIdx = 0;
         for (var n in displayNodes) {
           final isCurrent = n.name == currentSelected;
           final flag = NodeRegionHelper.getFlag(n.name);
@@ -775,10 +794,13 @@ class MyAppState extends State<MyApp>
           if (n.delay != null && n.delay! > 0) {
             label += " (${n.delay}ms)";
           }
+          final nodeKey = "node_${nodeIdx++}";
+          _trayNodeMap[nodeKey] = (group: groupName, node: n.name);
           nodeItems.add(
             MenuItem.checkbox(
-              key: "node_${groupName}___${n.name}",
+              key: nodeKey,
               checked: isCurrent,
+              disabled: grey,
               label: label,
             ),
           );
@@ -900,6 +922,7 @@ class MyAppState extends State<MyApp>
       MenuItem(
         key: kMenuDelayTest,
         label: t.meta.latencyTest,
+        disabled: grey,
       ),
       MenuItem(
         key: kMenuOpenConfigDir,
@@ -955,9 +978,10 @@ class MyAppState extends State<MyApp>
       await _setTrayMenu(_trayGrey);
     } else if (key == kMenuTunMode) {
       final config = ClashSettingManager.getConfig();
-      final currentTun = config.Tun?.Enable ?? false;
-      config.Tun?.OverWrite = true;
-      config.Tun?.Enable = !currentTun;
+      config.Tun ??= ClashSettingManager.defaultTun();
+      final currentTun = config.Tun!.Enable ?? false;
+      config.Tun!.OverWrite = true;
+      config.Tun!.Enable = !currentTun;
       await ClashSettingManager.save();
       if (!_trayGrey) {
         VpnActionHandler.vpnReconnect?.call("tun", false);
@@ -986,10 +1010,11 @@ class MyAppState extends State<MyApp>
         }
       }
     } else if (key.startsWith("node_")) {
-      final parts = key.substring("node_".length).split("___");
-      if (parts.length == 2) {
-        final groupName = parts[0];
-        final nodeName = parts[1];
+      if (_trayGrey) return;
+      final entry = _trayNodeMap[key];
+      if (entry != null) {
+        final groupName = entry.group;
+        final nodeName = entry.node;
         await ClashHttpApi.setProxiesNode(groupName, nodeName);
         if (groupName != "GLOBAL") {
           ClashHttpApi.setProxiesNode("GLOBAL", nodeName).catchError((_) => null);
@@ -1023,6 +1048,7 @@ class MyAppState extends State<MyApp>
         );
       }
     } else if (key == kMenuDelayTest) {
+      if (_trayGrey) return;
       final setting = SettingManager.getConfig();
       final testUrl = setting.delayTestUrl.isNotEmpty
           ? setting.delayTestUrl
@@ -1052,6 +1078,7 @@ class MyAppState extends State<MyApp>
         (_) => worker(),
       );
       await Future.wait(workers);
+      await _setTrayMenu(_trayGrey);
     } else if (key == kMenuOpenConfigDir) {
       final dir = await PathUtils.profileDir();
       if (Platform.isWindows) {

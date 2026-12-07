@@ -16,6 +16,13 @@ import 'package:wmimo/app/utils/app_distribution.dart';
   return (width, height);
 }
 
+String _readPubspecVersionName() {
+  final pubspec = File('pubspec.yaml').readAsStringSync();
+  final match = RegExp(r'^version:\s*([^\s+#]+)\+(\d+)', multiLine: true).firstMatch(pubspec);
+  expect(match, isNotNull, reason: 'pubspec.yaml must declare version: <name>+<buildNumber>');
+  return match!.group(1)!;
+}
+
 String _readPubspecBuildNumber() {
   final pubspec = File('pubspec.yaml').readAsStringSync();
   final match = RegExp(r'^version:\s*([^\s+#]+)\+(\d+)', multiLine: true).firstMatch(pubspec);
@@ -106,6 +113,8 @@ void main() {
       expect(recipe, contains('--dart-define=FDROID=true'));
       expect(recipe, contains('tool/prepare_fdroid_source.sh'));
       expect(recipe, contains('tool/build_mihomo_android.sh'));
+      expect(recipe, contains('CurrentVersion: ${_readPubspecVersionName()}'));
+      expect(recipe, contains('CurrentVersionCode: ${_readPubspecBuildNumber()}'));
 
       expect(File('dev-docs/FDROID_SUBMISSION.md').existsSync(), isTrue);
     });

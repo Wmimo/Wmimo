@@ -201,12 +201,36 @@ class GeoAssetManager {
 
   static List<String> getCandidateUrls(String fileName, String preferredSourceId) {
     final targetName = fileName == "ASN.mmdb" ? "GeoLite2-ASN.mmdb" : fileName;
+    final urls = <String>[];
+    final geoX = ClashSettingManager.getConfig().GeoXUrl;
+    String? customUrl;
+    if (geoX != null) {
+      switch (fileName) {
+        case "geoip.dat":
+          customUrl = geoX.GeoIp;
+        case "geosite.dat":
+          customUrl = geoX.GeoSite;
+        case "country.mmdb":
+          customUrl = geoX.Mmdb;
+        case "ASN.mmdb":
+          customUrl = geoX.ASN;
+      }
+    }
+    if (customUrl != null) {
+      final trimmed = customUrl.trim();
+      if ((trimmed.startsWith('http://') || trimmed.startsWith('https://')) &&
+          !trimmed.endsWith('/geo/geoip') &&
+          !trimmed.endsWith('/geo/geosite') &&
+          !trimmed.endsWith('/geo/asn') &&
+          !trimmed.endsWith('/meta/asn')) {
+        urls.add(trimmed);
+      }
+    }
     final orderedIds = <String>[
       preferredSourceId,
       for (final s in cdnSources)
         if (s.id != preferredSourceId) s.id,
     ];
-    final urls = <String>[];
     for (final id in orderedIds) {
       final u = getDownloadUrl(fileName, id);
       if (!urls.contains(u)) {
@@ -232,6 +256,7 @@ class GeoAssetManager {
     _ensuringCoreFiles = true;
     try {
       final homePath = await PathUtils.profileDir();
+      bool anyDownloaded = false;
       for (final fileName in const ["geoip.dat", "geosite.dat", "country.mmdb"]) {
         final f = File(path.join(homePath, fileName));
         bool needsDownload = !await f.exists();
@@ -242,8 +267,13 @@ class GeoAssetManager {
           } catch (_) {}
         }
         if (needsDownload) {
-          await downloadAsset(fileName, sourceId: "jsdelivr");
+          if (await downloadAsset(fileName, sourceId: "jsdelivr", reloadCore: false)) {
+            anyDownloaded = true;
+          }
         }
+      }
+      if (anyDownloaded && await VPNService.getStarted()) {
+        await VPNService.reload(const Duration(seconds: 5), smooth: true);
       }
     } catch (e) {
       Log.w("GeoAssetManager.ensureCoreGeoFiles error: $e");
@@ -256,10 +286,13 @@ class GeoAssetManager {
     String fileName, {
     String sourceId = "jsdelivr",
     void Function(double progress)? onProgress,
+    bool reloadCore = true,
   }) async {
     final homePath = await PathUtils.profileDir();
     final targetFile = File(path.join(homePath, fileName));
-    final tempFile = File(path.join(homePath, "$fileName.tmp"));
+    final tempFile = File(
+      path.join(homePath, "$fileName.${DateTime.now().microsecondsSinceEpoch}.tmp"),
+    );
     final candidateUrls = getCandidateUrls(fileName, sourceId);
 
     bool vpnStarted = false;
@@ -285,6 +318,9 @@ class GeoAssetManager {
           onProgress: onProgress,
         );
         if (ok) {
+          if (reloadCore && vpnStarted) {
+            await VPNService.reload(const Duration(seconds: 5), smooth: true);
+          }
           return true;
         }
       }
@@ -356,10 +392,29 @@ class GeoAssetManager {
         return false;
       }
 
-      if (await targetFile.exists()) {
-        await targetFile.delete();
+      try {
+        await tempFile.rename(targetFile.path);
+      } catch (_) {
+        final backupFile = File("${targetFile.path}.bak");
+        final hadTarget = await targetFile.exists();
+        if (hadTarget) {
+          if (await backupFile.exists()) {
+            await backupFile.delete();
+          }
+          await targetFile.rename(backupFile.path);
+        }
+        try {
+          await tempFile.rename(targetFile.path);
+          if (hadTarget && await backupFile.exists()) {
+            await backupFile.delete();
+          }
+        } catch (e) {
+          if (hadTarget && await backupFile.exists()) {
+            await backupFile.rename(targetFile.path);
+          }
+          rethrow;
+        }
       }
-      await tempFile.rename(targetFile.path);
       Log.i(
         "GeoAssetManager: Successfully updated $fileName (${targetFile.path}, $receivedBytes bytes)",
       );
@@ -385,13 +440,19 @@ class GeoAssetManager {
     void Function(String fileName, double progress)? onProgress,
   }) async {
     final Map<String, bool> results = {};
+    bool anyUpdated = false;
     for (final asset in managedFiles) {
       final success = await downloadAsset(
         asset,
         sourceId: sourceId,
         onProgress: (p) => onProgress?.call(asset, p),
+        reloadCore: false,
       );
       results[asset] = success;
+      if (success) anyUpdated = true;
+    }
+    if (anyUpdated && await VPNService.getStarted()) {
+      await VPNService.reload(const Duration(seconds: 5), smooth: true);
     }
     return results;
   }

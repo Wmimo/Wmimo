@@ -78,15 +78,58 @@ class GroupItemText extends StatelessWidget {
   }
 }
 
-class GroupItemTextField extends StatelessWidget {
+class GroupItemTextField extends StatefulWidget {
   const GroupItemTextField({super.key, required this.options});
 
   final GroupItemTextFieldOptions options;
 
   @override
+  State<GroupItemTextField> createState() => _GroupItemTextFieldState();
+}
+
+class _GroupItemTextFieldState extends State<GroupItemTextField> {
+  TextEditingController? _internalController;
+
+  TextEditingController get _controller =>
+      widget.options.controller ?? _internalController!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.options.controller == null) {
+      _internalController = TextEditingController(text: widget.options.text);
+    } else if (widget.options.controller!.text != widget.options.text) {
+      widget.options.controller!.value = widget.options.controller!.value
+          .copyWith(text: widget.options.text);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant GroupItemTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.options.controller == null) {
+      _internalController ??= TextEditingController(text: widget.options.text);
+      if (widget.options.focusNode?.hasFocus != true &&
+          _internalController!.text != widget.options.text) {
+        _internalController!.value = _internalController!.value.copyWith(
+          text: widget.options.text,
+        );
+      }
+    } else {
+      _internalController?.dispose();
+      _internalController = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _internalController?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    var controller = options.controller ?? TextEditingController();
-    controller.value = controller.value.copyWith(text: options.text);
+    final options = widget.options;
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -125,7 +168,7 @@ class GroupItemTextField extends StatelessWidget {
               style: options.textStyle ??
                   TextStyle(fontSize: ThemeConfig.kFontSizeGroupItem),
               readOnly: options.readOnly,
-              controller: controller,
+              controller: _controller,
               textInputAction: options.textInputAction,
               obscureText: options.obscureText,
               decoration: InputDecoration(

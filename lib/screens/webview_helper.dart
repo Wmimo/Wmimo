@@ -16,6 +16,6 @@ class WebviewHelper {
     Map<String, String>? localStorage,
   }) async {
     ReturnResultError? error = await UrlLauncherUtils.loadUrl(url);
-    return error != null;
+    return error == null;
   }
 }

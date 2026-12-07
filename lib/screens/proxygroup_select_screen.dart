@@ -40,6 +40,7 @@ class _ProxyGroupScreenScreenState
   List<String> _notExist = [];
   @override
   void initState() {
+    super.initState();
     Set<String> nodeNames = {};
     for (var node in widget.nodes) {
       nodeNames.add(node.name);
@@ -52,8 +53,7 @@ class _ProxyGroupScreenScreenState
         _notExist.add(proxy);
       }
     }
-    _loadSearch(null);
-    super.initState();
+    _searchedData = widget.nodes;
   }
 
   @override
@@ -106,55 +106,63 @@ class _ProxyGroupScreenScreenState
   @override
   Widget build(BuildContext context) {
     final tcontext = Translations.of(context);
-    return Scaffold(
-      appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.pop(context, _checked),
-                      child: const SizedBox(
-                        width: 50,
-                        height: 30,
-                        child: Icon(Icons.arrow_back_ios_outlined, size: 26),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        tcontext.meta.proxyNodeList,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: ThemeConfig.kFontWeightTitle,
-                          fontSize: ThemeConfig.kFontSizeTitle,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          Navigator.pop(context, _checked);
+        }
+      },
+      child: Scaffold(
+        appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        onTap: () => Navigator.pop(context, _checked),
+                        child: const SizedBox(
+                          width: 50,
+                          height: 30,
+                          child: Icon(Icons.arrow_back_ios_outlined, size: 26),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 50, height: 30),
-                  ],
+                      Expanded(
+                        child: Text(
+                          tcontext.meta.proxyNodeList,
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: ThemeConfig.kFontWeightTitle,
+                            fontSize: ThemeConfig.kFontSizeTitle,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 50, height: 30),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: WmimoSearchBar(
-                  controller: _searchController,
-                  hintText: tcontext.meta.search,
-                  textInputAction: TextInputAction.done,
-                  onChanged: _loadSearch,
-                  onClear: _clearSearch,
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: WmimoSearchBar(
+                    controller: _searchController,
+                    hintText: tcontext.meta.search,
+                    textInputAction: TextInputAction.done,
+                    onChanged: _loadSearch,
+                    onClear: _clearSearch,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(child: _loadListView()),
-            ],
+                const SizedBox(height: 10),
+                Expanded(child: _loadListView()),
+              ],
+            ),
           ),
         ),
       ),
@@ -183,7 +191,7 @@ class _ProxyGroupScreenScreenState
       if (current.delay! < 800) {
         color = ThemeDefine.kColorGreenBright;
       } else if (current.delay! < 1500) {
-        color = Colors.black;
+        color = Theme.of(context).colorScheme.onSurface;
       } else {
         color = Colors.red;
       }

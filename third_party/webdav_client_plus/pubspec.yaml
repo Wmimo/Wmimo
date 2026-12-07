@@ -11,3 +11,4 @@ dependencies:
   dio: ^5.11.0
   flutter:
     sdk: flutter
+  xml: ^6.5.0

@@ -5,13 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/languages/yaml.dart';
+import 'package:re_highlight/styles/atom-one-dark.dart';
 import 'package:re_highlight/styles/atom-one-light.dart';
 
 typedef EditingValueChangeBuilder = Widget Function(CodeLineEditingValue value);
 
 class FileViewScreen extends StatefulWidget {
   static RouteSettings routSettings() {
-    return const RouteSettings(name: "/");
+    return const RouteSettings(name: "FileViewScreen");
   }
 
   final String title;
@@ -52,7 +53,6 @@ class _FileViewScreenState extends State<FileViewScreen> {
         _controller.moveCursor(AxisDirection.down);
         return KeyEventResult.handled;
       } else if (key == LogicalKeyboardKey.arrowLeft) {
-        _controller.selection.endIndex;
         _controller.moveCursor(AxisDirection.left);
         return KeyEventResult.handled;
       } else if (key == LogicalKeyboardKey.arrowRight) {
@@ -233,7 +233,9 @@ class _FileViewScreenState extends State<FileViewScreen> {
                           'yaml': CodeHighlightThemeMode(mode: langYaml),
                           'json': CodeHighlightThemeMode(mode: langJson),
                         },
-                        theme: atomOneLightTheme,
+                        theme: Theme.of(context).brightness == Brightness.dark
+                            ? atomOneDarkTheme
+                            : atomOneLightTheme,
                       ),
                     ),
                   ),

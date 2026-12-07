@@ -8,14 +8,39 @@ public final class VpnServiceHandler: @unchecked Sendable {
     public static let appGroupId = "group.com.wmimo.app"
     public static let defaultBundleId = "com.wmimo.app.wmimoService"
 
-    public var controlKind: String = "com.wmimo.app.wmimoWidget.ControlCenterToggle"
-    public var bundleIdentifier: String = VpnServiceHandler.defaultBundleId
-    public var configFilePath: String = ""
-    public var uiServerAddress: String = "Wmimo"
-    public var uiLocalizedDescription: String = "Wmimo"
-
-    private var vpnManager: NETunnelProviderManager?
+    private let lock = NSLock()
+    private var _controlKind: String = "com.wmimo.app.wmimoWidget.ControlCenterToggle"
+    private var _bundleIdentifier: String = VpnServiceHandler.defaultBundleId
+    private var _configFilePath: String = ""
+    private var _uiServerAddress: String = "Wmimo"
+    private var _uiLocalizedDescription: String = "Wmimo"
+    private var _vpnManager: NETunnelProviderManager?
     private let log = OSLog(subsystem: "com.wmimo.app.wmimoWidget", category: "VpnServiceHandler")
+
+    public var controlKind: String {
+        get { lock.lock(); defer { lock.unlock() }; return _controlKind }
+        set { lock.lock(); defer { lock.unlock() }; _controlKind = newValue }
+    }
+    public var bundleIdentifier: String {
+        get { lock.lock(); defer { lock.unlock() }; return _bundleIdentifier }
+        set { lock.lock(); defer { lock.unlock() }; _bundleIdentifier = newValue }
+    }
+    public var configFilePath: String {
+        get { lock.lock(); defer { lock.unlock() }; return _configFilePath }
+        set { lock.lock(); defer { lock.unlock() }; _configFilePath = newValue }
+    }
+    public var uiServerAddress: String {
+        get { lock.lock(); defer { lock.unlock() }; return _uiServerAddress }
+        set { lock.lock(); defer { lock.unlock() }; _uiServerAddress = newValue }
+    }
+    public var uiLocalizedDescription: String {
+        get { lock.lock(); defer { lock.unlock() }; return _uiLocalizedDescription }
+        set { lock.lock(); defer { lock.unlock() }; _uiLocalizedDescription = newValue }
+    }
+    private var vpnManager: NETunnelProviderManager? {
+        get { lock.lock(); defer { lock.unlock() }; return _vpnManager }
+        set { lock.lock(); defer { lock.unlock() }; _vpnManager = newValue }
+    }
 
     private init() {
         resolveDefaultConfigPathIfNeeded()
@@ -47,7 +72,11 @@ public final class VpnServiceHandler: @unchecked Sendable {
     }
 
     public func getState(result: @escaping (NEVPNStatus) -> Void) {
-        loadVpnManager { manager in
+        loadVpnManagerWithError { manager, error in
+            if error != nil {
+                result(.invalid)
+                return
+            }
             result(manager?.connection.status ?? .disconnected)
         }
     }
@@ -110,7 +139,7 @@ public final class VpnServiceHandler: @unchecked Sendable {
                         }
                         try manager.connection.startVPNTunnel(options: startOptions)
                         let maxWaitSeconds = min(max(timeoutInSeconds, 3), 12)
-                        DispatchQueue.global(qos: .userInitiated).async {
+                        Task {
                             let deadline = Date().addingTimeInterval(TimeInterval(maxWaitSeconds))
                             var sawConnecting = false
                             while Date() < deadline {
@@ -131,7 +160,7 @@ public final class VpnServiceHandler: @unchecked Sendable {
                                     )
                                     return
                                 }
-                                Thread.sleep(forTimeInterval: 0.2)
+                                try? await Task.sleep(nanoseconds: 200_000_000)
                             }
                             let finalStatus = manager.connection.status
                             if finalStatus == .connected || finalStatus == .connecting || finalStatus == .reasserting {
@@ -165,17 +194,29 @@ public final class VpnServiceHandler: @unchecked Sendable {
         }
     }
 
-    private func loadVpnManager(completion: @escaping (NETunnelProviderManager?) -> Void) {
-        NETunnelProviderManager.loadAllFromPreferences { [weak self] managers, _ in
+    private func loadVpnManagerWithError(completion: @escaping (NETunnelProviderManager?, Error?) -> Void) {
+        let targetBundleId = self.bundleIdentifier
+        NETunnelProviderManager.loadAllFromPreferences { [weak self] managers, error in
+            if let error = error {
+                completion(nil, error)
+                return
+            }
             let manager = managers?.first {
-                ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == self?.bundleIdentifier
+                ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == targetBundleId
             }
             self?.vpnManager = manager
+            completion(manager, nil)
+        }
+    }
+
+    private func loadVpnManager(completion: @escaping (NETunnelProviderManager?) -> Void) {
+        loadVpnManagerWithError { manager, _ in
             completion(manager)
         }
     }
 
     private func loadOrCreateVpnManager(completion: @escaping (NETunnelProviderManager?, Error?) -> Void) {
+        let targetBundleId = self.bundleIdentifier
         NETunnelProviderManager.loadAllFromPreferences { [weak self] managers, error in
             if let error = error {
                 completion(nil, error)
@@ -186,7 +227,7 @@ public final class VpnServiceHandler: @unchecked Sendable {
                 return
             }
             let manager = managers?.first {
-                ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == self.bundleIdentifier
+                ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == targetBundleId
             } ?? NETunnelProviderManager()
             self.vpnManager = manager
             completion(manager, nil)

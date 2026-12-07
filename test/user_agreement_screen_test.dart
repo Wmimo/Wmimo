@@ -9,7 +9,7 @@ import 'package:wmimo/screens/user_agreement_screen.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('AssetsUtils resolves localized agreement files for all 9 supported locales', () {
+  test('AssetsUtils resolves localized agreement files for all 10 supported locales', () {
     const supportedLocales = [
       AppLocale.zhCn,
       AppLocale.zhTw,
@@ -18,6 +18,7 @@ void main() {
       AppLocale.ko,
       AppLocale.ru,
       AppLocale.es,
+      AppLocale.de,
       AppLocale.ar,
       AppLocale.fa,
     ];

@@ -1,19 +1,20 @@
 ﻿import 'dart:convert';
 import 'dart:io';
+import 'package:crypto/crypto.dart';
 import 'package:wmimo/app/utils/did.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
 class HwidUtils {
   static Future<String> getHwid() async {
     final did = await Did.getDid();
-    return base64Encode(utf8.encode(did.hashCode.toString()));
+    return sha256.convert(utf8.encode(did)).toString().substring(0, 16);
   }
 
   static Future<Map<String, String>> getHwidHeaders() async {
     Map<String, String> headers = {};
     final plugin = DeviceInfoPlugin();
     final hwid = await getHwid();
-    headers["x-hwid"] = hwid.toLowerCase();
+    headers["x-hwid"] = hwid;
     if (Platform.isIOS) {
       final info = await plugin.iosInfo;
       headers['x-device-os'] = "iOS";

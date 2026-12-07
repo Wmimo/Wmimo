@@ -292,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen>
     }
 
     _onInitAllFinished = true;
-
+    if (!mounted) return;
     setState(() {});
 
     if (_initUrl.isNotEmpty) {
@@ -300,6 +300,7 @@ class _HomeScreenState extends State<HomeScreen>
       _initUrl = "";
     }
 
+    if (!mounted) return;
     setState(() {});
   }
 
@@ -346,6 +347,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     AppHotkeyManager.dispose();
+    Biz.onEventSingletonInstance = null;
     Biz.onEventInitAllFinish.remove(_handleInitAllFinish);
     VPNService.onEventStateChanged.remove(_onStateChanged);
     VpnActionHandler.uiStatus.removeListener(_onVpnUiStatusChanged);

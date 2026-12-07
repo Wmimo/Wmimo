@@ -28,6 +28,7 @@ import 'package:intl/intl.dart';
 import 'package:libclash_vpn_service/state.dart';
 import 'package:path/path.dart' as path;
 import 'package:tuple/tuple.dart';
+import 'package:uuid/uuid.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/app/utils/profile_merger.dart';
 import 'package:wmimo/app/utils/subscription_converter.dart';
@@ -147,7 +148,7 @@ class ProfileSetting {
     var updateIntervalTime = map['update_interval'];
     if (updateIntervalTime is int) {
       if (updateIntervalTime < 60) {
-        updateIntervalTime = 24 * 60;
+        updateIntervalTime = 24 * 3600;
       }
       updateInterval = Duration(seconds: updateIntervalTime);
     }
@@ -385,6 +386,7 @@ class ProfileManager {
   static final Set<String> updating = {};
   static Timer? _timerChecker;
   static bool _saving = false;
+  static bool _hasPendingSave = false;
   static Future<void>? _loadingFuture;
   static bool _tickerUpdating = false;
 
@@ -454,18 +456,25 @@ class ProfileManager {
 
   static Future<void> save() async {
     if (_saving) {
+      _hasPendingSave = true;
       return;
     }
     _saving = true;
-    String filePath = await PathUtils.profilesConfigFilePath();
-    const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    String content = encoder.convert(_config);
     try {
-      await File(filePath).writeAsString(content, flush: true);
-    } catch (err) {
-      Log.w("ProfileManager.save exception  $filePath ${err.toString()}");
+      do {
+        _hasPendingSave = false;
+        String filePath = await PathUtils.profilesConfigFilePath();
+        const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+        String content = encoder.convert(_config);
+        try {
+          await File(filePath).writeAsString(content, flush: true);
+        } catch (err) {
+          Log.w("ProfileManager.save exception  $filePath ${err.toString()}");
+        }
+      } while (_hasPendingSave);
+    } finally {
+      _saving = false;
     }
-    _saving = false;
   }
 
   static Future<void> load() async {
@@ -514,7 +523,8 @@ class ProfileManager {
     }
     for (int i = 0; i < tempConfig.profiles.length; ++i) {
       if (!existProfiles.containsKey(tempConfig.profiles[i].id) &&
-          !tempConfig.profiles[i].isRemote()) {
+          !tempConfig.profiles[i].isRemote() &&
+          !tempConfig.profiles[i].isMerged()) {
         tempConfig.profiles.removeAt(i);
         --i;
       }
@@ -1031,13 +1041,13 @@ class ProfileManager {
       remark = remark.substring(0, kRemarkMaxLength);
     }
 
-    await FileUtils.append(savePath, "\n$urlComment$url\n");
     await ProxyNodeLoader.ensureProfileHasProxyGroups(savePath);
     final validErr = await validFileContentFormat(savePath);
     if (validErr != null) {
       await FileUtils.deletePath(savePath);
       return ReturnResult(error: validErr);
     }
+    await FileUtils.append(savePath, "\n$urlComment$url\n");
 
     int index = _config.profiles.indexWhere((value) {
       return value.id == id;
@@ -1158,13 +1168,24 @@ class ProfileManager {
           );
           if (result2.error == null && result2.data!.item1 == 200) {
             try {
-              var file = File(savePath);
+              var file = File(savePathTmp);
               await file.writeAsString(result2.data!.item2, flush: true);
-              success = true;
+              final err = await validFileContentFormat(savePathTmp);
+              if (err == null) {
+                await File(savePathTmp).rename(savePath);
+                await FileUtils.append(savePath, "\n$urlComment${profile.url}\n");
+                await ProxyNodeLoader.ensureProfileHasProxyGroups(savePath);
+                await ChainProxyManager.applyToProfile(savePath);
+                ProxyNodeLoader.clearCache(id);
+                success = true;
+              } else {
+                await FileUtils.deletePath(savePathTmp);
+              }
             } catch (err) {
               Log.w(
                 "update downloadByProviderProxy exception ${err.toString()} ",
               );
+              await FileUtils.deletePath(savePathTmp);
             }
           }
         }
@@ -1177,8 +1198,19 @@ class ProfileManager {
           }
         });
         profile.updateFailed = DateTime.now();
+        await save();
         return result.error;
       }
+      profile.update = DateTime.now();
+      profile.updateFailed = null;
+      await save();
+      updating.remove(id);
+      Future.delayed(const Duration(milliseconds: 10), () async {
+        for (var event in onEventUpdate) {
+          event(id, true);
+        }
+      });
+      return null;
     }
     profile.update = DateTime.now();
     profile.updateFailed = null;
@@ -1201,8 +1233,9 @@ class ProfileManager {
         profile.decryptPassword,
       );
       if (err1 != null) {
+        profile.updateFailed = DateTime.now();
         updating.remove(id);
-        await FileUtils.deletePath(savePath);
+        await FileUtils.deletePath(savePathTmp);
         Future.delayed(const Duration(milliseconds: 10), () async {
           for (var event in onEventUpdate) {
             event(id, true);
@@ -1473,13 +1506,13 @@ class ProfileManager {
       return ReturnResult(error: ReturnResultError('Source file not found'));
     }
 
-    final newId = '.yaml';
+    final newId = '${const Uuid().v4()}.yaml';
     final targetPath = path.join(profilesDir, newId);
     await sourceFile.copy(targetPath);
 
     final cloned = source.clone();
     cloned.id = newId;
-    cloned.remark = ' (Copy)';
+    cloned.remark = '${source.getShowName()} (Copy)';
     cloned.update = DateTime.now();
 
     _config.profiles.add(cloned);
@@ -1505,7 +1538,9 @@ class ProfileManager {
       if (!await srcFile.exists()) {
         continue;
       }
-      final rawContent = await srcFile.readAsString();
+      final rawContent = ChainProxyManager.removeInjectedBlock(
+        await srcFile.readAsString(),
+      );
       if (rawContent.trim().isEmpty) {
         continue;
       }

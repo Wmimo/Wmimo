@@ -25,10 +25,13 @@ class RuleProviderHttp {
   Map<String, dynamic> toJson() {
     late String path_;
     final uri = Uri.tryParse(url);
+    final urlHash = url.hashCode.abs();
     if (uri != null && uri.path.isNotEmpty) {
-      path_ = "./rules/${path.basename(uri.path)}";
+      final base = path.basenameWithoutExtension(uri.path);
+      final ext = path.extension(uri.path);
+      path_ = "./rules/${base}_$urlHash$ext";
     } else {
-      path_ = "./rules/${url.hashCode}";
+      path_ = "./rules/$urlHash";
     }
     var ret = {
       'url': url,
@@ -46,7 +49,7 @@ class RuleProviderHttp {
       return;
     }
 
-    url = map['url'];
+    url = map['url']?.toString() ?? '';
     format = map['format'] ?? '';
     behavior = map['behavior'] ?? '';
 
@@ -149,7 +152,7 @@ class RuleTemplate {
     Set<String> providers = {};
     for (var rule in rules) {
       List<String> parts = parseRule(rule);
-      if (parts[0] == "RULE-SET") {
+      if (parts.length >= 2 && parts[0] == "RULE-SET" && parts[1].isNotEmpty) {
         providers.add(parts[1]);
       }
     }
@@ -157,10 +160,10 @@ class RuleTemplate {
   }
 
   void reorder(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
-    if (oldIndex >= rules.length || newIndex >= rules.length) {
+    if (oldIndex < 0 ||
+        newIndex < 0 ||
+        oldIndex >= rules.length ||
+        newIndex >= rules.length) {
       return;
     }
     var item = rules.removeAt(oldIndex);
@@ -362,6 +365,7 @@ class DiversionTemplateManager {
   static final List<void Function(String)> onEventProxyGroupAdd = [];
   static final List<void Function(String)> onEventProxyGroupRemove = [];
   static bool _saving = false;
+  static bool _hasPendingSave = false;
 
   static Future<void> init() async {
     await load();
@@ -377,20 +381,27 @@ class DiversionTemplateManager {
 
   static Future<void> save() async {
     if (_saving) {
+      _hasPendingSave = true;
       return;
     }
     _saving = true;
-    String filePath = await PathUtils.diversionTemplateConfigFilePath();
-    const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    String content = encoder.convert(_diversionTemplates);
     try {
-      await File(filePath).writeAsString(content, flush: true);
-    } catch (err) {
-      Log.w(
-        "DiversionTemplateManager.save exception  $filePath ${err.toString()}",
-      );
+      do {
+        _hasPendingSave = false;
+        String filePath = await PathUtils.diversionTemplateConfigFilePath();
+        const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+        String content = encoder.convert(_diversionTemplates);
+        try {
+          await File(filePath).writeAsString(content, flush: true);
+        } catch (err) {
+          Log.w(
+            "DiversionTemplateManager.save exception  $filePath ${err.toString()}",
+          );
+        }
+      } while (_hasPendingSave);
+    } finally {
+      _saving = false;
     }
-    _saving = false;
   }
 
   static Future<void> load() async {
@@ -557,10 +568,9 @@ class DiversionTemplateManager {
   }
 
   static void reorderRuleProvider(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
-    if (oldIndex >= _diversionTemplates.ruleProviders.length ||
+    if (oldIndex < 0 ||
+        newIndex < 0 ||
+        oldIndex >= _diversionTemplates.ruleProviders.length ||
         newIndex >= _diversionTemplates.ruleProviders.length) {
       return;
     }
@@ -569,10 +579,9 @@ class DiversionTemplateManager {
   }
 
   static void reorderRuleTemplates(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
-    if (oldIndex >= _diversionTemplates.ruleTemplates.length ||
+    if (oldIndex < 0 ||
+        newIndex < 0 ||
+        oldIndex >= _diversionTemplates.ruleTemplates.length ||
         newIndex >= _diversionTemplates.ruleTemplates.length) {
       return;
     }
@@ -581,10 +590,9 @@ class DiversionTemplateManager {
   }
 
   static void reorderProxyGroupTemplates(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
-    if (oldIndex >= _diversionTemplates.proxyGroupTemplates.length ||
+    if (oldIndex < 0 ||
+        newIndex < 0 ||
+        oldIndex >= _diversionTemplates.proxyGroupTemplates.length ||
         newIndex >= _diversionTemplates.proxyGroupTemplates.length) {
       return;
     }

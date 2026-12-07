@@ -325,15 +325,18 @@ class _VersionUpdateScreenState
           process.stdin.writeln(password);
           await process.stdin.flush();
           await process.stdin.close();
+          final drainStdout = process.stdout.drain<void>();
+          final drainStderr = process.stderr.drain<void>();
           exitCode = await process.exitCode;
+          await Future.wait([drainStdout, drainStderr]);
         }
 
         if (exitCode != 0) {
+          _installing = false;
           if (!mounted) {
-            _installing = false;
-            setState(() {});
             return;
           }
+          setState(() {});
           final tcontext = Translations.of(context);
           DialogUtils.showAlertDialog(
             context,
@@ -345,8 +348,6 @@ class _VersionUpdateScreenState
             showFAQ: true,
             withVersion: true,
           );
-          _installing = false;
-          setState(() {});
           return;
         }
         await ServicesBinding.instance.exitApplication(AppExitType.required);
@@ -367,7 +368,7 @@ class _VersionUpdateScreenState
       setState(() {});
     }
     _installing = false;
-    if (!mounted) {
+    if (mounted) {
       setState(() {});
     }
   }

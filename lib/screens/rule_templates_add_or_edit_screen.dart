@@ -234,35 +234,39 @@ class _RuleTemplatesAddOrEditScreenState
       margin: const EdgeInsets.only(bottom: 2),
       child: Material(
         borderRadius: ThemeDefine.kBorderRadius,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          width: double.infinity,
-          height: ThemeConfig.kListItemHeight2,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  current,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: ThemeConfig.kFontSizeGroupItem,
+        child: InkWell(
+          borderRadius: ThemeDefine.kBorderRadius,
+          onTap: () => onTapEdit(index),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            width: double.infinity,
+            height: ThemeConfig.kListItemHeight2,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    current,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: ThemeConfig.kFontSizeGroupItem,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(
-                  Icons.remove_circle_outlined,
-                  size: 24,
-                  color: Colors.red,
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(
+                    Icons.remove_circle_outlined,
+                    size: 24,
+                    color: Colors.red,
+                  ),
+                  splashRadius: 20,
+                  tooltip: tcontext.meta.remove,
+                  onPressed: () async {
+                    onTapDelete(index);
+                  },
                 ),
-                splashRadius: 20,
-                tooltip: tcontext.meta.remove,
-                onPressed: () async {
-                  onTapDelete(index);
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -275,6 +279,9 @@ class _RuleTemplatesAddOrEditScreenState
   }
 
   void onTapEdit(int index) async {
+    if (index < 0 || index >= _data.rules.length) {
+      return;
+    }
     String? newRule = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -283,14 +290,20 @@ class _RuleTemplatesAddOrEditScreenState
             RuleTemplatesRuleAddOrEditScreen(rule: _data.rules[index]),
       ),
     );
-    if (newRule != null && newRule.isNotEmpty) {
+    if (!mounted) return;
+    if (newRule != null && newRule.isNotEmpty && index >= 0 && index < _data.rules.length) {
       if (newRule != _data.rules[index]) {
-        _data.rules[index] = "";
-        _data.rules.remove(newRule);
         _data.rules[index] = newRule;
+        for (int i = _data.rules.length - 1; i >= 0; --i) {
+          if (i != index && _data.rules[i] == newRule) {
+            _data.rules.removeAt(i);
+            if (i < index) {
+              index--;
+            }
+          }
+        }
       }
     }
-    if (!mounted) return;
     setState(() {});
   }
 

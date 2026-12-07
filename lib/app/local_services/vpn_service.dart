@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 import 'package:wmimo/app/clash/clash_config.dart';
 import 'package:wmimo/app/clash/clash_http_api.dart';
 import 'package:wmimo/app/modules/clash_setting_manager.dart';
@@ -127,6 +129,11 @@ class VPNService {
       Map<String, String> params,
     ) async {
       notifyStateChanged(state, params);
+      if (!_isOperating &&
+          state == FlutterVpnServiceState.disconnected &&
+          params['source'] == 'native') {
+        CoreWatchdog.setUserConnected(false);
+      }
 
       if (getSupportSystemProxy()) {
         if (state == FlutterVpnServiceState.disconnected) {
@@ -143,10 +150,17 @@ class VPNService {
     if (profile != null) {
       final prepareResult = await ProfileManager.prepare(profile);
       if (prepareResult == null) {
-        await _prepareConfig(profile);
+        try {
+          await _prepareConfig(profile);
+        } catch (e) {
+          Log.w("VPNService.init _prepareConfig error: $e");
+        }
       }
     }
 
+    if (!Platform.isIOS) {
+      await FlutterVpnService.cleanupOrphanedCore(await PathUtils.profileDir());
+    }
     if (Platform.isWindows) {
       final isRunning = await getStarted();
       if (isRunning) {
@@ -236,7 +250,7 @@ class VPNService {
     List<String>? appendRules = Platform.isIOS && profile.appendApplePushRules
         ? ProfilePatchManager.appendRulesApplePush()
         : null;
-    await ClashSettingManager.saveCorePatchFinal(
+    final saveErr = await ClashSettingManager.saveCorePatchFinal(
       profile.id,
       overwriteFinal,
       profile.overwriteRules
@@ -247,6 +261,9 @@ class VPNService {
       profile.overwriteProxyGroups ? profile.proxyGroups : null,
       appendRules,
     );
+    if (saveErr != null) {
+      throw saveErr.message;
+    }
 
     var excludePorts = [controlPort];
     excludePorts.add(ClashSettingManager.getMixedPort());
@@ -539,7 +556,7 @@ class VPNService {
         return null;
       }
       if (result.type == VpnServiceWaitType.timeout) {
-        await stop();
+        await stop(userInitiated: false);
         final msg = result.err?.message.isNotEmpty == true
             ? result.err!.message
             : t.meta.connectTimeout;
@@ -551,13 +568,13 @@ class VPNService {
           return null; // user cancelled
         }
         Log.w("VPNService.start err ${result.err!.message.toString()}");
-        await stop();
+        await stop(userInitiated: false);
         return convertErr(result.err);
       }
       String errorPath = await PathUtils.serviceStdErrorFilePath();
       String? content = await FileUtils.readAndDelete(errorPath);
       if (content != null && content.isNotEmpty) {
-        await stop();
+        await stop(userInitiated: false);
         return ReturnResultError(content);
       }
       if (Platform.isIOS || Platform.isMacOS) {
@@ -588,9 +605,11 @@ class VPNService {
     }
   }
 
-  static Future<void> stop() async {
+  static Future<void> stop({bool userInitiated = true}) async {
     _cancelRequested = true;
-    CoreWatchdog.setUserConnected(false);
+    if (userInitiated) {
+      CoreWatchdog.setUserConnected(false);
+    }
     try {
       if (Platform.isIOS || Platform.isMacOS) {
         await FlutterVpnService.setAlwaysOn(false);
@@ -614,7 +633,31 @@ class VPNService {
     String? nodeName,
     String? mode,
     String? profileName,
-  }) async {}
+  }) async {
+    await FlutterVpnService.updateNotification(
+      nodeName: nodeName,
+      mode: mode,
+      profileName: profileName,
+    );
+    if (!Platform.isAndroid) return;
+    final parts = <String>[
+      if (profileName != null && profileName.trim().isNotEmpty)
+        profileName.trim(),
+      if (mode != null && mode.trim().isNotEmpty) mode.trim(),
+      if (nodeName != null && nodeName.trim().isNotEmpty) nodeName.trim(),
+    ];
+    final content =
+        parts.isNotEmpty ? parts.join(' · ') : t.meta.notifVpnConnected;
+    try {
+      const platform = MethodChannel('com.wmimo.app/native_helper');
+      await platform.invokeMethod('updateNotification', {
+        'notificationContent': content,
+        'notificationDisconnect': t.meta.notifDisconnect,
+      });
+    } catch (e) {
+      Log.w("VPNService.updateAndroidNotificationInfo err: $e");
+    }
+  }
 
   static String getLocalizedModeName(ClashConfigsMode mode) {
     switch (mode) {
@@ -727,28 +770,41 @@ class VPNService {
   }
 
   static Future<ReturnResultError?> reload(Duration timeout, {bool smooth = true}) async {
+    if (_isOperating) {
+      return null;
+    }
     if (smooth && await getStarted()) {
+      _isOperating = true;
+      bool released = false;
       try {
         final profile = ProfileManager.getCurrent();
         if (profile != null) {
           final prepareResult = await ProfileManager.prepare(profile);
           if (prepareResult == null) {
             await _prepareConfig(profile);
-            final configPath = await PathUtils.serviceCorePatchFinalPath();
-            final reloadErr = await ClashHttpApi.reloadConfigs(
-              force: false,
-              path: configPath,
-            );
-            if (reloadErr == null) {
-              Log.i("VPNService: Smooth hot-reload succeeded without restarting core");
-              return null;
+            final configPath = await FlutterVpnService.resolveConfigFile();
+            if (configPath.isNotEmpty && File(configPath).existsSync()) {
+              final reloadErr = await ClashHttpApi.reloadConfigs(
+                force: false,
+                path: configPath,
+              );
+              if (reloadErr == null) {
+                Log.i("VPNService: Smooth hot-reload succeeded without restarting core");
+                return null;
+              }
+              Log.w("VPNService: Smooth hot-reload failed (${reloadErr.message}), falling back to restart");
             }
-            Log.w("VPNService: Smooth hot-reload failed (${reloadErr.message}), falling back to restart");
           }
         }
       } catch (e) {
         Log.w("VPNService: Smooth hot-reload exception: $e, falling back to restart");
+      } finally {
+        if (!released) {
+          _isOperating = false;
+        }
       }
+      released = true;
+      _isOperating = false;
     }
     return restart(timeout);
   }
@@ -857,17 +913,6 @@ class VPNService {
   static Future<ProxyOption> getSystemProxyOptions() async {
     final bypassDomain = SettingManager.getConfig().systemProxyBypassDomain;
     final mixedPort = ClashSettingManager.getMixedPort();
-    if (Platform.isMacOS) {
-      List<NetInterfacesInfo> interfaces = await NetworkUtils.getInterfaces(
-        addressType: InternetAddressType.IPv4,
-      );
-
-      for (var face in interfaces) {
-        if (face.name.startsWith("en")) {
-          return ProxyOption(face.address, mixedPort, bypassDomain);
-        }
-      }
-    }
     return ProxyOption(localhost, mixedPort, bypassDomain);
   }
 }

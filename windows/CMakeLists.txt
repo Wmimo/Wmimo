@@ -166,9 +166,15 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/icu/x64/")
     COMPONENT Runtime)
 endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/core/")
-  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/core/"
-    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" 
-    CONFIGURATIONS Profile;Release
+if(CMAKE_GENERATOR_PLATFORM MATCHES "ARM64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64")
+  set(WMIMO_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/core_arm64/")
+else()
+  set(WMIMO_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../bind/windows/core/")
+endif()
+
+if(EXISTS "${WMIMO_CORE_DIR}")
+  install(DIRECTORY "${WMIMO_CORE_DIR}"
+    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    CONFIGURATIONS Debug;Profile;Release
     COMPONENT Runtime)
 endif()

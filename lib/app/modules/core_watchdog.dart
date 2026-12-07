@@ -38,7 +38,12 @@ class CoreWatchdog {
           _consecutiveCrashes++;
           Log.w("CoreWatchdog: Detected unexpected core termination! Auto-recovering (attempt $_consecutiveCrashes/$_maxRetries)...");
           try {
-            await VPNService.start(const Duration(seconds: 20));
+            final err = await VPNService.start(const Duration(seconds: 20));
+            if (err != null) {
+              Log.w(
+                "CoreWatchdog: Recovery attempt $_consecutiveCrashes returned error: ${err.message}",
+              );
+            }
           } catch (e) {
             Log.e("CoreWatchdog: Recovery attempt failed: $e");
           }

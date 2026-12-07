@@ -1,8 +1,73 @@
 #include "flutter_window.h"
 
 #include <optional>
+#include <string>
 
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+
+void ClearLoopbackSystemProxyOnSessionEnd() {
+  HKEY key = nullptr;
+  if (::RegOpenKeyExW(
+          HKEY_CURRENT_USER,
+          L"Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+          0, KEY_QUERY_VALUE | KEY_SET_VALUE, &key) != ERROR_SUCCESS) {
+    return;
+  }
+
+  DWORD proxy_enable = 0;
+  DWORD proxy_enable_size = sizeof(proxy_enable);
+  DWORD type = 0;
+  LSTATUS status = ::RegQueryValueExW(
+      key, L"ProxyEnable", nullptr, &type,
+      reinterpret_cast<LPBYTE>(&proxy_enable), &proxy_enable_size);
+  if (status != ERROR_SUCCESS || type != REG_DWORD || proxy_enable != 1) {
+    ::RegCloseKey(key);
+    return;
+  }
+
+  wchar_t proxy_server[512] = {0};
+  DWORD proxy_server_size = sizeof(proxy_server);
+  type = 0;
+  status = ::RegQueryValueExW(
+      key, L"ProxyServer", nullptr, &type,
+      reinterpret_cast<LPBYTE>(proxy_server), &proxy_server_size);
+  bool is_loopback = false;
+  if (status == ERROR_SUCCESS &&
+      (type == REG_SZ || type == REG_EXPAND_SZ)) {
+    std::wstring server_str(proxy_server);
+    if (server_str.find(L"127.0.0.1") != std::wstring::npos ||
+        server_str.find(L"localhost") != std::wstring::npos) {
+      is_loopback = true;
+    }
+  }
+
+  if (is_loopback) {
+    DWORD disabled = 0;
+    ::RegSetValueExW(key, L"ProxyEnable", 0, REG_DWORD,
+                     reinterpret_cast<const BYTE*>(&disabled),
+                     sizeof(disabled));
+    HMODULE wininet = ::LoadLibraryExW(L"wininet.dll", nullptr,
+                                       LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (wininet) {
+      using FnInternetSetOptionW =
+          BOOL(WINAPI*)(void*, DWORD, void*, DWORD);
+      auto internet_set_option = reinterpret_cast<FnInternetSetOptionW>(
+          ::GetProcAddress(wininet, "InternetSetOptionW"));
+      if (internet_set_option != nullptr) {
+        constexpr DWORD kInternetOptionSettingsChanged = 39;
+        constexpr DWORD kInternetOptionRefresh = 37;
+        internet_set_option(nullptr, kInternetOptionSettingsChanged, nullptr, 0);
+        internet_set_option(nullptr, kInternetOptionRefresh, nullptr, 0);
+      }
+      ::FreeLibrary(wininet);
+    }
+  }
+  ::RegCloseKey(key);
+}
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -80,7 +145,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
 
   switch (message) {
     case WM_FONTCHANGE:
-      flutter_controller_->engine()->ReloadSystemFonts();
+      if (flutter_controller_ && flutter_controller_->engine()) {
+        flutter_controller_->engine()->ReloadSystemFonts();
+      }
+      break;
+    case WM_ENDSESSION:
+      if (wparam != FALSE) {
+        ClearLoopbackSystemProxyOnSessionEnd();
+      }
       break;
   }
 

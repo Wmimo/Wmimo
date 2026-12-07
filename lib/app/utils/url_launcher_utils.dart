@@ -30,13 +30,16 @@ class UrlLauncherUtils {
     if (uri == null) {
       return null;
     }
+    final mergedQuery = uri.query.isEmpty
+        ? queryParams
+        : (queryParams.isEmpty ? uri.query : "${uri.query}&$queryParams");
     Uri uri2 = Uri(
       scheme: uri.scheme,
       userInfo: uri.userInfo,
       host: uri.host,
       port: uri.port,
       path: uri.path,
-      query: uri.query.isEmpty ? queryParams : "${uri.query}&$queryParams",
+      query: mergedQuery.isEmpty ? null : mergedQuery,
       fragment: uri.fragment,
     );
     return uri2.toString();

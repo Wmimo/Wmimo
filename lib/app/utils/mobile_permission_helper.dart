@@ -28,10 +28,10 @@ abstract final class MobilePermissionHelper {
     if (!Platform.isAndroid && !Platform.isIOS) return true;
     try {
       final bool? granted = await _channel.invokeMethod<bool>('requestVpnPermission');
-      return granted ?? true;
+      return granted ?? false;
     } catch (err) {
       Log.w("requestVpnPermission exception: $err");
-      return true;
+      return false;
     }
   }
 
@@ -40,10 +40,10 @@ abstract final class MobilePermissionHelper {
     if (!Platform.isAndroid && !Platform.isIOS) return true;
     try {
       final bool? granted = await _channel.invokeMethod<bool>('checkVpnPermission');
-      return granted ?? true;
+      return granted ?? false;
     } catch (err) {
       Log.w("checkVpnPermission exception: $err");
-      return true;
+      return false;
     }
   }
 
