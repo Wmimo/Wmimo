@@ -1,0 +1,4 @@
+- Hardened security: AES-256-GCM credential encryption, removed signing keys from repo, and eliminated background telemetry polling
+- Implemented RFC 4918 WebDAV sync and fixed Mihomo YAML patch merge, DNS geosite/port handling, and orphan core cleanup
+- Regenerated crisp anti-aliased app icons across all platforms
+- Fixed Android/iOS/macOS/Windows/Linux native service, WakeLock, boot auto-connect, dark mode, and UI stability bugs
