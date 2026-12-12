@@ -139,8 +139,16 @@ jobs:
           Write-Host "Compiling Inno Setup Installer for x64 ($tag, rawVersion: $rawVer)..." -ForegroundColor Cyan
           & $iscc "/DMyAppVersion=$rawVer" "/DMyAppArch=x64" "/DSourceDir=$releasePath" "/DOutputDir=$distPath" packaging/windows/setup.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $portableDir = "build/windows/x64/portable/Wmimo-Windows-x64-$tag"
+          if (Test-Path $portableDir) {
+            Remove-Item -Path $portableDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+          Get-ChildItem -Path $releasePath -Exclude "*.pdb" | Copy-Item -Destination $portableDir -Recurse -Force
+
           $zipNameX64 = "Wmimo-Windows-x64-$tag.zip"
-          Compress-Archive -Path "$releasePath/*" -DestinationPath "$distPath/$zipNameX64" -Force
+          Compress-Archive -Path "$portableDir/*" -DestinationPath "$distPath/$zipNameX64" -Force
 
           Write-Host "Created Windows artifacts in dist/:" -ForegroundColor Green
           Get-ChildItem -Path $distPath | Select-Object Name, Length
@@ -174,6 +182,20 @@ jobs:
           nuget help | Select-Object -First 3
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Cache Flutter SDK (Windows ARM64)
+        uses: actions/cache@v4
+        with:
+          path: ~/flutter
+          key: flutter-sdk-windows-arm64-3.47.9-v1
+
+      - name: Cache Pub Dependencies (Windows ARM64)
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/Pub/Cache
+          key: pub-cache-windows-arm64-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-cache-windows-arm64-
+
       - name: Setup Flutter (Windows ARM64)
         shell: pwsh
         run: |
@@ -182,11 +204,17 @@ jobs:
           }
           $flutterRoot = Join-Path $env:USERPROFILE "flutter"
           $flutterBin = Join-Path $flutterRoot "bin"
-          if (Test-Path $flutterRoot) {
-            Remove-Item -Path $flutterRoot -Recurse -Force
+          $flutterExe = Join-Path $flutterBin "flutter.bat"
+          $dartExe = Join-Path $flutterRoot "bin\cache\dart-sdk\bin\dart.exe"
+          if ((Test-Path $flutterExe) -and (Test-Path $dartExe)) {
+            Write-Host "Restored Flutter SDK from cache at $flutterRoot" -ForegroundColor Green
+          } else {
+            if (Test-Path $flutterRoot) {
+              Remove-Item -Path $flutterRoot -Recurse -Force
+            }
+            git clone https://github.com/flutter/flutter.git --depth 1 -b 3.47.9 $flutterRoot
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          git clone https://github.com/flutter/flutter.git --depth 1 -b 3.47.9 $flutterRoot
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Add-Content -Path $env:GITHUB_PATH -Value $flutterBin
           $env:Path = "$flutterBin;$env:Path"
           & "$flutterBin\flutter.bat" config --no-analytics --enable-windows-desktop
@@ -476,9 +504,28 @@ jobs:
           sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2 || true
           sudo gem install --no-document fpm
 
+      - name: Cache Flutter SDK (Linux ARM64)
+        uses: actions/cache@v4
+        with:
+          path: ~/flutter
+          key: flutter-sdk-linux-arm64-3.47.9-v1
+
+      - name: Cache Pub Dependencies (Linux ARM64)
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-cache-linux-arm64-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-cache-linux-arm64-
+
       - name: Setup Flutter (ARM64)
         run: |
-          git clone https://github.com/flutter/flutter.git --depth 1 -b 3.47.9 "$HOME/flutter"
+          if [ -x "$HOME/flutter/bin/flutter" ]; then
+            echo "Restored Flutter SDK from cache at $HOME/flutter"
+          else
+            rm -rf "$HOME/flutter"
+            git clone https://github.com/flutter/flutter.git --depth 1 -b 3.47.9 "$HOME/flutter"
+          fi
           echo "$HOME/flutter/bin" >> $GITHUB_PATH
           "$HOME/flutter/bin/flutter" config --no-analytics
           "$HOME/flutter/bin/flutter" --version

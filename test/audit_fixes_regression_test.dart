@@ -285,5 +285,33 @@ dns:
       });
       expect(legacy.GeoSite, equals(['cn']));
     });
+
+    test('Bundled ASN.mmdb.gz decompresses cleanly via ClashSettingManager.extractGzipBytesToFile', () async {
+      final gzFile = File('assets/datas/ASN.mmdb.gz');
+      expect(gzFile.existsSync(), isTrue);
+      expect(File('assets/datas/ASN.mmdb').existsSync(), isFalse);
+
+      final tempDir = await Directory.systemTemp.createTemp('wmimo_asn_gz_test_');
+      addTearDown(() async {
+        if (await tempDir.exists()) await tempDir.delete(recursive: true);
+      });
+
+      final targetFile = File(path.join(tempDir.path, 'ASN.mmdb'));
+      // Seed an empty placeholder to also verify overwrite recovery
+      await targetFile.writeAsBytes(const <int>[]);
+
+      final compressed = await gzFile.readAsBytes();
+      await ClashSettingManager.extractGzipBytesToFile(compressed, targetFile);
+
+      expect(await targetFile.exists(), isTrue);
+      expect(await File('${targetFile.path}.init.tmp').exists(), isFalse);
+
+      final decoded = await targetFile.readAsBytes();
+      expect(decoded.length, greaterThan(compressed.length));
+
+      final tailStart = decoded.length > 512 ? decoded.length - 512 : 0;
+      final tailAscii = utf8.decode(decoded.sublist(tailStart), allowMalformed: true);
+      expect(tailAscii, contains('MaxMind.com'));
+    });
   });
 }

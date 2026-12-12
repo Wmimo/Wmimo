@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:wmimo/app/clash/clash_config.dart';
@@ -40,11 +41,35 @@ class ClashSettingManager {
     await initGeo();
   }
 
+  static Future<void> extractGzipBytesToFile(
+    Uint8List compressedBytes,
+    File targetFile,
+  ) async {
+    final decoded = await Isolate.run(() => gzip.decode(compressedBytes));
+    await targetFile.parent.create(recursive: true);
+    final tempFile = File('${targetFile.path}.init.tmp');
+    try {
+      await tempFile.writeAsBytes(decoded, flush: true);
+      try {
+        await tempFile.rename(targetFile.path);
+      } catch (_) {
+        if (await targetFile.exists()) {
+          await targetFile.delete();
+        }
+        await tempFile.rename(targetFile.path);
+      }
+    } finally {
+      if (await tempFile.exists()) {
+        try {
+          await tempFile.delete();
+        } catch (_) {}
+      }
+    }
+  }
+
   static Future<void> initGeo() async {
     final homePath = await PathUtils.profileDir();
-    final fileNameList = Platform.isIOS
-        ? ["geosite.zip", "geoip.zip"]
-        : ["geosite.zip", "geoip.zip", "ASN.mmdb"];
+    final fileNameList = ["geosite.zip", "geoip.zip"];
 
     try {
       for (final fileName in fileNameList) {
@@ -52,10 +77,6 @@ class ClashSettingManager {
           final filePath = File(path.join(homePath, fileName));
           final isExists = await filePath.exists();
           if (isExists) {
-            if (fileName == "ASN.mmdb") {
-              // Never downgrade user-updated ASN database with older bundled asset
-              continue;
-            }
             final stat = await filePath.stat();
             final dur = DateTime.now().difference(stat.modified);
             if (dur.inDays < 7) {
@@ -64,12 +85,32 @@ class ClashSettingManager {
           }
 
           final data = await rootBundle.load('assets/datas/$fileName');
-          List<int> bytes = data.buffer.asUint8List();
+          final bytes = data.buffer.asUint8List(
+            data.offsetInBytes,
+            data.lengthInBytes,
+          );
           await filePath.writeAsBytes(bytes, flush: true);
         } catch (err) {
           Log.w("ClashSettingManager.initGeo($fileName) skipped: ${err.toString()} ");
         }
       }
+
+      if (!Platform.isIOS) {
+        try {
+          final asnFile = File(path.join(homePath, "ASN.mmdb"));
+          final hasAsn = await asnFile.exists() && (await asnFile.length()) > 0;
+          if (!hasAsn) {
+            final data = await rootBundle.load('assets/datas/ASN.mmdb.gz');
+            final compressedBytes = Uint8List.fromList(
+              data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+            );
+            await extractGzipBytesToFile(compressedBytes, asnFile);
+          }
+        } catch (err) {
+          Log.w("ClashSettingManager.initGeo(ASN.mmdb) skipped: ${err.toString()} ");
+        }
+      }
+
       unawaited(GeoAssetManager.ensureCoreGeoFiles());
     } catch (err) {
       Log.w("ClashSettingManager.initGeo exception ${err.toString()} ");

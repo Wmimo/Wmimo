@@ -4,7 +4,7 @@
 # Prepares a clean, binary-free Wmimo source tree for F-Droid reproducible builds.
 # - Replaces JitPack / self-install plugins (flutter_js, app_installer) with pure-Dart FOSS stubs.
 # - Strips prebuilt binaries, keystores, and unused desktop/Apple native bundles.
-# - Optionally strips ASN.mmdb (--strip-asn) to shrink APK size if requested.
+# - Optionally strips ASN.mmdb.gz (--strip-asn) to shrink APK size if requested.
 
 set -euo pipefail
 
@@ -117,8 +117,8 @@ rm -rf bind/apple bind/windows android/libclash
 find android/app/src/main/jniLibs -type f -name '*.so' -delete 2>/dev/null || true
 
 if [ "$STRIP_ASN" = true ]; then
-  echo "[2b/4] Stripping assets/datas/ASN.mmdb (--strip-asn enabled)..."
-  rm -f assets/datas/ASN.mmdb
+  echo "[2b/4] Stripping assets/datas/ASN.mmdb.gz (--strip-asn enabled)..."
+  rm -f assets/datas/ASN.mmdb assets/datas/ASN.mmdb.gz
 fi
 
 echo "[3/4] Removing unused :libclash AAR module from android/settings.gradle.kts..."

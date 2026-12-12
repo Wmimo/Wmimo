@@ -88,6 +88,7 @@ dist/
 *.zip
 !assets/datas/*.zip
 *.gz
+!assets/datas/*.gz
 /dist/
 mihomo-alpha-bin/
 tool/ssh_proxy.py
