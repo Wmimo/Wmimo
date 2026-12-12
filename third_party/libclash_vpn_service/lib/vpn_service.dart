@@ -729,7 +729,7 @@ class FlutterVpnService {
         targetFile.parent.createSync(recursive: true);
       }
 
-      const String kVersion = 'v1.19.34';
+      const String kVersion = 'v1.19.35';
       const String kBaseUrl = 'https://github.com/MetaCubeX/mihomo/releases/download/$kVersion';
       final ver = Platform.version.toLowerCase();
       final isArm64 = ver.contains('arm64') || ver.contains('aarch64');

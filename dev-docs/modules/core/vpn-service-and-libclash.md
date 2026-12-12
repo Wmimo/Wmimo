@@ -154,7 +154,7 @@ sequenceDiagram
 按平台优先级依次查找可执行核心（`wmimoService` / `wmimoService.exe`）：
 - **iOS**：直接返回占位标识 `"ios-embedded-core"`（实际由 Packet Tunnel 扩展内嵌 `Libclash.xcframework` 运行）。
 - **Android**：Android 10+ 仅允许从 `nativeLibraryDir` 执行 ELF 二进制，因此优先通过 `MethodChannel('com.wmimo.app/native_helper')` 调用 `getNativeLibraryPath('libwmimoService.so')` / `getNativeLibraryDir()` 检索 `libwmimoService.so`、`libmihomo.so`、`libclash.so`，最后回退到 `/data/data/com.wmimo.app/lib/` 路径。
-- **Desktop**：依次检查 `_savedTunnelServicePath`、`ApplicationSupportDirectory/core/`、`ApplicationDocumentsDirectory/core/`、`APPDIR/usr/bin/`（AppImage）、可执行文件同级与 `data/`/`lib/`、`bind/<os>/core/`；若均不存在，依次尝试 `_extractCoreFromAssets()` 解压内置资源与 `_autoDownloadCore()`（从 MetaCubeX Releases 下载 `v1.19.34`）。
+- **Desktop**：依次检查 `_savedTunnelServicePath`、`ApplicationSupportDirectory/core/`、`ApplicationDocumentsDirectory/core/`、`APPDIR/usr/bin/`（AppImage）、可执行文件同级与 `data/`/`lib/`、`bind/<os>/core/`；若均不存在，依次尝试 `_extractCoreFromAssets()` 解压内置资源与 `_autoDownloadCore()`（从 MetaCubeX Releases 下载 `v1.19.35`）。
 
 #### 2. 运行时配置文件合成（`_resolveConfigFile`）
 `FlutterVpnService` 在启动核心前将用户原始订阅 YAML 与 `service_core_patch_final.json` 合并为最终的 `runtime_active_config.yaml`：

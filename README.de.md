@@ -10,14 +10,14 @@
   <img src="assets/images/app_icon_256.png" width="96" height="96" alt="Wmimo Logo" />
   <h1>Wmimo</h1>
   <p><strong>Plattformübergreifender Clash- / Mihomo-GUI-Proxy-Client der nächsten Generation</strong></p>
-  <p>Entwickelt mit Flutter & Mihomo-Kern (v1.19.34). Konzipiert für null Telemetrie, Multi-Hop-Proxy-Ketten, Echtzeit-Diagnose und tiefe Systemintegration auf Desktop und Mobilgeräten.</p>
+  <p>Entwickelt mit Flutter & Mihomo-Kern (v1.19.35). Konzipiert für null Telemetrie, Multi-Hop-Proxy-Ketten, Echtzeit-Diagnose und tiefe Systemintegration auf Desktop und Mobilgeräten.</p>
 
   <p>
     <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
     <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
     <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
     <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
-    <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.34-FF6B6B?style=flat-square" alt="Mihomo" /></a>
+    <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.35-FF6B6B?style=flat-square" alt="Mihomo" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
     <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   </p>
@@ -63,7 +63,7 @@
 
 | Modul | Zentrale Fähigkeiten |
 | :--- | :--- |
-| **Mihomo-Routing-Kern** | `v1.19.34` • Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Direct • Isolate-YAML-Parser (`5.000` Knoten in `~163 ms`) |
+| **Mihomo-Routing-Kern** | `v1.19.35` • Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Direct • Isolate-YAML-Parser (`5.000` Knoten in `~163 ms`) |
 | **Multi-Hop-Ketten-Proxy `[Beta]`** | Auf **`dialer-proxy`** basierende Verkettung (`Eingang ➔ Transit... ➔ Ausgang`), Drag-&-Swap-Reihenfolge, Duplikatprüfung, atomare `chain_proxies.json` bleibt bei Abo-Updates erhalten |
 | **Mobiler App-Proxy** | Android-Positiv-/Negativliste mit Schutz vor leerer Whitelist, Live-Hot-Swap der VPN-Schnittstelle ohne Mihomo-Neustart, deduplizierte App-Erkennung & Vorlagen ohne Berechtigung |
 | **Netzwerkdiagnose (`NetCheck`)** | 2-phasige parallele 5-Stufen-Diagnose (NIC/Gateway ohne virtuelle TUN-Adapter, DNS & Fake-IP `198.18.0.0/15`, Kern/Ports, Proxy/TUN, Aktiver-Knoten-204-Test) + Domain-Abfrage + 1-Klick-Reparatur |

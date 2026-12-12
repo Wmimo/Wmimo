@@ -116,7 +116,7 @@ go build \
    注意其中使用 `-trimpath`、`-buildvcs=false`、固定 `BuildTime` 与 `-buildid=` 剥离构建路径与时间戳差异，保障二进制可复现性。
 
 3. **F-Droid 构建配方（[fdroid/com.wmimo.app.yml](../../fdroid/com.wmimo.app.yml)）**：
-   - 声明 `srclibs`：`flutter@3.47.9`、`go@go1.26.0`、`mihomo@v1.19.34` 与 `ndk: 28.2.13676358`；
+   - 声明 `srclibs`：`flutter@3.47.9`、`go@go1.26.0`、`mihomo@v1.19.35` 与 `ndk: 28.2.13676358`；
    - `prebuild` 阶段运行 `prepare_fdroid_source.sh`、`flutter pub get` 与 `dart run slang`；
    - `build` 阶段运行 `build_mihomo_android.sh` 后执行：
      `flutter build apk --release --flavor fdroid --dart-define=FDROID=true --dart-define=FLAVOR=fdroid --split-per-abi --no-pub`，产出 `app-fdroid-arm64-v8a-release-unsigned.apk`，并在 `scandelete` 中清理 `.pub-cache`。
@@ -148,7 +148,7 @@ flutter test test/fdroid_metadata_test.dart
 
 # 4. 本地验证 F-Droid 源码预处理与 Mihomo 编译（需具备 Go & Android NDK 环境）
 bash tool/prepare_fdroid_source.sh
-bash tool/build_mihomo_android.sh --mihomo-src /path/to/mihomo --abi arm64-v8a --version v1.19.34 --ndk "$ANDROID_NDK_HOME"
+bash tool/build_mihomo_android.sh --mihomo-src /path/to/mihomo --abi arm64-v8a --version v1.19.35 --ndk "$ANDROID_NDK_HOME"
 
 # 5. 使用 fdroidserver 进行正式元数据与扫描校验（在 fdroiddata 目录中）
 fdroid lint com.wmimo.app

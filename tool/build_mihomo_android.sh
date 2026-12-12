@@ -8,7 +8,7 @@ set -euo pipefail
 
 MIHOMO_SRC=""
 TARGET_ABI="all"
-MIHOMO_VERSION="v1.19.34"
+MIHOMO_VERSION="v1.19.35"
 NDK_DIR="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
 API_LEVEL="26"
 
@@ -19,7 +19,7 @@ Usage: tool/build_mihomo_android.sh --mihomo-src <path> [options]
 Options:
   --mihomo-src <path>   Path to upstream MetaCubeX/mihomo source checkout (required)
   --abi <abi>           arm64-v8a | armeabi-v7a | x86_64 | all (default: all)
-  --version <tag>       Mihomo version string embedded at link time (default: v1.19.34)
+  --version <tag>       Mihomo version string embedded at link time (default: v1.19.35)
   --ndk <path>          Path to Android NDK (default: $ANDROID_NDK_HOME or $ANDROID_NDK_ROOT)
   --api <level>         Android API level for NDK clang target (default: 26)
   -h, --help            Show this help message

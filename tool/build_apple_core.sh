@@ -12,7 +12,7 @@ OUTPUT_DIR="${ROOT_DIR}/bind/apple"
 BUILD_TMP_DIR="${ROOT_DIR}/build/apple_core_tmp"
 APPLE_CORE_TARGETS="${APPLE_CORE_TARGETS:-ios,iossimulator,macos}"
 
-MIHOMO_TAG="v1.19.34"
+MIHOMO_TAG="v1.19.35"
 MIHOMO_REPO="https://github.com/MetaCubeX/mihomo.git"
 
 echo "=== [1/5] Checking Build Environment ==="

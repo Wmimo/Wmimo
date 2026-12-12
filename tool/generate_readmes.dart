@@ -130,7 +130,7 @@ String _renderReadme(_ReadmeSpec s) {
     <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
     <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
     <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
-    <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.34-FF6B6B?style=flat-square" alt="Mihomo" /></a>
+    <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.35-FF6B6B?style=flat-square" alt="Mihomo" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
     <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
   </p>
@@ -248,7 +248,7 @@ void main() {
       fileName: 'README.md',
       tagline: 'Next-Generation Cross-Platform Clash / Mihomo GUI Proxy Client',
       subtitle:
-          'Built with Flutter & Mihomo Core (v1.19.34). Designed for zero telemetry, multi-hop chaining, real-time diagnostics, and native OS integration across desktop and mobile.',
+          'Built with Flutter & Mihomo Core (v1.19.35). Designed for zero telemetry, multi-hop chaining, real-time diagnostics, and native OS integration across desktop and mobile.',
       navDownloads: 'Download',
       navPlatforms: 'Platforms',
       navFeatures: 'Features',
@@ -305,7 +305,7 @@ void main() {
       featureMatrix: [
         (
           '**Mihomo Routing Core**',
-          '`v1.19.34` • Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Direct • Isolate YAML parser (`5,000` nodes in `~163 ms`)',
+          '`v1.19.35` • Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Direct • Isolate YAML parser (`5,000` nodes in `~163 ms`)',
         ),
         (
           '**Multi-Hop Chain Proxy `[Beta]`**',
@@ -404,7 +404,7 @@ void main() {
       fileName: 'README.zh-CN.md',
       tagline: '新一代全平台 Clash / Mihomo 桌面与移动端代理客户端',
       subtitle:
-          '基于 Flutter 与 Mihomo (v1.19.34) 核心构建。坚持数据零遥测与纯本地执行，集多跳链式代理、并发链路诊断、实时波形测速与系统级原生融合于一体。',
+          '基于 Flutter 与 Mihomo (v1.19.35) 核心构建。坚持数据零遥测与纯本地执行，集多跳链式代理、并发链路诊断、实时波形测速与系统级原生融合于一体。',
       navDownloads: '下载发布版',
       navPlatforms: '支持平台',
       navFeatures: '核心能力',
@@ -461,7 +461,7 @@ void main() {
       featureMatrix: [
         (
           '**Mihomo 路由内核**',
-          '`v1.19.34` • 覆盖 SS、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Direct；独立 Isolate 解析订阅（5,000 节点仅 ~163 ms）',
+          '`v1.19.35` • 覆盖 SS、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Direct；独立 Isolate 解析订阅（5,000 节点仅 ~163 ms）',
         ),
         (
           '**多跳链式代理 `[Beta]`**',
@@ -560,7 +560,7 @@ void main() {
       fileName: 'README.zh-TW.md',
       tagline: '新一代全平台 Clash / Mihomo 桌面與行動端代理用戶端',
       subtitle:
-          '基於 Flutter 與 Mihomo (v1.19.34) 核心打造。堅持資料零遙測與純本機執行，結合多跳鏈式代理、並發鏈路診斷、即時波形測速與作業系統級原生整合。',
+          '基於 Flutter 與 Mihomo (v1.19.35) 核心打造。堅持資料零遙測與純本機執行，結合多跳鏈式代理、並發鏈路診斷、即時波形測速與作業系統級原生整合。',
       navDownloads: '下載發布版',
       navPlatforms: '支援平台',
       navFeatures: '核心能力',
@@ -617,7 +617,7 @@ void main() {
       featureMatrix: [
         (
           '**Mihomo 路由核心**',
-          '`v1.19.34` • 涵蓋 SS、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Direct；獨立 Isolate 解析訂閱（5,000 節點僅 ~163 ms）',
+          '`v1.19.35` • 涵蓋 SS、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Direct；獨立 Isolate 解析訂閱（5,000 節點僅 ~163 ms）',
         ),
         (
           '**多跳鏈式代理 `[Beta]`**',
@@ -703,7 +703,7 @@ void main() {
       fileName: 'README.ja.md',
       tagline: '次世代クロスプラットフォーム Clash / Mihomo GUI プロキシクライアント',
       subtitle:
-          'Flutter と Mihomo コア (v1.19.34) により構築。テレメトリゼロの完全ローカル動作に加え、マルチホップチェーン、並列ネットワーク診断、リアルタイム波形速度測定を搭載。',
+          'Flutter と Mihomo コア (v1.19.35) により構築。テレメトリゼロの完全ローカル動作に加え、マルチホップチェーン、並列ネットワーク診断、リアルタイム波形速度測定を搭載。',
       navDownloads: 'ダウンロード',
       navPlatforms: '対応OS',
       navFeatures: '主要機能',
@@ -733,7 +733,7 @@ void main() {
       colModule: 'モジュール',
       colCapability: '概要',
       featureMatrix: [
-        ('**Mihomo コア (`v1.19.34`)**', 'SS / VMess / VLESS Reality / Trojan / Hysteria 1/2 / TUIC v5 / WireGuard / SSH • Isolate 並列 YAML 解析（5,000 ノード ~163 ms）'),
+        ('**Mihomo コア (`v1.19.35`)**', 'SS / VMess / VLESS Reality / Trojan / Hysteria 1/2 / TUIC v5 / WireGuard / SSH • Isolate 並列 YAML 解析（5,000 ノード ~163 ms）'),
         ('**マルチホップチェーン `[Beta]`**', '**`dialer-proxy`** ベースで任意の中継ホップを構成可能（ドラッグ並替・重複検証・`chain_proxies.json` 永続化）'),
         ('**アプリ別プロキシ (Android)**', '空ホワイトリストの通信漏れ防止、コア再起動なしのホットスワップ、Launcher 連携＆プリセット'),
         ('**ネットワーク診断 (`NetCheck`)**', '2段階5ステップ並列診断（仮想 TUN 除外、DNS/Fake-IP 判定、ポート・プロキシ整合、出口 204 テスト）+ ドメイン調査 + ワンクリック修復'),
@@ -794,7 +794,7 @@ void main() {
       fileName: 'README.ko.md',
       tagline: '차세대 크로스 플랫폼 Clash / Mihomo GUI 프록시 클라이언트',
       subtitle:
-          'Flutter와 Mihomo 코어(v1.19.34) 기반으로 제작되었습니다. 데이터 수집 제로 원칙과 멀티홉 체인 프록시, 병렬 네트워크 진단, 실시간 파형 속도 측정을 제공합니다.',
+          'Flutter와 Mihomo 코어(v1.19.35) 기반으로 제작되었습니다. 데이터 수집 제로 원칙과 멀티홉 체인 프록시, 병렬 네트워크 진단, 실시간 파형 속도 측정을 제공합니다.',
       navDownloads: '다운로드',
       navPlatforms: '지원 플랫폼',
       navFeatures: '핵심 기능',
@@ -824,7 +824,7 @@ void main() {
       colModule: '모듈',
       colCapability: '핵심 기능',
       featureMatrix: [
-        ('**Mihomo 라우팅 코어**', '`v1.19.34` • SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Isolate YAML 파서 (`5,000`개 노드 `~163 ms`)'),
+        ('**Mihomo 라우팅 코어**', '`v1.19.35` • SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Isolate YAML 파서 (`5,000`개 노드 `~163 ms`)'),
         ('**멀티홉 체인 프록시 `[Beta]`**', '**`dialer-proxy`** 기반 다단계 홉 구성, 드래그/스왑 순서 변경, 중복 검사, 구독 업데이트에도 유지되는 `chain_proxies.json`'),
         ('**모바일 앱별 프록시**', '빈 화이트리스트 누수 차단, 코어 재시작 없는 실시간 핫스왑, Launcher 통합 검색 및 무권한 프리셋'),
         ('**네트워크 진단 (`NetCheck`)**', '2단계 5항목 병렬 진단(가상 TUN 제외, DNS/Fake-IP 점검, 포트, 프록시/TUN, 출구 204 핸드셰이크) + 도메인 검사 + 원클릭 자동 복구'),
@@ -885,7 +885,7 @@ void main() {
       fileName: 'README.ru.md',
       tagline: 'Кроссплатформенный GUI-клиент Clash / Mihomo нового поколения',
       subtitle:
-          'Построен на Flutter и ядре Mihomo (v1.19.34). Нулевая телеметрия, многошаговые цепочки прокси, параллельная диагностика и замер скорости с живым графиком.',
+          'Построен на Flutter и ядре Mihomo (v1.19.35). Нулевая телеметрия, многошаговые цепочки прокси, параллельная диагностика и замер скорости с живым графиком.',
       navDownloads: 'Скачать',
       navPlatforms: 'Платформы',
       navFeatures: 'Возможности',
@@ -915,7 +915,7 @@ void main() {
       colModule: 'Модуль',
       colCapability: 'Описание',
       featureMatrix: [
-        ('**Ядро Mihomo (`v1.19.34`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Парсинг в Isolate (`5 000` узлов за `~163 мс`)'),
+        ('**Ядро Mihomo (`v1.19.35`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Парсинг в Isolate (`5 000` узлов за `~163 мс`)'),
         ('**Многошаговые цепочки `[Beta]`**', 'Оркестрация **`dialer-proxy`** (вход ➔ транзит... ➔ выход), перетаскивание шагов, защита от дублей, хранение в `chain_proxies.json`'),
         ('**Прокси по приложениям (Android)**', 'Защита от утечки при пустом белом списке, горячая смена интерфейса VPN без перезапуска ядра, пресеты приложений'),
         ('**Диагностика (`NetCheck`)**', '5-этапный параллельный конвейер (фильтрация TUN-адаптеров, проверка DNS и Fake-IP, порты, прокси/TUN, рукопожатие) + автоисправление'),
@@ -976,7 +976,7 @@ void main() {
       fileName: 'README.es.md',
       tagline: 'Cliente Proxy Multiplataforma Clash / Mihomo de Nueva Generación',
       subtitle:
-          'Desarrollado con Flutter y el núcleo Mihomo (v1.19.34). Ejecución estrictamente local sin telemetría, proxy en cadena multisalto, diagnóstico concurrente y test de velocidad con gráfico en vivo.',
+          'Desarrollado con Flutter y el núcleo Mihomo (v1.19.35). Ejecución estrictamente local sin telemetría, proxy en cadena multisalto, diagnóstico concurrente y test de velocidad con gráfico en vivo.',
       navDownloads: 'Descargar',
       navPlatforms: 'Plataformas',
       navFeatures: 'Funciones',
@@ -1006,7 +1006,7 @@ void main() {
       colModule: 'Módulo',
       colCapability: 'Capacidades Clave',
       featureMatrix: [
-        ('**Núcleo Mihomo (`v1.19.34`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Análisis en Isolate (`5,000` nodos en `~163 ms`)'),
+        ('**Núcleo Mihomo (`v1.19.35`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Análisis en Isolate (`5,000` nodos en `~163 ms`)'),
         ('**Proxy en Cadena `[Beta]`**', 'Basado en **`dialer-proxy`** multisalto, reordenamiento de saltos, validación antiduplicados, persistencia en `chain_proxies.json`'),
         ('**Proxy por App (Android)**', 'Protección ante lista blanca vacía, intercambio en vivo sin reiniciar Mihomo, preajustes sin permisos adicionales'),
         ('**Diagnóstico (`NetCheck`)**', 'Pipeline concurrente de 5 pasos (filtra adaptadores TUN, DNS/Fake-IP, puertos, proxy/TUN, nodo activo) + consulta de dominio y autorreparación'),
@@ -1067,7 +1067,7 @@ void main() {
       fileName: 'README.ar.md',
       tagline: 'عميل وكيل Clash / Mihomo متعدد المنصات من الجيل الجديد',
       subtitle:
-          'مبني باستخدام Flutter ونواة Mihomo (v1.19.34). تنفيذ محلي بالكامل بدون تتبع، مع وكيل متسلسل متعدد القفزات، وتشخيص متزامن للشبكة، واختبار سرعة برسم بياني حي.',
+          'مبني باستخدام Flutter ونواة Mihomo (v1.19.35). تنفيذ محلي بالكامل بدون تتبع، مع وكيل متسلسل متعدد القفزات، وتشخيص متزامن للشبكة، واختبار سرعة برسم بياني حي.',
       navDownloads: 'التحميل',
       navPlatforms: 'المنصات',
       navFeatures: 'المميزات',
@@ -1097,7 +1097,7 @@ void main() {
       colModule: 'الوحدة',
       colCapability: 'أبرز القدرات',
       featureMatrix: [
-        ('**نواة Mihomo (`v1.19.34`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • تحليل عبر Isolate (`5,000` عقدة في `~163 ms`)'),
+        ('**نواة Mihomo (`v1.19.35`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • تحليل عبر Isolate (`5,000` عقدة في `~163 ms`)'),
         ('**الوكيل المتسلسل `[Beta]`**', 'يعتمد على **`dialer-proxy`** متعدد القفزات، إعادة ترتيب القفزات، منع التكرار، حفظ مستقل في `chain_proxies.json`'),
         ('**وكيل التطبيقات (Android)**', 'حماية من تسرب القائمة البيضاء الفارغة، تحديث فوري أثناء تشغيل VPN، قوائم تطبيقات جاهزة بدون أذونات إضافية'),
         ('**تشخيص الشبكة (`NetCheck`)**', 'فحص متزامن من 5 مراحل (تصفية محولات TUN، فحص DNS وFake-IP، المنافذ، الوكيل/TUN، العقدة النشطة) + إصلاح تلقائي بضغطة واحدة'),
@@ -1158,7 +1158,7 @@ void main() {
       fileName: 'README.fa.md',
       tagline: 'کلاینت پروکسی چندپلتفرمی Clash / Mihomo نسل جدید',
       subtitle:
-          'ساخته‌شده با Flutter و هسته Mihomo (v1.19.34). اجرای کاملاً محلی بدون تله‌متری، پروکسی زنجیره‌ای چندگامی، عیب‌یابی هم‌زمان شبکه و تست سرعت با نمودار موجی زنده.',
+          'ساخته‌شده با Flutter و هسته Mihomo (v1.19.35). اجرای کاملاً محلی بدون تله‌متری، پروکسی زنجیره‌ای چندگامی، عیب‌یابی هم‌زمان شبکه و تست سرعت با نمودار موجی زنده.',
       navDownloads: 'دانلود',
       navPlatforms: 'پلتفرم‌ها',
       navFeatures: 'امکانات',
@@ -1188,7 +1188,7 @@ void main() {
       colModule: 'بخش',
       colCapability: 'قابلیت‌های اصلی',
       featureMatrix: [
-        ('**هسته Mihomo (`v1.19.34`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • تجزیه در Isolate (`5,000` گره در `~163 ms`)'),
+        ('**هسته Mihomo (`v1.19.35`)**', 'SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • تجزیه در Isolate (`5,000` گره در `~163 ms`)'),
         ('**پروکسی زنجیره‌ای `[Beta]`**', 'مبتنی بر **`dialer-proxy`** چندگامی، جابه‌جایی گام‌ها، جلوگیری از گره تکراری، ذخیره مستقل در `chain_proxies.json`'),
         ('**پروکسی برنامه‌ای (Android)**', 'محافظت لیست سفید خالی، تعویض زنده رابط VPN بدون توقف هسته، پیش‌تنظیمات بدون نیاز به مجوز'),
         ('**عیب‌یابی شبکه (`NetCheck`)**', 'پایپ‌لاین هم‌زمان ۵ مرحله‌ای (فیلتر TUN مجازی، بررسی DNS و Fake-IP، پورت‌ها، پروکسی/TUN، گره خروجی) + تعمیر خودکار'),

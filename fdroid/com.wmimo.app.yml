@@ -20,7 +20,7 @@ Builds:
     srclibs:
       - flutter@3.47.9
       - go@go1.26.0
-      - mihomo@v1.19.34
+      - mihomo@v1.19.35
     ndk: 28.2.13676358
     prebuild:
       - bash tool/prepare_fdroid_source.sh
@@ -32,7 +32,7 @@ Builds:
       - export GOROOT=$$go$$
       - export PATH=$GOROOT/bin:$PATH
       - export PUB_CACHE=$(pwd)/.pub-cache
-      - bash tool/build_mihomo_android.sh --mihomo-src $$mihomo$$ --abi arm64-v8a --version v1.19.34 --ndk $$NDK$$
+      - bash tool/build_mihomo_android.sh --mihomo-src $$mihomo$$ --abi arm64-v8a --version v1.19.35 --ndk $$NDK$$
       - $$flutter$$/bin/flutter build apk --release --flavor fdroid --dart-define=FDROID=true --dart-define=FLAVOR=fdroid --split-per-abi --no-pub
     scandelete:
       - .pub-cache

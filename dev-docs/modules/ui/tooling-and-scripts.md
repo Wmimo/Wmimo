@@ -93,7 +93,7 @@ flowchart TD
 ### 4.1 内核下载与源码编译工具链
 
 #### `tool/download_all_cores.dart`
-以常量 `kVersion = 'v1.19.34'` 为基准，从 MetaCubeX 官方 Release 批量拉取并部署全平台 Mihomo 内核：
+以常量 `kVersion = 'v1.19.35'` 为基准，从 MetaCubeX 官方 Release 批量拉取并部署全平台 Mihomo 内核：
 1. **多架构目标映射（`targets`）**：
    - **Windows**：`amd64` 解压至 `bind/windows/core/wmimoService.exe` 与 `build/windows/x64/runner/Release/wmimoService.exe`；`arm64` 解压至 `bind/windows/core_arm64/wmimoService.exe`。
    - **Android**：将 `arm64-v8`、`armv7`、`amd64` 的 `.gz` 分别解压为 `android/app/src/main/jniLibs/{arm64-v8a,armeabi-v7a,x86_64}/libwmimoService.so`。
@@ -113,7 +113,7 @@ flowchart TD
 #### F-Droid 与 Apple 源码构建脚本
 - [build_mihomo_android.sh](../../../tool/build_mihomo_android.sh)：供 F-Droid 可复现构建使用，接收 `--mihomo-src`、`--abi`（`arm64-v8a | armeabi-v7a | x86_64 | all`）、`--version`、`--ndk`、`--api`（默认 `26`）。通过 `CGO_ENABLED=1`、`GOOS=android`、`GOARCH` 与 `-tags with_gvisor`，并固定 `-trimpath -buildvcs=false` 与链接器时间戳 `-X github.com/metacubex/mihomo/constant.BuildTime=1970-01-01T00:00:00Z -buildid=` 确保产物二进制可复现。
 - [prepare_fdroid_source.sh](../../../tool/prepare_fdroid_source.sh)：向 `pubspec.yaml` 的 `dependency_overrides:` 注入 `flutter_js` 与 `app_installer` 的纯 Dart FOSS stub（`third_party/flutter_js_fdroid_stub`、`third_party/app_installer_fdroid_stub`），清理 keystore 与 `bind/apple`、`bind/windows`、`android/libclash` 及 `jniLibs/*.so`，移除 `android/settings.gradle.kts` 中的 `include(":libclash")`，可选 `--strip-asn` 剔除 `assets/datas/ASN.mmdb`。
-- [build_apple_core.sh](../../../tool/build_apple_core.sh)：克隆 Mihomo `v1.19.34` 并注入 [libclash.go](../../../tool/apple_bridge/libclash.go)，通过 `gomobile bind -target=ios,iossimulator,macos -bundleid=com.wmimo.app.libclash -ldflags="-s -w"` 生成 `bind/apple/Libclash.xcframework`。
+- [build_apple_core.sh](../../../tool/build_apple_core.sh)：克隆 Mihomo `v1.19.35` 并注入 [libclash.go](../../../tool/apple_bridge/libclash.go)，通过 `gomobile bind -target=ios,iossimulator,macos -bundleid=com.wmimo.app.libclash -ldflags="-s -w"` 生成 `bind/apple/Libclash.xcframework`。
 - [patch_macos_deps.sh](../../../tool/patch_macos_deps.sh)：扫描 `$HOME/.pub-cache` 与 `third_party/` 下的 `WebAuthenticationSession.swift`，为 `presentationAnchor(for session: ASWebAuthenticationSession)` 补齐 `@objc` 标记并清理重复的 `ASWebAuthenticationPresentationContextProviding` 声明，规避 Xcode 16 / Swift 6 编译报错。
 
 ---

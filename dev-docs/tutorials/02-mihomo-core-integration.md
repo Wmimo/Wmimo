@@ -16,7 +16,7 @@ Wmimo 本身不实现底层加密协议栈（如 VMess / VLESS / Trojan / Hyster
 
 | 模块 / 文件 | 职责定位 | 源码路径 |
 | :--- | :--- | :--- |
-| 多平台核心下载脚本 | 拉取 `v1.19.34` 各平台 Mihomo 核心与 `wintun.dll`，并合成 macOS Universal 二进制 | [tool/download_all_cores.dart](../../tool/download_all_cores.dart) |
+| 多平台核心下载脚本 | 拉取 `v1.19.35` 各平台 Mihomo 核心与 `wintun.dll`，并合成 macOS Universal 二进制 | [tool/download_all_cores.dart](../../tool/download_all_cores.dart) |
 | Controller API 客户端 | 封装 `/configs`、`/proxies`、`/group/.../delay`、`/connections`、`/logs`、`/dns/query` 等接口 | [lib/app/clash/clash_http_api.dart](../../lib/app/clash/clash_http_api.dart) |
 | 核心配置数据模型 | 定义 `RawConfig`、`RawTun`、`RawDNS`、`RawSniffer`、`RawExtension` 及覆写清洗器 `MapHelper` | [lib/app/clash/clash_config.dart](../../lib/app/clash/clash_config.dart) |
 | 核心设置管理器 | 维护默认 DNS/TUN 配置、生成 `service_core_patch_final.json` 并绑定 `ClashHttpApi` 回调 | [lib/app/modules/clash_setting_manager.dart](../../lib/app/modules/clash_setting_manager.dart) |
@@ -29,7 +29,7 @@ Wmimo 本身不实现底层加密协议栈（如 VMess / VLESS / Trojan / Hyster
 
 ### 第 1 步：下载并放置各平台 Mihomo Go 核心
 
-Wmimo 将核心版本锁定在 `v1.19.34`（见 `tool/download_all_cores.dart` 中的 `kVersion` 与 `AppUtils.getCoreVersion()`）。运行以下命令即可自动下载并解压到指定目录：
+Wmimo 将核心版本锁定在 `v1.19.35`（见 `tool/download_all_cores.dart` 中的 `kVersion` 与 `AppUtils.getCoreVersion()`）。运行以下命令即可自动下载并解压到指定目录：
 
 ```bash
 # 下载全平台 Mihomo 核心与 Wintun 驱动（已存在且大于 1MB 的文件会自动跳过）

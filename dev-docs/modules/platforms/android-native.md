@@ -179,7 +179,7 @@ sequenceDiagram
 dart run tool/download_all_cores.dart
 
 # 2. 从 Mihomo 源码交叉编译 Android 核心（F-Droid / 自定义内核）
-bash tool/build_mihomo_android.sh --mihomo-src /path/to/mihomo --abi arm64-v8a --version v1.19.34 --ndk "$ANDROID_NDK_HOME"
+bash tool/build_mihomo_android.sh --mihomo-src /path/to/mihomo --abi arm64-v8a --version v1.19.35 --ndk "$ANDROID_NDK_HOME"
 
 # 3. 构建分架构 Release APK（standard 风味）
 flutter build apk --release --flavor standard --split-per-abi
