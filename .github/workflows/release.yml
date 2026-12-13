@@ -56,12 +56,42 @@ jobs:
           submodules: true
           fetch-depth: 0
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - name: Cache Flutter SDK (Windows x64)
+        uses: actions/cache@v4
         with:
-          channel: 'stable'
-          flutter-version: '3.47.9'
-          cache: true
+          path: ~/flutter
+          key: flutter-sdk-windows-x64-3.47.9-v1
+
+      - name: Cache Pub Dependencies (Windows x64)
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/Pub/Cache
+          key: pub-cache-windows-x64-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-cache-windows-x64-
+
+      - name: Setup Flutter (Windows x64)
+        shell: pwsh
+        run: |
+          $flutterRoot = Join-Path $env:USERPROFILE "flutter"
+          $flutterBin = Join-Path $flutterRoot "bin"
+          $flutterExe = Join-Path $flutterBin "flutter.bat"
+          $dartExe = Join-Path $flutterRoot "bin\cache\dart-sdk\bin\dart.exe"
+          if ((Test-Path $flutterExe) -and (Test-Path $dartExe)) {
+            Write-Host "Restored Flutter SDK from cache at $flutterRoot" -ForegroundColor Green
+          } else {
+            if (Test-Path $flutterRoot) {
+              Remove-Item -Path $flutterRoot -Recurse -Force
+            }
+            git clone https://github.com/flutter/flutter.git --depth 1 -b 3.47.9 $flutterRoot
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $flutterBin
+          $env:Path = "$flutterBin;$env:Path"
+          & "$flutterBin\flutter.bat" config --no-analytics --enable-windows-desktop
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$flutterBin\flutter.bat" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Install Dependencies
         run: flutter pub get
