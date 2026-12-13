@@ -55,19 +55,30 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
   ConnectionSortType _sortType = ConnectionSortType.defaultOrder;
 
   List<ClashConnectionsTrack> _connections = [];
+  List<ClashConnectionsTrack> _cachedFiltered = const [];
+  final ValueNotifier<int> _dataVersion = ValueNotifier<int>(0);
 
   // Traffic & Speed calculation
   Map<String, _TrafficSnapshot> _prevConnTraffic = {};
   Map<String, num> _connUploadSpeeds = {};
   Map<String, num> _connDownloadSpeeds = {};
 
+  void _notifyDataChanged() {
+    _cachedFiltered = _filteredConnections;
+    if (mounted) {
+      _dataVersion.value++;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() {
-      setState(() {
-        _searchKeyword = _searchController.text.trim().toLowerCase();
-      });
+      final next = _searchController.text.trim().toLowerCase();
+      if (_searchKeyword != next) {
+        _searchKeyword = next;
+        _notifyDataChanged();
+      }
     });
     AppLifecycleStateNofity.onStateResumed(hashCode, _onStateResumed);
     AppLifecycleStateNofity.onStatePaused(hashCode, _onStatePaused);
@@ -75,7 +86,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
 
   void _onStateResumed() {
     if (!mounted) return;
-    if (_isAutoRefresh) {
+    if (_isAutoRefresh && _isTabActive) {
       _startTimer();
     }
   }
@@ -91,8 +102,13 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
     final active = TickerMode.of(context);
     if (_isTabActive != active) {
       _isTabActive = active;
-      if (active && _isAutoRefresh) {
-        _fetchConnections(silent: true);
+      if (active) {
+        if (_isAutoRefresh && !AppLifecycleStateNofity.isPaused()) {
+          _startTimer();
+          _fetchConnections(silent: true);
+        }
+      } else {
+        _stopTimer();
       }
     }
   }
@@ -101,9 +117,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
   FutureOr<void> afterFirstLayout(BuildContext context) async {
     if (_isTabActive) {
       await _fetchConnections();
-    }
-    if (!AppLifecycleStateNofity.isPaused()) {
-      _startTimer();
+      if (!AppLifecycleStateNofity.isPaused()) {
+        _startTimer();
+      }
     }
   }
 
@@ -113,12 +129,13 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
     AppLifecycleStateNofity.onStateResumed(hashCode, null);
     AppLifecycleStateNofity.onStatePaused(hashCode, null);
     _searchController.dispose();
+    _dataVersion.dispose();
     super.dispose();
   }
 
   void _startTimer() {
     _stopTimer();
-    if (!_isAutoRefresh) return;
+    if (!_isAutoRefresh || !_isTabActive) return;
     _timer = Timer.periodic(const Duration(milliseconds: 1500), (_) {
       _fetchConnections(silent: true);
     });
@@ -134,10 +151,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
     if (silent && (!_isTabActive || AppLifecycleStateNofity.isPaused())) return;
     _isFetching = true;
     try {
-      if (!silent && mounted) {
-        setState(() {
-          _loading = true;
-        });
+      if (!silent && mounted && !_loading) {
+        _loading = true;
+        _notifyDataChanged();
       }
 
       final started = await VPNService.getStarted();
@@ -146,13 +162,12 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
             (_connections.isNotEmpty ||
                 _loading ||
                 _prevConnTraffic.isNotEmpty)) {
-          setState(() {
-            _connections = [];
-            _loading = false;
-            _prevConnTraffic.clear();
-            _connUploadSpeeds.clear();
-            _connDownloadSpeeds.clear();
-          });
+          _connections = [];
+          _loading = false;
+          _prevConnTraffic.clear();
+          _connUploadSpeeds.clear();
+          _connDownloadSpeeds.clear();
+          _notifyDataChanged();
         }
         return;
       }
@@ -183,18 +198,16 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
           newSnapshots[conn.id] = _TrafficSnapshot(conn.upload, conn.download, now);
         }
 
-        setState(() {
-          _connections = data.connections;
-          _prevConnTraffic = newSnapshots;
-          _connUploadSpeeds = newUpSpeeds;
-          _connDownloadSpeeds = newDownSpeeds;
-          _loading = false;
-        });
+        _connections = data.connections;
+        _prevConnTraffic = newSnapshots;
+        _connUploadSpeeds = newUpSpeeds;
+        _connDownloadSpeeds = newDownSpeeds;
+        _loading = false;
+        _notifyDataChanged();
       } else {
-        if (!silent && mounted) {
-          setState(() {
-            _loading = false;
-          });
+        if (!silent && mounted && _loading) {
+          _loading = false;
+          _notifyDataChanged();
         }
       }
     } finally {
@@ -207,12 +220,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
     final err = await ClashHttpApi.closeConnection(conn.id);
     if (!mounted) return;
     if (err == null) {
-      setState(() {
-        _connections.removeWhere((c) => c.id == conn.id);
-        _prevConnTraffic.remove(conn.id);
-        _connUploadSpeeds.remove(conn.id);
-        _connDownloadSpeeds.remove(conn.id);
-      });
+      _connections.removeWhere((c) => c.id == conn.id);
+      _prevConnTraffic.remove(conn.id);
+      _connUploadSpeeds.remove(conn.id);
+      _connDownloadSpeeds.remove(conn.id);
+      _notifyDataChanged();
     }
   }
 
@@ -227,12 +239,11 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
     final err = await ClashHttpApi.closeAllConnections();
     if (!mounted) return;
     if (err == null) {
-      setState(() {
-        _connections.clear();
-        _prevConnTraffic.clear();
-        _connUploadSpeeds.clear();
-        _connDownloadSpeeds.clear();
-      });
+      _connections.clear();
+      _prevConnTraffic.clear();
+      _connUploadSpeeds.clear();
+      _connDownloadSpeeds.clear();
+      _notifyDataChanged();
       _fetchConnections();
     }
   }
@@ -633,7 +644,6 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
     final tcontext = Translations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final filtered = _filteredConnections;
 
     final actions = [
       // Sort Menu Button
@@ -660,6 +670,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
           HapticFeedback.selectionClick();
           setState(() {
             _sortType = sort;
+            _cachedFiltered = _filteredConnections;
           });
         },
         itemBuilder: (context) => [
@@ -694,36 +705,42 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
           });
         },
       ),
-      // Manual refresh button
-      IconButton(
-        tooltip: tcontext.meta.refresh,
-        icon: _loading
-            ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.refresh_rounded),
-        onPressed: () {
-          HapticFeedback.selectionClick();
-          _fetchConnections();
-        },
-      ),
-      // Close all connections button (always visible, disabled when empty)
-      IconButton(
-        tooltip: tcontext.meta.closeAllConnections,
-        icon: Icon(
-          Icons.delete_sweep_outlined,
-          color: _connections.isNotEmpty
-              ? Colors.redAccent
-              : theme.colorScheme.onSurface.withValues(alpha: 0.25),
+      // Manual refresh button (localized rebuild on loading state)
+      ValueListenableBuilder<int>(
+        valueListenable: _dataVersion,
+        builder: (context, _, _) => IconButton(
+          tooltip: tcontext.meta.refresh,
+          icon: _loading
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.refresh_rounded),
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            _fetchConnections();
+          },
         ),
-        onPressed: _connections.isNotEmpty
-            ? () {
-                HapticFeedback.lightImpact();
-                _closeAllConnections();
-              }
-            : null,
+      ),
+      // Close all connections button (localized rebuild on empty state)
+      ValueListenableBuilder<int>(
+        valueListenable: _dataVersion,
+        builder: (context, _, _) => IconButton(
+          tooltip: tcontext.meta.closeAllConnections,
+          icon: Icon(
+            Icons.delete_sweep_outlined,
+            color: _connections.isNotEmpty
+                ? Colors.redAccent
+                : theme.colorScheme.onSurface.withValues(alpha: 0.25),
+          ),
+          onPressed: _connections.isNotEmpty
+              ? () {
+                  HapticFeedback.lightImpact();
+                  _closeAllConnections();
+                }
+              : null,
+        ),
       ),
     ];
 
@@ -741,12 +758,15 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
             ),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(
-            "${filtered.length}/${_connections.length}",
-            style: const TextStyle(
-              color: ThemeDefine.kColorBlue,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          child: ValueListenableBuilder<int>(
+            valueListenable: _dataVersion,
+            builder: (context, _, _) => Text(
+              "${_cachedFiltered.length}/${_connections.length}",
+              style: const TextStyle(
+                color: ThemeDefine.kColorBlue,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -758,7 +778,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
           padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
           child: Column(
             children: [
-              // Search bar and protocol filter
+              // Search bar and protocol filter (isolated from 1.5s polling rebuilds)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
@@ -781,17 +801,22 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
               ),
               const SizedBox(height: 10),
 
-              // Connections list
+              // Connections list (only this subtree rebuilds on 1.5s polling)
               Expanded(
-                child: filtered.isEmpty
-                    ? Center(
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _dataVersion,
+                  builder: (context, _, _) {
+                    final filtered = _cachedFiltered;
+                    if (filtered.isEmpty) {
+                      return Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.hub_outlined,
                               size: 52,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.25),
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.25),
                             ),
                             const SizedBox(height: 12),
                             Text(
@@ -800,20 +825,27 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                                   : tcontext.meta.noFilterResults,
                               style: TextStyle(
                                 fontSize: 14,
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.5),
                               ),
                             ),
                           ],
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final conn = filtered[index];
-                          return _buildConnectionItem(conn);
-                        },
+                      );
+                    }
+                    return ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
                       ),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        final conn = filtered[index];
+                        return _buildConnectionItem(conn);
+                      },
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -835,6 +867,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
         onTap: () {
           setState(() {
             _selectedProtocol = protocol;
+            _cachedFiltered = _filteredConnections;
           });
         },
         child: AnimatedContainer(

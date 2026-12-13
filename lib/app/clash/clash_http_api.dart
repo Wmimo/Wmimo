@@ -629,7 +629,9 @@ class ClashHttpApi {
       if (response.statusCode != 200) {
         throw Exception("Logs stream returned HTTP ${response.statusCode}");
       }
-      await for (var line in response.transform(utf8.decoder).transform(const LineSplitter())) {
+      await for (var line in response
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .transform(const LineSplitter())) {
         line = line.trim();
         if (line.isEmpty) continue;
         try {

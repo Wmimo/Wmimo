@@ -1,5 +1,9 @@
-﻿import 'dart:io';
+﻿import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/profile_patch_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/i18n/strings.g.dart';
@@ -8,8 +12,6 @@ import 'package:wmimo/screens/file_view_screen.dart';
 import 'package:wmimo/screens/profile_patch_settings_edit_screen.dart';
 import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/widgets/sheet.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class ProfilesPatchBoardItem extends StatelessWidget {
   const ProfilesPatchBoardItem({
@@ -24,115 +26,144 @@ class ProfilesPatchBoardItem extends StatelessWidget {
   final ProfilePatchSetting setting;
   final bool selected;
   final bool showDivider;
-  final Function() onTap;
-  final Function()? onTapMore;
+  final VoidCallback onTap;
+  final VoidCallback? onTapMore;
+
+  Widget _buildPill(
+    String label,
+    Color color, {
+    required bool isDark,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.2 : 0.12),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     String updateInterval = "";
 
-    if (setting.isRemote()) {
-      if (setting.update != null) {
-        final interval = DateTime.now().difference(setting.update!);
-        if (interval.inDays > 0) {
-          updateInterval = "> ${interval.inDays} d";
-        } else if (interval.inHours > 0) {
-          updateInterval = "> ${interval.inHours} h";
-        } else {
-          updateInterval = "< 1 h";
-        }
+    if (setting.isRemote() && setting.update != null) {
+      final interval = DateTime.now().difference(setting.update!);
+      if (interval.inDays > 0) {
+        updateInterval = "> ${interval.inDays} d";
+      } else if (interval.inHours > 0) {
+        updateInterval = "> ${interval.inHours} h";
+      } else {
+        updateInterval = "< 1 h";
       }
     }
-    return InkWell(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+    final isBuildIn = setting.isBuildIn();
+    final isJs = setting.type == ProfilePatchFileType.js;
+    final typeColor = isBuildIn
+        ? ThemeDefine.kColorBlue
+        : (isJs ? const Color(0xFFA855F7) : const Color(0xFF10B981));
+    final typeLabel = isBuildIn ? setting.getType() : setting.type.name.toUpperCase();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 11),
+            child: Row(
               children: [
-                SizedBox(height: 10),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    setting.getShowName(context),
-                    style: TextStyle(
-                      color: selected ? ThemeDefine.kColorBlue : null,
-                      fontSize: 12,
-                    ),
-                  ),
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 20,
+                  color: selected
+                      ? ThemeDefine.kColorBlue
+                      : theme.colorScheme.onSurface.withValues(alpha: 0.35),
                 ),
-                setting.isBuildIn()
-                    ? const SizedBox.shrink()
-                    : Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          setting.id,
-                          style: TextStyle(
-                            color: selected ? ThemeDefine.kColorBlue : null,
-                            fontSize: 12,
-                          ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        setting.getShowName(context),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: selected ? ThemeDefine.kColorBlue : null,
+                          fontSize: 13.5,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    setting.getType(),
-                    style: TextStyle(
-                      color: selected ? ThemeDefine.kColorBlue : null,
-                      fontSize: 12,
-                    ),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          _buildPill(typeLabel, typeColor, isDark: isDark),
+                          if (!isBuildIn)
+                            _buildPill(
+                              setting.getType(),
+                              setting.isRemote()
+                                  ? const Color(0xFF06B6D4)
+                                  : const Color(0xFF64748B),
+                              isDark: isDark,
+                            ),
+                          if (updateInterval.isNotEmpty)
+                            Text(
+                              updateInterval,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.5),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(height: 10),
-                showDivider
-                    ? const Divider(height: 1, thickness: 0.3)
-                    : SizedBox.shrink(),
+                if (onTapMore != null)
+                  SizedBox(
+                    width: 38,
+                    height: 38,
+                    child: ProfilePatchManager.updating.contains(setting.id)
+                        ? const Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: RepaintBoundary(
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          )
+                        : IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(Icons.more_vert_rounded, size: 20),
+                            onPressed: onTapMore,
+                          ),
+                  ),
               ],
             ),
           ),
-          onTapMore == null
-              ? const SizedBox.shrink()
-              : SizedBox(
-                  width: 50,
-                  child: Text(
-                    updateInterval,
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      color: selected ? ThemeDefine.kColorBlue : null,
-                    ),
-                  ),
-                ),
-          onTapMore == null
-              ? const SizedBox.shrink()
-              : SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: ProfilePatchManager.updating.contains(setting.id)
-                      ? const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: RepaintBoundary(
-                                child: CircularProgressIndicator(),
-                              ),
-                            ),
-                          ],
-                        )
-                      : InkWell(
-                          child: Icon(Icons.more_vert_outlined, size: 20),
-                          onTap: () {
-                            onTapMore!();
-                          },
-                        ),
-                ),
-        ],
-      ),
-      onTap: () {
-        onTap();
-      },
+        ),
+        if (showDivider) const Divider(height: 1, thickness: 0.35),
+      ],
     );
   }
 }
@@ -149,116 +180,129 @@ class ProfilesPatchBoardScreenWidget extends StatefulWidget {
 class _ProfilesPatchBoardScreenWidget
     extends State<ProfilesPatchBoardScreenWidget> {
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void dispose() {
     ProfilePatchManager.save();
     super.dispose();
+  }
+
+  Future<void> _selectPatch(String id) async {
+    final previous = ProfilePatchManager.getCurrent().id;
+    ProfilePatchManager.setCurrent(id);
+    await ProfilePatchManager.save();
+    if (previous != id) {
+      unawaited(_reloadCoreIfRunning());
+    }
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _reloadCoreIfRunning() async {
+    try {
+      if (await VPNService.getStarted()) {
+        await VPNService.reload(const Duration(seconds: 5), smooth: true);
+      }
+    } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
     final current = ProfilePatchManager.getCurrent();
 
-    ProfilePatchSetting buildinOverwrite = ProfilePatchSetting(
+    final buildinOverwrite = ProfilePatchSetting(
       id: kProfilePatchBuildinOverwrite,
     );
-    ProfilePatchSetting buildinNoOverwrite = ProfilePatchSetting(
+    final buildinNoOverwrite = ProfilePatchSetting(
       id: kProfilePatchBuildinNoOverwrite,
     );
-    List<Widget> widgets = [];
-    widgets.add(
-      SizedBox(
-        key: Key(buildinOverwrite.id),
-        child: ProfilesPatchBoardItem(
-          setting: buildinOverwrite,
-          selected: current.id == buildinOverwrite.id,
-          showDivider: true,
-          onTap: () {
-            ProfilePatchManager.setCurrent(buildinOverwrite.id);
-            Navigator.of(context).pop();
-          },
-          onTapMore: null,
-        ),
-      ),
-    );
-    widgets.add(
-      SizedBox(
-        key: Key(buildinNoOverwrite.id),
-        child: ProfilesPatchBoardItem(
-          setting: buildinNoOverwrite,
-          selected: current.id == buildinNoOverwrite.id,
-          showDivider: true,
-          onTap: () {
-            ProfilePatchManager.setCurrent(buildinNoOverwrite.id);
-            Navigator.of(context).pop();
-          },
-          onTapMore: null,
-        ),
-      ),
-    );
 
-    for (int i = 0; i < widget.settings.length; ++i) {
-      var setting = widget.settings[i];
-      final isCurrent = current.id == setting.id;
-
-      widgets.add(
-        SizedBox(
-          key: Key(setting.id),
-          child: ProfilesPatchBoardItem(
-            setting: setting,
-            selected: isCurrent,
-            showDivider: i != widget.settings.length - 1,
-            onTap: () {
-              ProfilePatchManager.setCurrent(setting.id);
-              Navigator.of(context).pop();
-            },
-            onTapMore: () {
-              showMore(setting);
-            },
+    return Column(
+      children: [
+        // Built-in modes (non-draggable)
+        Card(
+          elevation: 0,
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ProfilesPatchBoardItem(
+                  setting: buildinOverwrite,
+                  selected: current.id == buildinOverwrite.id,
+                  showDivider: true,
+                  onTap: () => _selectPatch(buildinOverwrite.id),
+                ),
+                ProfilesPatchBoardItem(
+                  setting: buildinNoOverwrite,
+                  selected: current.id == buildinNoOverwrite.id,
+                  showDivider: false,
+                  onTap: () => _selectPatch(buildinNoOverwrite.id),
+                ),
+              ],
+            ),
           ),
         ),
-      );
-    }
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-        child: Scrollbar(
-          child: ReorderableListView(
-            children: widgets,
-            onReorderItem: (int oldIndex, int newIndex) {
-              if (oldIndex < 2 || newIndex < 2) {
-                return;
-              }
-              ProfilePatchManager.reorder(oldIndex - 2, newIndex - 2);
-              ProfilePatchManager.save();
-
-              setState(() {});
-            },
+        if (widget.settings.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Expanded(
+            child: Card(
+              elevation: 0,
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                child: Scrollbar(
+                  child: ReorderableListView.builder(
+                    itemCount: widget.settings.length,
+                    onReorderItem: (int oldIndex, int newIndex) {
+                      ProfilePatchManager.reorder(oldIndex, newIndex);
+                      ProfilePatchManager.save();
+                      setState(() {});
+                    },
+                    itemBuilder: (context, index) {
+                      final setting = widget.settings[index];
+                      return SizedBox(
+                        key: ValueKey(setting.id),
+                        child: ProfilesPatchBoardItem(
+                          setting: setting,
+                          selected: current.id == setting.id,
+                          showDivider: index != widget.settings.length - 1,
+                          onTap: () => _selectPatch(setting.id),
+                          onTapMore: () => showMore(setting),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        ],
+      ],
     );
   }
 
   void showMore(ProfilePatchSetting setting) {
     final tcontext = Translations.of(context);
 
-    var widgets = [
+    final widgets = <Widget>[
       ListTile(
+        leading: Icon(
+          setting.isRemote() ? Icons.visibility_outlined : Icons.edit_note_rounded,
+          size: 20,
+        ),
         title: Text(
           setting.isRemote() ? tcontext.meta.view : tcontext.meta.edit,
         ),
         onTap: () async {
           Navigator.of(context).pop();
-          final path = await ProfilePatchManager.getProfilePatchPath(
+          final filePath = await ProfilePatchManager.getProfilePatchPath(
             setting.id,
           );
-          final content = await File(path).readAsString();
+          if (filePath.isEmpty || !await File(filePath).exists()) {
+            return;
+          }
+          final content = await File(filePath).readAsString();
           if (!mounted) {
             return;
           }
@@ -271,16 +315,60 @@ class _ProfilesPatchBoardScreenWidget
                 content: content,
                 onSave: setting.isRemote()
                     ? null
-                    : (BuildContext context, String content) async {
-                        await File(path).writeAsString(content);
+                    : (BuildContext editContext, String editedContent) async {
+                        final validationErr =
+                            ProfilePatchManager.validatePatchContent(
+                          setting.type,
+                          editedContent,
+                        );
+                        if (validationErr != null) {
+                          if (!editContext.mounted) return;
+                          await DialogUtils.showAlertDialog(
+                            editContext,
+                            validationErr,
+                            showCopy: true,
+                            showFAQ: false,
+                            withVersion: false,
+                          );
+                          return;
+                        }
+                        final tmpPath = "$filePath.tmp";
+                        await File(tmpPath).writeAsString(
+                          editedContent,
+                          flush: true,
+                        );
+                        try {
+                          await File(tmpPath).rename(filePath);
+                        } catch (_) {
+                          await File(filePath).writeAsString(
+                            editedContent,
+                            flush: true,
+                          );
+                          try {
+                            await File(tmpPath).delete();
+                          } catch (_) {}
+                        }
+                        if (ProfilePatchManager.getCurrent().id == setting.id) {
+                          unawaited(_reloadCoreIfRunning());
+                        }
+                        if (!editContext.mounted) return;
+                        ScaffoldMessenger.of(editContext).hideCurrentSnackBar();
+                        ScaffoldMessenger.of(editContext).showSnackBar(
+                          SnackBar(
+                            content: Text(tcontext.meta.save),
+                            duration: const Duration(seconds: 2),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
                       },
               ),
             ),
           );
         },
       ),
-      if (setting.isRemote()) ...[
+      if (setting.isRemote())
         ListTile(
+          leading: const Icon(Icons.sync_rounded, size: 20),
           title: Text(tcontext.meta.update),
           onTap: () async {
             Navigator.of(context).pop();
@@ -288,9 +376,7 @@ class _ProfilesPatchBoardScreenWidget
               setting.id,
             );
             if (err != null) {
-              if (!mounted) {
-                return;
-              }
+              if (!mounted) return;
               DialogUtils.showAlertDialog(
                 context,
                 err.message,
@@ -298,22 +384,33 @@ class _ProfilesPatchBoardScreenWidget
                 showFAQ: true,
                 withVersion: true,
               );
+            } else if (ProfilePatchManager.getCurrent().id == setting.id) {
+              unawaited(_reloadCoreIfRunning());
             }
           },
         ),
-      ],
-      if (setting.isRemote()) ...[
+      if (setting.isRemote())
         ListTile(
+          leading: const Icon(Icons.link_rounded, size: 20),
           title: Text(tcontext.meta.copyUrl),
           onTap: () async {
             Navigator.of(context).pop();
             try {
-              Clipboard.setData(ClipboardData(text: setting.url));
-            } catch (e) {}
+              await Clipboard.setData(ClipboardData(text: setting.url));
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(tcontext.meta.copySuccess),
+                  duration: const Duration(seconds: 1),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            } catch (_) {}
           },
         ),
-      ],
       ListTile(
+        leading: const Icon(Icons.tune_rounded, size: 20),
         title: Text(tcontext.meta.profileEdit),
         onTap: () async {
           Navigator.of(context).pop();
@@ -330,30 +427,44 @@ class _ProfilesPatchBoardScreenWidget
         },
       ),
       ListTile(
-        title: Text(tcontext.meta.remove),
+        leading: const Icon(
+          Icons.delete_outline_rounded,
+          size: 20,
+          color: Colors.redAccent,
+        ),
+        title: Text(
+          tcontext.meta.remove,
+          style: const TextStyle(color: Colors.redAccent),
+        ),
         onTap: () async {
           Navigator.of(context).pop();
-          ProfilePatchManager.remove(setting.id);
+          final confirmed = await DialogUtils.showConfirmDialog(
+            context,
+            "${tcontext.meta.remove}: ${setting.getShowName(context)}",
+          );
+          if (confirmed != true || !mounted) return;
+          final wasCurrent = ProfilePatchManager.getCurrent().id == setting.id;
+          await ProfilePatchManager.remove(setting.id);
+          if (wasCurrent) {
+            unawaited(_reloadCoreIfRunning());
+          }
         },
       ),
     ];
 
     showSheet(
       context: context,
-      body: SizedBox(
-        height: 400,
+      body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-          child: Scrollbar(
-            child: ListView.separated(
-              itemBuilder: (BuildContext context, int index) {
-                return widgets[index];
-              },
-              separatorBuilder: (BuildContext context, int index) {
-                return const Divider(height: 1, thickness: 0.3);
-              },
-              itemCount: widgets.length,
-            ),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (int i = 0; i < widgets.length; i++) ...[
+                if (i > 0) const Divider(height: 1, thickness: 0.35),
+                widgets[i],
+              ],
+            ],
           ),
         ),
       ),

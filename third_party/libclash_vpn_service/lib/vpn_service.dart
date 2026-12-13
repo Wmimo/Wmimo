@@ -1038,9 +1038,17 @@ class FlutterVpnService {
               patchJson ?? <String, dynamic>{},
               yamlMap,
             );
+          } else if (parsed != null) {
+            stderr.writeln(
+              '[wmimo] Ignoring YAML patch (${_savedConfig!.core_path_patch}): root must be a mapping, got ${parsed.runtimeType}',
+            );
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        stderr.writeln(
+          '[wmimo] Failed to parse YAML patch (${_savedConfig!.core_path_patch}): $e',
+        );
+      }
     }
 
     final patch = patchJson;
@@ -2148,41 +2156,93 @@ rules:
 
       final outBuffer = StringBuffer();
       final errBuffer = StringBuffer();
+      const int maxLogBytes = 5 * 1024 * 1024;
+      final String logPath = _savedConfig?.log_path ?? '';
       IOSink? logSink;
-      if (_savedConfig?.log_path.isNotEmpty == true) {
+      int currentLogBytes = 0;
+      bool rotatingLog = false;
+      bool logClosed = false;
+
+      if (logPath.isNotEmpty) {
         try {
-          final logFile = File(_savedConfig!.log_path);
-          if (logFile.existsSync() && logFile.lengthSync() > 5 * 1024 * 1024) {
-            final oldFile = File('${_savedConfig!.log_path}.old');
-            if (oldFile.existsSync()) {
-              oldFile.deleteSync();
+          final logFile = File(logPath);
+          if (logFile.existsSync()) {
+            currentLogBytes = logFile.lengthSync();
+            if (currentLogBytes > maxLogBytes) {
+              final oldFile = File('$logPath.old');
+              if (oldFile.existsSync()) {
+                oldFile.deleteSync();
+              }
+              logFile.renameSync(oldFile.path);
+              currentLogBytes = 0;
             }
-            logFile.renameSync(oldFile.path);
           }
           logSink = logFile.openWrite(mode: FileMode.append);
         } catch (_) {}
       }
 
-      spawnedProcess.stdout.transform(utf8.decoder).listen((data) {
+      void writeCoreLog(String data) {
+        if (logClosed || logPath.isEmpty || logSink == null) return;
+        try {
+          logSink!.write(data);
+          currentLogBytes += data.length;
+        } catch (_) {}
+        if (currentLogBytes > maxLogBytes && !rotatingLog) {
+          rotatingLog = true;
+          final oldSink = logSink;
+          logSink = null;
+          () async {
+            try {
+              await oldSink?.flush();
+              await oldSink?.close();
+              if (logClosed) return;
+              final logFile = File(logPath);
+              final oldFile = File('$logPath.old');
+              if (await oldFile.exists()) {
+                await oldFile.delete();
+              }
+              if (await logFile.exists()) {
+                await logFile.rename(oldFile.path);
+              }
+              currentLogBytes = 0;
+              if (!logClosed) {
+                logSink = logFile.openWrite(mode: FileMode.append);
+              }
+            } catch (_) {
+              if (!logClosed && logSink == null) {
+                try {
+                  logSink = File(logPath).openWrite(mode: FileMode.append);
+                } catch (_) {}
+              }
+            } finally {
+              rotatingLog = false;
+            }
+          }();
+        }
+      }
+
+      spawnedProcess.stdout
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .listen((data) {
         if (outBuffer.length < 16384) {
           outBuffer.write(data);
         }
-        try {
-          logSink?.write(data);
-        } catch (_) {}
+        writeCoreLog(data);
       });
-      spawnedProcess.stderr.transform(utf8.decoder).listen((data) {
+      spawnedProcess.stderr
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .listen((data) {
         if (errBuffer.length < 16384) {
           errBuffer.write(data);
         }
-        try {
-          logSink?.write(data);
-        } catch (_) {}
+        writeCoreLog(data);
       });
       spawnedProcess.exitCode.then((code) async {
+        logClosed = true;
         try {
           await logSink?.flush();
           await logSink?.close();
+          logSink = null;
         } catch (_) {}
         if (pidPath != null) {
           try {

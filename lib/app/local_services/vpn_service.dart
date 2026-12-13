@@ -296,6 +296,7 @@ class VPNService {
       config.core_path = await ProfilePatchManager.getProfilePatchScriptPath(
         corePath,
         profile.patch,
+        profileName: profile.remark,
       );
     }
 

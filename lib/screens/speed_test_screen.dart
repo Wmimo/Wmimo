@@ -77,9 +77,10 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
   // History records
   final List<SpeedTestRecord> _history = [];
 
-  // On-demand spring needle ticker + localized dial notifier (zero idle rebuilds)
+  // On-demand spring needle ticker + localized dial & waveform notifiers (zero idle rebuilds)
   late final Ticker _ticker;
   final ValueNotifier<int> _dialTick = ValueNotifier<int>(0);
+  final ValueNotifier<int> _waveformTick = ValueNotifier<int>(0);
   Duration? _lastElapsed;
   double _needleProgress = 0.0;
   double _targetNeedleProgress = 0.0;
@@ -161,6 +162,7 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
     _sampleTimer?.cancel();
     _ticker.dispose();
     _dialTick.dispose();
+    _waveformTick.dispose();
     super.dispose();
   }
 
@@ -407,6 +409,7 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
       _downloadSamples.clear();
       _uploadSamples.clear();
     });
+    _waveformTick.value++;
 
     try {
       // 1. Ping & Jitter Phase
@@ -647,13 +650,12 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
 
         _setTargetSpeed(displaySpeed);
         if (mounted) {
-          setState(() {
-            _downloadSamples.add(displaySpeed);
-            if (_downloadSamples.length > 64) _downloadSamples.removeAt(0);
-            if (displaySpeed > _peakDownloadMbps) {
-              _peakDownloadMbps = displaySpeed;
-            }
-          });
+          _downloadSamples.add(displaySpeed);
+          if (_downloadSamples.length > 64) _downloadSamples.removeAt(0);
+          if (displaySpeed > _peakDownloadMbps) {
+            _peakDownloadMbps = displaySpeed;
+          }
+          _waveformTick.value++;
         }
 
         if (displaySpeed > 50 && !scaledTo8 && activeWorkers < 8) {
@@ -797,13 +799,12 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
 
         _setTargetSpeed(displaySpeed);
         if (mounted) {
-          setState(() {
-            _uploadSamples.add(displaySpeed);
-            if (_uploadSamples.length > 64) _uploadSamples.removeAt(0);
-            if (displaySpeed > _peakUploadMbps) {
-              _peakUploadMbps = displaySpeed;
-            }
-          });
+          _uploadSamples.add(displaySpeed);
+          if (_uploadSamples.length > 64) _uploadSamples.removeAt(0);
+          if (displaySpeed > _peakUploadMbps) {
+            _peakUploadMbps = displaySpeed;
+          }
+          _waveformTick.value++;
         }
 
         if (displaySpeed > 30 && !scaledUpload && activeUploadWorkers < 6) {
@@ -1293,8 +1294,21 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                     ),
                   ),
 
-                  if (_downloadSamples.isNotEmpty || _uploadSamples.isNotEmpty)
-                    _buildRealtimeWaveformCard(tcontext, theme, isDark),
+                  ValueListenableBuilder<int>(
+                    valueListenable: _waveformTick,
+                    builder: (context, _, _) {
+                      if (_downloadSamples.isEmpty && _uploadSamples.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return RepaintBoundary(
+                        child: _buildRealtimeWaveformCard(
+                          tcontext,
+                          theme,
+                          isDark,
+                        ),
+                      );
+                    },
+                  ),
 
                   if (_phase == SpeedTestPhase.completed)
                     _buildNetworkQualityCard(theme, isDark),

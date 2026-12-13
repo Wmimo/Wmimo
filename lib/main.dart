@@ -63,10 +63,12 @@ void main(List<String> args) async {
   PaintingBinding.instance.imageCache.maximumSize = 150;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 30 << 20;
   _initLicenses();
-  await LocaleSettings.useDeviceLocale();
-  await VPNService.initABI();
-  await RemoteConfigManager.init();
-  await SettingManager.init();
+  await Future.wait([
+    LocaleSettings.useDeviceLocale(),
+    VPNService.initABI(),
+    RemoteConfigManager.init(),
+    SettingManager.init(),
+  ]);
   NativeThemeHelper.syncTheme(SettingManager.getConfig().ui.theme);
   if (Platform.isAndroid) {
     const platform = MethodChannel('com.wmimo.app/native_helper');
@@ -75,8 +77,6 @@ void main(List<String> args) async {
     }).catchError((_) => null);
   }
   Log.setLevel(SettingManager.getConfig().logLevel);
-  await BoardSessionPersistentManager.init();
-  await BoardProviderManager.init();
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await _ensureSingleInstanceOrExit();
   }
@@ -113,9 +113,21 @@ Project repository: https://github.com/Wmimo/Wmimo''',
 }
 
 Future<void> run(List<String> args) async {
+  final boardInitFuture = BoardSessionPersistentManager.init()
+      .then((_) => BoardProviderManager.init())
+      .catchError((err) {
+        Log.w("Board init exception: $err");
+      });
+
   try {
     do {
-      String profileDir = await PathUtils.profileDir();
+      final pathResults = await Future.wait<String>([
+        PathUtils.profileDir(),
+        PathUtils.cacheDir(),
+        AppUtils.getPackgetVersion(),
+      ]);
+      final profileDir = pathResults[0];
+      final cache = pathResults[1];
       if (profileDir.isEmpty) {
         startFailedReason = StartFailedReason.invalidProfile;
         break;
@@ -126,12 +138,10 @@ Future<void> run(List<String> args) async {
       Log.w(
         'launch $buildVersion $exePath, $args, ${Directory.current.absolute.path}, $profileDir',
       );
-      String cache = await PathUtils.cacheDir();
       if (cache.isEmpty) {
         startFailedReason = StartFailedReason.invalidProfile;
         break;
       }
-      await AppUtils.getPackgetVersion();
       if (PlatformUtils.isPC()) {
         String baseExe = path.basename(exePath).toLowerCase();
         if (baseExe != PathUtils.getExeName().toLowerCase() &&
@@ -170,14 +180,17 @@ Future<void> run(List<String> args) async {
       }
     } while (false);
 
-    if (PlatformUtils.isPC()) {
-      await windowManager.ensureInitialized();
-      await WindowStateManager.init();
-    }
+    bool disableOrientation = false;
+    await Future.wait([
+      boardInitFuture,
+      if (PlatformUtils.isPC())
+        windowManager.ensureInitialized().then((_) => WindowStateManager.init()),
+      DeviceUtils.disableOrientation().then((v) => disableOrientation = v),
+      FastCachedImageConfig.init(subDir: AppUtils.getName()).catchError((err) {
+        Log.w("FastCachedImageConfig.init() exception: ${err.toString()}");
+      }),
+    ]);
 
-    await AutoUpdateManager.init();
-
-    bool disableOrientation = await DeviceUtils.disableOrientation();
     if (!disableOrientation) {
       if (SettingManager.getConfig().ui.autoOrientation) {
         SystemChrome.setPreferredOrientations([
@@ -196,11 +209,6 @@ Future<void> run(List<String> args) async {
     String cmdline = args.toString();
     Log.w("main.run exception: ${err.toString()}, $cmdline");
   }
-  try {
-    await FastCachedImageConfig.init(subDir: AppUtils.getName());
-  } catch (err) {
-    Log.w("FastCachedImageConfig.init() exception: ${err.toString()}");
-  }
   if (Platform.isAndroid) {
     SystemUiOverlayStyle systemUiOverlayStyle = const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -210,6 +218,13 @@ Future<void> run(List<String> args) async {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
   runApp(TranslationProvider(child: const MyApp()));
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(
+      AutoUpdateManager.init().catchError((err) {
+        Log.w("AutoUpdateManager.init() exception: $err");
+      }),
+    );
+  });
 }
 
 Future<void> _ensureSingleInstanceOrExit() async {

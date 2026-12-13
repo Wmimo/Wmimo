@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:ffi' as ffi;
 
 import 'package:wmimo/app/local_services/vpn_service.dart';
@@ -271,7 +272,14 @@ class ProfilePatchManager {
         const JsonEncoder encoder = JsonEncoder.withIndent('  ');
         String content = encoder.convert(_config);
         try {
-          await File(filePath).writeAsString(content, flush: true);
+          final tmpPath = "$filePath.tmp";
+          await File(tmpPath).writeAsString(content, flush: true);
+          try {
+            await File(tmpPath).rename(filePath);
+          } catch (_) {
+            await File(filePath).writeAsString(content, flush: true);
+            await FileUtils.deletePath(tmpPath);
+          }
         } catch (err) {
           Log.w("ProfilePatchManager.save exception ${err.toString()} ");
         }
@@ -859,10 +867,45 @@ class ProfilePatchManager {
     return filePath;
   }
 
+  /// Validates user-edited YAML or JS patch content before saving.
+  /// Returns `null` when valid, or a human-readable error description when invalid.
+  static String? validatePatchContent(
+    ProfilePatchFileType type,
+    String content,
+  ) {
+    final trimmed = content.trim();
+    if (type == ProfilePatchFileType.yaml) {
+      if (trimmed.isEmpty) {
+        return null;
+      }
+      try {
+        final parsed = loadYaml(trimmed);
+        if (parsed != null && parsed is! YamlMap && parsed is! Map) {
+          return "YAML patch root must be a key-value mapping (object), got ${parsed.runtimeType}.";
+        }
+        return null;
+      } catch (e) {
+        return "Invalid YAML syntax: $e";
+      }
+    } else {
+      if (trimmed.isEmpty) {
+        return "JavaScript patch cannot be empty (expected a main(config, profileName) function).";
+      }
+      final hasMain = RegExp(
+        r'\bfunction\s+main\s*\(|\b(?:const|let|var)\s+main\s*=|\bmain\s*=\s*(?:async\s*)?\(',
+      ).hasMatch(trimmed);
+      if (!hasMain) {
+        return "JavaScript patch must define a `main(config, profileName)` function.";
+      }
+      return null;
+    }
+  }
+
   static Future<String> getProfilePatchScriptPath(
     String corePath,
-    String id,
-  ) async {
+    String id, {
+    String profileName = '',
+  }) async {
     if (id.isEmpty) {
       id = _config._currentId;
     }
@@ -901,21 +944,28 @@ class ProfilePatchManager {
     }
     JavascriptRuntime? flutterJs;
     try {
-      flutterJs = getJavascriptRuntime();
-      final result = EmojiUtils.unemojify(fileCoreContent);
-      var doc = loadYaml(result.item1);
-      if (doc == null) {
+      final fileCoreContentArg = await Isolate.run<String?>(() {
+        final result = EmojiUtils.unemojify(fileCoreContent);
+        final doc = loadYaml(result.item1);
+        if (doc == null) {
+          return null;
+        }
+        var encoded = json.encode(doc);
+        if (result.item2) {
+          encoded = EmojiUtils.emojify(encoded);
+        }
+        return encoded;
+      });
+      if (fileCoreContentArg == null) {
         Log.w("evaluate ${patch.remark} loadYaml from $corePath failed");
         return corePath;
       }
 
-      var fileCoreContentArg = json.encode(doc);
-      if (result.item2) {
-        fileCoreContentArg = EmojiUtils.emojify(fileCoreContentArg);
-      }
+      flutterJs = getJavascriptRuntime();
+      final profileNameArg = json.encode(profileName);
       final res = await flutterJs.evaluateAsync('''
       $fileScriptContent
-      main($fileCoreContentArg)
+      main($fileCoreContentArg, $profileNameArg)
     ''');
       if (res.isError) {
         throw res.stringResult;
@@ -929,10 +979,15 @@ class ProfilePatchManager {
       if (res.rawResult is String) {
         value = res.rawResult;
       } else if (res.rawResult is Map) {
-        value = YamlWriter(allowUnquotedStrings: true).write(res.rawResult);
+        final rawMap = res.rawResult as Map;
+        value = await Isolate.run(
+          () => YamlWriter(allowUnquotedStrings: true).write(rawMap),
+        );
       } else if (res.rawResult is ffi.Pointer) {
         final data = flutterJs.convertValue<Map<String, dynamic>>(res);
-        value = YamlWriter(allowUnquotedStrings: true).write(data);
+        value = await Isolate.run(
+          () => YamlWriter(allowUnquotedStrings: true).write(data),
+        );
       } else {
         Log.w(
           "evaluate ${patch.remark} rawResult type unsupport: ${res.rawResult.runtimeType}",
@@ -941,7 +996,14 @@ class ProfilePatchManager {
       }
 
       String newCorePath = await PathUtils.serviceCorePatchPath();
-      await File(newCorePath).writeAsString(value);
+      final tmpPath = "$newCorePath.tmp";
+      await File(tmpPath).writeAsString(value, flush: true);
+      try {
+        await File(tmpPath).rename(newCorePath);
+      } catch (_) {
+        await File(newCorePath).writeAsString(value, flush: true);
+        await FileUtils.deletePath(tmpPath);
+      }
       return newCorePath;
     } catch (e) {
       throw 'evaluate ${patch.remark} exception: ${e.toString()}';
@@ -953,14 +1015,20 @@ class ProfilePatchManager {
   }
 
   static void reorder(int oldIndex, int newIndex) {
-    if (oldIndex < 0 ||
-        newIndex < 0 ||
+    if (_config.profiles.isEmpty ||
+        oldIndex < 0 ||
         oldIndex >= _config.profiles.length ||
-        newIndex >= _config.profiles.length) {
+        newIndex < 0) {
+      return;
+    }
+    final targetIndex = newIndex >= _config.profiles.length
+        ? _config.profiles.length - 1
+        : newIndex;
+    if (oldIndex == targetIndex) {
       return;
     }
     var item = _config.profiles.removeAt(oldIndex);
-    _config.profiles.insert(newIndex, item);
+    _config.profiles.insert(targetIndex, item);
   }
 
   static void reset() {

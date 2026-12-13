@@ -9,6 +9,9 @@ import 'package:path/path.dart' as path;
 import 'package:webdav_client_plus/webdav_client_plus.dart';
 import 'package:wmimo/app/clash/clash_config.dart';
 import 'package:wmimo/app/modules/clash_setting_manager.dart';
+import 'package:wmimo/app/modules/core_watchdog.dart';
+import 'package:wmimo/app/modules/profile_patch_manager.dart';
+import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/app/utils/backup_and_sync_utils.dart';
 import 'package:wmimo/app/utils/version_compare_utils.dart';
 import 'package:wmimo/screens/net_check_screen.dart';
@@ -312,6 +315,120 @@ dns:
       final tailStart = decoded.length > 512 ? decoded.length - 512 : 0;
       final tailAscii = utf8.decode(decoded.sublist(tailStart), allowMalformed: true);
       expect(tailAscii, contains('MaxMind.com'));
+    });
+
+    test('CoreWatchdog runs timer on-demand and adapts interval to foreground/background lifecycle', () async {
+      addTearDown(() async {
+        CoreWatchdog.setUserConnected(false);
+        CoreWatchdog.setWatchdogEnabled(true);
+        CoreWatchdog.destroy();
+        AppLifecycleStateNofity.stateResumed('test_teardown');
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      });
+
+      AppLifecycleStateNofity.stateResumed('test_setup');
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+
+      CoreWatchdog.destroy();
+      CoreWatchdog.setUserConnected(false);
+      CoreWatchdog.setWatchdogEnabled(true);
+      CoreWatchdog.init();
+
+      // Disconnected: zero idle timer wakeups
+      expect(CoreWatchdog.isTimerActive, isFalse);
+      expect(CoreWatchdog.activeInterval, isNull);
+
+      // Connected in foreground: 4s interval
+      CoreWatchdog.setUserConnected(true);
+      expect(CoreWatchdog.isTimerActive, isTrue);
+      expect(CoreWatchdog.activeInterval, equals(CoreWatchdog.foregroundInterval));
+
+      // App paused/background: throttles to 20s interval
+      AppLifecycleStateNofity.statePaused('test_pause');
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(CoreWatchdog.isTimerActive, isTrue);
+      expect(CoreWatchdog.activeInterval, equals(CoreWatchdog.backgroundInterval));
+
+      // Disabled: stops timer immediately
+      CoreWatchdog.setWatchdogEnabled(false);
+      expect(CoreWatchdog.isTimerActive, isFalse);
+      expect(CoreWatchdog.activeInterval, isNull);
+
+      // Re-enabled while still paused -> background interval
+      CoreWatchdog.setWatchdogEnabled(true);
+      expect(CoreWatchdog.isTimerActive, isTrue);
+      expect(CoreWatchdog.activeInterval, equals(CoreWatchdog.backgroundInterval));
+
+      // App resumed -> switches back to foreground interval
+      AppLifecycleStateNofity.stateResumed('test_resume');
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(CoreWatchdog.isTimerActive, isTrue);
+      expect(CoreWatchdog.activeInterval, equals(CoreWatchdog.foregroundInterval));
+
+      // Disconnected -> stops timer immediately
+      CoreWatchdog.setUserConnected(false);
+      expect(CoreWatchdog.isTimerActive, isFalse);
+      expect(CoreWatchdog.activeInterval, isNull);
+    });
+
+    test('ProfilePatchManager.validatePatchContent validates YAML mappings and JS main()', () {
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.yaml,
+          'dns:\n  enable: true\n',
+        ),
+        isNull,
+      );
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.yaml,
+          '   \n',
+        ),
+        isNull,
+      );
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.yaml,
+          '- item1\n- item2\n',
+        ),
+        isNotNull,
+      );
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.yaml,
+          'dns: [unterminated',
+        ),
+        isNotNull,
+      );
+
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.js,
+          'function main(config, profileName) { return config; }',
+        ),
+        isNull,
+      );
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.js,
+          'const main = (config) => config;',
+        ),
+        isNull,
+      );
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.js,
+          'console.log("no main");',
+        ),
+        isNotNull,
+      );
+      expect(
+        ProfilePatchManager.validatePatchContent(
+          ProfilePatchFileType.js,
+          '   ',
+        ),
+        isNotNull,
+      );
     });
   });
 }

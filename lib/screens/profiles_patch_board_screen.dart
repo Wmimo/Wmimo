@@ -35,6 +35,7 @@ class _ProfilesPatchBoardScreenState
     ProfilePatchManager.onEventAdd.add(_onAdd);
     ProfilePatchManager.onEventRemove.add(_onRemove);
     ProfilePatchManager.onEventUpdate.add(_onUpdate);
+    ProfilePatchManager.onEventCurrentChanged.add(_onCurrentChanged);
   }
 
   @override
@@ -45,6 +46,7 @@ class _ProfilesPatchBoardScreenState
     ProfilePatchManager.onEventAdd.remove(_onAdd);
     ProfilePatchManager.onEventRemove.remove(_onRemove);
     ProfilePatchManager.onEventUpdate.remove(_onUpdate);
+    ProfilePatchManager.onEventCurrentChanged.remove(_onCurrentChanged);
     super.dispose();
   }
 
@@ -83,26 +85,12 @@ class _ProfilesPatchBoardScreenState
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-          child: FutureBuilder(
-            future: getProfiles(),
-            builder:
-                (
-                  BuildContext context,
-                  AsyncSnapshot<List<ProfilePatchSetting>> snapshot,
-                ) {
-                  List<ProfilePatchSetting> data = snapshot.hasData
-                      ? snapshot.data!
-                      : [];
-                  return ProfilesPatchBoardScreenWidget(settings: data);
-                },
+          child: ProfilesPatchBoardScreenWidget(
+            settings: ProfilePatchManager.getProfiles(),
           ),
         ),
       ),
     );
-  }
-
-  Future<List<ProfilePatchSetting>> getProfiles() async {
-    return ProfilePatchManager.getProfiles();
   }
 
   void onTapUpdateAll() async {
@@ -236,6 +224,10 @@ class _ProfilesPatchBoardScreenState
   }
 
   Future<void> _onUpdate(String id, bool finish) async {
-    setState(() {});
+    if (mounted) setState(() {});
+  }
+
+  void _onCurrentChanged(String id) {
+    if (mounted) setState(() {});
   }
 }

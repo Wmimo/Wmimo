@@ -1,0 +1,6 @@
+- Upgraded Mihomo core to v1.19.35.
+- Smaller packages: pruned 7 unused deps and gzipped ASN.mmdb (~5.1 MB saved).
+- Faster startup via parallel init & deferred setup; adaptive power-saving CoreWatchdog.
+- Localized rebuilds for Speed Test, Connections, and Core Logs; auto-pause on hidden tabs.
+- Fixed Core Logs scroll/VPN auto-connect/filter & added 5 MB runtime rotation.
+- Upgraded Profile Override with YAML/JS validation, profileName support, Isolate parsing, and delete confirmation.

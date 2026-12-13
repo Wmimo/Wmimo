@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:after_layout/after_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:libclash_vpn_service/state.dart';
 import 'package:wmimo/app/clash/clash_http_api.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
@@ -71,7 +72,7 @@ class LogsScreen extends StatefulWidget {
       prefixesToStrip = const ["[udp]"];
     } else if (lower.contains("[rule]") || lower.contains("match rule")) {
       categoryTag = "RULE";
-      rawBracketTag = "[Rule]";
+      rawBracketTag = lower.contains("[rule]") ? "[Rule]" : "match rule";
       tagColor = const Color(0xFF10B981);
       prefixesToStrip = const ["[rule]"];
     } else if (lower.contains("[process]")) {
@@ -111,22 +112,59 @@ class LogsScreen extends StatefulWidget {
   State<LogsScreen> createState() => _LogsScreenState();
 }
 
+class _LogEntry {
+  final ClashLog log;
+  final String normalizedLevel;
+  final String lowercaseLevel;
+  final String lowercasePayload;
+  final ({
+    String? tag,
+    String? rawBracketTag,
+    Color? color,
+    String displayPayload,
+  }) category;
+
+  _LogEntry(this.log)
+      : normalizedLevel = LogsScreen.normalizeLevel(log.type),
+        lowercaseLevel = LogsScreen.normalizeLevel(log.type).toLowerCase(),
+        lowercasePayload = log.payload.toLowerCase(),
+        category = LogsScreen.parseLogCategory(log.payload);
+
+  bool matches({
+    required String selectedLevel,
+    required String searchKeyword,
+  }) {
+    if (selectedLevel != "ALL" && normalizedLevel != selectedLevel) {
+      return false;
+    }
+    if (searchKeyword.isEmpty) return true;
+    return lowercasePayload.contains(searchKeyword) ||
+        lowercaseLevel.contains(searchKeyword);
+  }
+}
+
 class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
+  static const int _maxEntries = 2000;
+
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<int> _logsVersion = ValueNotifier<int>(0);
   StreamSubscription<ClashLog>? _logSubscription;
   bool _isStreaming = true;
+  bool _isTabActive = true;
   bool _autoScroll = true;
   bool _userScrolledUp = false;
+  bool _isProgrammaticScroll = false;
   int _newLogsWhilePaused = 0;
   String _searchKeyword = "";
   String _selectedLevel = "ALL"; // ALL, INFO, WARN, ERROR, DEBUG
-  final List<ClashLog> _logs = [];
+  final List<_LogEntry> _entries = [];
   Timer? _batchUpdateTimer;
+  Timer? _reconnectTimer;
   final List<ClashLog> _pendingLogs = [];
 
-  List<ClashLog> _cachedFilteredLogs = const [];
-  Map<String, int> _cachedLevelCounts = const {
+  List<_LogEntry> _cachedFilteredEntries = [];
+  final Map<String, int> _cachedLevelCounts = {
     "ALL": 0,
     "INFO": 0,
     "WARN": 0,
@@ -134,40 +172,88 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     "DEBUG": 0,
   };
 
+  void _notifyLogsChanged() {
+    if (mounted) {
+      _logsVersion.value++;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() {
       final next = _searchController.text.trim().toLowerCase();
       if (next != _searchKeyword) {
-        setState(() {
-          _searchKeyword = next;
-          _recomputeLogCaches();
-        });
+        _searchKeyword = next;
+        _recomputeLogCaches();
+        _notifyLogsChanged();
       }
     });
 
     _scrollController.addListener(() {
-      if (!_scrollController.hasClients) return;
+      if (_isProgrammaticScroll || !_scrollController.hasClients) return;
       final max = _scrollController.position.maxScrollExtent;
       final current = _scrollController.position.pixels;
       if (max - current > 120) {
         if (!_userScrolledUp) {
-          setState(() {
-            _userScrolledUp = true;
-          });
+          _userScrolledUp = true;
+          _notifyLogsChanged();
         }
       } else {
         if (_userScrolledUp) {
-          setState(() {
-            _userScrolledUp = false;
-            _newLogsWhilePaused = 0;
-          });
+          _userScrolledUp = false;
+          _newLogsWhilePaused = 0;
+          _notifyLogsChanged();
         }
       }
     });
     AppLifecycleStateNofity.onStateResumed(hashCode, _onStateResumed);
     AppLifecycleStateNofity.onStatePaused(hashCode, _onStatePaused);
+    VPNService.onEventStateChanged.add(_onVpnStateChanged);
+  }
+
+  void _onVpnStateChanged(
+    FlutterVpnServiceState state,
+    Map<String, String> params,
+  ) {
+    if (!mounted) return;
+    if (state == FlutterVpnServiceState.connected) {
+      if (_isTabActive &&
+          _isStreaming &&
+          !AppLifecycleStateNofity.isPaused() &&
+          _logSubscription == null) {
+        _connectStream();
+      }
+    } else if (state == FlutterVpnServiceState.disconnected) {
+      _stopLogStream();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // ignore: deprecated_member_use
+    final active = TickerMode.of(context);
+    if (_isTabActive != active) {
+      _isTabActive = active;
+      if (active) {
+        if (_isStreaming && !AppLifecycleStateNofity.isPaused()) {
+          if (_entries.isEmpty) {
+            unawaited(_startLogStream());
+          } else {
+            VPNService.getStarted().then((started) {
+              if (started && mounted && _isTabActive && _isStreaming) {
+                _connectStream();
+              }
+            });
+          }
+        }
+      } else {
+        _batchUpdateTimer?.cancel();
+        _pendingLogs.clear();
+        _stopLogStream();
+      }
+    }
   }
 
   void _recomputeLogCaches() {
@@ -175,13 +261,11 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     int warn = 0;
     int error = 0;
     int debug = 0;
-    final List<ClashLog> filtered = [];
+    final List<_LogEntry> filtered = [];
     final kw = _searchKeyword;
-    final hasKw = kw.isNotEmpty;
 
-    for (final l in _logs) {
-      final level = LogsScreen.normalizeLevel(l.type);
-      switch (level) {
+    for (final entry in _entries) {
+      switch (entry.normalizedLevel) {
         case "ERROR":
           error++;
           break;
@@ -197,31 +281,51 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
           break;
       }
 
-      if (_selectedLevel != "ALL" && level != _selectedLevel) {
-        continue;
-      }
-      if (!hasKw ||
-          l.payload.toLowerCase().contains(kw) ||
-          level.toLowerCase().contains(kw)) {
-        filtered.add(l);
+      if (entry.matches(selectedLevel: _selectedLevel, searchKeyword: kw)) {
+        filtered.add(entry);
       }
     }
 
-    _cachedFilteredLogs = filtered;
-    _cachedLevelCounts = {
-      "ALL": _logs.length,
-      "INFO": info,
-      "WARN": warn,
-      "ERROR": error,
-      "DEBUG": debug,
-    };
+    _cachedFilteredEntries = filtered;
+    _cachedLevelCounts["ALL"] = _entries.length;
+    _cachedLevelCounts["INFO"] = info;
+    _cachedLevelCounts["WARN"] = warn;
+    _cachedLevelCounts["ERROR"] = error;
+    _cachedLevelCounts["DEBUG"] = debug;
+  }
+
+  void _appendPendingLogs() {
+    if (_pendingLogs.isEmpty) return;
+    final incoming = List<ClashLog>.of(_pendingLogs);
+    _pendingLogs.clear();
+
+    final bool willTrim = (_entries.length + incoming.length) > _maxEntries;
+    final kw = _searchKeyword;
+
+    for (final log in incoming) {
+      final entry = _LogEntry(log);
+      _entries.add(entry);
+      if (!willTrim) {
+        _cachedLevelCounts["ALL"] = (_cachedLevelCounts["ALL"] ?? 0) + 1;
+        _cachedLevelCounts[entry.normalizedLevel] =
+            (_cachedLevelCounts[entry.normalizedLevel] ?? 0) + 1;
+        if (entry.matches(selectedLevel: _selectedLevel, searchKeyword: kw)) {
+          _cachedFilteredEntries.add(entry);
+        }
+      }
+    }
+
+    if (willTrim) {
+      _entries.removeRange(0, _entries.length - _maxEntries);
+      _recomputeLogCaches();
+    }
   }
 
   void _onStateResumed() {
-    if (!mounted) return;
+    if (!mounted || !_isTabActive) return;
     if (_isStreaming && _logSubscription == null) {
       VPNService.getStarted().then((started) {
-        if (started && mounted && _isStreaming) {
+        if (started && mounted && _isTabActive && _isStreaming) {
           _connectStream();
         }
       });
@@ -229,15 +333,17 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
   }
 
   void _onStatePaused() {
+    _batchUpdateTimer?.cancel();
+    _pendingLogs.clear();
     _stopLogStream();
   }
 
   @override
   FutureOr<void> afterFirstLayout(BuildContext context) async {
-    await _startLogStream();
+    if (_isTabActive) {
+      await _startLogStream();
+    }
   }
-
-  Timer? _reconnectTimer;
 
   @override
   void dispose() {
@@ -245,9 +351,11 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     _reconnectTimer?.cancel();
     AppLifecycleStateNofity.onStateResumed(hashCode, null);
     AppLifecycleStateNofity.onStatePaused(hashCode, null);
+    VPNService.onEventStateChanged.remove(_onVpnStateChanged);
     _stopLogStream();
     _searchController.dispose();
     _scrollController.dispose();
+    _logsVersion.dispose();
     super.dispose();
   }
 
@@ -258,22 +366,26 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     await _loadFileLogs();
 
     // 2. Connect real-time stream if VPN service is running
+    if (!mounted || !_isTabActive || !_isStreaming || AppLifecycleStateNofity.isPaused()) {
+      return;
+    }
     final started = await VPNService.getStarted();
-    if (started) {
+    if (started && mounted && _isTabActive && _isStreaming) {
       _connectStream();
     }
   }
 
   void _connectStream() {
     _stopLogStream();
-    if (!_isStreaming || !mounted) return;
+    if (!_isStreaming || !_isTabActive || !mounted || AppLifecycleStateNofity.isPaused()) {
+      return;
+    }
 
     try {
       final stream = ClashHttpApi.getLogsStream(level: "debug");
       _logSubscription = stream.listen(
         (log) {
-          if (!mounted) return;
-          if (!_isStreaming) return;
+          if (!mounted || !_isStreaming || !_isTabActive) return;
 
           _pendingLogs.add(log);
           if (_userScrolledUp &&
@@ -301,12 +413,16 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
   }
 
   void _scheduleStreamReconnect() {
-    if (!mounted || !_isStreaming) return;
+    if (!mounted || !_isStreaming || !_isTabActive || AppLifecycleStateNofity.isPaused()) {
+      return;
+    }
     if (_reconnectTimer?.isActive == true) return;
     _reconnectTimer = Timer(const Duration(seconds: 3), () async {
-      if (!mounted || !_isStreaming) return;
+      if (!mounted || !_isStreaming || !_isTabActive || AppLifecycleStateNofity.isPaused()) {
+        return;
+      }
       final started = await VPNService.getStarted();
-      if (started) {
+      if (started && mounted && _isStreaming && _isTabActive) {
         _connectStream();
       }
     });
@@ -316,18 +432,15 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     if (_batchUpdateTimer?.isActive == true) return;
     _batchUpdateTimer = Timer(const Duration(milliseconds: 120), () {
       if (!mounted || _pendingLogs.isEmpty) return;
-      setState(() {
-        _logs.addAll(_pendingLogs);
-        _pendingLogs.clear();
-        if (_logs.length > 2000) {
-          _logs.removeRange(0, _logs.length - 2000);
-        }
-        _recomputeLogCaches();
-      });
+      _appendPendingLogs();
+      _notifyLogsChanged();
 
       if (_autoScroll && !_userScrolledUp && _scrollController.hasClients) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_scrollController.hasClients) {
+          if (mounted &&
+              _autoScroll &&
+              !_userScrolledUp &&
+              _scrollController.hasClients) {
             _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
           }
         });
@@ -339,14 +452,16 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     try {
       final logs = await _readRecentLogsFromFile();
       if (!mounted) return;
-      setState(() {
-        _logs.clear();
-        _logs.addAll(logs);
-        _recomputeLogCaches();
-      });
+      _entries
+        ..clear()
+        ..addAll(logs.map(_LogEntry.new));
+      _userScrolledUp = false;
+      _newLogsWhilePaused = 0;
+      _recomputeLogCaches();
+      _notifyLogsChanged();
       if (_autoScroll && _scrollController.hasClients) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_scrollController.hasClients) {
+          if (mounted && _scrollController.hasClients) {
             _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
           }
         });
@@ -447,10 +562,10 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
 
   Future<void> _copyAllLogs() async {
     final tcontext = Translations.of(context);
-    final text = _cachedFilteredLogs
+    final text = _cachedFilteredEntries
         .map(
-          (l) =>
-              "[${_formatTime(l.time)}] [${LogsScreen.normalizeLevel(l.type)}] ${l.payload}",
+          (e) =>
+              "[${_formatTime(e.log.time)}] [${e.normalizedLevel}] ${e.log.payload}",
         )
         .join('\n');
     if (text.isEmpty) return;
@@ -466,13 +581,28 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     );
   }
 
-  void _showLogDetail(ClashLog log) {
+  Future<void> _copySingleLog(_LogEntry entry) async {
+    final tcontext = Translations.of(context);
+    await Clipboard.setData(ClipboardData(text: entry.log.payload));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(tcontext.meta.copiedLogContent),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _showLogDetail(_LogEntry entry) {
+    final log = entry.log;
     final tcontext = Translations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final level = LogsScreen.normalizeLevel(log.type);
+    final level = entry.normalizedLevel;
     final color = _getLevelColor(level);
-    final category = LogsScreen.parseLogCategory(log.payload);
+    final category = entry.category;
 
     showModalBottomSheet(
       context: context,
@@ -481,13 +611,13 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return Padding(
           padding: EdgeInsets.fromLTRB(
             20,
             12,
             20,
-            MediaQuery.of(context).viewInsets.bottom + 24,
+            MediaQuery.of(sheetContext).viewInsets.bottom + 24,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -554,7 +684,7 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
                   const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => Navigator.pop(sheetContext),
                   ),
                 ],
               ),
@@ -598,8 +728,12 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
                           ),
                         ),
                         onPressed: () {
-                          Navigator.pop(context);
-                          _searchController.text = category.rawBracketTag!;
+                          Navigator.pop(sheetContext);
+                          final tag = category.rawBracketTag!;
+                          _searchController.value = TextEditingValue(
+                            text: tag,
+                            selection: TextSelection.collapsed(offset: tag.length),
+                          );
                         },
                         icon: const Icon(Icons.filter_alt_outlined, size: 18),
                         label: Text(
@@ -620,7 +754,10 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: log.payload));
                         if (!mounted) return;
-                        Navigator.pop(context);
+                        if (sheetContext.mounted) {
+                          Navigator.pop(sheetContext);
+                        }
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(tcontext.meta.copiedLogContent),
@@ -642,17 +779,35 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     );
   }
 
-  void _scrollToBottom() {
-    if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
-      setState(() {
-        _userScrolledUp = false;
-        _newLogsWhilePaused = 0;
-      });
+  void _scrollToBottom({bool animate = true}) {
+    if (!_scrollController.hasClients) return;
+    _isProgrammaticScroll = true;
+    final target = _scrollController.position.maxScrollExtent;
+    _userScrolledUp = false;
+    _newLogsWhilePaused = 0;
+    _notifyLogsChanged();
+    if (animate) {
+      _scrollController
+          .animateTo(
+            target,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+          )
+          .whenComplete(() {
+            _isProgrammaticScroll = false;
+            if (mounted &&
+                _autoScroll &&
+                !_userScrolledUp &&
+                _scrollController.hasClients) {
+              final latestMax = _scrollController.position.maxScrollExtent;
+              if ((latestMax - _scrollController.position.pixels).abs() > 8) {
+                _scrollController.jumpTo(latestMax);
+              }
+            }
+          });
+    } else {
+      _scrollController.jumpTo(target);
+      _isProgrammaticScroll = false;
     }
   }
 
@@ -661,8 +816,6 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     final tcontext = Translations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final filtered = _cachedFilteredLogs;
-    final counts = _cachedLevelCounts;
 
     final actions = [
       // Refresh / Reload
@@ -689,10 +842,10 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
           HapticFeedback.selectionClick();
           setState(() {
             _autoScroll = !_autoScroll;
-            if (_autoScroll) {
-              _scrollToBottom();
-            }
           });
+          if (_autoScroll) {
+            _scrollToBottom();
+          }
         },
       ),
       // Pause/Resume Stream
@@ -712,35 +865,66 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
           HapticFeedback.selectionClick();
           setState(() {
             _isStreaming = !_isStreaming;
-            if (_isStreaming) {
-              _connectStream();
-            } else {
-              _stopLogStream();
-            }
           });
-        },
-      ),
-      // Copy all logs
-      IconButton(
-        tooltip: tcontext.meta.copy,
-        icon: const Icon(Icons.copy_rounded, size: 20),
-        onPressed: () {
-          HapticFeedback.selectionClick();
-          _copyAllLogs();
-        },
-      ),
-      // Clear logs
-      IconButton(
-        tooltip: tcontext.meta.clear,
-        icon: const Icon(Icons.delete_outline_rounded, size: 22),
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          setState(() {
-            _logs.clear();
+          if (_isStreaming) {
+            _connectStream();
+          } else {
+            _batchUpdateTimer?.cancel();
             _pendingLogs.clear();
-            _newLogsWhilePaused = 0;
-            _recomputeLogCaches();
-          });
+            _stopLogStream();
+          }
+        },
+      ),
+      // Copy all filtered logs (disabled when empty)
+      ValueListenableBuilder<int>(
+        valueListenable: _logsVersion,
+        builder: (context, _, _) {
+          final hasFiltered = _cachedFilteredEntries.isNotEmpty;
+          return IconButton(
+            tooltip: tcontext.meta.copy,
+            icon: Icon(
+              Icons.copy_rounded,
+              size: 20,
+              color: hasFiltered
+                  ? null
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.25),
+            ),
+            onPressed: hasFiltered
+                ? () {
+                    HapticFeedback.selectionClick();
+                    _copyAllLogs();
+                  }
+                : null,
+          );
+        },
+      ),
+      // Clear logs (disabled when empty, also resets scroll-pause banner)
+      ValueListenableBuilder<int>(
+        valueListenable: _logsVersion,
+        builder: (context, _, _) {
+          final hasLogs = _entries.isNotEmpty;
+          return IconButton(
+            tooltip: tcontext.meta.clear,
+            icon: Icon(
+              Icons.delete_outline_rounded,
+              size: 22,
+              color: hasLogs
+                  ? null
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.25),
+            ),
+            onPressed: hasLogs
+                ? () {
+                    HapticFeedback.lightImpact();
+                    _batchUpdateTimer?.cancel();
+                    _entries.clear();
+                    _pendingLogs.clear();
+                    _userScrolledUp = false;
+                    _newLogsWhilePaused = 0;
+                    _recomputeLogCaches();
+                    _notifyLogsChanged();
+                  }
+                : null,
+          );
         },
       ),
     ];
@@ -759,13 +943,23 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
             ),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(
-            "${filtered.length}",
-            style: const TextStyle(
-              color: ThemeDefine.kColorBlue,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-            ),
+          child: ValueListenableBuilder<int>(
+            valueListenable: _logsVersion,
+            builder: (context, _, _) {
+              final isFiltered =
+                  _searchKeyword.isNotEmpty || _selectedLevel != "ALL";
+              final text = isFiltered
+                  ? "${_cachedFilteredEntries.length}/${_entries.length}"
+                  : "${_entries.length}";
+              return Text(
+                text,
+                style: const TextStyle(
+                  color: ThemeDefine.kColorBlue,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              );
+            },
           ),
         ),
         actions: actions,
@@ -776,7 +970,7 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
           padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
           child: Column(
             children: [
-              // Search bar and level filters
+              // Search bar (isolated from 120ms streaming rebuilds) and level filters
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
@@ -785,126 +979,136 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
                       controller: _searchController,
                       hintText:
                           "${tcontext.meta.search}${tcontext.meta.searchLogsHint}",
-                      badgeText: _searchKeyword.isNotEmpty
-                          ? "${filtered.length}/${_logs.length}"
-                          : null,
                     ),
                     const SizedBox(height: 8),
 
                     // Level Filter Chips with Live Counters
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _buildLevelChip("ALL", counts["ALL"] ?? 0),
-                          const SizedBox(width: 6),
-                          _buildLevelChip("INFO", counts["INFO"] ?? 0, color: const Color(0xFF3B82F6)),
-                          const SizedBox(width: 6),
-                          _buildLevelChip("WARN", counts["WARN"] ?? 0, color: const Color(0xFFF59E0B)),
-                          const SizedBox(width: 6),
-                          _buildLevelChip("ERROR", counts["ERROR"] ?? 0, color: const Color(0xFFEF4444)),
-                          const SizedBox(width: 6),
-                          _buildLevelChip("DEBUG", counts["DEBUG"] ?? 0, color: const Color(0xFFA855F7)),
-                        ],
-                      ),
+                    ValueListenableBuilder<int>(
+                      valueListenable: _logsVersion,
+                      builder: (context, _, _) {
+                        final counts = _cachedLevelCounts;
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildLevelChip("ALL", counts["ALL"] ?? 0),
+                              const SizedBox(width: 6),
+                              _buildLevelChip("INFO", counts["INFO"] ?? 0, color: const Color(0xFF3B82F6)),
+                              const SizedBox(width: 6),
+                              _buildLevelChip("WARN", counts["WARN"] ?? 0, color: const Color(0xFFF59E0B)),
+                              const SizedBox(width: 6),
+                              _buildLevelChip("ERROR", counts["ERROR"] ?? 0, color: const Color(0xFFEF4444)),
+                              const SizedBox(width: 6),
+                              _buildLevelChip("DEBUG", counts["DEBUG"] ?? 0, color: const Color(0xFFA855F7)),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
 
-              // Logs Console View
+              // Logs Console View (isolated rebuild on incoming logs)
               Expanded(
-                child: Stack(
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? ThemeDefine.kColorDarkInner
-                            : const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: theme.dividerColor.withValues(alpha: 0.35),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: filtered.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.terminal_rounded,
-                                    size: 48,
-                                    color: theme.colorScheme.onSurface.withValues(alpha: 0.25),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    _logs.isEmpty
-                                        ? tcontext.meta.noLogsPrompt
-                                        : tcontext.meta.noFilterResults,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _startLogStream,
-                              child: ListView.builder(
-                                controller: _scrollController,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                itemCount: filtered.length,
-                                itemBuilder: (context, index) {
-                                  final log = filtered[index];
-                                  return _buildLogItem(log);
-                                },
-                              ),
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _logsVersion,
+                  builder: (context, _, _) {
+                    final filtered = _cachedFilteredEntries;
+                    return Stack(
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? ThemeDefine.kColorDarkInner
+                                : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: theme.dividerColor.withValues(alpha: 0.35),
+                              width: 0.8,
                             ),
-                    ),
-
-                    // Floating Jump-to-Bottom Banner (When user scrolled up and new logs arrive)
-                    if (_userScrolledUp)
-                      Positioned(
-                        bottom: 12,
-                        left: 0,
-                        right: 0,
-                        child: Center(
-                          child: Material(
-                            elevation: 4,
-                            borderRadius: BorderRadius.circular(20),
-                            color: ThemeDefine.kColorBlue,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(20),
-                              onTap: _scrollToBottom,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.arrow_downward_rounded, size: 16, color: Colors.white),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _newLogsWhilePaused > 0
-                                          ? "${tcontext.meta.scrollToLatest} ${tcontext.meta.newLogsCount(p: _newLogsWhilePaused.toString())}"
-                                          : tcontext.meta.scrollToBottom,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
+                          ),
+                          child: filtered.isEmpty
+                              ? Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.terminal_rounded,
+                                        size: 48,
+                                        color: theme.colorScheme.onSurface.withValues(alpha: 0.25),
                                       ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        _entries.isEmpty
+                                            ? tcontext.meta.noLogsPrompt
+                                            : tcontext.meta.noFilterResults,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : SelectionArea(
+                                  child: RefreshIndicator(
+                                    onRefresh: _startLogStream,
+                                    child: ListView.builder(
+                                      controller: _scrollController,
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                      itemCount: filtered.length,
+                                      itemBuilder: (context, index) {
+                                        return _buildLogItem(filtered[index]);
+                                      },
                                     ),
-                                  ],
+                                  ),
+                                ),
+                        ),
+
+                        // Floating Jump-to-Bottom Banner (When user scrolled up and new logs arrive)
+                        if (_userScrolledUp && filtered.isNotEmpty)
+                          Positioned(
+                            bottom: 12,
+                            left: 0,
+                            right: 0,
+                            child: Center(
+                              child: Material(
+                                elevation: 4,
+                                borderRadius: BorderRadius.circular(20),
+                                color: ThemeDefine.kColorBlue,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(20),
+                                  onTap: _scrollToBottom,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.arrow_downward_rounded, size: 16, color: Colors.white),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          _newLogsWhilePaused > 0
+                                              ? "${tcontext.meta.scrollToLatest} ${tcontext.meta.newLogsCount(p: _newLogsWhilePaused.toString())}"
+                                              : tcontext.meta.scrollToBottom,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                  ],
+                      ],
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 10),
@@ -929,10 +1133,9 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
         borderRadius: BorderRadius.circular(8),
         onTap: () {
           if (_selectedLevel != level) {
-            setState(() {
-              _selectedLevel = level;
-              _recomputeLogCaches();
-            });
+            _selectedLevel = level;
+            _recomputeLogCaches();
+            _notifyLogsChanged();
           }
         },
         child: Padding(
@@ -977,14 +1180,15 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     );
   }
 
-  Widget _buildLogItem(ClashLog log) {
+  Widget _buildLogItem(_LogEntry entry) {
+    final log = entry.log;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final level = LogsScreen.normalizeLevel(log.type);
+    final level = entry.normalizedLevel;
     final color = _getLevelColor(level);
     final timeStr = _formatTime(log.time);
 
-    final parsedCategory = LogsScreen.parseLogCategory(log.payload);
+    final parsedCategory = entry.category;
     final categoryTag = parsedCategory.tag;
     final tagColor = parsedCategory.color;
     final displayPayload = parsedCategory.displayPayload;
@@ -1000,7 +1204,11 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
 
     return InkWell(
       borderRadius: BorderRadius.circular(6),
-      onTap: () => _showLogDetail(log),
+      onTap: () => _showLogDetail(entry),
+      onLongPress: () {
+        HapticFeedback.selectionClick();
+        _copySingleLog(entry);
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2.5, horizontal: 4),
         child: Row(

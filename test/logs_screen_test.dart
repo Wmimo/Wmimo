@@ -111,7 +111,24 @@ void main() {
 
       final rule = LogsScreen.parseLogCategory('[Rule] match DomainKeyword(google)');
       expect(rule.tag, equals('RULE'));
+      expect(rule.rawBracketTag, equals('[Rule]'));
       expect(rule.displayPayload, equals('match DomainKeyword(google)'));
+
+      final matchRuleOnly = LogsScreen.parseLogCategory(
+        'match rule DomainSuffix(example.com) using Proxy',
+      );
+      expect(matchRuleOnly.tag, equals('RULE'));
+      expect(matchRuleOnly.rawBracketTag, equals('match rule'));
+      expect(
+        LogsScreen.matchesFilter(
+          ClashLog.fromLogLine(
+            'time="2026-10-28T20:44:06+08:00" level=info msg="match rule DomainSuffix(example.com) using Proxy"',
+          ),
+          selectedLevel: 'ALL',
+          searchKeyword: matchRuleOnly.rawBracketTag!,
+        ),
+        isTrue,
+      );
     });
 
     test('matchesFilter respects selectedLevel and searchKeyword', () {
