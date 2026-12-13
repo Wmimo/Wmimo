@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| Light Mode | Dark Mode |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>18px micro-card dashboard, live Bezier throughput graph, dual TUN / System Proxy engines, and customizable home cards</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>Adaptive desktop & mobile layouts · Light & OLED Dark themes · Real-time Bezier traffic graph · Dual TUN / System Proxy engines</em></sub></p>
+</div>
 
 ---
 
@@ -64,14 +71,15 @@
 
 | Module | Key Capabilities |
 | :--- | :--- |
-| **Mihomo Routing Core** | `v1.19.35` • Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Direct • Isolate YAML parser (`5,000` nodes in `~163 ms`) |
+| **Mihomo Routing Core** | `v1.19.35` • Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Direct • Background Isolate YAML parser (`5,000` nodes in `~163 ms`) |
+| **Profile Overrides & Core Logs** | YAML & JavaScript (`main(config, profileName)`) overrides with syntax validation, Isolate processing, atomic writes, drag-to-reorder & smooth core reload • Real-time Core Logs with `match rule` filter, scroll-safe history, copy support & 5 MB log rotation |
 | **Multi-Hop Chain Proxy `[Beta]`** | Built on **`dialer-proxy`** orchestration (`Entry ➔ Transit... ➔ Exit`), drag/swap hop ordering, anti-duplicate validation, atomic `chain_proxies.json` surviving subscription updates |
 | **Mobile Per-App Proxy** | Android allowlist/blocklist with empty-whitelist leak guard, live VPN interface hot-swap without restarting Mihomo, Launcher + system app deduplicated discovery & auth-free presets |
 | **Network Diagnostics (`NetCheck`)** | 2-phase concurrent 5-step pipeline (NIC/gateway ignoring virtual TUN NICs, DNS & Fake-IP `198.18.0.0/15`, Core/Ports, Proxy/TUN, Active Node 204 probe) + Domain Query + One-Click Auto-Repair |
 | **Speed Test Engine (`SpeedTest`)** | Multi-stream HTTP download/upload, steady Ping & Jitter, real-time dual-series waveform chart, scenario grades (`Gaming / 8K / Calls`), concurrent CDN latency badges, proxy pre-flight check |
-| **Backup & Sync** | WebDAV, iCloud Drive (iOS/macOS), local & URL `.zip` export/restore; includes `chain_proxies.json`, optional-file resilience, pre-staged atomic restore & Zip-Slip protection |
-| **Micro-Card UI & Telemetry** | Light & OLED Dark themes, customizable Home Cards Manager, persistent desktop left-sidebar live traffic stats card (`SidebarTrafficCard`), new two-step onboarding flow & modern minimalist Donate page, Auto-Orientation enabled by default, multi-span Bezier traffic wave (`1m–60m`), egress IP/Geo/ISP with privacy masking |
-| **Privacy & Localization** | Zero telemetry/analytics SDKs, strict local execution, **10 languages × 998 keys (100% parity)** (including `Deutsch`) plus dedicated 10-language Privacy Policy & User Agreement views (`assets/txts/`) |
+| **Backup, Sync & Updates** | WebDAV, iCloud Drive (iOS/macOS), local & URL `.zip` export/restore with pre-staged atomic restore & Zip-Slip protection • Streaming auto-updater with live progress, instant cancel & background Isolate SHA-256 verification |
+| **Adaptive UI & Dashboard** | Light & OLED Dark themes, customizable Home Cards, persistent desktop sidebar traffic card, multi-span Bezier throughput graph (`1m–60m`), egress IP/Geo/ISP with privacy masking |
+| **Privacy & Localization** | Zero telemetry/analytics SDKs, strict local execution, **10 languages × 1,022 keys (100% parity)** plus 10-language Privacy Policy & User Agreement views (`assets/txts/`) |
 
 ---
 
@@ -120,7 +128,7 @@ flutter run
 
 - **Subscription Parsing**: `~30,670 nodes/s` — `5,000` multi-protocol nodes parsed & grouped in `~163 ms` inside a background Isolate.
 - **Format Fast-Path**: `SubscriptionConverter.isClashYaml` detects `1,000` nodes in `~1.4 ms`.
-- **i18n Parity**: **10/10 locales × 998 keys = 100.0% coverage** (`0` missing keys, `0` empty values) + 10 localized Privacy Policies & User Agreements (`assets/txts/`).
+- **i18n Parity**: **10/10 locales × 1,022 keys = 100.0% coverage** (`0` missing keys, `0` empty values) + 10 localized Privacy Policies & User Agreements (`assets/txts/`).
 - **Reproduce Locally**: Run `flutter analyze lib test third_party/libclash_vpn_service`, `flutter test test/benchmark_profile_scale_test.dart`, `flutter test test/i18n_integrity_test.dart`, and `dart run tool/verify_i18n.dart`.
 
 Full benchmark methodology & hardware details: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).

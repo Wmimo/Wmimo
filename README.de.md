@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| Heller Modus | Dunkler Modus |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>Modernes 18px-Mikrokarten-Dashboard, Live-Bézier-Durchsatzkurve, duale TUN- / Systemproxy-Engines und anpassbare Startseiten-Karten</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>Modernes 18px-Mikrokarten-Dashboard, Live-Bézier-Durchsatzkurve, duale TUN- / Systemproxy-Engines und anpassbare Startseiten-Karten</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +78,7 @@
 | **Geschwindigkeitstest (`SpeedTest`)** | Multi-Stream-HTTP-Download/-Upload, stabiler Ping & Jitter, Echtzeit-Zweikanal-Wellenform, Szenario-Bewertungen (`Gaming / 8K / Konferenzen`), parallele CDN-Latenzanzeige, Proxy-Vorabprüfung |
 | **Backup & Synchronisation** | WebDAV, iCloud Drive (iOS/macOS), lokaler & URL-`.zip`-Export/-Wiederherstellung; umfasst `chain_proxies.json`, fehlertolerante optionale Dateien, atomare Wiederherstellung & Zip-Slip-Schutz |
 | **Mikrokarten-UI & Live-Statistik** | Heller & OLED-dunkler Modus, anpassbarer Karten-Manager, permanenter Desktop-Seitenleisten-Datenverkehr (`SidebarTrafficCard`), neuer 2-Schritt-Erststart-Onboarding-Flow, moderne minimalistische Spendenseite, Multi-Span-Bézier-Kurve (`1m–60m`), Ausgangs-IP/Geo/ISP mit Datenschutz-Maskierung |
-| **Datenschutz & Lokalisierung** | Null Telemetrie-/Analyse-SDKs, rein lokale Ausführung, **10 Sprachen × 998 Schlüssel (100 % Abdeckung)** (inkl. `Deutsch`) sowie 10-sprachige Datenschutzrichtlinie & Nutzungsbedingungen (`assets/txts/`) |
+| **Datenschutz & Lokalisierung** | Null Telemetrie-/Analyse-SDKs, rein lokale Ausführung, **10 Sprachen × 1,022 Schlüssel (100 % Abdeckung)** (inkl. `Deutsch`) sowie 10-sprachige Datenschutzrichtlinie & Nutzungsbedingungen (`assets/txts/`) |
 
 ---
 
@@ -121,7 +128,7 @@ flutter run
 
 - **Abonnement-Parsing**: `~30.670 Knoten/s` — `5.000` Multi-Protokoll-Knoten werden in `~163 ms` in einem Hintergrund-Isolate geparst und gruppiert.
 - **Format-Schnellpfad**: `SubscriptionConverter.isClashYaml` erkennt `1.000` Knoten in `~1,4 ms`.
-- **i18n-Vollständigkeit**: **10/10 Sprachen × 998 Schlüssel = 100,0 % Abdeckung** (`0` fehlende Schlüssel, `0` leere Werte) + 10 lokalisierte Datenschutzrichtlinien (`assets/txts/`).
+- **i18n-Vollständigkeit**: **10/10 Sprachen × 1,022 Schlüssel = 100,0 % Abdeckung** (`0` fehlende Schlüssel, `0` leere Werte) + 10 lokalisierte Datenschutzrichtlinien (`assets/txts/`).
 - **Lokal reproduzieren**: Führen Sie `flutter analyze lib test third_party/libclash_vpn_service`, `flutter test test/benchmark_profile_scale_test.dart` und `flutter test` aus.
 
 Vollständige Benchmark-Methodik & Hardware-Details: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).

@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| ライトモード | ダークモード |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>18px マイクロカードUI · ベジェ曲線トラフィックモニター · TUN / システムプロキシ両対応 · ホームカードカスタマイズ</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>18px マイクロカードUI · ベジェ曲線トラフィックモニター · TUN / システムプロキシ両対応 · ホームカードカスタマイズ</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +78,7 @@
 | **速度測定 (`SpeedTest`)** | マルチストリーム計測、安定 Ping/Jitter、リアルタイム送受信波形グラフ、用途別評価（ゲーム/8K/通話）、CDN 遅延一括測定 |
 | **バックアップと同期** | WebDAV / iCloud Drive / ZIP インポート・エクスポート（`chain_proxies.json` 含む一時展開検証 & Zip-Slip 防御） |
 | **UI・テレメトリ監視** | ライト/ダーク両テーマ、ホームカード管理、デスクトップ左サイドバー常駐リアルタイム通信量カード（`SidebarTrafficCard`）、新 2 ステップ初回オンボーディング、モダンでミニマルな寄付ページ、画面自動回転デフォルト有効、IP・ISP プライバシーマスク表示 |
-| **プライバシー＆10言語対応** | 広告・追跡 SDK ゼロ、**10言語 × 998 キー（100%一致）**（`Deutsch` 含む）、10言語プライバシーポリシー＆利用規約（`assets/txts/`）搭載 |
+| **プライバシー＆10言語対応** | 広告・追跡 SDK ゼロ、**10言語 × 1,022 キー（100%一致）**（`Deutsch` 含む）、10言語プライバシーポリシー＆利用規約（`assets/txts/`）搭載 |
 
 ---
 
@@ -119,7 +126,7 @@ flutter run
 ## ベンチマークと品質検証
 
 - **サブスクリプション解析**: `~30,670 ノード/秒`（5,000 ノードを ~163 ms でバックグラウンド解析）。
-- **多言語カバレッジ**: **10/10 言語 × 998 キー = 100.0% カバレッジ** ＋ 10言語プライバシーポリシー（`assets/txts/`）（[dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)）。
+- **多言語カバレッジ**: **10/10 言語 × 1,022 キー = 100.0% カバレッジ** ＋ 10言語プライバシーポリシー（`assets/txts/`）（[dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)）。
 - **静的解析・ローカル検証**: `flutter analyze lib test third_party/libclash_vpn_service`、`flutter test` を実行。
 
 詳細手順: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)

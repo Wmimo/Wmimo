@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| 浅色主题 (Light) | 深色主题 (Dark) |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>18px 极简微卡片仪表盘 · 实时贝塞尔流量曲线 · TUN / 系统代理双引擎 · 支持自定义首页卡片与横竖屏自适应</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>桌面端与移动端自适应布局 · 浅色 / 深黑双主题 · 实时贝塞尔流量曲线 · TUN / 系统代理双引擎</em></sub></p>
+</div>
 
 ---
 
@@ -65,13 +72,14 @@
 | 功能模块 | 核心能力摘要 |
 | :--- | :--- |
 | **Mihomo 路由内核** | `v1.19.35` • 覆盖 SS、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Direct；独立 Isolate 解析订阅（5,000 节点仅 ~163 ms） |
+| **配置覆写与核心日志** | 支持 YAML 与 JavaScript（`main(config, profileName)`）覆写、保存前语法校验、Isolate 解析与原子写入、拖拽排序及平滑重载 • 实时核心日志支持 `match rule` 过滤、防抢滚动、划词/长按复制与 5 MB 自动轮转 |
 | **多跳链式代理 `[Beta]`** | 基于 **`dialer-proxy`** 链式编排（入口策略/节点 ➔ 任意中转跳 ➔ 出口落地），支持拖拽换序、重复节点/策略组校验，`chain_proxies.json` 独立持久化不受订阅更新影响 |
 | **移动端分应用代理** | 白名单空列表防漏流保护；VPN 运行期句柄平滑热替换无需重启核心；应用列表 + Launcher 去重探测与常用应用免授权预设 |
 | **网络链路诊断 (`NetCheck`)** | 两阶段 5 步并发体检（自动过滤虚拟 TUN 网卡、DNS 与 Fake-IP `198.18.0.0/15` 检测、核心端口、代理/TUN 对齐、真实出口 204 握手含兜底）+ 并发单域名排查 + 一键自愈 |
 | **内置网络测速 (`SpeedTest`)** | 多流并发 HTTP 下载/上传测速、同主机稳态 Ping/抖动采样、实时上下行双线波形曲线、场景评级（电竞/8K/会议）、选服并发延迟徽标与代理前置校验 |
-| **备份与云端同步** | 支持 WebDAV、iCloud Drive（iOS/macOS）、本地与 URL 导入导出 `.zip`；纳入链式代理配置，预解压临时校验防毁损，严格防 Zip-Slip 路径穿越 |
-| **微卡片 UI 与流量监控** | 原生浅色/深黑双主题、可定制首页卡片管理器、桌面端左侧边栏常驻实时流量统计卡片（`SidebarTrafficCard`）、全新两步首次引导流与现代极简捐赠页、默认开启跟随屏幕旋转、1m–60m 多尺度贝塞尔流量波纹图、出口 IP 归属与隐私脱敏卡片 |
-| **隐私零收集与 10 国语言** | 零广告与遥测 SDK，全链路本地运行；**10 种语言 × 998 个词条（100% 对齐）**（含德语 `Deutsch`），并内置全 10 语种独立《隐私政策》与《用户协议》（`assets/txts/`） |
+| **备份同步与流式更新** | 支持 WebDAV、iCloud Drive（iOS/macOS）、本地与 URL `.zip` 原子备份恢复与防 Zip-Slip 校验 • 流式自动更新支持实时进度与网速、一键取消及后台 Isolate SHA-256 校验 |
+| **自适应界面与流量监控** | 原生浅色/深黑双主题、可定制首页卡片、桌面端侧边栏实时流量统计卡片、1m–60m 多尺度贝塞尔流量曲线、出口 IP 归属与隐私脱敏卡片 |
+| **隐私零收集与 10 国语言** | 零广告与遥测 SDK，全链路本地运行；**10 种语言 × 1,022 个词条（100% 对齐）**，并内置全 10 语种独立《隐私政策》与《用户协议》（`assets/txts/`） |
 
 ---
 
@@ -120,7 +128,7 @@ flutter run
 
 - **高吞吐订阅解析**：`~30,670 节点/秒` —— 后台 Isolate 解析与归类 `5,000` 个多协议节点仅耗时 `~163 ms`，不阻塞 UI 渲染帧。
 - **极速格式探测**：`SubscriptionConverter.isClashYaml` 在 `1,000` 节点规模下仅耗时 `~1.4 ms`。
-- **10 国语言零缺失**：**10/10 语种 × 998 词条 = 100.0% 覆盖率**，且 10 语种《隐私政策》与《用户协议》（`assets/txts/`）全部对齐。
+- **10 国语言零缺失**：**10/10 语种 × 1,022 词条 = 100.0% 覆盖率**，且 10 语种《隐私政策》与《用户协议》（`assets/txts/`）全部对齐。
 - **本地一键验证**：依次运行 `flutter analyze lib test third_party/libclash_vpn_service`、`flutter test test/benchmark_profile_scale_test.dart`、`flutter test test/i18n_integrity_test.dart` 与 `dart run tool/verify_i18n.dart`。
 
 完整基准测试方法与硬件环境说明请参阅 [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)。

@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| حالت روشن | حالت تاریک |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>طراحی کارت ۱۸px · نمودار ترافیک زنده · موتور دوگانه TUN و پروکسی سیستم</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>طراحی کارت ۱۸px · نمودار ترافیک زنده · موتور دوگانه TUN و پروکسی سیستم</em></sub></p>
+</div>
 
 ---
 

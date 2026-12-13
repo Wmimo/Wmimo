@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| Modo Claro | Modo Oscuro |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>Tarjetas minimalistas de 18px · Gráfico Bezier en vivo · Motor dual TUN y Proxy del Sistema</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>Tarjetas minimalistas de 18px · Gráfico Bezier en vivo · Motor dual TUN y Proxy del Sistema</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +78,7 @@
 | **Test de Velocidad (`SpeedTest`)** | Descarga/subida multihilo HTTP, Ping/Jitter estable, gráfico de ondas en vivo, calificación por uso y latencia de servidores CDN |
 | **Copias y Sincronización** | WebDAV, iCloud Drive, exportación/restauración `.zip` con `chain_proxies.json`, verificación previa y protección Zip-Slip |
 | **UI Personalizable** | Temas claro/oscuro, gestor de tarjetas en inicio, tarjeta fija de tráfico en tiempo real en la barra lateral de escritorio (`SidebarTrafficCard`), nuevo flujo de bienvenida en 2 pasos, página minimalista de donaciones, rotación automática habilitada por defecto, máscara de IP |
-| **Privacidad e Idiomas** | Cero SDKs de telemetría/publicidad; **10 idiomas × 998 claves (100%)** (incluido `Deutsch`) y 10 políticas de privacidad y términos de uso locales (`assets/txts/`) |
+| **Privacidad e Idiomas** | Cero SDKs de telemetría/publicidad; **10 idiomas × 1,022 claves (100%)** (incluido `Deutsch`) y 10 políticas de privacidad y términos de uso locales (`assets/txts/`) |
 
 ---
 
@@ -118,7 +125,7 @@ flutter run
 ## Rendimiento y Verificación
 
 - **Análisis de nodos**: `~30,670 nodos/s` (`5,000` nodos en `~163 ms` vía Isolate).
-- **Cobertura i18n**: **10/10 idiomas × 998 claves = 100.0%** + 10 políticas de privacidad locales (`assets/txts/`).
+- **Cobertura i18n**: **10/10 idiomas × 1,022 claves = 100.0%** + 10 políticas de privacidad locales (`assets/txts/`).
 - **Análisis estático**: `flutter analyze lib test third_party/libclash_vpn_service`.
 
 Metodología completa en [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).

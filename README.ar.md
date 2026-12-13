@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| الوضع الفاتح | الوضع الداكن |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>تصميم بطاقات 18px · رسم بياني حي لحركة البيانات · محرك مزدوج TUN ووكيل النظام</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>تصميم بطاقات 18px · رسم بياني حي لحركة البيانات · محرك مزدوج TUN ووكيل النظام</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +78,7 @@
 | **اختبار السرعة (`SpeedTest`)** | تحميل/رفع متعدد المسارات، قياس Ping/Jitter دقيق، منحنى سرعة حي، تقييم الاستخدام، وفحص زمن استجابة الخوادم |
 | **النسخ الاحتياطي والمزامنة** | WebDAV وiCloud Drive وتصدير/استيراد `.zip` مع `chain_proxies.json`، استخراج تجريبي آمن وحماية Zip-Slip |
 | **الواجهة والمراقبة** | الوضع الفاتح والداكن، إدارة بطاقات الرئيسية، بطاقة إحصائيات حركة البيانات الفورية الثابتة في الشريط الجانبي لسطح المكتب (`SidebarTrafficCard`)، مسار ترحيب جديد من خطوتين، صفحة تبرع عصرية بسيطة، تدوير الشاشة مفعّل افتراضياً، إخفاء عنوان IP |
-| **الخصوصية و10 لغات** | بدون أي حزم تتبع أو إعلانات؛ **10 لغات × 998 مفتاحاً (100%)** (بما في ذلك `Deutsch`) مع 10 سياسات خصوصية واتفاقيات مستخدم مترجمة (`assets/txts/`) |
+| **الخصوصية و10 لغات** | بدون أي حزم تتبع أو إعلانات؛ **10 لغات × 1,022 مفتاحاً (100%)** (بما في ذلك `Deutsch`) مع 10 سياسات خصوصية واتفاقيات مستخدم مترجمة (`assets/txts/`) |
 
 ---
 
@@ -118,7 +125,7 @@ flutter run
 ## معايير الأداء والتحقق
 
 - **سرعة التحليل**: `~30,670 عقدة/ث` (`5,000` عقدة خلال `~163 ms`).
-- **اكتمال اللغات**: **10/10 لغات × 998 مفتاحاً = 100.0%** + 10 سياسات خصوصية مترجمة (`assets/txts/`).
+- **اكتمال اللغات**: **10/10 لغات × 1,022 مفتاحاً = 100.0%** + 10 سياسات خصوصية مترجمة (`assets/txts/`).
 - **التحليل الساكن**: `flutter analyze lib test third_party/libclash_vpn_service`.
 
 تفاصيل الاختبارات: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).

@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| Светлая тема | Тёмная тема |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>Карточный интерфейс 18px · График трафика Безье · Двойной движок TUN / Системный прокси</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>Карточный интерфейс 18px · График трафика Безье · Двойной движок TUN / Системный прокси</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +78,7 @@
 | **Тест скорости (`SpeedTest`)** | Многопоточная загрузка/отдача HTTP, точный Ping/Jitter, живой график скорости, оценки сценариев и задержки серверов |
 | **Резервное копирование** | WebDAV, iCloud Drive, локальный/URL `.zip`, включая `chain_proxies.json`, предварительная распаковка в буфер и защита от Zip-Slip |
 | **UI и телеметрия** | Светлая/тёмная темы, менеджер карточек главной страницы, постоянная карточка статистики трафика в левой боковой панели для десктопа (`SidebarTrafficCard`), новый 2-шаговый онбординг, минималистичная страница пожертвований, автоповорот включён по умолчанию, маска IP |
-| **Приватность и 10 языков** | Ноль трекеров и рекламных SDK, **10 языков × 998 ключей (100%)** (включая `Deutsch`) и 10 локализованных политик конфиденциальности и пользовательских соглашений (`assets/txts/`) |
+| **Приватность и 10 языков** | Ноль трекеров и рекламных SDK, **10 языков × 1,022 ключей (100%)** (включая `Deutsch`) и 10 локализованных политик конфиденциальности и пользовательских соглашений (`assets/txts/`) |
 
 ---
 
@@ -118,7 +125,7 @@ flutter run
 ## Производительность и тесты
 
 - **Парсинг подписок**: `~30 670 узлов/с` (`5 000` узлов за `~163 мс` в Isolate).
-- **Покрытие i18n**: **10/10 языков × 998 ключей = 100.0%** + 10 локализованных политик конфиденциальности (`assets/txts/`).
+- **Покрытие i18n**: **10/10 языков × 1,022 ключей = 100.0%** + 10 локализованных политик конфиденциальности (`assets/txts/`).
 - **Статический анализ**: `flutter analyze lib test third_party/libclash_vpn_service`.
 
 Подробный отчёт: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).

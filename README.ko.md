@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| 라이트 모드 | 다크 모드 |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>18px 마이크로 카드 대시보드 · 실시간 베지어 트래픽 차트 · TUN / 시스템 프록시 듀얼 엔진</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>18px 마이크로 카드 대시보드 · 실시간 베지어 트래픽 차트 · TUN / 시스템 프록시 듀얼 엔진</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +78,7 @@
 | **속도 측정 (`SpeedTest`)** | 다중 스트림 HTTP 속도 측정, 안정적 Ping/Jitter, 실시간 송수신 파형 그래프, 시나리오 등급, CDN 지연시간 배지 |
 | **백업 및 동기화** | WebDAV, iCloud Drive, 로컬/URL `.zip` 백업(체인 프록시 포함, 임시 스테이징 검증 및 Zip-Slip 차단) |
 | **UI 및 모니터링** | 라이트/다크 테마, 홈 카드 관리, 데스크톱 좌측 사이드바 상시 실시간 트래픽 통계 카드(`SidebarTrafficCard`), 새로운 2단계 초기 온보딩 플로우, 모던 미니멀 후원 페이지, 화면 회전 기본 활성화, 1m–60m 트래픽 차트, 출구 IP 마스킹 |
-| **개인정보 및 10개 언어** | 텔레메트리/광고 SDK 제로, **10개 언어 × 998개 키 100% 일치**(`Deutsch` 포함) 및 10개 언어 개인정보 처리방침·이용약관(`assets/txts/`) |
+| **개인정보 및 10개 언어** | 텔레메트리/광고 SDK 제로, **10개 언어 × 1,022개 키 100% 일치**(`Deutsch` 포함) 및 10개 언어 개인정보 처리방침·이용약관(`assets/txts/`) |
 
 ---
 
@@ -119,7 +126,7 @@ flutter run
 ## 성능 벤치마크 및 검증
 
 - **구독 파싱**: `~30,670 노드/초` (백그라운드 Isolate에서 `5,000` 노드 `~163 ms` 처리).
-- **국제화 커버리지**: **10/10 언어 × 998개 키 = 100.0% 커버리지** + 10개 언어 개인정보 처리방침(`assets/txts/`) ([dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)).
+- **국제화 커버리지**: **10/10 언어 × 1,022개 키 = 100.0% 커버리지** + 10개 언어 개인정보 처리방침(`assets/txts/`) ([dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)).
 - **정적 분석 및 로컬 검증**: `flutter analyze lib test third_party/libclash_vpn_service` 및 `flutter test` 실행.
 
 자세한 방법론: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)

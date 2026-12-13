@@ -33,12 +33,19 @@
   </p>
 </div>
 
-| 淺色主題 (Light) | 深色主題 (Dark) |
-| :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
-| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
-
-<p align="center"><sub><em>18px 極簡微卡片儀表板 · 即時貝茲流量曲線 · TUN / 系統代理雙引擎 · 支援自訂首頁卡片與螢幕自動旋轉</em></sub></p>
+<div align="center">
+  <p>
+    <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    &nbsp;
+    <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+  </p>
+  <p>
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    &nbsp;&nbsp;&nbsp;
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+  </p>
+  <p><sub><em>18px 極簡微卡片儀表板 · 即時貝茲流量曲線 · TUN / 系統代理雙引擎 · 支援自訂首頁卡片與螢幕自動旋轉</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +78,7 @@
 | **內建網路測速 (`SpeedTest`)** | 多執行緒 HTTP 下載/上傳測速、穩態 Ping 與抖動採樣、即時雙線頻寬波形圖、場景評級（電競/8K/視訊）、並發節點延遲標記與代理前置檢查 |
 | **備份與雲端同步** | 支援 WebDAV、iCloud Drive、本機與 URL `.zip` 匯出還原；納入 `chain_proxies.json`，具備預解壓暫存驗證與 Zip-Slip 防護 |
 | **微卡片 UI 與監控** | 淺色/深黑雙主題、首頁卡片管理、桌面端左側邊欄常駐即時流量統計卡片（`SidebarTrafficCard`）、全新兩步首次引導流與現代極簡捐助頁、預設開啟螢幕自動旋轉、1m–60m 貝茲流量波紋圖、出口 IP 歸屬與隱私遮罩卡片 |
-| **零遙測與 10 國語言** | 零廣告與分析遙測 SDK，純本機運作；**10 種語言 × 998 個詞條（100% 對齊）**（含德語 `Deutsch`），並內建全 10 語系獨立《隱私權政策》與《使用者協議》（`assets/txts/`） |
+| **零遙測與 10 國語言** | 零廣告與分析遙測 SDK，純本機運作；**10 種語言 × 1,022 個詞條（100% 對齊）**（含德語 `Deutsch`），並內建全 10 語系獨立《隱私權政策》與《使用者協議》（`assets/txts/`） |
 
 ---
 
@@ -120,7 +127,7 @@ flutter run
 
 - **訂閱解析吞吐**：`~30,670 節點/秒`（背景 Isolate 解析 `5,000` 節點僅需 `~163 ms`）。
 - **格式快速判斷**：`isClashYaml` 檢測 `1,000` 節點僅需 `~1.4 ms`。
-- **i18n 完整度**：**10/10 語系 × 998 詞條 = 100.0% 覆蓋率**，且 10 語系《隱私權政策》與《使用者協議》（`assets/txts/`）全數齊全。
+- **i18n 完整度**：**10/10 語系 × 1,022 詞條 = 100.0% 覆蓋率**，且 10 語系《隱私權政策》與《使用者協議》（`assets/txts/`）全數齊全。
 - **本機驗證**：執行 `flutter analyze lib test third_party/libclash_vpn_service`、`flutter test test/benchmark_profile_scale_test.dart`、`flutter test test/i18n_integrity_test.dart` 與 `dart run tool/verify_i18n.dart`。
 
 完整基準報告請參閱 [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)。
