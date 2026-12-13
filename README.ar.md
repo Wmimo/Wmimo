@@ -35,7 +35,8 @@
 
 | الوضع الفاتح | الوضع الداكن |
 | :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Light Theme" width="360" /> | <img src="docs/preview_dark.png" alt="Wmimo Dark Theme" width="360" /> |
+| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
+| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
 
 <p align="center"><sub><em>تصميم بطاقات 18px · رسم بياني حي لحركة البيانات · محرك مزدوج TUN ووكيل النظام</em></sub></p>
 

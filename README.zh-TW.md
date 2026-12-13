@@ -35,7 +35,8 @@
 
 | 淺色主題 (Light) | 深色主題 (Dark) |
 | :---: | :---: |
-| <img src="docs/preview_light.png" alt="Wmimo Light Theme" width="360" /> | <img src="docs/preview_dark.png" alt="Wmimo Dark Theme" width="360" /> |
+| <img src="docs/preview_light.png" alt="Wmimo Desktop Light Theme" width="420" /> | <img src="docs/preview_dark.png" alt="Wmimo Desktop Dark Theme" width="420" /> |
+| <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="220" /> | <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="220" /> |
 
 <p align="center"><sub><em>18px 極簡微卡片儀表板 · 即時貝茲流量曲線 · TUN / 系統代理雙引擎 · 支援自訂首頁卡片與螢幕自動旋轉</em></sub></p>
 
