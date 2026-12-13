@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
@@ -14,12 +15,36 @@ import 'package:wmimo/app/utils/crypto_utils.dart';
 import 'package:wmimo/app/utils/download_utils.dart';
 import 'package:wmimo/app/utils/error_reporter_utils.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
+import 'package:wmimo/app/utils/http_utils.dart';
 import 'package:wmimo/app/utils/install_referrer_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
 import 'package:wmimo/app/utils/version_compare_utils.dart';
 import 'package:path/path.dart' as path;
+
+enum AutoUpdateDownloadStage {
+  idle,
+  downloading,
+  verifying,
+}
+
+class AutoUpdateDownloadProgress {
+  final AutoUpdateDownloadStage stage;
+  final int receivedBytes;
+  final int totalBytes;
+  final double speedBytesPerSec;
+
+  const AutoUpdateDownloadProgress({
+    this.stage = AutoUpdateDownloadStage.idle,
+    this.receivedBytes = 0,
+    this.totalBytes = -1,
+    this.speedBytesPerSec = 0,
+  });
+
+  double? get fraction =>
+      totalBytes > 0 ? (receivedBytes / totalBytes).clamp(0.0, 1.0) : null;
+}
 
 enum AutoUpdateCheckStatus {
   hasNewVersion,
@@ -150,9 +175,24 @@ class AutoUpdateManager {
   static Timer? _timerChecker;
   static bool _checking = false;
   static bool _downloading = false;
+  static HttpCancelToken? _activeCancelToken;
+  static String? _lastDownloadError;
+  static bool _lastDownloadCancelled = false;
+  static final ValueNotifier<AutoUpdateDownloadProgress> downloadProgress =
+      ValueNotifier<AutoUpdateDownloadProgress>(
+        const AutoUpdateDownloadProgress(),
+      );
   static Duration _duration = const Duration(hours: 3);
   static DateTime? _lastCheck;
   static final AutoUpdateCheckVersion _versionCheck = AutoUpdateCheckVersion();
+
+  static String? get lastDownloadError => _lastDownloadError;
+  static bool get lastDownloadCancelled => _lastDownloadCancelled;
+
+  static void cancelDownload() {
+    _lastDownloadCancelled = true;
+    _activeCancelToken?.cancel();
+  }
 
   static bool isSupport() {
     if (AppDistribution.isFdroid) {
@@ -338,6 +378,34 @@ class AutoUpdateManager {
     return null;
   }
 
+  static Future<void> _cleanupOldInstallers(String dirPath, String ext) async {
+    final normalizedExt = ext.toLowerCase();
+    final dir = Directory(dirPath);
+    if (!await dir.exists()) {
+      return;
+    }
+    try {
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is! File) {
+          continue;
+        }
+        final filename = path.basename(entity.path).toLowerCase();
+        if (!filename.endsWith(normalizedExt)) {
+          continue;
+        }
+        if (filename.contains("wmimo") ||
+            filename.startsWith("1.") ||
+            filename.startsWith("2.")) {
+          await FileUtils.deletePath(entity.path);
+        }
+      }
+    } catch (err) {
+      Log.w(
+        "AutoUpdateManager._cleanupOldInstallers exception ${err.toString()}",
+      );
+    }
+  }
+
   static Future<bool> download({bool force = false}) async {
     if (!force && !SettingManager.getConfig().autoDownloadUpdatePkg) {
       return false;
@@ -346,6 +414,7 @@ class AutoUpdateManager {
       return false;
     }
     if (PathUtils.portableMode()) {
+      _lastDownloadError = "portable_mode";
       return false;
     }
     if (_versionCheck.version.isEmpty || _versionCheck.url.isEmpty) {
@@ -354,6 +423,9 @@ class AutoUpdateManager {
     if (_downloading) {
       return false;
     }
+    _lastDownloadError = null;
+    _lastDownloadCancelled = false;
+
     List<int?> ports = await VPNService.getPortsByPrefer(true);
     String version = AppUtils.getBuildinVersion();
     if (VersionCompareUtils.compareVersion(version, _versionCheck.version) <
@@ -378,36 +450,79 @@ class AutoUpdateManager {
       if (ext.isEmpty) {
         return false;
       }
-      var files = FileUtils.recursionFile(dir, extensionFilter: {ext});
-      for (var file in files) {
-        final filename = path.basename(file).toLowerCase();
-        if (filename.contains("wmimo") ||
-            filename.startsWith("1.") ||
-            filename.startsWith("2.")) {
-          await FileUtils.deletePath(file);
-        }
-      }
+      await _cleanupOldInstallers(dir, ext);
       Uri? uri = Uri.tryParse(_versionCheck.url);
       if (uri == null || (!uri.isScheme("https") && !uri.isScheme("file"))) {
+        _lastDownloadError = "invalid download url";
         return false;
       }
       _downloading = true;
+      final cancelToken = HttpCancelToken();
+      _activeCancelToken = cancelToken;
+      downloadProgress.value = const AutoUpdateDownloadProgress(
+        stage: AutoUpdateDownloadStage.downloading,
+      );
       try {
         late ReturnResult<HttpHeaders> result;
+        int lastReceivedBytes = 0;
+        int lastTotalBytes = -1;
         for (var port in ports) {
+          if (cancelToken.isCancelled) {
+            result = ReturnResult(
+              error: ReturnResultError("download cancelled"),
+            );
+            break;
+          }
+          var speedSampleTime = DateTime.now();
+          int speedSampleBytes = 0;
+          double currentSpeed = 0;
           result = await DownloadUtils.downloadWithPort(
             uri,
             downloadPath,
             null,
             false,
             port,
+            timeout: const Duration(seconds: 30),
+            idleTimeout: const Duration(seconds: 30),
+            cancelToken: cancelToken,
+            onProgress: (received, total) {
+              lastReceivedBytes = received;
+              lastTotalBytes = total;
+              final now = DateTime.now();
+              final elapsedMs = now.difference(speedSampleTime).inMilliseconds;
+              if (elapsedMs >= 400) {
+                final deltaBytes = received - speedSampleBytes;
+                if (deltaBytes >= 0) {
+                  currentSpeed = deltaBytes * 1000.0 / elapsedMs;
+                }
+                speedSampleTime = now;
+                speedSampleBytes = received;
+              }
+              downloadProgress.value = AutoUpdateDownloadProgress(
+                stage: AutoUpdateDownloadStage.downloading,
+                receivedBytes: received,
+                totalBytes: total,
+                speedBytesPerSec: currentSpeed,
+              );
+            },
           );
           if (result.error == null) {
             break;
           }
+          if (cancelToken.isCancelled ||
+              result.error!.message.contains("404")) {
+            break;
+          }
+        }
+
+        if (cancelToken.isCancelled) {
+          _lastDownloadCancelled = true;
+          _lastDownloadError = "download cancelled";
+          return false;
         }
 
         if (result.error != null) {
+          _lastDownloadError = result.error!.message;
           if (result.error!.message.contains("404")) {
             _versionCheck.newVersion = false;
             _versionCheck.version = "";
@@ -419,11 +534,17 @@ class AutoUpdateManager {
           return false;
         }
         if (_versionCheck.sha256.isNotEmpty) {
+          downloadProgress.value = AutoUpdateDownloadProgress(
+            stage: AutoUpdateDownloadStage.verifying,
+            receivedBytes: lastReceivedBytes,
+            totalBytes: lastTotalBytes,
+          );
           final hash = await CryptoUtils.getFileSha256(downloadPath);
           if (hash == null ||
               _versionCheck.sha256.trim().toLowerCase() !=
                   hash.trim().toLowerCase()) {
             await FileUtils.deletePath(downloadPath);
+            _lastDownloadError = "SHA-256 verification failed";
             return false;
           }
           await _sanitizeMacOSInstaller(downloadPath);
@@ -436,6 +557,10 @@ class AutoUpdateManager {
         return true;
       } finally {
         _downloading = false;
+        if (identical(_activeCancelToken, cancelToken)) {
+          _activeCancelToken = null;
+        }
+        downloadProgress.value = const AutoUpdateDownloadProgress();
       }
     }
     return false;
@@ -502,7 +627,7 @@ class AutoUpdateManager {
       if (last != null && !manual) {
         Duration dur = now.difference(last);
         if (dur.inSeconds < _duration.inSeconds) {
-          await download();
+          unawaited(download());
           final res = AutoUpdateCheckResult(
             status: _versionCheck.newVersion
                 ? AutoUpdateCheckStatus.hasNewVersion
@@ -620,7 +745,7 @@ class AutoUpdateManager {
           }
         });
         save();
-        await download();
+        unawaited(download());
       }
 
       final res = AutoUpdateCheckResult(

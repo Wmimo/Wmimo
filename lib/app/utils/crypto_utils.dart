@@ -1,14 +1,27 @@
 import 'dart:io';
-import 'package:async/async.dart';
+import 'dart:isolate';
+
 import 'package:convert/convert.dart';
 import 'package:crypto/crypto.dart';
 
 abstract final class CryptoUtils {
-  static const int _chunkSize = 1024 * 1024;
-
-  /// Calculates the SHA256 hash of a file.
-  /// Returns the hash value as a hexadecimal string, or null if the file does not exist.
+  /// Calculates the SHA256 hash of a file on a background isolate so large
+  /// installer binaries never block the UI thread.
+  /// Returns the hash value as a hexadecimal string, or null if the file does
+  /// not exist or cannot be read.
   static Future<String?> getFileSha256(String path) async {
+    if (path.isEmpty || !await File(path).exists()) {
+      return null;
+    }
+
+    try {
+      return await Isolate.run(() => _computeFileSha256(path));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> _computeFileSha256(String path) async {
     final file = File(path);
     if (!await file.exists()) {
       return null;
@@ -17,21 +30,14 @@ abstract final class CryptoUtils {
     try {
       final output = AccumulatorSink<Digest>();
       final input = sha256.startChunkedConversion(output);
-      final reader = ChunkedStreamReader(file.openRead());
 
-      try {
-        while (true) {
-          final chunk = await reader.readChunk(_chunkSize);
-          if (chunk.isEmpty) break;
-          input.add(chunk);
-        }
-      } finally {
-        await reader.cancel();
+      await for (final chunk in file.openRead()) {
+        input.add(chunk);
       }
 
       input.close();
       return output.events.single.toString();
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }

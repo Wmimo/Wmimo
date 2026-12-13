@@ -10,16 +10,34 @@ import 'package:wmimo/app/utils/log.dart';
 abstract final class DownloadUtils {
   static Future<ReturnResult<HttpHeaders>> download(
     Uri uri,
-    String downloadPath,
-  ) async {
+    String downloadPath, {
+    Duration? timeout,
+    Duration? idleTimeout,
+    HttpDownloadProgressCallback? onProgress,
+    HttpCancelToken? cancelToken,
+  }) async {
     List<int?> ports = await VPNService.getPortsByPrefer(true);
     late ReturnResult<HttpHeaders> result;
     for (var port in ports) {
-      result = await downloadWithPort(uri, downloadPath, null, false, port);
+      if (cancelToken?.isCancelled == true) {
+        return ReturnResult(error: ReturnResultError("download cancelled"));
+      }
+      result = await downloadWithPort(
+        uri,
+        downloadPath,
+        null,
+        false,
+        port,
+        timeout: timeout,
+        idleTimeout: idleTimeout,
+        onProgress: onProgress,
+        cancelToken: cancelToken,
+      );
       if (result.error == null) {
         return result;
       }
-      if (result.error!.message.contains("404")) {
+      if (cancelToken?.isCancelled == true ||
+          result.error!.message.contains("404")) {
         return result;
       }
     }
@@ -33,7 +51,13 @@ abstract final class DownloadUtils {
     bool xhwid,
     int? port, {
     Duration? timeout,
+    Duration? idleTimeout,
+    HttpDownloadProgressCallback? onProgress,
+    HttpCancelToken? cancelToken,
   }) async {
+    if (cancelToken?.isCancelled == true) {
+      return ReturnResult(error: ReturnResultError("download cancelled"));
+    }
     String downloadPathTemp = "$downloadPath.tmp";
     if (!await FileUtils.deletePath(downloadPathTemp)) {
       return ReturnResult(
@@ -48,11 +72,18 @@ abstract final class DownloadUtils {
       useAgent,
       xhwid,
       timeout,
+      idleTimeout: idleTimeout,
+      onProgress: onProgress,
+      cancelToken: cancelToken,
     );
 
     if (result.error != null) {
       await FileUtils.deletePath(downloadPathTemp);
       return ReturnResult(error: ReturnResultError(result.error!.message));
+    }
+    if (cancelToken?.isCancelled == true) {
+      await FileUtils.deletePath(downloadPathTemp);
+      return ReturnResult(error: ReturnResultError("download cancelled"));
     }
     try {
       var file = File(downloadPathTemp);

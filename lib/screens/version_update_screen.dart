@@ -8,6 +8,7 @@ import 'package:wmimo/app/modules/auto_update_manager.dart';
 import 'package:wmimo/app/utils/app_distribution.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
+import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/theme_config.dart';
@@ -64,7 +65,41 @@ class _VersionUpdateScreenState
     }
   }
 
+  String _formatBytes(int bytes) {
+    if (bytes < 1024) {
+      return "$bytes B";
+    }
+    final kb = bytes / 1024;
+    if (kb < 1024) {
+      return "${kb.toStringAsFixed(1)} KB";
+    }
+    final mb = kb / 1024;
+    return "${mb.toStringAsFixed(1)} MB";
+  }
+
+  String _formatSpeed(double bytesPerSec) {
+    if (bytesPerSec <= 0) {
+      return "";
+    }
+    return "${_formatBytes(bytesPerSec.round())}/s";
+  }
+
+  Future<void> _openDownloadUrl() async {
+    final url = AutoUpdateManager.getVersionCheck().url;
+    if (url.isEmpty) {
+      return;
+    }
+    await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
   Future<void> _startDownload() async {
+    if (PathUtils.portableMode()) {
+      await _openDownloadUrl();
+      return;
+    }
     setState(() {
       _downloading = true;
     });
@@ -74,10 +109,17 @@ class _VersionUpdateScreenState
       setState(() {
         _downloading = false;
       });
+      if (AutoUpdateManager.lastDownloadCancelled) {
+        return;
+      }
       final tcontext = Translations.of(context);
+      final detail = AutoUpdateManager.lastDownloadError;
+      final message = (detail != null && detail.isNotEmpty)
+          ? "${tcontext.meta.downloadFailedTip}\n$detail"
+          : tcontext.meta.downloadFailedTip;
       DialogUtils.showAlertDialog(
         context,
-        tcontext.meta.downloadFailedTip,
+        message,
         showCopy: true,
       );
     } else {
@@ -165,15 +207,67 @@ class _VersionUpdateScreenState
                     ),
                   ),
                 ] else if (_downloading) ...[
-                  const SizedBox(
-                    width: 28,
-                    height: 28,
-                    child: RepaintBoundary(
-                      child: CircularProgressIndicator(),
-                    ),
+                  ValueListenableBuilder<AutoUpdateDownloadProgress>(
+                    valueListenable: AutoUpdateManager.downloadProgress,
+                    builder: (context, progress, _) {
+                      final isVerifying =
+                          progress.stage == AutoUpdateDownloadStage.verifying;
+                      final fraction = isVerifying ? null : progress.fraction;
+                      final speedText = _formatSpeed(progress.speedBytesPerSec);
+                      String statusDetail = "";
+                      if (isVerifying) {
+                        statusDetail = "SHA-256...";
+                      } else if (progress.totalBytes > 0) {
+                        final pct = ((progress.fraction ?? 0) * 100)
+                            .toStringAsFixed(0);
+                        statusDetail =
+                            "${_formatBytes(progress.receivedBytes)} / ${_formatBytes(progress.totalBytes)} ($pct%)";
+                        if (speedText.isNotEmpty) {
+                          statusDetail = "$statusDetail • $speedText";
+                        }
+                      } else if (progress.receivedBytes > 0) {
+                        statusDetail = _formatBytes(progress.receivedBytes);
+                        if (speedText.isNotEmpty) {
+                          statusDetail = "$statusDetail • $speedText";
+                        }
+                      }
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 260,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: LinearProgressIndicator(
+                                value: fraction,
+                                minHeight: 8,
+                                color: ThemeDefine.kColorBlue,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(tcontext.meta.downloadingPackage),
+                          if (statusDetail.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              statusDetail,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(context).hintColor,
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
                   ),
-                  const SizedBox(height: 12),
-                  Text(tcontext.meta.downloadingPackage),
+                  if (checkVersion.url.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: _openDownloadUrl,
+                      child: Text(tcontext.meta.downloadFromWeb),
+                    ),
+                  ],
                 ] else ...[
                   SizedBox(
                     height: 45.0,
@@ -193,18 +287,22 @@ class _VersionUpdateScreenState
                   const SizedBox(height: 14),
                   if (checkVersion.url.isNotEmpty)
                     TextButton(
-                      onPressed: () async {
-                        await launchUrl(
-                          Uri.parse(checkVersion.url),
-                          mode: LaunchMode.externalApplication,
-                        );
-                      },
+                      onPressed: _openDownloadUrl,
                       child: Text(tcontext.meta.downloadFromWeb),
                     ),
                 ],
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    if (_downloading || AutoUpdateManager.isDownloading()) {
+                      AutoUpdateManager.cancelDownload();
+                      setState(() {
+                        _downloading = false;
+                      });
+                    } else {
+                      Navigator.pop(context);
+                    }
+                  },
                   child: Text(
                     tcontext.VersionUpdateScreen.cancel,
                     style: TextStyle(

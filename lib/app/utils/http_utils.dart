@@ -15,6 +15,47 @@ import 'package:punycode_converter/punycode_converter.dart';
 import 'package:tuple/tuple.dart';
 
 typedef DecodeCallback = String Function(String);
+typedef HttpDownloadProgressCallback =
+    void Function(int receivedBytes, int totalBytes);
+
+class HttpCancelToken {
+  bool _isCancelled = false;
+  final List<void Function()> _listeners = [];
+
+  bool get isCancelled => _isCancelled;
+
+  void cancel() {
+    if (_isCancelled) {
+      return;
+    }
+    _isCancelled = true;
+    final callbacks = List<void Function()>.from(_listeners);
+    _listeners.clear();
+    for (final cb in callbacks) {
+      try {
+        cb();
+      } catch (_) {}
+    }
+  }
+
+  void addListener(void Function() listener) {
+    if (_isCancelled) {
+      try {
+        listener();
+      } catch (_) {}
+      return;
+    }
+    _listeners.add(listener);
+  }
+
+  void removeListener(void Function() listener) {
+    _listeners.remove(listener);
+  }
+}
+
+class _HttpDownloadCancelledException implements Exception {
+  const _HttpDownloadCancelledException();
+}
 
 abstract final class HttpUtils {
   static const String kStatusError = "http statusCode:";
@@ -120,11 +161,26 @@ abstract final class HttpUtils {
     int? proxyPort,
     String? userAgent,
     bool xhwid,
-    Duration? timeout,
-  ) async {
-    timeout ??= const Duration(seconds: 60);
-    final client = HttpClient()..connectionTimeout = timeout;
+    Duration? timeout, {
+    Duration? idleTimeout,
+    HttpDownloadProgressCallback? onProgress,
+    HttpCancelToken? cancelToken,
+  }) async {
+    if (cancelToken?.isCancelled == true) {
+      return ReturnResult(error: ReturnResultError("download cancelled"));
+    }
+    final connectTimeout = timeout ?? const Duration(seconds: 30);
+    final chunkIdleTimeout =
+        idleTimeout ?? timeout ?? const Duration(seconds: 30);
+    final client = HttpClient()..connectionTimeout = connectTimeout;
     IOSink? sink;
+    void onCancel() {
+      try {
+        client.close(force: true);
+      } catch (_) {}
+    }
+
+    cancelToken?.addListener(onCancel);
     try {
       client.userAgent = userAgent == null || userAgent.isEmpty
           ? await getUserAgent()
@@ -135,40 +191,81 @@ abstract final class HttpUtils {
       try {
         uri = uri.punyEncoded;
       } catch (err) {}
-      HttpClientRequest request = await client.getUrl(uri).timeout(timeout);
+      if (cancelToken?.isCancelled == true) {
+        throw const _HttpDownloadCancelledException();
+      }
+      HttpClientRequest request = await client
+          .getUrl(uri)
+          .timeout(connectTimeout);
       request.headers.set(HttpHeaders.acceptHeader, "*/*");
       if (xhwid) {
         final hwidHeaders = await HwidUtils.getHwidHeaders();
         hwidHeaders.forEach((key, value) => request.headers.set(key, value));
       }
-      final response = await request.close().timeout(timeout);
+      final response = await request.close().timeout(connectTimeout);
+      if (cancelToken?.isCancelled == true) {
+        throw const _HttpDownloadCancelledException();
+      }
       if (response.statusCode != 200) {
+        try {
+          await response.drain<void>().timeout(const Duration(seconds: 2));
+        } catch (_) {}
         return ReturnResult(
           error: ReturnResultError("$kStatusError ${response.statusCode}"),
         );
       }
       if (path.isNotEmpty) {
+        final totalBytes = response.contentLength;
+        int receivedBytes = 0;
+        var lastNotify = DateTime.fromMillisecondsSinceEpoch(0);
+        onProgress?.call(0, totalBytes);
+
         sink = File(path).openWrite();
-        await response.pipe(sink).timeout(timeout);
+        await for (final chunk in response.timeout(chunkIdleTimeout)) {
+          if (cancelToken?.isCancelled == true) {
+            throw const _HttpDownloadCancelledException();
+          }
+          sink.add(chunk);
+          receivedBytes += chunk.length;
+          if (onProgress != null) {
+            final now = DateTime.now();
+            if (now.difference(lastNotify).inMilliseconds >= 100) {
+              lastNotify = now;
+              onProgress(receivedBytes, totalBytes);
+            }
+          }
+        }
+        await sink.flush();
+        await sink.close();
         sink = null;
+        onProgress?.call(receivedBytes, totalBytes);
       }
       return ReturnResult(data: response.headers);
+    } on _HttpDownloadCancelledException {
+      return ReturnResult(error: ReturnResultError("download cancelled"));
     } on TimeoutException {
+      if (cancelToken?.isCancelled == true) {
+        return ReturnResult(error: ReturnResultError("download cancelled"));
+      }
       return ReturnResult(
         error: ReturnResultError(
-          "http response timeout after ${timeout.inSeconds} seconds",
+          "http response timeout after ${chunkIdleTimeout.inSeconds} seconds",
         ),
       );
     } catch (err) {
+      if (cancelToken?.isCancelled == true) {
+        return ReturnResult(error: ReturnResultError("download cancelled"));
+      }
       Log.i('http Download ${uri.toString()} exception: ${err.toString()}');
       return ReturnResult(
         error: ReturnResultError("http exception: ${err.toString()}"),
       );
     } finally {
-      try {
-        await sink?.close();
-      } catch (_) {}
+      cancelToken?.removeListener(onCancel);
       client.close(force: true);
+      try {
+        await sink?.close().timeout(const Duration(seconds: 2));
+      } catch (_) {}
     }
   }
 
