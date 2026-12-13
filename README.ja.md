@@ -35,14 +35,14 @@
 
 <div align="center">
   <p>
-    <img src="docs/preview_desktop_light.png" alt="Wmimo Desktop Light Theme" width="48%" />
+    <img src="docs/preview_desktop_light.png" alt="Wmimo Desktop Light Theme" width="47%" />
     &nbsp;
-    <img src="docs/preview_desktop_dark.png" alt="Wmimo Desktop Dark Theme" width="48%" />
+    <img src="docs/preview_desktop_dark.png" alt="Wmimo Desktop Dark Theme" width="47%" />
   </p>
   <p>
-    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="24%" />
+    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="23%" />
     &nbsp;&nbsp;&nbsp;
-    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="24%" />
+    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="23%" />
   </p>
   <p><sub><em>18px マイクロカードUI · ベジェ曲線トラフィックモニター · TUN / システムプロキシ両対応 · ホームカードカスタマイズ</em></sub></p>
 </div>
@@ -135,7 +135,11 @@ flutter run
 
 ## Star 推移グラフ
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date)](https://star-history.com/#Wmimo/Wmimo&Date)
+<div align="center">
+  <a href="https://star-history.com/#Wmimo/Wmimo&Date">
+    <img src="https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date" alt="Star History Chart" width="720" />
+  </a>
+</div>
 
 ---
 
