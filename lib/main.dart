@@ -385,6 +385,13 @@ class MyAppState extends State<MyApp>
       AppHotkeyManager.stateChangeTick.addListener(_onHotkeyStateChanged);
       _setTray(true, false, true);
     }
+    if (Platform.isWindows) {
+      const MethodChannel('wmimo/native_theme').setMethodCallHandler((call) async {
+        if (call.method == 'deviceShutdown') {
+          _onWindowsDeviceShutdown();
+        }
+      });
+    }
     if (Platform.isMacOS) {
       if (!Biz.onEventTrafficChanged.contains(_onTrafficChanged)) {
         Biz.onEventTrafficChanged.add(_onTrafficChanged);
@@ -432,6 +439,9 @@ class MyAppState extends State<MyApp>
       windowManager.removeListener(this);
       trayManager.removeListener(this);
       trayManager.destroy();
+    }
+    if (Platform.isWindows) {
+      const MethodChannel('wmimo/native_theme').setMethodCallHandler(null);
     }
 
     super.dispose();
@@ -578,16 +588,10 @@ class MyAppState extends State<MyApp>
     }
   }
 
-  @override
-  void onWindowDeviceShutdown() {
-    Log.d("main.dart onWindowDeviceShutdown");
+  void _onWindowsDeviceShutdown() {
+    Log.d("main.dart _onWindowsDeviceShutdown");
     SettingManager.saveSync();
     _quit();
-  }
-
-  @override
-  void onWindowUserSessionDisconnect() {
-    Log.d("main.dart onWindowUserSessionDisconnect");
   }
 
   void firstShowWindow(bool forceShow) {

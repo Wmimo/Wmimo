@@ -149,6 +149,11 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         flutter_controller_->engine()->ReloadSystemFonts();
       }
       break;
+    case WM_QUERYENDSESSION:
+      if (theme_channel_) {
+        theme_channel_->InvokeMethod("deviceShutdown", nullptr);
+      }
+      break;
     case WM_ENDSESSION:
       if (wparam != FALSE) {
         ClearLoopbackSystemProxyOnSessionEnd();
