@@ -135,8 +135,12 @@ flutter run
 ## История звёзд (Star History)
 
 <div align="center">
-  <a href="https://star-history.com/#Wmimo/Wmimo&Date">
-    <img src="https://api.star-history.com/svg?repos=Wmimo/Wmimo&type=Date" alt="Star History Chart" width="720" />
+  <a href="https://www.star-history.com/#Wmimo/Wmimo&type=date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=wmimo/wmimo&type=date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=wmimo/wmimo&type=date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/image?repos=wmimo/wmimo&type=date" width="720" />
+    </picture>
   </a>
 </div>
 
