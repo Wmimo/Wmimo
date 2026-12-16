@@ -1483,7 +1483,7 @@ dns:
         buf.writeln('      - 负载均衡');
         buf.writeln('      - 故障转移');
         for (var p in proxyNames) {
-          buf.writeln('      - "$p"');
+          buf.writeln('      - ${_yamlQuote(p)}');
         }
         buf.writeln('      - DIRECT');
 
@@ -1493,7 +1493,7 @@ dns:
         buf.writeln('    interval: 300');
         buf.writeln('    proxies:');
         for (var p in proxyNames) {
-          buf.writeln('      - "$p"');
+          buf.writeln('      - ${_yamlQuote(p)}');
         }
 
         buf.writeln('  - name: 负载均衡');
@@ -1503,7 +1503,7 @@ dns:
         buf.writeln('    interval: 300');
         buf.writeln('    proxies:');
         for (var p in proxyNames) {
-          buf.writeln('      - "$p"');
+          buf.writeln('      - ${_yamlQuote(p)}');
         }
 
         buf.writeln('  - name: 故障转移');
@@ -1512,7 +1512,7 @@ dns:
         buf.writeln('    interval: 300');
         buf.writeln('    proxies:');
         for (var p in proxyNames) {
-          buf.writeln('      - "$p"');
+          buf.writeln('      - ${_yamlQuote(p)}');
         }
 
         if (hkNodes.isNotEmpty) {
@@ -1520,7 +1520,7 @@ dns:
           buf.writeln('    type: select');
           buf.writeln('    proxies:');
           for (var p in hkNodes) {
-            buf.writeln('      - "$p"');
+            buf.writeln('      - ${_yamlQuote(p)}');
           }
         }
         if (jpNodes.isNotEmpty) {
@@ -1528,7 +1528,7 @@ dns:
           buf.writeln('    type: select');
           buf.writeln('    proxies:');
           for (var p in jpNodes) {
-            buf.writeln('      - "$p"');
+            buf.writeln('      - ${_yamlQuote(p)}');
           }
         }
         if (sgNodes.isNotEmpty) {
@@ -1536,7 +1536,7 @@ dns:
           buf.writeln('    type: select');
           buf.writeln('    proxies:');
           for (var p in sgNodes) {
-            buf.writeln('      - "$p"');
+            buf.writeln('      - ${_yamlQuote(p)}');
           }
         }
         if (twNodes.isNotEmpty) {
@@ -1544,7 +1544,7 @@ dns:
           buf.writeln('    type: select');
           buf.writeln('    proxies:');
           for (var p in twNodes) {
-            buf.writeln('      - "$p"');
+            buf.writeln('      - ${_yamlQuote(p)}');
           }
         }
         if (usNodes.isNotEmpty) {
@@ -1552,7 +1552,7 @@ dns:
           buf.writeln('    type: select');
           buf.writeln('    proxies:');
           for (var p in usNodes) {
-            buf.writeln('      - "$p"');
+            buf.writeln('      - ${_yamlQuote(p)}');
           }
         }
         if (krNodes.isNotEmpty) {
@@ -1560,7 +1560,7 @@ dns:
           buf.writeln('    type: select');
           buf.writeln('    proxies:');
           for (var p in krNodes) {
-            buf.writeln('      - "$p"');
+            buf.writeln('      - ${_yamlQuote(p)}');
           }
         }
 
@@ -1572,7 +1572,7 @@ dns:
         buf.writeln('      - 负载均衡');
         buf.writeln('      - 故障转移');
         for (var p in proxyNames) {
-          buf.writeln('      - "$p"');
+          buf.writeln('      - ${_yamlQuote(p)}');
         }
         buf.writeln('      - DIRECT');
 
@@ -1597,6 +1597,7 @@ rules:
       bool inProxies = false;
       bool blockHasTlsHint = false;
       bool blockHasFp = false;
+      int? proxyItemIndentLen;
       String? blockIndent;
       String? blockFieldIndent;
 
@@ -1617,9 +1618,10 @@ rules:
 
       for (final line in lines) {
         final tr = line.trim();
-        if (tr.startsWith('proxies:')) {
+        if (RegExp(r'^proxies\s*:(?:\s*#.*)?$').hasMatch(line)) {
           flushMultilineProxy();
           inProxies = true;
+          proxyItemIndentLen = null;
           newLines.add(line);
           continue;
         }
@@ -1627,9 +1629,11 @@ rules:
             tr.isNotEmpty &&
             !tr.startsWith('#') &&
             !line.startsWith(' ') &&
-            !line.startsWith('\t')) {
+            !line.startsWith('\t') &&
+            !tr.startsWith('-')) {
           flushMultilineProxy();
           inProxies = false;
+          proxyItemIndentLen = null;
         }
 
         if (!inProxies) {
@@ -1637,59 +1641,65 @@ rules:
           continue;
         }
 
-        final inlineStart = RegExp(r'^(\s*-\s*)\{').firstMatch(line);
+        final inlineStart = RegExp(r'^(\s*)-\s*\{').firstMatch(line);
         if (inlineStart != null) {
-          flushMultilineProxy();
-          String updated = line;
-          if (fpRegex.hasMatch(line)) {
-            updated = line.replaceAll(
-              fpRegex,
-              'client-fingerprint: ${_formatYamlScalar(fingerprint)}',
-            );
-          } else if (line.contains('type:') &&
-              (line.contains('tls') ||
-                  line.contains('sni:') ||
-                  line.contains('servername:') ||
-                  line.contains(': 443'))) {
-            final braceIdx = line.lastIndexOf('}');
-            if (braceIdx >= 0) {
-              updated =
-                  '${line.substring(0, braceIdx)}, client-fingerprint: ${_formatYamlScalar(fingerprint)}${line.substring(braceIdx)}';
+          final itemIndentLen = inlineStart.group(1)!.length;
+          if (proxyItemIndentLen == null || itemIndentLen <= proxyItemIndentLen) {
+            proxyItemIndentLen ??= itemIndentLen;
+            flushMultilineProxy();
+            String updated = line;
+            if (fpRegex.hasMatch(line)) {
+              updated = line.replaceAll(
+                fpRegex,
+                'client-fingerprint: ${_formatYamlScalar(fingerprint)}',
+              );
+            } else if (line.contains('type:') &&
+                (line.contains('tls') ||
+                    line.contains('sni:') ||
+                    line.contains('servername:') ||
+                    line.contains(': 443'))) {
+              final braceIdx = line.lastIndexOf('}');
+              if (braceIdx >= 0) {
+                updated =
+                    '${line.substring(0, braceIdx)}, client-fingerprint: ${_formatYamlScalar(fingerprint)}${line.substring(braceIdx)}';
+              }
             }
+            newLines.add(updated);
+            continue;
           }
-          newLines.add(updated);
-          continue;
         }
 
-        final listItemMatch = RegExp(r'^(\s*)-\s+\S').firstMatch(line);
+        final listItemMatch = RegExp(r'^(\s*)(-\s+)\S').firstMatch(line);
         if (listItemMatch != null) {
-          flushMultilineProxy();
-          blockIndent = listItemMatch.group(1);
-          blockFieldIndent = '${blockIndent ?? ''}  ';
-          blockHasTlsHint = tr.contains('type:') &&
-              (tr.contains('tls') ||
-                  tr.contains('sni:') ||
-                  tr.contains('servername:') ||
-                  tr.contains(': 443'));
-          blockHasFp = fpRegex.hasMatch(line);
-          newLines.add(
-            blockHasFp
-                ? line.replaceAll(
-                    fpRegex,
-                    'client-fingerprint: ${_formatYamlScalar(fingerprint)}',
-                  )
-                : line,
-          );
-          continue;
+          final itemIndent = listItemMatch.group(1)!;
+          // Only treat list items at the top-level proxy indent as new proxy
+          // entries; deeper "- ..." items (e.g. alpn: - h2) belong to the
+          // current proxy node and must NOT flush or start a new block.
+          if (proxyItemIndentLen == null ||
+              itemIndent.length <= proxyItemIndentLen) {
+            proxyItemIndentLen ??= itemIndent.length;
+            flushMultilineProxy();
+            blockIndent = itemIndent;
+            blockFieldIndent = ' ' * (itemIndent.length + listItemMatch.group(2)!.length);
+            blockHasTlsHint = tr.contains('type:') &&
+                (tr.contains('tls') ||
+                    tr.contains('sni:') ||
+                    tr.contains('servername:') ||
+                    tr.contains(': 443'));
+            blockHasFp = fpRegex.hasMatch(line);
+            newLines.add(
+              blockHasFp
+                  ? line.replaceAll(
+                      fpRegex,
+                      'client-fingerprint: ${_formatYamlScalar(fingerprint)}',
+                    )
+                  : line,
+            );
+            continue;
+          }
         }
 
         if (blockIndent != null) {
-          final fieldMatch = RegExp(r'^(\s+)\S').firstMatch(line);
-          if (fieldMatch != null &&
-              (blockFieldIndent == null ||
-                  fieldMatch.group(1)!.length >= blockIndent!.length + 1)) {
-            blockFieldIndent ??= fieldMatch.group(1);
-          }
           if (fpRegex.hasMatch(line)) {
             blockHasFp = true;
             newLines.add(

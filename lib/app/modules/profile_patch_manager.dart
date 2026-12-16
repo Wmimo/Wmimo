@@ -21,7 +21,6 @@ import 'package:path/path.dart' as path;
 import 'package:flutter_js/flutter_js.dart';
 import 'package:wmimo/app/utils/emoji_utils.dart';
 import 'package:yaml/yaml.dart';
-import 'package:yaml_writer/yaml_writer.dart';
 
 const int kRemarkMaxLength = 32;
 const String kProfilePatchBuildinOverwrite = "profile_patch_buildin_overwrite";
@@ -980,14 +979,14 @@ class ProfilePatchManager {
         value = res.rawResult;
       } else if (res.rawResult is Map) {
         final rawMap = res.rawResult as Map;
-        value = await Isolate.run(
-          () => YamlWriter(allowUnquotedStrings: true).write(rawMap),
-        );
+        value = await Isolate.run(() => _serializeYamlDocument(rawMap));
       } else if (res.rawResult is ffi.Pointer) {
         final data = flutterJs.convertValue<Map<String, dynamic>>(res);
-        value = await Isolate.run(
-          () => YamlWriter(allowUnquotedStrings: true).write(data),
-        );
+        if (data == null) {
+          Log.w("evaluate ${patch.remark} convertValue returned null");
+          return corePath;
+        }
+        value = await Isolate.run(() => _serializeYamlDocument(data));
       } else {
         Log.w(
           "evaluate ${patch.remark} rawResult type unsupport: ${res.rawResult.runtimeType}",
@@ -1034,4 +1033,135 @@ class ProfilePatchManager {
   static void reset() {
     _config._currentId = "";
   }
+}
+
+final RegExp _safeYamlKeyRe = RegExp(r'^[A-Za-z0-9_.-]+$');
+final RegExp _safeYamlScalarRe = RegExp(r'^[A-Za-z_][A-Za-z0-9._/,+-]*$');
+const Set<String> _yamlReservedScalars = {
+  'true',
+  'false',
+  'null',
+  'yes',
+  'no',
+  'on',
+  'off',
+};
+
+String _quoteYamlString(String value) {
+  final escaped = value
+      .replaceAll('\\', '\\\\')
+      .replaceAll('"', '\\"')
+      .replaceAll('\r', '\\r')
+      .replaceAll('\n', '\\n')
+      .replaceAll('\t', '\\t');
+  return '"$escaped"';
+}
+
+String _formatYamlKey(Object? key) {
+  final s = key?.toString() ?? '';
+  return _safeYamlKeyRe.hasMatch(s) && !_yamlReservedScalars.contains(s.toLowerCase())
+      ? s
+      : _quoteYamlString(s);
+}
+
+String _formatYamlValue(Object? value) {
+  if (value == null) return 'null';
+  if (value is bool || value is num) return value.toString();
+  final s = value.toString();
+  if (_safeYamlScalarRe.hasMatch(s) &&
+      !_yamlReservedScalars.contains(s.toLowerCase())) {
+    return s;
+  }
+  return _quoteYamlString(s);
+}
+
+void _writeYamlMap(StringBuffer buf, Map map, int indent) {
+  final pad = '  ' * indent;
+  map.forEach((k, v) {
+    final keyStr = _formatYamlKey(k);
+    if (v is Map) {
+      if (v.isEmpty) {
+        buf.writeln('$pad$keyStr: {}');
+      } else {
+        buf.writeln('$pad$keyStr:');
+        _writeYamlMap(buf, v, indent + 1);
+      }
+    } else if (v is List) {
+      if (v.isEmpty) {
+        buf.writeln('$pad$keyStr: []');
+      } else {
+        buf.writeln('$pad$keyStr:');
+        _writeYamlList(buf, v, indent + 1);
+      }
+    } else {
+      buf.writeln('$pad$keyStr: ${_formatYamlValue(v)}');
+    }
+  });
+}
+
+void _writeYamlList(StringBuffer buf, List list, int indent) {
+  final pad = '  ' * indent;
+  for (final item in list) {
+    if (item is Map) {
+      if (item.isEmpty) {
+        buf.writeln('$pad- {}');
+        continue;
+      }
+      bool first = true;
+      item.forEach((k, v) {
+        final keyStr = _formatYamlKey(k);
+        if (first) {
+          first = false;
+          if (v is Map && v.isNotEmpty) {
+            buf.writeln('$pad- $keyStr:');
+            _writeYamlMap(buf, v, indent + 2);
+          } else if (v is List && v.isNotEmpty) {
+            buf.writeln('$pad- $keyStr:');
+            _writeYamlList(buf, v, indent + 2);
+          } else if (v is Map) {
+            buf.writeln('$pad- $keyStr: {}');
+          } else if (v is List) {
+            buf.writeln('$pad- $keyStr: []');
+          } else {
+            buf.writeln('$pad- $keyStr: ${_formatYamlValue(v)}');
+          }
+        } else {
+          if (v is Map && v.isNotEmpty) {
+            buf.writeln('$pad  $keyStr:');
+            _writeYamlMap(buf, v, indent + 2);
+          } else if (v is List && v.isNotEmpty) {
+            buf.writeln('$pad  $keyStr:');
+            _writeYamlList(buf, v, indent + 2);
+          } else if (v is Map) {
+            buf.writeln('$pad  $keyStr: {}');
+          } else if (v is List) {
+            buf.writeln('$pad  $keyStr: []');
+          } else {
+            buf.writeln('$pad  $keyStr: ${_formatYamlValue(v)}');
+          }
+        }
+      });
+    } else if (item is List) {
+      if (item.isEmpty) {
+        buf.writeln('$pad- []');
+      } else {
+        buf.writeln('$pad-');
+        _writeYamlList(buf, item, indent + 1);
+      }
+    } else {
+      buf.writeln('$pad- ${_formatYamlValue(item)}');
+    }
+  }
+}
+
+/// Serializes a JS-override result map to strict, Mihomo-compatible YAML
+/// (safely quoting special map keys like `geosite:cn`, `*.example.com`, IPv6,
+/// and strings containing `: ` or newlines).
+String _serializeYamlDocument(Map map) {
+  if (map.isEmpty) {
+    return '{}\n';
+  }
+  final buf = StringBuffer();
+  _writeYamlMap(buf, map, 0);
+  return buf.toString();
 }
