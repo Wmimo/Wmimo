@@ -2030,20 +2030,10 @@ rules:
     _notifyState(FlutterVpnServiceState.connecting);
 
     try {
-      bool useAndroidNativeTun = false;
-      if (Platform.isAndroid) {
-        try {
-          const platform = MethodChannel('com.wmimo.app/native_helper');
-          useAndroidNativeTun =
-              (await platform.invokeMethod<bool>('isNativeTunCoreAvailable')) ==
-                  true;
-        } catch (_) {}
-      }
-
-      final coreExe = useAndroidNativeTun ? '' : await _resolveCorePath();
+      final coreExe = await _resolveCorePath();
       final configFile = await _resolveConfigFile();
 
-      if (!Platform.isIOS && !useAndroidNativeTun && !File(coreExe).existsSync()) {
+      if (!Platform.isIOS && !File(coreExe).existsSync()) {
         _notifyState(FlutterVpnServiceState.disconnected);
         return VpnServiceWaitResult(
           type: VpnServiceWaitType.error,
@@ -2060,97 +2050,6 @@ rules:
       }
 
       await _stopInternal();
-
-      if (useAndroidNativeTun) {
-        final workDir = (_savedConfig?.work_dir.isNotEmpty == true)
-            ? _savedConfig!.work_dir
-            : ((_savedConfig?.base_dir.isNotEmpty == true)
-                ? _savedConfig!.base_dir
-                : File(configFile).parent.path);
-        _lastAndroidWorkDir = workDir;
-        _lastAndroidConfigPath = configFile;
-        unawaited(
-          syncAndroidNativeStartConfig(configFile: configFile, workDir: workDir),
-        );
-
-        const platform = MethodChannel('com.wmimo.app/native_helper');
-        await platform.invokeMethod(
-          'startVpnService',
-          _buildAndroidVpnServiceArgs(
-            workDir: workDir,
-            configPath: configFile,
-          ),
-        );
-
-        final port = _savedConfig?.control_port ?? 9090;
-        final secret = _savedConfig?.secret ?? '';
-        final stopwatch = Stopwatch()..start();
-        bool apiReady = false;
-        String nativeErr = '';
-        while (stopwatch.elapsed < timeout && !_cancelRequested) {
-          try {
-            final errStr = await platform
-                .invokeMethod<String>('getNativeCoreLastError');
-            if (errStr != null && errStr.isNotEmpty) {
-              nativeErr = errStr;
-              break;
-            }
-          } catch (_) {}
-
-          final client = HttpClient()
-            ..connectionTimeout = const Duration(milliseconds: 500);
-          try {
-            final req = await client
-                .getUrl(Uri.parse('http://127.0.0.1:$port/version'))
-                .timeout(const Duration(milliseconds: 600));
-            if (secret.isNotEmpty) {
-              req.headers.set('Authorization', 'Bearer $secret');
-            }
-            final resp =
-                await req.close().timeout(const Duration(milliseconds: 600));
-            await resp.drain<void>();
-            if (resp.statusCode == 200) {
-              apiReady = true;
-              break;
-            }
-          } catch (_) {
-          } finally {
-            client.close(force: true);
-          }
-          await Future.delayed(const Duration(milliseconds: 200));
-        }
-
-        if (_cancelRequested) {
-          await _stopInternal();
-          _notifyState(FlutterVpnServiceState.disconnected);
-          return VpnServiceWaitResult(
-            type: VpnServiceWaitType.error,
-            err: VpnServiceResultError(499, "操作已取消"),
-          );
-        }
-
-        if (!apiReady) {
-          String stage = '';
-          try {
-            stage = (await platform.invokeMethod<String>('getNativeCoreStage')) ?? '';
-          } catch (_) {}
-          await _stopInternal();
-          _notifyState(FlutterVpnServiceState.disconnected);
-          return VpnServiceWaitResult(
-            type: VpnServiceWaitType.error,
-            err: VpnServiceResultError(
-              500,
-              nativeErr.isNotEmpty
-                  ? "核心启动失败: $nativeErr"
-                  : "Android 原生 TUN 核心启动超时${stage.isNotEmpty ? ' ($stage)' : ''}",
-            ),
-          );
-        }
-
-        _startTrafficMonitor(port, secret);
-        _notifyState(FlutterVpnServiceState.connected);
-        return VpnServiceWaitResult(type: VpnServiceWaitType.done);
-      }
 
       if (Platform.isIOS) {
         try {
@@ -2492,19 +2391,12 @@ rules:
     }
   }
 
-  static String _lastAndroidWorkDir = '';
-  static String _lastAndroidConfigPath = '';
-
   static Map<String, dynamic> _buildAndroidVpnServiceArgs({
     bool? perAppEnable,
     bool? perAppWhitelist,
     List<String>? perAppPackages,
-    String? workDir,
-    String? configPath,
   }) {
     final mtu = (_savedConfig?.tun_mtu ?? 1500).clamp(1280, 9000);
-    final effectiveWorkDir = workDir ?? _lastAndroidWorkDir;
-    final effectiveConfigPath = configPath ?? _lastAndroidConfigPath;
     return {
       'mixedPort': _savedConfig?.mixed_port ?? 7890,
       'mtu': mtu,
@@ -2513,11 +2405,6 @@ rules:
       'autoConnectAtBoot': _savedConfig?.auto_connect_at_boot ?? false,
       'notificationContent': _savedConfig?.notification_content,
       'notificationDisconnect': _savedConfig?.notification_disconnect,
-      if (effectiveWorkDir.isNotEmpty) 'workDir': effectiveWorkDir,
-      if (effectiveConfigPath.isNotEmpty) 'configPath': effectiveConfigPath,
-      'tunStack': (_savedConfig?.tun_stack.isNotEmpty == true)
-          ? _savedConfig!.tun_stack
-          : 'gvisor',
       'perAppEnable': perAppEnable ?? (_savedConfig?.per_app_enable ?? false),
       'perAppWhitelist':
           perAppWhitelist ?? (_savedConfig?.per_app_whitelist ?? false),

@@ -44,12 +44,6 @@ class WmimoVpnService : VpnService() {
     @Volatile
     private var perAppWhitelist = false
     private var perAppPackages: ArrayList<String> = ArrayList()
-    @Volatile
-    private var coreWorkDir: String = ""
-    @Volatile
-    private var coreConfigPath: String = ""
-    @Volatile
-    private var tunStack: String = "gvisor"
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile
     private var consecutiveDeadChecks = 0
@@ -192,19 +186,10 @@ class WmimoVpnService : VpnService() {
             }
         }
 
-        @Volatile
-        var lastNativeCoreError: String = ""
-        @Volatile
-        var lastNativeCoreStage: String = "idle"
-
         fun terminateActiveNativeCore(): Boolean {
-            var terminated = false
-            if (LibclashBridge.isRunning()) {
-                terminated = true
-                LibclashBridge.stopAsync()
-            }
-            val proc = activeNativeCoreProcess ?: return terminated
+            val proc = activeNativeCoreProcess ?: return false
             activeNativeCoreProcess = null
+            var terminated = false
             try {
                 if (proc.isAlive) {
                     terminated = true
@@ -262,15 +247,6 @@ class WmimoVpnService : VpnService() {
                 }
                 intent?.getStringExtra("notificationDisconnect")?.let {
                     if (it.isNotEmpty()) currentNotificationDisconnect = it
-                }
-                intent?.getStringExtra("workDir")?.let {
-                    if (it.isNotEmpty()) coreWorkDir = it
-                }
-                intent?.getStringExtra("configPath")?.let {
-                    if (it.isNotEmpty()) coreConfigPath = it
-                }
-                intent?.getStringExtra("tunStack")?.let {
-                    if (it.isNotEmpty()) tunStack = it
                 }
                 WmimoWidgetUpdater.clearVpnStoppedOverride(this)
                 startVpn()
@@ -435,47 +411,6 @@ class WmimoVpnService : VpnService() {
                     cfg.workDir
                 } else {
                     File(cfg.configPath).parent ?: filesDir.absolutePath
-                }
-
-                if (LibclashBridge.isAvailable()) {
-                    coreWorkDir = effectiveWorkDir
-                    coreConfigPath = cfg.configPath
-                    mainHandler.post {
-                        if (startGeneration.get() == gen && isStarting) {
-                            startVpn()
-                        }
-                    }
-                    val versionUrl = "http://127.0.0.1:${cfg.controlPort}/version"
-                    var ready = false
-                    val deadlineMs = System.currentTimeMillis() + 15000L
-                    while (System.currentTimeMillis() < deadlineMs) {
-                        if (startGeneration.get() != gen || !isStarting) {
-                            return@Thread
-                        }
-                        if (lastNativeCoreError.isNotEmpty()) {
-                            break
-                        }
-                        val resp = WmimoWidgetUpdater.httpRequest(
-                            url = versionUrl,
-                            method = "GET",
-                            secret = cfg.controlSecret,
-                            connectTimeoutMs = 300,
-                            readTimeoutMs = 400
-                        )
-                        if (resp != null) {
-                            ready = true
-                            break
-                        }
-                        Thread.sleep(150L)
-                    }
-                    if (!ready) {
-                        val reason = lastNativeCoreError.ifEmpty { "core_timeout" }
-                        mainHandler.post { failSilentStart(reason, gen) }
-                        return@Thread
-                    }
-                    applyPendingWidgetOverridesToCore(cfg)
-                    isStarting = false
-                    return@Thread
                 }
 
                 val pb = ProcessBuilder(
@@ -672,64 +607,16 @@ class WmimoVpnService : VpnService() {
         stopVpn(recordOverride = false, forceNotify = true)
     }
 
-    private fun prepareAndroidTunConfig(baseConfigPath: String, tunFd: Int): String {
-        val baseFile = File(baseConfigPath)
-        val raw = baseFile.readText(Charsets.UTF_8)
-            .replace("\r\n", "\n")
-            .replace("\r", "\n")
-        val filtered = StringBuilder()
-        var inStrippedBlock = false
-        for (line in raw.split("\n")) {
-            val trimmed = line.trim()
-            if (line.isNotEmpty() && !line.startsWith(" ") && !line.startsWith("\t") && !trimmed.startsWith("#")) {
-                inStrippedBlock = trimmed.startsWith("tun:") ||
-                    trimmed.startsWith("tun :") ||
-                    trimmed.startsWith("find-process-mode:") ||
-                    trimmed.startsWith("find-process-mode :")
-            }
-            if (!inStrippedBlock) {
-                filtered.append(line).append('\n')
-            }
-        }
-        // On unrooted Android with VpnService file-descriptor, always use gvisor
-        // userspace stack and disable /proc process scanning (blocked by SELinux).
-        filtered.append("\nfind-process-mode: off\n")
-        filtered.append("\ntun:\n")
-        filtered.append("  enable: true\n")
-        filtered.append("  stack: gvisor\n")
-        filtered.append("  device: utun\n")
-        filtered.append("  file-descriptor: ").append(tunFd).append('\n')
-        filtered.append("  inet4-address:\n")
-        filtered.append("    - 172.19.0.1/30\n")
-        filtered.append("  auto-route: false\n")
-        filtered.append("  auto-detect-interface: false\n")
-        filtered.append("  strict-route: false\n")
-        filtered.append("  endpoint-independent-nat: true\n")
-        filtered.append("  dns-hijack:\n")
-        filtered.append("    - any:53\n")
-        filtered.append("    - tcp://any:53\n")
-        filtered.append("  mtu: ").append(vpnMtu.coerceIn(1280, 9000)).append('\n')
-
-        val outFile = File(baseFile.parentFile ?: filesDir, "config.android.tun.yaml")
-        outFile.writeText(filtered.toString(), Charsets.UTF_8)
-        return outFile.absolutePath
-    }
-
     private fun startVpn() {
         try {
-            lastNativeCoreError = ""
-            val useNativeTun = LibclashBridge.isAvailable() &&
-                coreWorkDir.isNotEmpty() &&
-                coreConfigPath.isNotEmpty() &&
-                File(coreConfigPath).exists()
-
             val builder = Builder()
                 .setSession("Wmimo")
                 .setMtu(vpnMtu.coerceIn(1280, 9000))
                 .addAddress("172.19.0.1", 30)
+                .addDnsServer("223.5.5.5")
+                .addDnsServer("1.1.1.1")
 
             var applyHttpProxy = true
-            var routeAllTraffic = useNativeTun
 
             // Apply Per-App routing configuration
             if (perAppEnable) {
@@ -747,7 +634,6 @@ class WmimoVpnService : VpnService() {
                     if (allowedCount == 0) {
                         // Empty whitelist must NOT fall back to proxying all apps
                         applyHttpProxy = false
-                        routeAllTraffic = false
                         try {
                             builder.addDisallowedApplication(packageName)
                         } catch (_: Exception) {}
@@ -772,22 +658,14 @@ class WmimoVpnService : VpnService() {
                 } catch (_: Exception) {}
             }
 
-            if (routeAllTraffic) {
-                builder.addRoute("0.0.0.0", 0)
-                builder.addDnsServer("172.19.0.2")
-            } else {
-                builder.addDnsServer("223.5.5.5")
-                builder.addDnsServer("1.1.1.1")
-            }
-
-            // On Android 10+ (API 29+), also set direct HTTP proxy to Mihomo mixed-port
+            // On Android 10+ (API 29+), set direct system HTTP proxy to Mihomo mixed-port
             if (applyHttpProxy && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 try {
                     builder.setHttpProxy(ProxyInfo.buildDirectProxy("127.0.0.1", mixedPort))
                 } catch (_: Exception) {}
             }
 
-            startForegroundCompat(createNotification(connecting = useNativeTun))
+            startForegroundCompat(createNotification(connecting = false))
 
             val oldInterface = vpnInterface
             val newInterface = builder.establish()
@@ -796,79 +674,17 @@ class WmimoVpnService : VpnService() {
                 try {
                     oldInterface?.close()
                 } catch (_: Exception) {}
-
-                if (useNativeTun) {
-                    val workDir = coreWorkDir
-                    val cfgPath = coreConfigPath
-                    val gen = startGeneration.get()
-                    val dupFd = try {
-                        ParcelFileDescriptor.dup(newInterface.fileDescriptor).detachFd()
-                    } catch (e: Throwable) {
-                        lastNativeCoreError = "dup TUN fd failed: ${e.message}"
-                        stopVpn(recordOverride = false, forceNotify = true)
-                        return
-                    }
-                    lastNativeCoreStage = "spawning_thread"
-                    Thread({
-                        try {
-                            if (LibclashBridge.isRunning()) {
-                                lastNativeCoreStage = "stopping_previous"
-                                LibclashBridge.stopSync()
-                            }
-                            lastNativeCoreStage = "writing_tun_config(fd=$dupFd)"
-                            val tunCfgPath = prepareAndroidTunConfig(cfgPath, dupFd)
-                            lastNativeCoreStage = "starting_go_core(fd=$dupFd)"
-                            val err = LibclashBridge.start(workDir, tunCfgPath) { fd -> protect(fd) }
-                            if (startGeneration.get() != gen) {
-                                LibclashBridge.stopSync()
-                                return@Thread
-                            }
-                            if (err.isNotEmpty()) {
-                                lastNativeCoreStage = "go_core_error"
-                                lastNativeCoreError = err
-                                mainHandler.post {
-                                    if (startGeneration.get() == gen) {
-                                        stopVpn(recordOverride = false, forceNotify = true)
-                                    }
-                                }
-                                return@Thread
-                            }
-                            lastNativeCoreStage = "go_core_started"
-                            mainHandler.post {
-                                if (startGeneration.get() != gen) return@post
-                                isRunning = true
-                                isServiceRunning = true
-                                consecutiveDeadChecks = 0
-                                startForegroundCompat(createNotification(connecting = false))
-                                acquireWakeLockIfNeeded()
-                                scheduleWatchdog(3000L)
-                                WmimoWidgetUpdater.onVpnServiceStateChanged(this, true)
-                                notifyTileStateChanged(true)
-                            }
-                        } catch (t: Throwable) {
-                            lastNativeCoreError = t.message ?: t.toString()
-                            mainHandler.post {
-                                if (startGeneration.get() == gen) {
-                                    stopVpn(recordOverride = false, forceNotify = true)
-                                }
-                            }
-                        }
-                    }, "wmimo-native-tun-start").start()
-                } else {
-                    isRunning = true
-                    isServiceRunning = true
-                    consecutiveDeadChecks = 0
-                    acquireWakeLockIfNeeded()
-                    scheduleWatchdog(3000L)
-                    WmimoWidgetUpdater.onVpnServiceStateChanged(this, true)
-                    notifyTileStateChanged(true)
-                }
+                isRunning = true
+                isServiceRunning = true
+                consecutiveDeadChecks = 0
+                acquireWakeLockIfNeeded()
+                scheduleWatchdog(3000L)
+                WmimoWidgetUpdater.onVpnServiceStateChanged(this, true)
+                notifyTileStateChanged(true)
             } else if (!isRunning) {
-                lastNativeCoreError = "VpnService.Builder.establish() returned null"
                 stopVpn(recordOverride = false, forceNotify = true)
             }
         } catch (e: Exception) {
-            lastNativeCoreError = e.message ?: e.toString()
             if (!isRunning) {
                 stopVpn(recordOverride = false, forceNotify = true)
             }

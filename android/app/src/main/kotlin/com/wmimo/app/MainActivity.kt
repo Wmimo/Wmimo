@@ -622,15 +622,6 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     }
                 }
-                "isNativeTunCoreAvailable" -> {
-                    result.success(LibclashBridge.isAvailable())
-                }
-                "getNativeCoreLastError" -> {
-                    result.success(WmimoVpnService.lastNativeCoreError)
-                }
-                "getNativeCoreStage" -> {
-                    result.success(WmimoVpnService.lastNativeCoreStage)
-                }
                 "startVpnService" -> {
                     val mixedPort = call.argument<Int>("mixedPort") ?: 7890
                     val mtu = (call.argument<Int>("mtu") ?: 1500).coerceIn(1280, 9000)
@@ -639,9 +630,6 @@ class MainActivity : FlutterActivity() {
                     val autoConnectAtBoot = call.argument<Boolean>("autoConnectAtBoot") ?: false
                     val content = call.argument<String>("notificationContent")
                     val disconnect = call.argument<String>("notificationDisconnect")
-                    val workDir = call.argument<String>("workDir")
-                    val configPath = call.argument<String>("configPath")
-                    val tunStack = call.argument<String>("tunStack")
                     val perAppEnable = call.argument<Boolean>("perAppEnable") ?: false
                     val perAppWhitelist = call.argument<Boolean>("perAppWhitelist") ?: false
                     val perAppPackages = (call.argument<List<String>>("perAppPackages") ?: emptyList())
@@ -660,9 +648,6 @@ class MainActivity : FlutterActivity() {
                         putExtra("wakeLock", wakeLock)
                         if (content != null) putExtra("notificationContent", content)
                         if (disconnect != null) putExtra("notificationDisconnect", disconnect)
-                        if (workDir != null) putExtra("workDir", workDir)
-                        if (configPath != null) putExtra("configPath", configPath)
-                        if (tunStack != null) putExtra("tunStack", tunStack)
                         putExtra("perAppEnable", perAppEnable)
                         putExtra("perAppWhitelist", perAppWhitelist)
                         putStringArrayListExtra("perAppPackages", ArrayList(perAppPackages))

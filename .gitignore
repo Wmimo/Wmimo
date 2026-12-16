@@ -104,7 +104,3 @@ android/app/*.jks
 /providers.json
 /remote_config.json
 /setting.json
-
-# Built Android gomobile core AAR
-android/app/libs/libclash.aar
-android/app/libs/libclash-sources.jar

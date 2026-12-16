@@ -636,12 +636,6 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.24'
-          cache: true
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -657,11 +651,6 @@ jobs:
 
       - name: Download Multiplatform Mihomo Cores
         run: dart run tool/download_all_cores.dart
-
-      - name: Build Android Native TUN Core (libclash.aar)
-        run: |
-          chmod +x tool/build_android_core.sh
-          ./tool/build_android_core.sh
 
       - name: Verify or Prepare Android Keystore
         env:
