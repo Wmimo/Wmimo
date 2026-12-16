@@ -1,5 +1,6 @@
 
 import 'package:wmimo/app/modules/setting_manager.dart';
+import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
@@ -76,7 +77,7 @@ class AboutScreenState extends LasyRenderingState<AboutScreen> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Image.asset(
-                                          'assets/images/app_icon_256.png',
+                                          HolidayLogoUtils.currentAppIconAsset(),
                                           width: 72,
                                           height: 72,
                                           fit: BoxFit.contain,

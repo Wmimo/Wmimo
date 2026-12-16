@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:after_layout/after_layout.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
+import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/modules/auto_update_manager.dart';
 import 'package:wmimo/app/modules/biz.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
@@ -920,7 +921,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Image.asset(
-                                    'assets/images/app_icon_256.png',
+                                    HolidayLogoUtils.currentAppIconAsset(),
                                     width: 32,
                                     height: 32,
                                     fit: BoxFit.contain,

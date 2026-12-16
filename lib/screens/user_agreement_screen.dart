@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wmimo/app/utils/assets_utils.dart';
+import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/move_to_background_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
@@ -341,7 +342,7 @@ class _UserAgreementScreenState
             border: Border.all(color: borderColor, width: 1),
           ),
           child: Image.asset(
-            'assets/images/app_icon_256.png',
+            HolidayLogoUtils.currentAppIconAsset(),
             fit: BoxFit.contain,
             filterQuality: FilterQuality.medium,
             errorBuilder: (_, _, _) => const Icon(

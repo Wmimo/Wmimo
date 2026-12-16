@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
+import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/assets_utils.dart';
 import 'package:wmimo/app/utils/move_to_background_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
@@ -578,7 +579,9 @@ class _WelcomeLanguageScreenState
         border: Border.all(color: borderColor, width: 1),
       ),
       child: Image.asset(
-        'assets/images/app_icon_128.png',
+        HolidayLogoUtils.currentAppIconAsset(
+          fallback: 'assets/images/app_icon_128.png',
+        ),
         fit: BoxFit.contain,
         filterQuality: FilterQuality.medium,
         errorBuilder: (_, _, _) => const Icon(

@@ -109,6 +109,7 @@ flutter:
     - assets/txts/
     - assets/fonts/
     - assets/images/
+    - assets/images/holidays/
     - path: assets/datas/geoip.zip
     - path: assets/datas/geosite.zip
       platforms: [windows, linux, macos, android, ios]
