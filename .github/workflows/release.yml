@@ -698,13 +698,6 @@ jobs:
                   }
               }
           }
-          allprojects {
-              repositories {
-                  google()
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-                  mavenCentral()
-              }
-          }
           EOF
           FLUTTER_SDK_DIR=$(dirname $(dirname $(which flutter)))
           if [ -d "$FLUTTER_SDK_DIR/packages/flutter_tools/gradle" ]; then
