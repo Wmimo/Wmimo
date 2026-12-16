@@ -634,6 +634,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: true
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -650,6 +657,11 @@ jobs:
 
       - name: Download Multiplatform Mihomo Cores
         run: dart run tool/download_all_cores.dart
+
+      - name: Build Android Native TUN Core (libclash.aar)
+        run: |
+          chmod +x tool/build_android_core.sh
+          ./tool/build_android_core.sh
 
       - name: Verify or Prepare Android Keystore
         env:
@@ -680,9 +692,17 @@ jobs:
               settings.pluginManagement {
                   repositories {
                       google()
+                      maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                       mavenCentral()
                       gradlePluginPortal()
                   }
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  mavenCentral()
               }
           }
           EOF
@@ -692,6 +712,7 @@ jobs:
           pluginManagement {
               repositories {
                   google()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   mavenCentral()
                   gradlePluginPortal()
               }
@@ -700,6 +721,7 @@ jobs:
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
                   google()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   mavenCentral()
               }
           }

@@ -6,7 +6,7 @@ import 'package:wmimo/generated/build_time.dart' as build_time;
 abstract final class AppUtils {
   static String? _cachedPackageVersion;
 
-  static const String kDefaultFallbackVersion = "1.4.9.1535";
+  static const String kDefaultFallbackVersion = "1.4.10.1536";
 
   static Future<String> getPackgetVersion() async {
     if (_cachedPackageVersion != null && _cachedPackageVersion!.isNotEmpty) {

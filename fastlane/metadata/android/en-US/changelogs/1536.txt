@@ -1,0 +1,5 @@
+v1.4.10.1536:
+- Android native direct TUN core (in-process Mihomo + gVisor + VpnService.protect): full TCP/UDP/DNS capture so Telegram, games & all apps work out of the box.
+- Fixed Mihomo startup YAML parse error ("mapping values are not allowed in this context") on subscriptions with nested proxy lists (e.g. alpn) and JS overrides.
+- Refreshed brand app icons across all platforms.
+- Switched flutter_inappwebview & window_manager to official pub.dev releases.
