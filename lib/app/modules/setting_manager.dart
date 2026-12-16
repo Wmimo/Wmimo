@@ -498,8 +498,9 @@ class SettingConfig {
 
   String userAgent() {
     if (_userAgent.isEmpty) {
+      final appVersion = AppUtils.getBuildinVersion();
       final coreVersion = AppUtils.getCoreVersion();
-      return "ClashMeta/$coreVersion; mihomo/$coreVersion";
+      return "Wmimo/$appVersion ClashMeta/$coreVersion; mihomo/$coreVersion";
     }
     return _userAgent;
   }
