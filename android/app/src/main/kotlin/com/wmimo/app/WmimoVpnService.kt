@@ -199,7 +199,7 @@ class WmimoVpnService : VpnService() {
             var terminated = false
             if (LibclashBridge.isRunning()) {
                 terminated = true
-                LibclashBridge.stop()
+                LibclashBridge.stopAsync()
             }
             val proc = activeNativeCoreProcess ?: return terminated
             activeNativeCoreProcess = null
@@ -784,9 +784,6 @@ class WmimoVpnService : VpnService() {
             val oldInterface = vpnInterface
             val newInterface = builder.establish()
             if (newInterface != null) {
-                if (useNativeTun) {
-                    LibclashBridge.stop()
-                }
                 vpnInterface = newInterface
                 try {
                     oldInterface?.close()
@@ -805,10 +802,11 @@ class WmimoVpnService : VpnService() {
                     }
                     Thread({
                         try {
+                            LibclashBridge.stopSync()
                             val tunCfgPath = prepareAndroidTunConfig(cfgPath, dupFd)
                             val err = LibclashBridge.start(workDir, tunCfgPath) { fd -> protect(fd) }
                             if (startGeneration.get() != gen) {
-                                LibclashBridge.stop()
+                                LibclashBridge.stopSync()
                                 return@Thread
                             }
                             if (err.isNotEmpty()) {
