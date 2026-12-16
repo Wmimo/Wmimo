@@ -57,7 +57,13 @@ func Start(homeDir, configPath string, protect ProtectCallback) string {
 	constant.SetHomeDir(homeDir)
 	constant.SetConfig(configPath)
 
-	if err := hub.Parse(); err != nil {
+	buf, err := os.ReadFile(configPath)
+	if err != nil {
+		dialer.DefaultSocketHook = nil
+		return "failed to read config: " + err.Error()
+	}
+
+	if err := hub.Parse(buf); err != nil {
 		dialer.DefaultSocketHook = nil
 		return "failed to start core: " + err.Error()
 	}
