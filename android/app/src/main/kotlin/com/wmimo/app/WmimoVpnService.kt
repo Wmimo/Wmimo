@@ -194,6 +194,8 @@ class WmimoVpnService : VpnService() {
 
         @Volatile
         var lastNativeCoreError: String = ""
+        @Volatile
+        var lastNativeCoreStage: String = "idle"
 
         fun terminateActiveNativeCore(): Boolean {
             var terminated = false
@@ -676,27 +678,33 @@ class WmimoVpnService : VpnService() {
             .replace("\r\n", "\n")
             .replace("\r", "\n")
         val filtered = StringBuilder()
-        var inTunBlock = false
+        var inStrippedBlock = false
         for (line in raw.split("\n")) {
             val trimmed = line.trim()
             if (line.isNotEmpty() && !line.startsWith(" ") && !line.startsWith("\t") && !trimmed.startsWith("#")) {
-                inTunBlock = trimmed.startsWith("tun:") || trimmed.startsWith("tun :")
+                inStrippedBlock = trimmed.startsWith("tun:") ||
+                    trimmed.startsWith("tun :") ||
+                    trimmed.startsWith("find-process-mode:") ||
+                    trimmed.startsWith("find-process-mode :")
             }
-            if (!inTunBlock) {
+            if (!inStrippedBlock) {
                 filtered.append(line).append('\n')
             }
         }
-        val effectiveStack = when (tunStack.lowercase(Locale.US)) {
-            "system", "mixed", "gvisor" -> tunStack.lowercase(Locale.US)
-            else -> "gvisor"
-        }
+        // On unrooted Android with VpnService file-descriptor, always use gvisor
+        // userspace stack and disable /proc process scanning (blocked by SELinux).
+        filtered.append("\nfind-process-mode: off\n")
         filtered.append("\ntun:\n")
         filtered.append("  enable: true\n")
-        filtered.append("  stack: ").append(effectiveStack).append('\n')
+        filtered.append("  stack: gvisor\n")
         filtered.append("  device: utun\n")
         filtered.append("  file-descriptor: ").append(tunFd).append('\n')
+        filtered.append("  inet4-address:\n")
+        filtered.append("    - 172.19.0.1/30\n")
         filtered.append("  auto-route: false\n")
         filtered.append("  auto-detect-interface: false\n")
+        filtered.append("  strict-route: false\n")
+        filtered.append("  endpoint-independent-nat: true\n")
         filtered.append("  dns-hijack:\n")
         filtered.append("    - any:53\n")
         filtered.append("    - tcp://any:53\n")
@@ -800,16 +808,23 @@ class WmimoVpnService : VpnService() {
                         stopVpn(recordOverride = false, forceNotify = true)
                         return
                     }
+                    lastNativeCoreStage = "spawning_thread"
                     Thread({
                         try {
-                            LibclashBridge.stopSync()
+                            if (LibclashBridge.isRunning()) {
+                                lastNativeCoreStage = "stopping_previous"
+                                LibclashBridge.stopSync()
+                            }
+                            lastNativeCoreStage = "writing_tun_config(fd=$dupFd)"
                             val tunCfgPath = prepareAndroidTunConfig(cfgPath, dupFd)
+                            lastNativeCoreStage = "starting_go_core(fd=$dupFd)"
                             val err = LibclashBridge.start(workDir, tunCfgPath) { fd -> protect(fd) }
                             if (startGeneration.get() != gen) {
                                 LibclashBridge.stopSync()
                                 return@Thread
                             }
                             if (err.isNotEmpty()) {
+                                lastNativeCoreStage = "go_core_error"
                                 lastNativeCoreError = err
                                 mainHandler.post {
                                     if (startGeneration.get() == gen) {
@@ -818,6 +833,7 @@ class WmimoVpnService : VpnService() {
                                 }
                                 return@Thread
                             }
+                            lastNativeCoreStage = "go_core_started"
                             mainHandler.post {
                                 if (startGeneration.get() != gen) return@post
                                 isRunning = true

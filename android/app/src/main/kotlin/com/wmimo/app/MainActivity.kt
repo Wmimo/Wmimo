@@ -628,6 +628,9 @@ class MainActivity : FlutterActivity() {
                 "getNativeCoreLastError" -> {
                     result.success(WmimoVpnService.lastNativeCoreError)
                 }
+                "getNativeCoreStage" -> {
+                    result.success(WmimoVpnService.lastNativeCoreStage)
+                }
                 "startVpnService" -> {
                     val mixedPort = call.argument<Int>("mixedPort") ?: 7890
                     val mtu = (call.argument<Int>("mtu") ?: 1500).coerceIn(1280, 9000)

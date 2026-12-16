@@ -2130,6 +2130,10 @@ rules:
         }
 
         if (!apiReady) {
+          String stage = '';
+          try {
+            stage = (await platform.invokeMethod<String>('getNativeCoreStage')) ?? '';
+          } catch (_) {}
           await _stopInternal();
           _notifyState(FlutterVpnServiceState.disconnected);
           return VpnServiceWaitResult(
@@ -2138,7 +2142,7 @@ rules:
               500,
               nativeErr.isNotEmpty
                   ? "核心启动失败: $nativeErr"
-                  : "Android 原生 TUN 核心启动超时",
+                  : "Android 原生 TUN 核心启动超时${stage.isNotEmpty ? ' ($stage)' : ''}",
             ),
           );
         }
