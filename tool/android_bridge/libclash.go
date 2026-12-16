@@ -8,6 +8,7 @@ import (
 
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/constant"
+	"github.com/metacubex/mihomo/hub"
 	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/tunnel/statistic"
 )
@@ -23,9 +24,10 @@ var (
 	mu      sync.Mutex
 )
 
-// Start initializes and starts the Mihomo core in-process with socket protection
-// wired to Android VpnService.protect(fd). The config file should contain the
-// `tun:` block with `file-descriptor` pointing to the Android VPN TUN fd.
+// Start initializes and starts the Mihomo core in-process (including the
+// external-controller HTTP API via hub.Parse) with socket protection wired to
+// Android VpnService.protect(fd). The config file should contain the `tun:`
+// block with `file-descriptor` pointing to the Android VPN TUN fd.
 func Start(homeDir, configPath string, protect ProtectCallback) string {
 	mu.Lock()
 	defer mu.Unlock()
@@ -55,13 +57,11 @@ func Start(homeDir, configPath string, protect ProtectCallback) string {
 	constant.SetHomeDir(homeDir)
 	constant.SetConfig(configPath)
 
-	cfg, err := executor.ParseWithPath(configPath)
-	if err != nil {
+	if err := hub.Parse(); err != nil {
 		dialer.DefaultSocketHook = nil
-		return "failed to parse config: " + err.Error()
+		return "failed to start core: " + err.Error()
 	}
 
-	executor.ApplyConfig(cfg, true)
 	running.Store(true)
 	return ""
 }
