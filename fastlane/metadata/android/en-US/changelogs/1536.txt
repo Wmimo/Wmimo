@@ -1,4 +1,5 @@
 v1.4.10.1536:
+- Android full-traffic TUN forwarding via lightweight hev-socks5-tunnel (~200 KB): Telegram, games & all TCP/UDP/DNS apps now work out of the box without changing Mihomo core startup.
 - Fixed Mihomo startup YAML parse error ("mapping values are not allowed in this context") on subscriptions with nested proxy lists (e.g. alpn) and JS overrides.
 - Refreshed brand app icons across all platforms.
 - Switched flutter_inappwebview & window_manager to official pub.dev releases.

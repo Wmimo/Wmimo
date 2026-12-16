@@ -1,4 +1,5 @@
 v1.4.10.1536：
-- 修复含嵌套列表（如 alpn）的多行节点与 JS 覆写导致 Mihomo 内核启动报 YAML 解析错误的问题。
+- Android 集成超轻量 hev-socks5-tunnel（约 200 KB）实现真 TUN 全流量转发（TCP/UDP/DNS），不改动 Mihomo 启动架构即可让 Telegram、游戏等全应用开箱联网。
+- 修复含嵌套列表（如 alpn）的多行节点与 JS 覆写导致 Mihomo 启动报 YAML 解析错误的问题。
 - 全平台焕新品牌应用图标与自适应图标。
 - 将 flutter_inappwebview 与 window_manager 全部切回 pub.dev 官方源。

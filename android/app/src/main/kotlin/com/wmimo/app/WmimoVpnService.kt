@@ -607,16 +607,37 @@ class WmimoVpnService : VpnService() {
         stopVpn(recordOverride = false, forceNotify = true)
     }
 
+    private fun writeTun2SocksConfig(): String {
+        val mtuVal = vpnMtu.coerceIn(1280, 9000)
+        val yaml = buildString {
+            append("tunnel:\n")
+            append("  mtu: ").append(mtuVal).append('\n')
+            append("  ipv4: 172.19.0.1\n")
+            append("socks5:\n")
+            append("  port: ").append(mixedPort).append('\n')
+            append("  address: 127.0.0.1\n")
+            append("  udp: 'udp'\n")
+            append("misc:\n")
+            append("  task-stack-size: 81920\n")
+            append("  connect-timeout: 5000\n")
+            append("  read-write-timeout: 60000\n")
+            append("  log-level: warn\n")
+        }
+        val file = File(filesDir, "tproxy.yml")
+        file.writeText(yaml, Charsets.UTF_8)
+        return file.absolutePath
+    }
+
     private fun startVpn() {
         try {
+            val useTun2Socks = Tun2SocksBridge.isAvailable()
             val builder = Builder()
                 .setSession("Wmimo")
                 .setMtu(vpnMtu.coerceIn(1280, 9000))
                 .addAddress("172.19.0.1", 30)
-                .addDnsServer("223.5.5.5")
-                .addDnsServer("1.1.1.1")
 
             var applyHttpProxy = true
+            var routeAllTraffic = useTun2Socks
 
             // Apply Per-App routing configuration
             if (perAppEnable) {
@@ -634,6 +655,7 @@ class WmimoVpnService : VpnService() {
                     if (allowedCount == 0) {
                         // Empty whitelist must NOT fall back to proxying all apps
                         applyHttpProxy = false
+                        routeAllTraffic = false
                         try {
                             builder.addDisallowedApplication(packageName)
                         } catch (_: Exception) {}
@@ -658,7 +680,16 @@ class WmimoVpnService : VpnService() {
                 } catch (_: Exception) {}
             }
 
-            // On Android 10+ (API 29+), set direct system HTTP proxy to Mihomo mixed-port
+            if (routeAllTraffic) {
+                builder.addRoute("0.0.0.0", 0)
+                builder.addDnsServer("8.8.8.8")
+                builder.addDnsServer("1.1.1.1")
+            } else {
+                builder.addDnsServer("223.5.5.5")
+                builder.addDnsServer("1.1.1.1")
+            }
+
+            // On Android 10+ (API 29+), also set direct system HTTP proxy to Mihomo mixed-port
             if (applyHttpProxy && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 try {
                     builder.setHttpProxy(ProxyInfo.buildDirectProxy("127.0.0.1", mixedPort))
@@ -670,6 +701,12 @@ class WmimoVpnService : VpnService() {
             val oldInterface = vpnInterface
             val newInterface = builder.establish()
             if (newInterface != null) {
+                if (routeAllTraffic) {
+                    val cfgPath = writeTun2SocksConfig()
+                    Tun2SocksBridge.startAsync(cfgPath, newInterface.fd)
+                } else {
+                    Tun2SocksBridge.stopAsync()
+                }
                 vpnInterface = newInterface
                 try {
                     oldInterface?.close()
@@ -697,6 +734,7 @@ class WmimoVpnService : VpnService() {
         watchdogFuture = null
         consecutiveDeadChecks = 0
         releaseWakeLock()
+        Tun2SocksBridge.stopAsync()
         val wasActive = isRunning || isServiceRunning || isStarting
         isStarting = false
         isRunning = false

@@ -652,6 +652,11 @@ jobs:
       - name: Download Multiplatform Mihomo Cores
         run: dart run tool/download_all_cores.dart
 
+      - name: Download Android hev-socks5-tunnel AAR
+        run: |
+          chmod +x tool/setup_android_tun2socks.sh
+          ./tool/setup_android_tun2socks.sh
+
       - name: Verify or Prepare Android Keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
