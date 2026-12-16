@@ -1,0 +1,5 @@
+v1.4.11.1537:
+- Unified switches, checkboxes, and buttons to Wmimo brand blue across home, TUN, settings, and UWP screens.
+- Added automatic holiday logo switching for 8 holidays.
+- Prefixed default subscription User-Agent with Wmimo/<version> for clearer client detection.
+- Enlarged Android status bar and Quick Settings tile cat icons for sharper visibility.

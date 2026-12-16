@@ -154,7 +154,7 @@ class _UwpLoopbackScreenState extends LasyRenderingState<UwpLoopbackScreen> {
                 : const Icon(Icons.check_circle_rounded, size: 18),
             label: Text(tcontext.meta.save),
             style: TextButton.styleFrom(
-              foregroundColor: ThemeDefine.kColorGreenBright,
+              foregroundColor: ThemeDefine.kColorBlue,
               textStyle: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -271,7 +271,7 @@ class _UwpLoopbackScreenState extends LasyRenderingState<UwpLoopbackScreen> {
                               height: 38,
                               decoration: BoxDecoration(
                                 color: app.isExempt
-                                    ? ThemeDefine.kColorGreenBright.withValues(alpha: 0.15)
+                                    ? ThemeDefine.kColorBlue.withValues(alpha: 0.15)
                                     : (isDark ? const Color(0xFF262629) : const Color(0xFFE2E8F0)),
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -279,7 +279,7 @@ class _UwpLoopbackScreenState extends LasyRenderingState<UwpLoopbackScreen> {
                                 _getAppIcon(app),
                                 size: 20,
                                 color: app.isExempt
-                                    ? ThemeDefine.kColorGreenBright
+                                    ? ThemeDefine.kColorBlue
                                     : (isDark ? Colors.white70 : Colors.black87),
                               ),
                             ),
@@ -326,7 +326,7 @@ class _UwpLoopbackScreenState extends LasyRenderingState<UwpLoopbackScreen> {
                               overflow: TextOverflow.ellipsis,
                             ),
                             value: app.isExempt,
-                            activeColor: ThemeDefine.kColorGreenBright,
+                            activeColor: ThemeDefine.kColorBlue,
                             onChanged: (val) {
                               setState(() {
                                 app.isExempt = val ?? false;

@@ -514,7 +514,7 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
                   scale: 0.82,
                   child: Switch.adaptive(
                     value: value,
-                    activeTrackColor: ThemeDefine.kColorGreenBright,
+                    activeTrackColor: ThemeDefine.kColorBlue,
                     activeThumbColor: Colors.white,
                     onChanged: (v) {
                       HapticFeedback.lightImpact();

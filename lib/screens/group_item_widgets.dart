@@ -248,7 +248,7 @@ class GroupItemSwitch extends StatelessWidget {
           child: Switch.adaptive(
             value: options.switchValue ?? false,
             activeThumbColor: Colors.white,
-            activeTrackColor: ThemeDefine.kColorGreenBright,
+            activeTrackColor: ThemeDefine.kColorBlue,
             onChanged: options.onSwitch,
           ),
         ),

@@ -134,9 +134,23 @@ class ThemeDataDark {
           ),
         ),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return Colors.white;
+          }
+          return null;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return ThemeDefine.kColorBlue;
+          }
+          return null;
+        }),
+      ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.all(ThemeDefine.kColorDarkElevated),
-        checkColor: WidgetStateProperty.all(ThemeDefine.kColorGreenBright),
+        checkColor: WidgetStateProperty.all(ThemeDefine.kColorBlue),
         overlayColor: WidgetStateProperty.all(Colors.grey),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),

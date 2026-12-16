@@ -120,6 +120,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       trailing: Switch.adaptive(
         value: _launchAtStartup,
+        activeThumbColor: Colors.white,
+        activeTrackColor: ThemeDefine.kColorBlue,
         onChanged: _launchAtStartupUpdating
             ? null
             : (bool value) => _onToggleLaunchAtStartup(value),

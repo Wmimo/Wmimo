@@ -459,7 +459,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                       child: Switch.adaptive(
                         value: connected,
                         activeThumbColor: Colors.white,
-                        activeTrackColor: ThemeDefine.kColorGreenBright,
+                        activeTrackColor: ThemeDefine.kColorBlue,
                         focusNode: _focusNodeConnect,
                         onChanged: (bool value) {
                           HapticFeedback.lightImpact();
@@ -631,7 +631,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                       child: _buildClashVergeModeSwitch(
                         context: context,
                         icon: Icons.shield_outlined,
-                        iconColor: const Color(0xFF10B981),
+                        iconColor: ThemeDefine.kColorBlue,
                         title: tcontext.meta.tunMode,
                         isActive: (ClashSettingManager.getConfig().Tun?.OverWrite == true &&
                             ClashSettingManager.getConfig().Tun?.Enable == true),
