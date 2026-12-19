@@ -364,7 +364,8 @@ class SubscriptionConverter {
         'path': path.isNotEmpty ? path : '/',
         if (host.isNotEmpty) 'host': [host],
       };
-    } else if (net == 'http' && type == 'http') {
+    } else if ((net == 'tcp' || net == 'http') && type == 'http') {
+      // v2rayN encodes HTTP header obfuscation as net=tcp + type=http.
       map['network'] = 'http';
       map['http-opts'] = {
         if (path.isNotEmpty) 'path': [path],
