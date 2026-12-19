@@ -2060,7 +2060,14 @@ rules:
         await Process.run('taskkill', ['/F', '/IM', 'wmimoService.exe']);
       } catch (_) {}
     }
-    await cleanSystemProxy();
+    // Stopping must not wipe a proxy the user set up themselves (a corporate
+    // proxy, desktop settings, TUN-only use). Clear it only while it still
+    // points at this core's port.
+    if (await getSystemProxyEnable({
+      'port': _savedConfig?.mixed_port ?? 7890,
+    })) {
+      await cleanSystemProxy();
+    }
   }
 
   static Future<VpnServiceWaitResult> start(Duration timeout) async {
@@ -2803,6 +2810,16 @@ rules:
     }
   }
 
+  /// Whether a stored proxy address such as `http://127.0.0.1:7890` ends in
+  /// [port] and, when given, names [host]. Used to tell our own proxy settings
+  /// from ones the user configured.
+  @visibleForTesting
+  static bool proxyUrlMatches(String url, String? host, int port) {
+    final u = url.trim().replaceAll('"', '').replaceAll("'", '');
+    if (!RegExp('[: ]$port/?\$').hasMatch(u)) return false;
+    return host == null || host.isEmpty || u.contains(host);
+  }
+
   static Future<bool> getSystemProxyEnable(dynamic options) async {
     String? expectedHost;
     int? expectedPort;
@@ -2886,15 +2903,25 @@ rules:
         final kread = (await Process.run('which', ['kreadconfig6'])).exitCode == 0 ? 'kreadconfig6' : 'kreadconfig5';
         final res = await Process.run(kread, ['--file', 'kioslaverc', '--group', 'Proxy Settings', '--key', 'ProxyType']);
         if (res.stdout != null && res.stdout.toString().trim() == '1') {
-          return true;
+          if (expectedPort == null) return true;
+          final http = await Process.run(kread, ['--file', 'kioslaverc', '--group', 'Proxy Settings', '--key', 'httpProxy']);
+          if (proxyUrlMatches(http.stdout?.toString() ?? '', expectedHost, expectedPort)) {
+            return true;
+          }
         }
       } catch (_) {}
       try {
         final envRes = await Process.run('systemctl', ['--user', 'show-environment']);
-        if (envRes.stdout != null &&
-            (envRes.stdout.toString().contains('http_proxy=') ||
-                envRes.stdout.toString().contains('HTTP_PROXY='))) {
-          return true;
+        final env = envRes.stdout?.toString() ?? '';
+        for (final line in env.split('\n')) {
+          final l = line.trim();
+          if (!l.startsWith('http_proxy=') && !l.startsWith('HTTP_PROXY=')) {
+            continue;
+          }
+          if (expectedPort == null ||
+              proxyUrlMatches(l.substring(l.indexOf('=') + 1), expectedHost, expectedPort)) {
+            return true;
+          }
         }
       } catch (_) {}
     }
