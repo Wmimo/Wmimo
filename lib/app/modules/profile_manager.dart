@@ -653,7 +653,12 @@ class ProfileManager {
     return _config.profiles;
   }
 
-  static String extractSmartRemark(String input) {
+  /// Guesses a display name from a subscription link or node URI.
+  ///
+  /// With [includeHost] false the link's host name is not used as a fallback,
+  /// so the caller can still try better sources (the provider's
+  /// `profile-title` header, the page title) before settling for the host.
+  static String extractSmartRemark(String input, {bool includeHost = true}) {
     var raw = input.trim();
     if (raw.isEmpty) {
       return "";
@@ -724,7 +729,9 @@ class ProfileManager {
         if (uri != null) {
           for (var key in ["name", "title", "remark", "tag", "profile", "config"]) {
             final val = uri.queryParameters[key];
-            if (val != null && val.trim().isNotEmpty) {
+            // A value that is itself a URL (subconverter's `config=https://...`)
+            // is a parameter, not a name.
+            if (val != null && val.trim().isNotEmpty && !val.contains("://")) {
               String decodedVal;
               try {
                 decodedVal = Uri.decodeComponent(val.trim());
@@ -740,7 +747,7 @@ class ProfileManager {
           }
 
           // P3: Extract Host / Domain
-          if (uri.host.isNotEmpty) {
+          if (includeHost && uri.host.isNotEmpty) {
             var host = uri.host;
             final parts = host.split('.');
             if (parts.length >= 3) {
@@ -1054,7 +1061,7 @@ class ProfileManager {
       }
       if (remark.trim().isEmpty) {
         // P1: Check URL smart remark (fragment / query)
-        final smart = extractSmartRemark(url);
+        final smart = extractSmartRemark(url, includeHost: false);
         if (smart.isNotEmpty && !smart.startsWith("Sub-")) {
           remark = smart;
         }

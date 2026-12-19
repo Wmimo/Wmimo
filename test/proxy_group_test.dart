@@ -445,6 +445,35 @@ proxies:
       );
     });
 
+    test('includeHost false leaves the host for later fallbacks', () {
+      final sub = Uri.parse('https://sub.provider.com/api/v1/client/subscribe?token=x').toString();
+      expect(
+        ProfileManager.extractSmartRemark(sub, includeHost: false),
+        startsWith('Sub-'),
+      );
+      expect(
+        ProfileManager.extractSmartRemark('https://domain.com/sub?name=FastSub', includeHost: false),
+        equals('FastSub'),
+      );
+      expect(
+        ProfileManager.extractSmartRemark('https://domain.com/sub#Frag', includeHost: false),
+        equals('Frag'),
+      );
+    });
+
+    test('Ignores query values that are themselves URLs', () {
+      const converter =
+          'https://sub.example.com/sub?target=clash&url=https%3A%2F%2Fa.com%2Fs&config=https%3A%2F%2Fraw.githubusercontent.com%2Fx%2Fy.ini';
+      expect(
+        ProfileManager.extractSmartRemark(converter, includeHost: false),
+        startsWith('Sub-'),
+      );
+      expect(
+        ProfileManager.extractSmartRemark(converter),
+        equals('example.com'),
+      );
+    });
+
     test('Extracts remark from node links', () {
       expect(
         ProfileManager.extractSmartRemark('vless://1234@1.1.1.1:443?type=ws#HongKong-Node-01'),
