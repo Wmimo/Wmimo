@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libclash_vpn_service/vpn_service.dart';
 import 'package:path/path.dart' as path;
+import 'package:yaml/yaml.dart';
 
 /// Builds the runtime config the core would receive for [profile].
 Future<String> resolveRuntimeConfig(
@@ -67,6 +68,74 @@ proxies:
       final out = await resolveRuntimeConfig(profileWithTun, tunMode: true);
       expect(RegExp(r'^tun:', multiLine: true).allMatches(out).length, 1);
       expect(out, contains('enable: true'));
+    });
+  });
+
+  group('profiles with top-level lists written at column 0', () {
+    const profile = '''
+proxies:
+- name: A
+  type: ss
+  server: example.com
+  port: 443
+  cipher: aes-128-gcm
+  password: pass
+proxy-groups:
+- name: G
+  type: select
+  proxies:
+  - A
+rules:
+- MATCH,G
+''';
+
+    test('overwriting rules replaces them without leaking into proxy-groups',
+        () async {
+      final out = await resolveRuntimeConfig(
+        profile,
+        patchYaml: '''
+overwrite-rules: true
+rules:
+  - DOMAIN,a.com,DIRECT
+  - MATCH,G
+''',
+      );
+      final doc = loadYaml(out) as YamlMap;
+      expect(doc['rules'], ['DOMAIN,a.com,DIRECT', 'MATCH,G']);
+      final groups = doc['proxy-groups'] as YamlList;
+      expect(groups.length, 1);
+      expect(groups.single, isA<YamlMap>());
+    });
+
+    test('prepending patch rules keeps the document valid', () async {
+      final out = await resolveRuntimeConfig(
+        profile,
+        patchYaml: '''
+rules:
+  - DOMAIN,a.com,DIRECT
+''',
+      );
+      final doc = loadYaml(out) as YamlMap;
+      expect(doc['rules'], ['DOMAIN,a.com,DIRECT', 'MATCH,G']);
+    });
+
+    test('overwriting proxy-groups does not leak the old groups into proxies',
+        () async {
+      final out = await resolveRuntimeConfig(
+        profile,
+        patchYaml: '''
+proxy-groups:
+  - name: H
+    type: select
+    proxies:
+      - A
+''',
+      );
+      final doc = loadYaml(out) as YamlMap;
+      expect((doc['proxies'] as YamlList).length, 1);
+      final names = (doc['proxy-groups'] as YamlList).map((g) => g['name']);
+      expect(names, contains('H'));
+      expect(names, isNot(contains('G')));
     });
   });
 }

@@ -1373,6 +1373,10 @@ class FlutterVpnService {
       } else if (rawLine.isNotEmpty &&
           !rawLine.startsWith(' ') &&
           !rawLine.startsWith('\t') &&
+          // A list item written at column 0 (`rules:\n- MATCH,X`) belongs to
+          // the key above it, not to a new top-level key.
+          rawLine != '-' &&
+          !rawLine.startsWith('- ') &&
           !trimmed.startsWith('#')) {
         inOverriddenBlock = false;
         for (final key in overriddenTopLevelKeys) {
@@ -1762,7 +1766,17 @@ rules:
     if (mergedRules.isNotEmpty) {
       final rulesItemsBuf = StringBuffer();
       _writeYamlListItems(rulesItemsBuf, mergedRules, 1);
-      final rulesItemsStr = rulesItemsBuf.toString().trimRight();
+      var rulesItemsStr = rulesItemsBuf.toString().trimRight();
+      if (!overwriteRules &&
+          RegExp(r'^rules\s*:(?:[ \t]*#.*)?\n(?:[ \t]*(?:#.*)?\n)*-(?: |$)',
+                  multiLine: true)
+              .hasMatch(filteredLines)) {
+        // The profile writes its rules at column 0; items inserted above them
+        // must use the same indentation or the document stops being valid.
+        final flushBuf = StringBuffer();
+        _writeYamlListItems(flushBuf, mergedRules, 0);
+        rulesItemsStr = flushBuf.toString().trimRight();
+      }
       if (overwriteRules) {
         tailBuf.writeln('rules:');
         tailBuf.writeln(rulesItemsStr);
