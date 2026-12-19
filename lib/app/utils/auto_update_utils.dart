@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:path/path.dart' as path;
 import 'package:tuple/tuple.dart';
@@ -11,6 +12,7 @@ import 'package:wmimo/app/modules/remote_config_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/app/utils/http_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
+import 'package:wmimo/app/utils/version_compare_utils.dart';
 
 class AutoupdateItem {
   String platform = "";
@@ -253,6 +255,41 @@ abstract final class AutoupdateUtils {
     return "";
   }
 
+  /// Picks the release to offer from a GitHub releases listing.
+  ///
+  /// The beta channel receives stable releases too, so it takes the newest
+  /// version among all non-draft releases; taking the first prerelease would
+  /// keep offering `1.4.12-beta.2` after `1.4.12` has shipped.
+  @visibleForTesting
+  static Map<String, dynamic>? pickGithubRelease(
+    List<dynamic> releases, {
+    bool preferPrerelease = false,
+  }) {
+    final candidates = releases
+        .whereType<Map<String, dynamic>>()
+        .where((m) => m["draft"] != true)
+        .toList();
+    if (candidates.isEmpty) {
+      return null;
+    }
+    if (!preferPrerelease) {
+      return candidates.firstWhere(
+        (m) => m["prerelease"] != true,
+        orElse: () => candidates.first,
+      );
+    }
+    String versionOf(Map<String, dynamic> m) =>
+        (m["tag_name"] ?? "").toString().replaceFirst(RegExp(r'^[vV]'), '');
+    var best = candidates.first;
+    for (final m in candidates.skip(1)) {
+      if (VersionCompareUtils.compareVersion(versionOf(m), versionOf(best)) >
+          0) {
+        best = m;
+      }
+    }
+    return best;
+  }
+
   static Future<List<AutoupdateItem>> _parseGithubReleaseJsonAsync(
     String jsonStr,
     List<int?> ports, {
@@ -264,21 +301,10 @@ abstract final class AutoupdateUtils {
       if (decoded is Map<String, dynamic>) {
         releaseMap = decoded;
       } else if (decoded is List && decoded.isNotEmpty) {
-        final candidates = decoded
-            .whereType<Map<String, dynamic>>()
-            .where((m) => m["draft"] != true)
-            .toList();
-        if (candidates.isNotEmpty) {
-          releaseMap = preferPrerelease
-              ? candidates.firstWhere(
-                  (m) => m["prerelease"] == true,
-                  orElse: () => candidates.first,
-                )
-              : candidates.firstWhere(
-                  (m) => m["prerelease"] != true,
-                  orElse: () => candidates.first,
-                );
-        }
+        releaseMap = pickGithubRelease(
+          decoded,
+          preferPrerelease: preferPrerelease,
+        );
       }
       if (releaseMap == null) return [];
 

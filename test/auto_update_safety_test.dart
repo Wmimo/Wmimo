@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:wmimo/app/modules/auto_update_manager.dart';
+import 'package:wmimo/app/utils/auto_update_utils.dart';
 
 void main() {
   group('fileMatchesSha256', () {
@@ -112,6 +113,45 @@ void main() {
       expect(AutoUpdateManager.isStaleInstallerName('notes.txt', '.exe'), isFalse);
       expect(AutoUpdateManager.isStaleInstallerName('other.exe', '.exe'), isFalse);
       expect(AutoUpdateManager.isStaleInstallerName('1.4.11.zip.tmp', '.exe'), isFalse);
+    });
+  });
+
+  group('pickGithubRelease', () {
+    Map<String, dynamic> release(String tag, {bool pre = false, bool draft = false}) =>
+        {'tag_name': tag, 'prerelease': pre, 'draft': draft};
+
+    test('beta channel takes a stable release that is newer than the beta', () {
+      final picked = AutoupdateUtils.pickGithubRelease([
+        release('v1.4.12'),
+        release('v1.4.12-beta.2', pre: true),
+        release('v1.4.11'),
+      ], preferPrerelease: true);
+      expect(picked?['tag_name'], 'v1.4.12');
+    });
+
+    test('beta channel takes the newest prerelease when it is ahead', () {
+      final picked = AutoupdateUtils.pickGithubRelease([
+        release('v1.5.0-beta.1', pre: true),
+        release('v1.4.12'),
+      ], preferPrerelease: true);
+      expect(picked?['tag_name'], 'v1.5.0-beta.1');
+    });
+
+    test('stable channel ignores prereleases and drafts', () {
+      final picked = AutoupdateUtils.pickGithubRelease([
+        release('v1.5.0-beta.1', pre: true),
+        release('v9.9.9', draft: true),
+        release('v1.4.12'),
+      ]);
+      expect(picked?['tag_name'], 'v1.4.12');
+    });
+
+    test('returns null when there is nothing to offer', () {
+      expect(AutoupdateUtils.pickGithubRelease([]), isNull);
+      expect(
+        AutoupdateUtils.pickGithubRelease([release('v1.0.0', draft: true)]),
+        isNull,
+      );
     });
   });
 }
