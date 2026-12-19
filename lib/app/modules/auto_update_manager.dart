@@ -236,6 +236,7 @@ class AutoUpdateManager {
             if (!isRunningFromDownload) {
               Future.delayed(const Duration(seconds: 10), () async {
                 await FileUtils.deletePath(downloadPath);
+                await FileUtils.deletePath("$downloadPath.tmp");
               });
             }
           }
@@ -333,18 +334,25 @@ class AutoUpdateManager {
     }
   }
 
+  /// True only when [filePath] hashes to [expected]. An empty [expected]
+  /// never verifies: an installer without a published checksum must not be
+  /// installed, since Linux packages are installed as root.
+  @visibleForTesting
+  static Future<bool> fileMatchesSha256(String filePath, String expected) async {
+    final want = expected.trim().toLowerCase();
+    if (want.isEmpty) {
+      return false;
+    }
+    final hash = await CryptoUtils.getFileSha256(filePath);
+    return hash != null && hash.trim().toLowerCase() == want;
+  }
+
   static Future<bool> _verifySha256IfAvailable(String downloadPath) async {
-    if (_versionCheck.sha256.isEmpty) {
-      return false;
+    if (await fileMatchesSha256(downloadPath, _versionCheck.sha256)) {
+      return true;
     }
-    final hash = await CryptoUtils.getFileSha256(downloadPath);
-    if (hash == null ||
-        _versionCheck.sha256.trim().toLowerCase() !=
-            hash.trim().toLowerCase()) {
-      await FileUtils.deletePath(downloadPath);
-      return false;
-    }
-    return true;
+    await FileUtils.deletePath(downloadPath);
+    return false;
   }
 
   static Future<String?> checkReplace() async {
@@ -364,18 +372,43 @@ class AutoUpdateManager {
       var file = File(downloadPath);
       bool exist = await file.exists();
       if (exist) {
-        if (_versionCheck.sha256.isNotEmpty) {
-          final verified = await _verifySha256IfAvailable(downloadPath);
-          if (!verified) {
-            return null;
-          }
-          await _sanitizeMacOSInstaller(downloadPath);
+        final verified = await _verifySha256IfAvailable(downloadPath);
+        if (!verified) {
+          return null;
         }
+        await _sanitizeMacOSInstaller(downloadPath);
         return downloadPath;
       }
     }
 
     return null;
+  }
+
+  /// Whether a check at [last] is recent enough to skip a new one. A [last]
+  /// in the future (clock or time zone moved back) counts as expired, so
+  /// automatic checks cannot be stalled until the clock catches up.
+  @visibleForTesting
+  static bool isWithinCheckInterval(
+    DateTime last,
+    DateTime now,
+    Duration interval,
+  ) {
+    final elapsed = now.difference(last);
+    return !elapsed.isNegative && elapsed < interval;
+  }
+
+  /// Whether [filename] is an installer (or an interrupted download of one)
+  /// left in the cache by an earlier version.
+  @visibleForTesting
+  static bool isStaleInstallerName(String filename, String ext) {
+    final name = filename.toLowerCase();
+    final e = ext.toLowerCase();
+    if (!name.endsWith(e) && !name.endsWith('$e.tmp')) {
+      return false;
+    }
+    return name.contains("wmimo") ||
+        name.startsWith("1.") ||
+        name.startsWith("2.");
   }
 
   static Future<void> _cleanupOldInstallers(String dirPath, String ext) async {
@@ -389,13 +422,7 @@ class AutoUpdateManager {
         if (entity is! File) {
           continue;
         }
-        final filename = path.basename(entity.path).toLowerCase();
-        if (!filename.endsWith(normalizedExt)) {
-          continue;
-        }
-        if (filename.contains("wmimo") ||
-            filename.startsWith("1.") ||
-            filename.startsWith("2.")) {
+        if (isStaleInstallerName(path.basename(entity.path), normalizedExt)) {
           await FileUtils.deletePath(entity.path);
         }
       }
@@ -425,6 +452,10 @@ class AutoUpdateManager {
     }
     _lastDownloadError = null;
     _lastDownloadCancelled = false;
+    if (_versionCheck.sha256.trim().isEmpty) {
+      _lastDownloadError = "missing SHA-256 checksum";
+      return false;
+    }
 
     List<int?> ports = await VPNService.getPortsByPrefer(true);
     String version = AppUtils.getBuildinVersion();
@@ -435,13 +466,9 @@ class AutoUpdateManager {
         return false;
       }
       if (await File(downloadPath).exists()) {
-        if (_versionCheck.sha256.isNotEmpty) {
-          final verified = await _verifySha256IfAvailable(downloadPath);
-          if (verified) {
-            await _sanitizeMacOSInstaller(downloadPath);
-            return true;
-          }
-        } else {
+        final verified = await _verifySha256IfAvailable(downloadPath);
+        if (verified) {
+          await _sanitizeMacOSInstaller(downloadPath);
           return true;
         }
       }
@@ -533,22 +560,17 @@ class AutoUpdateManager {
           }
           return false;
         }
-        if (_versionCheck.sha256.isNotEmpty) {
-          downloadProgress.value = AutoUpdateDownloadProgress(
-            stage: AutoUpdateDownloadStage.verifying,
-            receivedBytes: lastReceivedBytes,
-            totalBytes: lastTotalBytes,
-          );
-          final hash = await CryptoUtils.getFileSha256(downloadPath);
-          if (hash == null ||
-              _versionCheck.sha256.trim().toLowerCase() !=
-                  hash.trim().toLowerCase()) {
-            await FileUtils.deletePath(downloadPath);
-            _lastDownloadError = "SHA-256 verification failed";
-            return false;
-          }
-          await _sanitizeMacOSInstaller(downloadPath);
+        downloadProgress.value = AutoUpdateDownloadProgress(
+          stage: AutoUpdateDownloadStage.verifying,
+          receivedBytes: lastReceivedBytes,
+          totalBytes: lastTotalBytes,
+        );
+        if (!await fileMatchesSha256(downloadPath, _versionCheck.sha256)) {
+          await FileUtils.deletePath(downloadPath);
+          _lastDownloadError = "SHA-256 verification failed";
+          return false;
         }
+        await _sanitizeMacOSInstaller(downloadPath);
         Future.delayed(const Duration(milliseconds: 300), () async {
           for (var callback in onEventCheck) {
             callback();
@@ -625,8 +647,7 @@ class AutoUpdateManager {
       var last = DateTime.tryParse(_versionCheck.latestCheck);
       DateTime now = DateTime.now();
       if (last != null && !manual) {
-        Duration dur = now.difference(last);
-        if (dur.inSeconds < _duration.inSeconds) {
+        if (isWithinCheckInterval(last, now, _duration)) {
           unawaited(download());
           final res = AutoUpdateCheckResult(
             status: _versionCheck.newVersion
@@ -642,7 +663,7 @@ class AutoUpdateManager {
       if (!updateChannels().contains(autoUpdateChannel)) {
         autoUpdateChannel = "stable";
       }
-      _versionCheck.latestCheck = now.toString();
+      _versionCheck.latestCheck = now.toUtc().toIso8601String();
       bool body =
           _lastCheck == null ||
           DateTime.now().difference(_lastCheck!).inHours > 12;
