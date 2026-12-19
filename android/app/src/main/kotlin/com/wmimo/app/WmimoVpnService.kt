@@ -709,7 +709,16 @@ class WmimoVpnService : VpnService() {
             if (newInterface != null) {
                 if (routeAllTraffic) {
                     val cfgPath = writeTun2SocksConfig()
-                    Tun2SocksBridge.startAsync(cfgPath, newInterface.fd)
+                    Tun2SocksBridge.startAsync(cfgPath, newInterface) {
+                        // Every app routes into this interface; without the
+                        // tunnel, non-HTTP traffic would vanish while the UI
+                        // shows connected.
+                        mainHandler.post {
+                            if (vpnInterface === newInterface && isRunning) {
+                                stopVpn(recordOverride = false, forceNotify = true)
+                            }
+                        }
+                    }
                 } else {
                     Tun2SocksBridge.stopAsync()
                 }
