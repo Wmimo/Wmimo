@@ -67,7 +67,10 @@ class WmimoVpnService : VpnService() {
                 } else {
                     consecutiveDeadChecks++
                     if (consecutiveDeadChecks >= 2) {
-                        stopVpn()
+                        // The core died; this is not a user stop. Recording a
+                        // native override here would make the Dart watchdog
+                        // treat it as "user disconnected" and skip recovery.
+                        stopVpn(recordOverride = false, forceNotify = true)
                     } else {
                         scheduleWatchdog(1500L)
                     }
