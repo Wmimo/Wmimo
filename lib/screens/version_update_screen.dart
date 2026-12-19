@@ -1,4 +1,5 @@
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
@@ -335,15 +336,28 @@ class _VersionUpdateScreenState
     }
     _installing = true;
     setState(() {});
+    // The VPN is stopped so the installer can replace the running files. Once
+    // the app is on its way out that is fine; on every other exit (cancelled
+    // prompt, failed install, an exception) the user must get the connection
+    // back, otherwise they are left offline with the app still open.
+    var wasRunning = false;
+    try {
+      wasRunning = await VPNService.getStarted();
+    } catch (err) {
+      Log.w("VersionUpdateScreen.checkReplace getStarted exception $err");
+    }
+    var leaving = false;
     try {
       await VPNService.stop();
       if (Platform.isWindows) {
         await launchUrl(Uri.file(installer));
         await Future.delayed(const Duration(milliseconds: 500));
+        leaving = true;
         await ServicesBinding.instance.exitApplication(AppExitType.required);
       } else if (Platform.isMacOS) {
         await launchUrl(Uri.file(installer));
         await Future.delayed(const Duration(milliseconds: 500));
+        leaving = true;
         await ServicesBinding.instance.exitApplication(AppExitType.required);
       } else if (Platform.isAndroid && !AppDistribution.isFdroid) {
         await AppInstaller.installApk(installer);
@@ -356,6 +370,7 @@ class _VersionUpdateScreenState
         if (lowerInstaller.endsWith(".appimage")) {
           await Process.run("chmod", ["+x", installer]);
           await Process.start(installer, [], mode: ProcessStartMode.detached);
+          leaving = true;
           await ServicesBinding.instance.exitApplication(AppExitType.required);
           return;
         }
@@ -448,6 +463,7 @@ class _VersionUpdateScreenState
           );
           return;
         }
+        leaving = true;
         await ServicesBinding.instance.exitApplication(AppExitType.required);
       }
     } catch (err) {
@@ -464,10 +480,25 @@ class _VersionUpdateScreenState
         withVersion: true,
       );
       setState(() {});
+    } finally {
+      if (wasRunning && !leaving) {
+        unawaited(_restoreVpn());
+      }
     }
     _installing = false;
     if (mounted) {
       setState(() {});
+    }
+  }
+
+  Future<void> _restoreVpn() async {
+    try {
+      final err = await VPNService.start(const Duration(seconds: 60));
+      if (err != null) {
+        Log.w("VersionUpdateScreen restore VPN failed: ${err.message}");
+      }
+    } catch (err) {
+      Log.w("VersionUpdateScreen restore VPN exception $err");
     }
   }
 }
