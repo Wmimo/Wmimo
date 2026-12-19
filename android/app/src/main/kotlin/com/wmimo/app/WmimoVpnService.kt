@@ -265,7 +265,10 @@ class WmimoVpnService : VpnService() {
             }
             ACTION_STOP -> {
                 val fromFlutter = intent?.getBooleanExtra("fromFlutter", false) ?: false
-                stopVpn(recordOverride = !fromFlutter)
+                // Flutter already killed the recorded core when it sent this
+                // request, and may have registered a new core since; killing
+                // the recorded PID now could hit the core that just started.
+                stopVpn(recordOverride = !fromFlutter, killRecordedCore = !fromFlutter)
             }
             ACTION_UPDATE -> {
                 intent?.getStringExtra("notificationContent")?.let {
@@ -731,7 +734,11 @@ class WmimoVpnService : VpnService() {
         }
     }
 
-    private fun resetVpnState(recordOverride: Boolean, forceNotify: Boolean) {
+    private fun resetVpnState(
+        recordOverride: Boolean,
+        forceNotify: Boolean,
+        killRecordedCore: Boolean = true,
+    ) {
         startGeneration.incrementAndGet()
         watchdogFuture?.cancel(false)
         watchdogFuture = null
@@ -745,7 +752,9 @@ class WmimoVpnService : VpnService() {
         currentNotificationContent = null
         currentNotificationDisconnect = null
         terminateActiveNativeCore()
-        WmimoWidgetUpdater.terminateOrphanedCoreIfNeeded(this)
+        if (killRecordedCore) {
+            WmimoWidgetUpdater.terminateOrphanedCoreIfNeeded(this)
+        }
         if (wasActive || vpnInterface != null || forceNotify) {
             if (recordOverride) {
                 WmimoWidgetUpdater.recordNativeOverride(this, vpnStopped = true)
@@ -759,8 +768,16 @@ class WmimoVpnService : VpnService() {
         } catch (_: Exception) {}
     }
 
-    private fun stopVpn(recordOverride: Boolean = true, forceNotify: Boolean = false) {
-        resetVpnState(recordOverride = recordOverride, forceNotify = forceNotify)
+    private fun stopVpn(
+        recordOverride: Boolean = true,
+        forceNotify: Boolean = false,
+        killRecordedCore: Boolean = true,
+    ) {
+        resetVpnState(
+            recordOverride = recordOverride,
+            forceNotify = forceNotify,
+            killRecordedCore = killRecordedCore,
+        )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -792,7 +809,9 @@ class WmimoVpnService : VpnService() {
     }
 
     override fun onDestroy() {
-        stopVpn(recordOverride = false)
+        // onDestroy runs late (after stopSelf), when a new core may already be
+        // registered; explicit stop paths have handled the recorded core.
+        stopVpn(recordOverride = false, killRecordedCore = false)
         watchdogExecutor?.shutdownNow()
         watchdogExecutor = null
         super.onDestroy()
