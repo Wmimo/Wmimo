@@ -17,6 +17,7 @@ import 'package:wmimo/app/utils/geo_asset_manager.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
 import 'package:wmimo/app/modules/setting_manager.dart';
@@ -404,9 +405,29 @@ class ClashSettingManager {
     MapHelper.removeNullOrEmpty(map, false, false);
     String content = encoder.convert(map);
     try {
-      await File(filePath).writeAsString(content, flush: true);
+      // Write-then-rename keeps the old file intact if the app is killed
+      // halfway; a plain overwrite would leave an empty file that the next
+      // start treats as "no settings" and replaces with defaults.
+      await SettingManager.writeConfigFileAtomic(filePath, content);
     } catch (err) {
       Log.w("ClashSettingManager.save exception  $filePath ${err.toString()}");
+    }
+  }
+
+  /// Reads the saved core settings from [filePath], recovering from the
+  /// `.bak`/`.tmp` copies that [save] leaves when the main file was cut off.
+  /// Returns null when nothing readable exists.
+  @visibleForTesting
+  static Future<RawConfig?> readSettingFile(String filePath) async {
+    final map = await SettingManager.readConfigMapWithFallback(filePath);
+    if (map == null) {
+      return null;
+    }
+    try {
+      return RawConfig.fromJson(map);
+    } catch (err) {
+      Log.w("ClashSettingManager.load exception ${err.toString()} ");
+      return null;
     }
   }
 
@@ -588,18 +609,22 @@ class ClashSettingManager {
   static Future<void> load() async {
     String filePath = await PathUtils.serviceCoreSettingFilePath();
     var file = File(filePath);
-    bool exists = await file.exists();
-    if (exists) {
-      try {
-        String content = await file.readAsString();
-        if (content.isNotEmpty) {
-          await _load(content);
+    try {
+      final setting = await readSettingFile(filePath);
+      if (setting != null) {
+        await _applyLoaded(setting);
+      } else {
+        if (await file.exists() && await file.length() > 0) {
+          // Unreadable but not empty: keep a copy before defaults replace it.
+          try {
+            await file.copy('$filePath.corrupt');
+          } catch (_) {}
         }
-      } catch (err) {
-        Log.w("ClashSettingManager.load exception ${err.toString()} ");
+        _setting = defaultConfig();
+        await save();
       }
-    } else {
-      await save();
+    } catch (err) {
+      Log.w("ClashSettingManager.load exception ${err.toString()} ");
     }
     await _initFixed();
     for (var callback in onEventModeChanged) {
@@ -611,17 +636,7 @@ class ClashSettingManager {
     }
   }
 
-  static Future<void> _load(String content) async {
-    late RawConfig setting;
-    try {
-      var config = jsonDecode(content);
-      setting = RawConfig.fromJson(config);
-    } catch (err) {
-      Log.w("ClashSettingManager.load exception ${err.toString()} ");
-      _setting = defaultConfig();
-      await save();
-      return;
-    }
+  static Future<void> _applyLoaded(RawConfig setting) async {
     _setting = setting;
     _setting.MixedPort ??= 7890;
     _setting.DNS ??= defaultDNS();
