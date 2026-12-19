@@ -388,10 +388,23 @@ class ProxyNodeLoader {
       final yamlWriter = YamlWriter();
       String groupsYaml = yamlWriter.write({'proxy-groups': synthesizedGroups});
 
-      return "${content.trimRight()}\n\n$groupsYaml\n";
+      // An empty `proxy-groups:` / `proxy-groups: []` must go, otherwise the
+      // appended block would define the key a second time and the core
+      // rejects the file.
+      return "${_removeEmptyProxyGroupsKey(content).trimRight()}\n\n$groupsYaml\n";
     } catch (_) {
       return null;
     }
+  }
+
+  static String _removeEmptyProxyGroupsKey(String content) {
+    return content.replaceAll(
+      RegExp(
+        r'''^["']?proxy-groups["']?[ \t]*:[ \t]*(?:\[\s*\]|null|~)?[ \t]*(?:#.*)?(?:\n|$)''',
+        multiLine: true,
+      ),
+      '',
+    );
   }
 
   /// Safely writes content to target file atomically using a temporary file
