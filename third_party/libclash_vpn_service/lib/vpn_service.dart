@@ -1319,6 +1319,14 @@ class FlutterVpnService {
       tunPatch.putIfAbsent('strict-route', () => false);
       _writeYamlEntry(headerBuf, 'tun', tunPatch, 0);
       overriddenTopLevelKeys.add('tun');
+    } else {
+      // A subscription may ship its own `tun:` block. Keeping it would let the
+      // core take over system routing while the app shows TUN as off; on
+      // Android the VpnService already provides the tunnel.
+      headerBuf
+        ..writeln('tun:')
+        ..writeln('  enable: false');
+      overriddenTopLevelKeys.add('tun');
     }
 
     final emitProxyGroups = patch != null &&
