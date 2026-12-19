@@ -1212,8 +1212,6 @@ class ProfileManager {
       });
       return null;
     }
-    profile.update = DateTime.now();
-    profile.updateFailed = null;
     if (result.error == null) {
       final profileUpdateInterval = result.data!.value(
         "profile-update-interval",
@@ -1234,6 +1232,7 @@ class ProfileManager {
       );
       if (err1 != null) {
         profile.updateFailed = DateTime.now();
+        await save();
         updating.remove(id);
         await FileUtils.deletePath(savePathTmp);
         Future.delayed(const Duration(milliseconds: 10), () async {
@@ -1245,6 +1244,8 @@ class ProfileManager {
       }
       final err = await validFileContentFormat(savePathTmp);
       if (err != null) {
+        profile.updateFailed = DateTime.now();
+        await save();
         updating.remove(id);
         await FileUtils.deletePath(savePathTmp);
         Future.delayed(const Duration(milliseconds: 10), () async {
@@ -1268,6 +1269,8 @@ class ProfileManager {
         }
       }
       if (renameError.isNotEmpty) {
+        profile.updateFailed = DateTime.now();
+        await save();
         updating.remove(id);
         await FileUtils.deletePath(savePathTmp);
         Future.delayed(const Duration(milliseconds: 10), () async {
@@ -1284,6 +1287,11 @@ class ProfileManager {
       await ProxyNodeLoader.ensureProfileHasProxyGroups(savePath);
       await ChainProxyManager.applyToProfile(savePath);
       ProxyNodeLoader.clearCache(id);
+      // Only a download that was decrypted, validated and stored counts as an
+      // update; otherwise the card would read "just updated" and the ticker
+      // would not retry for a whole interval.
+      profile.update = DateTime.now();
+      profile.updateFailed = null;
       profile.updateSubscriptionTraffic(result.data);
     }
     await save();
