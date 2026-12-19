@@ -1900,6 +1900,49 @@ rules:
     return '$dir/wmimoService.pid';
   }
 
+  /// Whether [name], a process name or executable path, is the core binary.
+  @visibleForTesting
+  static bool isCoreProcessName(String? name) {
+    if (name == null) return false;
+    final base = name.trim().split(RegExp(r'[\\/]')).last.toLowerCase();
+    return base == 'wmimoservice' || base == 'wmimoservice.exe';
+  }
+
+  /// The name of the running process [pid], or null when it is gone or cannot
+  /// be determined. Callers must treat null as "do not touch".
+  static Future<String?> _processName(int pid) async {
+    try {
+      if (Platform.isLinux || Platform.isAndroid) {
+        final comm = File('/proc/$pid/comm');
+        return await comm.exists() ? (await comm.readAsString()).trim() : null;
+      }
+      if (Platform.isMacOS) {
+        final res = await Process.run('ps', ['-p', '$pid', '-o', 'comm=']);
+        final out = res.stdout.toString().trim();
+        return res.exitCode == 0 && out.isNotEmpty ? out : null;
+      }
+      if (Platform.isWindows) {
+        final res = await Process.run('tasklist', [
+          '/FI',
+          'PID eq $pid',
+          '/FO',
+          'CSV',
+          '/NH',
+        ]);
+        final line = res.stdout
+            .toString()
+            .split('\n')
+            .map((l) => l.trim())
+            .firstWhere((l) => l.startsWith('"'), orElse: () => '');
+        // "Image Name","PID",...: the PID column guards against a loose match.
+        final cols = line.split('","');
+        if (cols.length < 2) return null;
+        return cols[1] == '$pid' ? cols[0].replaceAll('"', '') : null;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   static Future<void> cleanupOrphanedCore([String? workDir]) async {
     if (Platform.isIOS) return;
     final pidPath = _pidFilePath(workDir);
@@ -1909,7 +1952,12 @@ rules:
     try {
       final raw = (await pidFile.readAsString()).trim();
       final pid = int.tryParse(raw);
-      if (pid != null && pid > 0 && pid != dartPid()) {
+      // The PID file outlives a reboot or crash. By now the number may belong to
+      // an unrelated program, so only a process that is still the core is killed.
+      if (pid != null &&
+          pid > 0 &&
+          pid != dartPid() &&
+          isCoreProcessName(await _processName(pid))) {
         if (Platform.isWindows) {
           await Process.run('taskkill', ['/F', '/PID', '$pid']);
         } else {
