@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:board_service/crypto.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
@@ -856,6 +857,53 @@ class ProfileManager {
     );
   }
 
+  /// Turns a freshly downloaded subscription at [stagedPath] into the profile
+  /// at [savePath]. The staged file is added proxy groups and validated first
+  /// and only then replaces [savePath]; on any failure [savePath] is left as it
+  /// was and the staged file is removed.
+  @visibleForTesting
+  static Future<ReturnResultError?> stageDownloadedProfile(
+    String stagedPath,
+    String savePath,
+  ) async {
+    await ProxyNodeLoader.ensureProfileHasProxyGroups(stagedPath);
+    final validErr = await validFileContentFormat(stagedPath);
+    if (validErr != null) {
+      await FileUtils.deletePath(stagedPath);
+      await FileUtils.deletePath("$stagedPath.orig");
+      return validErr;
+    }
+    String renameError = "";
+    for (var i = 0; i < 3; ++i) {
+      try {
+        await File(stagedPath).rename(savePath);
+        renameError = "";
+        break;
+      } catch (err) {
+        renameError = err.toString();
+        await Future.delayed(const Duration(seconds: 1));
+      }
+    }
+    if (renameError.isNotEmpty) {
+      await FileUtils.deletePath(stagedPath);
+      await FileUtils.deletePath("$stagedPath.orig");
+      return ReturnResultError(
+        "Rename file from [$stagedPath] to [$savePath] failed: $renameError",
+      );
+    }
+    // ensureProfileHasProxyGroups keeps the untouched original beside the file
+    // it worked on; carry it over to the profile's own name.
+    final staged = File("$stagedPath.orig");
+    if (await staged.exists()) {
+      try {
+        await staged.rename("$savePath.orig");
+      } catch (_) {
+        await FileUtils.deletePath("$stagedPath.orig");
+      }
+    }
+    return null;
+  }
+
   static Future<ReturnResult<String>> addContent(
     String rawContent, {
     String remark = "",
@@ -927,6 +975,9 @@ class ProfileManager {
     }
     final id = "${url.hashCode}.yaml";
     final savePath = path.join(await PathUtils.profilesDir(), id);
+    // Download next to the real file. Re-importing a URL that already exists
+    // must not touch the existing profile unless the new copy turns out valid.
+    final savePathNew = "$savePath.new";
     if (userAgent.isEmpty) {
       userAgent = SettingManager.getConfig().userAgent();
     }
@@ -936,7 +987,7 @@ class ProfileManager {
     for (var port in ports) {
       result = await DownloadUtils.downloadWithPort(
         uri,
-        savePath,
+        savePathNew,
         userAgent,
         xhwid,
         port,
@@ -966,7 +1017,7 @@ class ProfileManager {
           );
           if (result2.error == null && result2.data!.item1 == 200) {
             try {
-              var file = File(savePath);
+              var file = File(savePathNew);
               await file.writeAsString(result2.data!.item2, flush: true);
               success = true;
             } catch (err) {
@@ -983,9 +1034,10 @@ class ProfileManager {
     }
     Duration? updateIntervalByProfile;
     if (result.data != null) {
-      final err = await decryptProfile(result.data, savePath, decryptPassword);
+      final err =
+          await decryptProfile(result.data, savePathNew, decryptPassword);
       if (err != null) {
-        await FileUtils.deletePath(savePath);
+        await FileUtils.deletePath(savePathNew);
         return ReturnResult(error: err);
       }
       final profileUpdateInterval = result.data!.value(
@@ -1041,11 +1093,9 @@ class ProfileManager {
       remark = remark.substring(0, kRemarkMaxLength);
     }
 
-    await ProxyNodeLoader.ensureProfileHasProxyGroups(savePath);
-    final validErr = await validFileContentFormat(savePath);
-    if (validErr != null) {
-      await FileUtils.deletePath(savePath);
-      return ReturnResult(error: validErr);
+    final stageErr = await stageDownloadedProfile(savePathNew, savePath);
+    if (stageErr != null) {
+      return ReturnResult(error: stageErr);
     }
     await FileUtils.append(savePath, "\n$urlComment$url\n");
 
