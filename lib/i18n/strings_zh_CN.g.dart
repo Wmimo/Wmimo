@@ -973,6 +973,13 @@ class Translations$meta$zh_CN implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => '一致性哈希 (consistent-hashing)';
 	@override String get loadBalanceRoundRobinTip => '按顺序在可用节点间轮流分发请求；一致性哈希会使同一域名固定走同一节点';
 	@override String get allSources => '全部订阅';
+	@override String get sortProfiles => '订阅排序';
+	@override String get sortProfilesTips => '拖动右侧手柄或长按条目自由调整机场排序';
+	@override String get pinToTop => '置顶';
+	@override String get accentColor => '主题配色';
+	@override String get accentColorTips => '自定义应用品牌主色调（默认天空青蓝）';
+	@override String get accentColorCustomHex => '自定义十六进制色值（如 #00BCDF）';
+	@override String get accentColorInvalidHex => '色值格式无效，请输入 6 位十六进制颜色';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsZhCn {
 			'meta.loadBalanceConsistentHash' => '一致性哈希 (consistent-hashing)',
 			'meta.loadBalanceRoundRobinTip' => '按顺序在可用节点间轮流分发请求；一致性哈希会使同一域名固定走同一节点',
 			'meta.allSources' => '全部订阅',
+			'meta.sortProfiles' => '订阅排序',
+			'meta.sortProfilesTips' => '拖动右侧手柄或长按条目自由调整机场排序',
+			'meta.pinToTop' => '置顶',
+			'meta.accentColor' => '主题配色',
+			'meta.accentColorTips' => '自定义应用品牌主色调（默认天空青蓝）',
+			'meta.accentColorCustomHex' => '自定义十六进制色值（如 #00BCDF）',
+			'meta.accentColorInvalidHex' => '色值格式无效，请输入 6 位十六进制颜色',
 			'permission.camera' => '摄像头',
 			'permission.screen' => '屏幕录制',
 			'permission.appQuery' => '获取应用列表',
@@ -2300,6 +2314,8 @@ extension on TranslationsZhCn {
 			'widget.tapToConnect' => '点击连接',
 			'widget.tapToDisconnect' => '点击断开',
 			'widget.modeRule' => '规则',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => '全局',
 			'widget.modeDirect' => '直连',
 			'widget.refresh' => '刷新',

@@ -35,6 +35,8 @@ abstract class BaseWmimoWidgetProvider : AppWidgetProvider() {
     }
 }
 
+class WmimoCompactToggleWidgetProvider : BaseWmimoWidgetProvider()
+
 class WmimoStatusWidgetProvider : BaseWmimoWidgetProvider()
 
 class WmimoTrafficWidgetProvider : BaseWmimoWidgetProvider()

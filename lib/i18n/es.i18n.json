@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "Round-Robin (por turnos)",
     "loadBalanceConsistentHash": "Hash consistente (por destino)",
     "loadBalanceRoundRobinTip": "Distribuye peticiones por turnos entre nodos sanos; el hash fija cada destino a un nodo",
-    "allSources": "Todos los orígenes"
+    "allSources": "Todos los orígenes",
+    "sortProfiles": "Ordenar perfiles",
+    "sortProfilesTips": "Arrastra el controlador derecho para reordenar los perfiles",
+    "pinToTop": "Mover arriba",
+    "accentColor": "Color de acento",
+    "accentColorTips": "Personaliza el color principal de la aplicación",
+    "accentColorCustomHex": "Hex personalizado (ej. #00BCDF)",
+    "accentColorInvalidHex": "Color hexadecimal no válido"
   },
   "permission": {
     "camera": "Cámara",

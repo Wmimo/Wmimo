@@ -1507,8 +1507,11 @@ class ProfileManager {
     if (oldIndex < newIndex) {
       newIndex -= 1;
     }
-    if (oldIndex >= _config.profiles.length ||
-        newIndex >= _config.profiles.length) {
+    if (oldIndex < 0 ||
+        newIndex < 0 ||
+        oldIndex >= _config.profiles.length ||
+        newIndex >= _config.profiles.length ||
+        oldIndex == newIndex) {
       return;
     }
     var item = _config.profiles.removeAt(oldIndex);

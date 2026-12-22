@@ -973,6 +973,13 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => 'コンシステントハッシュ (consistent-hashing)';
 	@override String get loadBalanceRoundRobinTip => '正常なノード間でリクエストを順番に振り分けます。ハッシュ方式では同じ宛先を同一ノードに固定します';
 	@override String get allSources => 'すべてのソース';
+	@override String get sortProfiles => 'プロファイルの並び替え';
+	@override String get sortProfilesTips => '右側のハンドルをドラッグして自由に並び替えます';
+	@override String get pinToTop => '先頭へ移動';
+	@override String get accentColor => 'アクセントカラー';
+	@override String get accentColorTips => 'アプリのメインカラーをカスタマイズします';
+	@override String get accentColorCustomHex => 'カスタムHEX（例: #00BCDF）';
+	@override String get accentColorInvalidHex => '無効なHEXカラー形式です';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsJa {
 			'meta.loadBalanceConsistentHash' => 'コンシステントハッシュ (consistent-hashing)',
 			'meta.loadBalanceRoundRobinTip' => '正常なノード間でリクエストを順番に振り分けます。ハッシュ方式では同じ宛先を同一ノードに固定します',
 			'meta.allSources' => 'すべてのソース',
+			'meta.sortProfiles' => 'プロファイルの並び替え',
+			'meta.sortProfilesTips' => '右側のハンドルをドラッグして自由に並び替えます',
+			'meta.pinToTop' => '先頭へ移動',
+			'meta.accentColor' => 'アクセントカラー',
+			'meta.accentColorTips' => 'アプリのメインカラーをカスタマイズします',
+			'meta.accentColorCustomHex' => 'カスタムHEX（例: #00BCDF）',
+			'meta.accentColorInvalidHex' => '無効なHEXカラー形式です',
 			'permission.camera' => 'カメラ',
 			'permission.screen' => '画面録画',
 			'permission.appQuery' => 'アプリケーションリストを取得',
@@ -2300,6 +2314,8 @@ extension on TranslationsJa {
 			'widget.tapToConnect' => 'タップして接続',
 			'widget.tapToDisconnect' => 'タップして切断',
 			'widget.modeRule' => 'ルール',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => 'グローバル',
 			'widget.modeDirect' => 'ダイレクト',
 			'widget.refresh' => '更新',

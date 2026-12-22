@@ -293,21 +293,25 @@ void main() {
   group('Platform Native Widget Files Verification Tests', () {
     test('Android AppWidget providers, layouts, and metadata exist and are registered', () {
       final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(manifest, contains('.WmimoCompactToggleWidgetProvider'));
       expect(manifest, contains('.WmimoStatusWidgetProvider'));
       expect(manifest, contains('.WmimoTrafficWidgetProvider'));
       expect(manifest, contains('.WmimoQuickSwitchWidgetProvider'));
 
+      expect(File('android/app/src/main/res/layout/widget_compact_toggle.xml').existsSync(), isTrue);
       expect(File('android/app/src/main/res/layout/widget_status.xml').existsSync(), isTrue);
       expect(File('android/app/src/main/res/layout/widget_traffic.xml').existsSync(), isTrue);
       expect(File('android/app/src/main/res/layout/widget_quick_switch.xml').existsSync(), isTrue);
 
+      expect(File('android/app/src/main/res/xml/widget_compact_toggle_info.xml').existsSync(), isTrue);
       expect(File('android/app/src/main/res/xml/widget_status_info.xml').existsSync(), isTrue);
       expect(File('android/app/src/main/res/xml/widget_traffic_info.xml').existsSync(), isTrue);
       expect(File('android/app/src/main/res/xml/widget_quick_switch_info.xml').existsSync(), isTrue);
 
       final widgetUpdaterKt =
           File('android/app/src/main/kotlin/com/wmimo/app/WmimoWidgetUpdater.kt').readAsStringSync();
-      expect(widgetUpdaterKt, isNot(contains('buildOpenAppPendingIntent')));
+      expect(widgetUpdaterKt, contains('buildCompactToggleRemoteViews'));
+      expect(widgetUpdaterKt, contains('buildOpenAppPendingIntent'));
       expect(widgetUpdaterKt, contains('isEffectiveConnected(): Boolean = WmimoVpnService.isServiceRunning'));
       expect(widgetUpdaterKt, contains('/configs'));
       expect(widgetUpdaterKt, contains('/proxies/'));
@@ -316,6 +320,7 @@ void main() {
         isTrue,
       );
       for (final layoutPath in [
+        'android/app/src/main/res/layout/widget_compact_toggle.xml',
         'android/app/src/main/res/layout/widget_status.xml',
         'android/app/src/main/res/layout/widget_traffic.xml',
         'android/app/src/main/res/layout/widget_quick_switch.xml',

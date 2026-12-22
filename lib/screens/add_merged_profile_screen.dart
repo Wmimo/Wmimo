@@ -191,7 +191,7 @@ class _AddMergedProfileScreenState
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.layers_rounded,
                             color: ThemeDefine.kColorBlue,
                             size: 20,

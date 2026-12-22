@@ -554,7 +554,7 @@ class _WelcomeLanguageScreenState
   Widget _buildTopAccentBar() {
     return Container(
       height: 2.5,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
             ThemeDefine.kColorBlue,
@@ -584,7 +584,7 @@ class _WelcomeLanguageScreenState
         ),
         fit: BoxFit.contain,
         filterQuality: FilterQuality.medium,
-        errorBuilder: (_, _, _) => const Icon(
+        errorBuilder: (_, _, _) => Icon(
           Icons.language_rounded,
           color: ThemeDefine.kColorBlue,
         ),
@@ -781,7 +781,7 @@ class _WelcomeLanguageScreenState
       ),
       child: Text(
         '${_currentStep + 1} / 2',
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
           color: ThemeDefine.kColorBlue,
@@ -927,7 +927,7 @@ class _WelcomeLanguageScreenState
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 1),
             child: Icon(
               Icons.translate_rounded,

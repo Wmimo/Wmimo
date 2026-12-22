@@ -366,7 +366,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                           ),
                           if (isTransitioning) ...[
                             const SizedBox(width: 6),
-                            const SizedBox(
+                            SizedBox(
                               width: 12,
                               height: 12,
                               child: CircularProgressIndicator(

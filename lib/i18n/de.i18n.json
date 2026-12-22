@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "Round-Robin (Reihum wechseln)",
     "loadBalanceConsistentHash": "Consistent Hashing (Ziel-Bindung)",
     "loadBalanceRoundRobinTip": "Anfragen der Reihe nach über gesunde Knoten verteilen; Hashing bindet ein Ziel an einen Knoten",
-    "allSources": "Alle Quellen"
+    "allSources": "Alle Quellen",
+    "sortProfiles": "Profile neu anordnen",
+    "sortProfilesTips": "Ziehen Sie den Griff rechts, um Profile frei zu sortieren",
+    "pinToTop": "Nach oben",
+    "accentColor": "Akzentfarbe",
+    "accentColorTips": "Primäre Akzentfarbe der App anpassen",
+    "accentColorCustomHex": "Benutzerdefinierter Hex-Code (z. B. #00BCDF)",
+    "accentColorInvalidHex": "Ungültiger Hex-Farbcode"
   },
   "permission": {
     "camera": "Kamera",

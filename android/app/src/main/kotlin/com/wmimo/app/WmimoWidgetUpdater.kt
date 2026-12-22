@@ -361,6 +361,13 @@ object WmimoWidgetUpdater {
         val manager = AppWidgetManager.getInstance(appContext)
         val snap = loadSnapshot(appContext)
 
+        val compactIds = manager.getAppWidgetIds(
+            ComponentName(appContext, WmimoCompactToggleWidgetProvider::class.java)
+        )
+        for (id in compactIds) {
+            manager.updateAppWidget(id, buildCompactToggleRemoteViews(appContext, snap))
+        }
+
         val statusIds = manager.getAppWidgetIds(
             ComponentName(appContext, WmimoStatusWidgetProvider::class.java)
         )
@@ -466,6 +473,60 @@ object WmimoWidgetUpdater {
         }
     }
 
+    fun buildCompactToggleRemoteViews(context: Context, snap: JSONObject): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_compact_toggle)
+        val connected = isEffectiveConnected()
+        val transitioning = isEffectiveTransitioning(snap)
+
+        val stateText = when {
+            transitioning -> label(context, snap, "connecting", R.string.tile_connecting)
+            connected -> label(context, snap, "connected", R.string.tile_connected)
+            else -> label(context, snap, "disconnected", R.string.tile_disconnected)
+        }
+        views.setTextViewText(R.id.widget_compact_label, stateText)
+
+        when {
+            connected -> {
+                views.setInt(R.id.widget_compact_root, "setBackgroundResource", R.drawable.widget_compact_on_bg)
+                views.setInt(R.id.widget_compact_icon, "setColorFilter", 0xFFFFFFFF.toInt())
+                views.setTextColor(R.id.widget_compact_label, 0xFFFFFFFF.toInt())
+            }
+            transitioning -> {
+                val accent = ContextCompat.getColor(context, R.color.widget_accent)
+                views.setInt(R.id.widget_compact_root, "setBackgroundResource", R.drawable.widget_compact_off_bg)
+                views.setInt(R.id.widget_compact_icon, "setColorFilter", accent)
+                views.setTextColor(R.id.widget_compact_label, accent)
+            }
+            else -> {
+                views.setInt(R.id.widget_compact_root, "setBackgroundResource", R.drawable.widget_compact_off_bg)
+                views.setInt(
+                    R.id.widget_compact_icon,
+                    "setColorFilter",
+                    ContextCompat.getColor(context, R.color.widget_text_primary)
+                )
+                views.setTextColor(
+                    R.id.widget_compact_label,
+                    ContextCompat.getColor(context, R.color.widget_text_secondary)
+                )
+            }
+        }
+
+        views.setOnClickPendingIntent(
+            R.id.widget_compact_root,
+            if (connected || transitioning || WmimoVpnService.canStartSilently(context)) {
+                buildBroadcastPendingIntent(
+                    context,
+                    WmimoCompactToggleWidgetProvider::class.java,
+                    ACTION_WIDGET_TOGGLE_VPN,
+                    401
+                )
+            } else {
+                buildConnectAppPendingIntent(context, 402)
+            }
+        )
+        return views
+    }
+
     fun buildStatusRemoteViews(context: Context, snap: JSONObject): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_status)
         val connected = isEffectiveConnected()
@@ -508,20 +569,17 @@ object WmimoWidgetUpdater {
             views.setViewVisibility(R.id.widget_status_delay_badge, View.GONE)
         }
 
-        val upSpeed = if (connected) snap.optString("upSpeedText", "0 B/s") else "0 B/s"
-        val downSpeed = if (connected) snap.optString("downSpeedText", "0 B/s") else "0 B/s"
-        views.setTextViewText(R.id.widget_status_up_speed, "↑ $upSpeed")
-        views.setTextViewText(R.id.widget_status_down_speed, "↓ $downSpeed")
-
-        // PendingIntents — perform actions directly on the widget without opening the app UI
+        // PendingIntents — clear separation:
+        // - Tap card / node area -> open Wmimo app directly
+        // - Tap mode pill -> cycle outbound mode natively
+        // - Tap power button -> toggle VPN directly (or request permission via Activity)
+        views.setOnClickPendingIntent(
+            R.id.widget_status_root,
+            buildOpenAppPendingIntent(context, 100)
+        )
         views.setOnClickPendingIntent(
             R.id.widget_status_node_card,
-            buildBroadcastPendingIntent(
-                context,
-                WmimoStatusWidgetProvider::class.java,
-                ACTION_WIDGET_REFRESH,
-                101
-            )
+            buildOpenAppPendingIntent(context, 101)
         )
         views.setOnClickPendingIntent(
             R.id.widget_status_mode_btn,
@@ -530,15 +588,6 @@ object WmimoWidgetUpdater {
                 WmimoStatusWidgetProvider::class.java,
                 ACTION_WIDGET_CYCLE_MODE,
                 102
-            )
-        )
-        views.setOnClickPendingIntent(
-            R.id.widget_status_refresh_btn,
-            buildBroadcastPendingIntent(
-                context,
-                WmimoStatusWidgetProvider::class.java,
-                ACTION_WIDGET_REFRESH,
-                103
             )
         )
         views.setOnClickPendingIntent(
@@ -621,12 +670,7 @@ object WmimoWidgetUpdater {
 
         views.setOnClickPendingIntent(
             R.id.widget_traffic_root,
-            buildBroadcastPendingIntent(
-                context,
-                WmimoTrafficWidgetProvider::class.java,
-                ACTION_WIDGET_REFRESH,
-                200
-            )
+            buildOpenAppPendingIntent(context, 200)
         )
         views.setOnClickPendingIntent(
             R.id.widget_traffic_refresh_btn,
@@ -707,21 +751,7 @@ object WmimoWidgetUpdater {
 
         views.setOnClickPendingIntent(
             R.id.widget_qs_profile_btn,
-            buildBroadcastPendingIntent(
-                context,
-                WmimoQuickSwitchWidgetProvider::class.java,
-                ACTION_WIDGET_REFRESH,
-                303
-            )
-        )
-        views.setOnClickPendingIntent(
-            R.id.widget_qs_refresh_btn,
-            buildBroadcastPendingIntent(
-                context,
-                WmimoQuickSwitchWidgetProvider::class.java,
-                ACTION_WIDGET_REFRESH,
-                304
-            )
+            buildOpenAppPendingIntent(context, 303)
         )
 
         // 4 Quick-Switch Node Slots
@@ -778,17 +808,28 @@ object WmimoWidgetUpdater {
                 views.setInt(boxId, "setBackgroundResource", R.drawable.widget_node_item_bg)
                 views.setOnClickPendingIntent(
                     boxId,
-                    buildBroadcastPendingIntent(
-                        context,
-                        WmimoQuickSwitchWidgetProvider::class.java,
-                        ACTION_WIDGET_REFRESH,
-                        330 + i
-                    )
+                    buildOpenAppPendingIntent(context, 330 + i)
                 )
             }
         }
 
         return views
+    }
+
+    private fun buildOpenAppPendingIntent(
+        context: Context,
+        requestCode: Int
+    ): PendingIntent {
+        val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent(context, MainActivity::class.java)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        return PendingIntent.getActivity(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun buildConnectMainActivityIntent(context: Context): Intent {
@@ -983,6 +1024,19 @@ object WmimoWidgetUpdater {
         snap.put("currentNodeDisplay", resolvedDisplay)
         snap.put("updatedAt", System.currentTimeMillis())
         prefs(context).edit().putString(KEY_SNAPSHOT, snap.toString()).apply()
+        if (WmimoVpnService.isServiceRunning) {
+            try {
+                val updateIntent = Intent(context, WmimoVpnService::class.java).apply {
+                    action = WmimoVpnService.ACTION_UPDATE
+                    putExtra("nodeName", resolvedDisplay)
+                    val pName = snap.optString("profileName", "")
+                    if (pName.isNotBlank()) {
+                        putExtra("profileName", pName)
+                    }
+                }
+                context.startService(updateIntent)
+            } catch (_: Throwable) {}
+        }
         recordNativeOverride(context, node = nodeName)
         refreshAllWidgets(context)
     }

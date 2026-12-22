@@ -973,6 +973,13 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => 'هش پایدار (consistent-hashing)';
 	@override String get loadBalanceRoundRobinTip => 'توزیع نوبتی درخواست‌ها بین نودهای سالم به‌جای ثابت نگه‌داشتن مقصد روی یک نود';
 	@override String get allSources => 'همه منابع';
+	@override String get sortProfiles => 'مرتب‌سازی پروفایل‌ها';
+	@override String get sortProfilesTips => 'دسته سمت راست را بکشید تا ترتیب پروفایل‌ها را تغییر دهید';
+	@override String get pinToTop => 'انتقال به بالا';
+	@override String get accentColor => 'رنگ اصلی تم';
+	@override String get accentColorTips => 'سفارشی‌سازی رنگ اصلی برنامه';
+	@override String get accentColorCustomHex => 'کد HEX دلخواه (مثلاً #00BCDF)';
+	@override String get accentColorInvalidHex => 'کد رنگ HEX نامعتبر است';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsFa {
 			'meta.loadBalanceConsistentHash' => 'هش پایدار (consistent-hashing)',
 			'meta.loadBalanceRoundRobinTip' => 'توزیع نوبتی درخواست‌ها بین نودهای سالم به‌جای ثابت نگه‌داشتن مقصد روی یک نود',
 			'meta.allSources' => 'همه منابع',
+			'meta.sortProfiles' => 'مرتب‌سازی پروفایل‌ها',
+			'meta.sortProfilesTips' => 'دسته سمت راست را بکشید تا ترتیب پروفایل‌ها را تغییر دهید',
+			'meta.pinToTop' => 'انتقال به بالا',
+			'meta.accentColor' => 'رنگ اصلی تم',
+			'meta.accentColorTips' => 'سفارشی‌سازی رنگ اصلی برنامه',
+			'meta.accentColorCustomHex' => 'کد HEX دلخواه (مثلاً #00BCDF)',
+			'meta.accentColorInvalidHex' => 'کد رنگ HEX نامعتبر است',
 			'permission.camera' => 'دوربین',
 			'permission.screen' => 'ضبط صفحه',
 			'permission.appQuery' => 'دریافت فهرست برنامه‌ها',
@@ -2300,6 +2314,8 @@ extension on TranslationsFa {
 			'widget.tapToConnect' => 'لمس برای اتصال',
 			'widget.tapToDisconnect' => 'لمس برای قطع',
 			'widget.modeRule' => 'قانون',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => 'سراسری',
 			'widget.modeDirect' => 'مستقیم',
 			'widget.refresh' => 'بروزرسانی',

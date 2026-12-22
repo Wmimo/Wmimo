@@ -35,4 +35,6 @@
     <string name="widget_mode_global">Global</string>
     <string name="widget_mode_direct">Direkt</string>
     <string name="widget_refresh">Aktualisieren</string>
+    <string name="widget_compact_name">Wmimo · 1×1 Schalter</string>
+    <string name="widget_compact_desc">Kompakter 1×1 Ein-Tipp-VPN-Schalter</string>
 </resources>

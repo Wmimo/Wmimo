@@ -1277,14 +1277,14 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                                 children: [
                                   Text(
                                     tcontext.meta.switchSource,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                       color: ThemeDefine.kColorBlue,
                                     ),
                                   ),
                                   const SizedBox(width: 2),
-                                  const Icon(Icons.keyboard_arrow_right_rounded, size: 14, color: ThemeDefine.kColorBlue),
+                                  Icon(Icons.keyboard_arrow_right_rounded, size: 14, color: ThemeDefine.kColorBlue),
                                 ],
                               ),
                             ),
@@ -1597,7 +1597,7 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(Icons.speed_rounded, size: 20, color: ThemeDefine.kColorBlue),
+                        Icon(Icons.speed_rounded, size: 20, color: ThemeDefine.kColorBlue),
                         const SizedBox(width: 8),
                         Text(
                           tcontext.meta.serverSwitch,
@@ -1611,10 +1611,10 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            icon: const Icon(Icons.flash_on_rounded, size: 15, color: ThemeDefine.kColorBlue),
+                            icon: Icon(Icons.flash_on_rounded, size: 15, color: ThemeDefine.kColorBlue),
                             label: Text(
                               tcontext.meta.autoDetectBest,
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ThemeDefine.kColorBlue),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ThemeDefine.kColorBlue),
                             ),
                             onPressed: () async {
                               Navigator.pop(context);
@@ -1727,7 +1727,7 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                                     const SizedBox(width: 6),
                                   ],
                                   if (isSelected)
-                                    const Icon(Icons.check_circle_rounded, size: 18, color: ThemeDefine.kColorBlue),
+                                    Icon(Icons.check_circle_rounded, size: 18, color: ThemeDefine.kColorBlue),
                                 ],
                               ),
                             ),
@@ -2032,7 +2032,7 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
           children: [
             Row(
               children: [
-                const Icon(Icons.verified_rounded, size: 17, color: ThemeDefine.kColorBlue),
+                Icon(Icons.verified_rounded, size: 17, color: ThemeDefine.kColorBlue),
                 const SizedBox(width: 6),
                 Text(
                   tcontext.meta.networkGradeTitle,
@@ -2047,10 +2047,10 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                     side: BorderSide(color: ThemeDefine.kColorBlue.withValues(alpha: 0.4)),
                   ),
-                  icon: const Icon(Icons.share_rounded, size: 13, color: ThemeDefine.kColorBlue),
+                  icon: Icon(Icons.share_rounded, size: 13, color: ThemeDefine.kColorBlue),
                   label: Text(
                     tcontext.meta.copyReport,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ThemeDefine.kColorBlue),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ThemeDefine.kColorBlue),
                   ),
                   onPressed: _shareResult,
                 ),

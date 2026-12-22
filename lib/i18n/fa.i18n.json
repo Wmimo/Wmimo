@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "گردشی (round-robin)",
     "loadBalanceConsistentHash": "هش پایدار (consistent-hashing)",
     "loadBalanceRoundRobinTip": "توزیع نوبتی درخواست‌ها بین نودهای سالم به‌جای ثابت نگه‌داشتن مقصد روی یک نود",
-    "allSources": "همه منابع"
+    "allSources": "همه منابع",
+    "sortProfiles": "مرتب‌سازی پروفایل‌ها",
+    "sortProfilesTips": "دسته سمت راست را بکشید تا ترتیب پروفایل‌ها را تغییر دهید",
+    "pinToTop": "انتقال به بالا",
+    "accentColor": "رنگ اصلی تم",
+    "accentColorTips": "سفارشی‌سازی رنگ اصلی برنامه",
+    "accentColorCustomHex": "کد HEX دلخواه (مثلاً #00BCDF)",
+    "accentColorInvalidHex": "کد رنگ HEX نامعتبر است"
   },
   "permission": {
     "camera": "دوربین",

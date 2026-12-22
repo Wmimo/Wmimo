@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "По очереди (round-robin)",
     "loadBalanceConsistentHash": "Консистентное хеширование (consistent-hashing)",
     "loadBalanceRoundRobinTip": "Поочередно распределять запросы по рабочим узлам; хеширование закрепляет домен за одним узлом",
-    "allSources": "Все источники"
+    "allSources": "Все источники",
+    "sortProfiles": "Порядок профилей",
+    "sortProfilesTips": "Перетащите маркер справа для изменения порядка профилей",
+    "pinToTop": "Наверх",
+    "accentColor": "Акцентный цвет",
+    "accentColorTips": "Настройте основной акцентный цвет приложения",
+    "accentColorCustomHex": "Свой HEX-код (напр. #00BCDF)",
+    "accentColorInvalidHex": "Неверный формат HEX-цвета"
   },
   "permission": {
     "camera": "Камера",

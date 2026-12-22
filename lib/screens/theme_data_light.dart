@@ -38,7 +38,7 @@ class ThemeDataLight {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.white,
       ),
-      inputDecorationTheme: const InputDecorationTheme(
+      inputDecorationTheme: InputDecorationTheme(
         fillColor: Colors.white,
         filled: true,
         labelStyle: TextStyle(color: Color(0xFF94A3B8)),
@@ -114,13 +114,13 @@ class ThemeDataLight {
         indicatorColor: ThemeDefine.kColorBlue.withValues(alpha: 0.12),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: ThemeDefine.kColorBlue, size: 22);
+            return IconThemeData(color: ThemeDefine.kColorBlue, size: 22);
           }
           return const IconThemeData(color: Color(0xFF64748B), size: 22);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
+            return TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: ThemeDefine.kColorBlue,

@@ -1,0 +1,7 @@
+v1.4.12.1538:
+- Added custom theme accent colors (8 presets + custom HEX) applied live app-wide.
+- Added drag-and-drop & pin-to-top profile reorder sheet.
+- Added per-profile node latency caching across subscription switches.
+- Android notification now shows profile name, node name, and live up/down speed.
+- Added 1x1 compact Android toggle widget and redesigned widget interactions.
+- Fixed WebDAV backup/download timeouts and Android IPv6 WebRTC leaks.

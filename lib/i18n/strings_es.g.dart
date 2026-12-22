@@ -973,6 +973,13 @@ class _Translations$meta$es implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => 'Hash consistente (por destino)';
 	@override String get loadBalanceRoundRobinTip => 'Distribuye peticiones por turnos entre nodos sanos; el hash fija cada destino a un nodo';
 	@override String get allSources => 'Todos los orígenes';
+	@override String get sortProfiles => 'Ordenar perfiles';
+	@override String get sortProfilesTips => 'Arrastra el controlador derecho para reordenar los perfiles';
+	@override String get pinToTop => 'Mover arriba';
+	@override String get accentColor => 'Color de acento';
+	@override String get accentColorTips => 'Personaliza el color principal de la aplicación';
+	@override String get accentColorCustomHex => 'Hex personalizado (ej. #00BCDF)';
+	@override String get accentColorInvalidHex => 'Color hexadecimal no válido';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsEs {
 			'meta.loadBalanceConsistentHash' => 'Hash consistente (por destino)',
 			'meta.loadBalanceRoundRobinTip' => 'Distribuye peticiones por turnos entre nodos sanos; el hash fija cada destino a un nodo',
 			'meta.allSources' => 'Todos los orígenes',
+			'meta.sortProfiles' => 'Ordenar perfiles',
+			'meta.sortProfilesTips' => 'Arrastra el controlador derecho para reordenar los perfiles',
+			'meta.pinToTop' => 'Mover arriba',
+			'meta.accentColor' => 'Color de acento',
+			'meta.accentColorTips' => 'Personaliza el color principal de la aplicación',
+			'meta.accentColorCustomHex' => 'Hex personalizado (ej. #00BCDF)',
+			'meta.accentColorInvalidHex' => 'Color hexadecimal no válido',
 			'permission.camera' => 'Cámara',
 			'permission.screen' => 'Grabación de Pantalla',
 			'permission.appQuery' => 'Obtener Lista de Aplicaciones',
@@ -2300,6 +2314,8 @@ extension on TranslationsEs {
 			'widget.tapToConnect' => 'Toca para conectar',
 			'widget.tapToDisconnect' => 'Toca para desconectar',
 			'widget.modeRule' => 'Regla',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => 'Global',
 			'widget.modeDirect' => 'Directo',
 			'widget.refresh' => 'Actualizar',

@@ -35,4 +35,6 @@
     <string name="widget_mode_global">글로벌</string>
     <string name="widget_mode_direct">직접 연결</string>
     <string name="widget_refresh">새로고침</string>
+    <string name="widget_compact_name">Wmimo · 1×1 스위치</string>
+    <string name="widget_compact_desc">1×1 크기의 원탭 VPN 토글 스위치</string>
 </resources>

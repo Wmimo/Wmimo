@@ -35,4 +35,6 @@
     <string name="widget_mode_global">سراسری</string>
     <string name="widget_mode_direct">مستقیم</string>
     <string name="widget_refresh">بروزرسانی</string>
+    <string name="widget_compact_name">Wmimo · کلید 1×1</string>
+    <string name="widget_compact_desc">کلید جمع‌وجور 1×1 برای اتصال سریع VPN</string>
 </resources>

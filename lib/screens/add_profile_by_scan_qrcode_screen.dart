@@ -484,7 +484,7 @@ class _AddProfileByScanQrcodeScanScreenState
                             width: 1.5,
                           ),
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(
                             Icons.qr_code_scanner_rounded,
                             size: 34,

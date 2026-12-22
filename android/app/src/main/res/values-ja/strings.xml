@@ -35,4 +35,6 @@
     <string name="widget_mode_global">グローバル</string>
     <string name="widget_mode_direct">ダイレクト</string>
     <string name="widget_refresh">更新</string>
+    <string name="widget_compact_name">Wmimo · 1×1 スイッチ</string>
+    <string name="widget_compact_desc">1×1サイズのワンタップVPNトグル</string>
 </resources>

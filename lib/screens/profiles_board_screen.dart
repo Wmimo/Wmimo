@@ -16,6 +16,7 @@ import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/group_helper.dart';
 import 'package:wmimo/screens/profiles_board_screen_widgets.dart';
 import 'package:wmimo/screens/profiles_patch_board_screen.dart';
+import 'package:wmimo/screens/widgets/profiles_reorder_sheet.dart';
 import 'package:wmimo/screens/widgets/sheet.dart';
 import 'package:wmimo/screens/widgets/wmimo_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -123,6 +124,24 @@ class _ProfilesBoardScreenState extends State<ProfilesBoardScreen>
                 await FileUtils.openDirectory(dir);
               },
               icon: const Icon(Icons.folder_open_outlined),
+            ),
+          if (allProfiles.length > 1)
+            IconButton(
+              tooltip: tcontext.meta.sortProfiles,
+              onPressed: () async {
+                await ProfilesReorderSheet.show(
+                  context,
+                  onChanged: () {
+                    if (mounted) {
+                      setState(() {});
+                    }
+                  },
+                );
+                if (mounted) {
+                  setState(() {});
+                }
+              },
+              icon: const Icon(Icons.swap_vert_rounded),
             ),
           IconButton(
             tooltip: tcontext.meta.profilePatches,

@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "تبديل دوري (round-robin)",
     "loadBalanceConsistentHash": "تجزئة متسقة (consistent-hashing)",
     "loadBalanceRoundRobinTip": "توزيع الطلبات بالتناوب بين العقد المتاحة بدلا من تثبيت الوجهة على عقدة واحدة",
-    "allSources": "جميع المصادر"
+    "allSources": "جميع المصادر",
+    "sortProfiles": "ترتيب الملفات الشخصية",
+    "sortProfilesTips": "اسحب المقبض على اليمين لإعادة ترتيب الملفات بحرية",
+    "pinToTop": "تثبيت بالأعلى",
+    "accentColor": "لون التمييز",
+    "accentColorTips": "تخصيص اللون الأساسي للتطبيق",
+    "accentColorCustomHex": "رمز HEX مخصص (مثل #00BCDF)",
+    "accentColorInvalidHex": "رمز لون HEX غير صالح"
   },
   "permission": {
     "camera": "الكاميرا",

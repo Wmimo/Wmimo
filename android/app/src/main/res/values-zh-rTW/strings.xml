@@ -35,4 +35,6 @@
     <string name="widget_mode_global">全域</string>
     <string name="widget_mode_direct">直連</string>
     <string name="widget_refresh">重新整理</string>
+    <string name="widget_compact_name">Wmimo · 1×1 開關</string>
+    <string name="widget_compact_desc">極簡 1×1 單格一鍵開關代理小工具</string>
 </resources>

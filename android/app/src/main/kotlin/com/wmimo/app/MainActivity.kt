@@ -630,6 +630,8 @@ class MainActivity : FlutterActivity() {
                     val autoConnectAtBoot = call.argument<Boolean>("autoConnectAtBoot") ?: false
                     val content = call.argument<String>("notificationContent")
                     val disconnect = call.argument<String>("notificationDisconnect")
+                    val profileName = call.argument<String>("profileName")
+                    val nodeName = call.argument<String>("nodeName")
                     val perAppEnable = call.argument<Boolean>("perAppEnable") ?: false
                     val perAppWhitelist = call.argument<Boolean>("perAppWhitelist") ?: false
                     val perAppPackages = (call.argument<List<String>>("perAppPackages") ?: emptyList())
@@ -648,6 +650,8 @@ class MainActivity : FlutterActivity() {
                         putExtra("wakeLock", wakeLock)
                         if (content != null) putExtra("notificationContent", content)
                         if (disconnect != null) putExtra("notificationDisconnect", disconnect)
+                        if (profileName != null) putExtra("profileName", profileName)
+                        if (nodeName != null) putExtra("nodeName", nodeName)
                         putExtra("perAppEnable", perAppEnable)
                         putExtra("perAppWhitelist", perAppWhitelist)
                         putStringArrayListExtra("perAppPackages", ArrayList(perAppPackages))
@@ -662,10 +666,14 @@ class MainActivity : FlutterActivity() {
                 "updateNotification" -> {
                     val content = call.argument<String>("notificationContent")
                     val disconnect = call.argument<String>("notificationDisconnect")
+                    val profileName = call.argument<String>("profileName")
+                    val nodeName = call.argument<String>("nodeName")
                     val intent = Intent(this, WmimoVpnService::class.java).apply {
                         action = WmimoVpnService.ACTION_UPDATE
                         if (content != null) putExtra("notificationContent", content)
                         if (disconnect != null) putExtra("notificationDisconnect", disconnect)
+                        if (profileName != null) putExtra("profileName", profileName)
+                        if (nodeName != null) putExtra("nodeName", nodeName)
                     }
                     if (WmimoVpnService.isServiceRunning) {
                         startService(intent)

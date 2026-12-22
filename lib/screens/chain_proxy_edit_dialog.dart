@@ -320,7 +320,7 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                       color: ThemeDefine.kColorBlue.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.link_rounded,
                       color: ThemeDefine.kColorBlue,
                       size: 22,
@@ -353,7 +353,7 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                                 ThemeDefine.kColorBlue.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
+                          child: Text(
                             "Beta",
                             style: TextStyle(
                               fontSize: 11,
@@ -414,7 +414,7 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.hub_outlined,
                           size: 16,
                           color: ThemeDefine.kColorBlue,
@@ -608,7 +608,7 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.swap_vert_rounded,
                                   size: 15,
                                   color: ThemeDefine.kColorBlue,
@@ -616,7 +616,7 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                                 const SizedBox(width: 4),
                                 Text(
                                   tcontext.chain_proxy.swap_hops,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
                                     color: ThemeDefine.kColorBlue,
@@ -640,7 +640,7 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.add_circle_outline_rounded,
                                     size: 14,
                                     color: ThemeDefine.kColorBlue,
@@ -648,7 +648,7 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                                   const SizedBox(width: 4),
                                   Text(
                                     tcontext.chain_proxy.add_transit_hop,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
                                       color: ThemeDefine.kColorBlue,
@@ -894,7 +894,7 @@ class _ChainNodePickerSheetState extends State<_ChainNodePickerSheet> {
                                 ),
                               if (isSelected) ...[
                                 const SizedBox(width: 8),
-                                const Icon(
+                                Icon(
                                   Icons.check_circle_rounded,
                                   color: ThemeDefine.kColorBlue,
                                   size: 20,

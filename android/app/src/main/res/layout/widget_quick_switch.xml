@@ -85,17 +85,6 @@
             android:textStyle="bold" />
 
         <ImageView
-            android:id="@+id/widget_qs_refresh_btn"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="5dp"
-            android:background="@drawable/widget_pill_bg"
-            android:clickable="true"
-            android:contentDescription="@string/widget_refresh"
-            android:padding="6dp"
-            android:src="@drawable/ic_widget_refresh" />
-
-        <ImageView
             android:id="@+id/widget_qs_toggle_btn"
             android:layout_width="34dp"
             android:layout_height="34dp"

@@ -85,7 +85,7 @@ class ThemeDataDark {
         backgroundColor: ThemeDefine.kColorDarkCard,
         surfaceTintColor: Colors.transparent,
       ),
-      inputDecorationTheme: const InputDecorationTheme(
+      inputDecorationTheme: InputDecorationTheme(
         fillColor: ThemeDefine.kColorDarkInner,
         filled: true,
         labelStyle: TextStyle(color: Color(0xFF98989D)),
@@ -162,13 +162,13 @@ class ThemeDataDark {
         indicatorColor: ThemeDefine.kColorBlue.withValues(alpha: 0.2),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: ThemeDefine.kColorBlue, size: 22);
+            return IconThemeData(color: ThemeDefine.kColorBlue, size: 22);
           }
           return const IconThemeData(color: Color(0xFF8E8E93), size: 22);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
+            return TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: ThemeDefine.kColorBlue,

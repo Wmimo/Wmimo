@@ -953,7 +953,7 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
                   : "${_entries.length}";
               return Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   color: ThemeDefine.kColorBlue,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,

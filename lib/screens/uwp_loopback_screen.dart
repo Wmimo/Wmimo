@@ -206,10 +206,10 @@ class _UwpLoopbackScreenState extends LasyRenderingState<UwpLoopbackScreen> {
                       side: BorderSide(color: ThemeDefine.kColorBlue.withValues(alpha: 0.5)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
-                    icon: const Icon(Icons.auto_awesome_rounded, size: 16, color: ThemeDefine.kColorBlue),
+                    icon: Icon(Icons.auto_awesome_rounded, size: 16, color: ThemeDefine.kColorBlue),
                     label: Text(
                       tcontext.meta.uwpExemptAllCommon,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ThemeDefine.kColorBlue),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ThemeDefine.kColorBlue),
                       overflow: TextOverflow.ellipsis,
                     ),
                     onPressed: _loading ? null : _exemptAllCommon,
@@ -306,7 +306,7 @@ class _UwpLoopbackScreenState extends LasyRenderingState<UwpLoopbackScreen> {
                                     ),
                                     child: Text(
                                       tcontext.meta.common,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 10,
                                         color: ThemeDefine.kColorBlue,
                                         fontWeight: FontWeight.w600,

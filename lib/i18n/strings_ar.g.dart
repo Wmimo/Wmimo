@@ -973,6 +973,13 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => 'تجزئة متسقة (consistent-hashing)';
 	@override String get loadBalanceRoundRobinTip => 'توزيع الطلبات بالتناوب بين العقد المتاحة بدلا من تثبيت الوجهة على عقدة واحدة';
 	@override String get allSources => 'جميع المصادر';
+	@override String get sortProfiles => 'ترتيب الملفات الشخصية';
+	@override String get sortProfilesTips => 'اسحب المقبض على اليمين لإعادة ترتيب الملفات بحرية';
+	@override String get pinToTop => 'تثبيت بالأعلى';
+	@override String get accentColor => 'لون التمييز';
+	@override String get accentColorTips => 'تخصيص اللون الأساسي للتطبيق';
+	@override String get accentColorCustomHex => 'رمز HEX مخصص (مثل #00BCDF)';
+	@override String get accentColorInvalidHex => 'رمز لون HEX غير صالح';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsAr {
 			'meta.loadBalanceConsistentHash' => 'تجزئة متسقة (consistent-hashing)',
 			'meta.loadBalanceRoundRobinTip' => 'توزيع الطلبات بالتناوب بين العقد المتاحة بدلا من تثبيت الوجهة على عقدة واحدة',
 			'meta.allSources' => 'جميع المصادر',
+			'meta.sortProfiles' => 'ترتيب الملفات الشخصية',
+			'meta.sortProfilesTips' => 'اسحب المقبض على اليمين لإعادة ترتيب الملفات بحرية',
+			'meta.pinToTop' => 'تثبيت بالأعلى',
+			'meta.accentColor' => 'لون التمييز',
+			'meta.accentColorTips' => 'تخصيص اللون الأساسي للتطبيق',
+			'meta.accentColorCustomHex' => 'رمز HEX مخصص (مثل #00BCDF)',
+			'meta.accentColorInvalidHex' => 'رمز لون HEX غير صالح',
 			'permission.camera' => 'الكاميرا',
 			'permission.screen' => 'تسجيل الشاشة',
 			'permission.appQuery' => 'الحصول على قائمة التطبيقات',
@@ -2300,6 +2314,8 @@ extension on TranslationsAr {
 			'widget.tapToConnect' => 'انقر للاتصال',
 			'widget.tapToDisconnect' => 'انقر لقطع الاتصال',
 			'widget.modeRule' => 'قواعد',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => 'شامل',
 			'widget.modeDirect' => 'مباشر',
 			'widget.refresh' => 'تحديث',

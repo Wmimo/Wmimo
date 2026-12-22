@@ -9,6 +9,22 @@ import 'package:wmimo/screens/theme_define.dart';
 
 class Themes with ChangeNotifier {
   String _theme = ThemeDefine.kThemeSystem;
+  int _accentColor = ThemeDefine.kDefaultAccentColorValue;
+
+  void setAccentColor(int colorValue, bool notify) {
+    final normalized = (colorValue & 0x00FFFFFF) | 0xFF000000;
+    _accentColor = normalized;
+    ThemeDefine.applyAccentColor(normalized);
+    if (!notify) {
+      return;
+    }
+    notifyListeners();
+  }
+
+  int accentColor() {
+    return _accentColor;
+  }
+
   void setTheme(String theme, bool notify) {
     switch (theme) {
       case ThemeDefine.kThemeSystem:

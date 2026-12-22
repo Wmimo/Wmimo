@@ -185,7 +185,7 @@ class _UserAgreementScreenState
                                 children: [
                                   Container(
                                     height: 2.5,
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
                                           ThemeDefine.kColorBlue,
@@ -345,7 +345,7 @@ class _UserAgreementScreenState
             HolidayLogoUtils.currentAppIconAsset(),
             fit: BoxFit.contain,
             filterQuality: FilterQuality.medium,
-            errorBuilder: (_, _, _) => const Icon(
+            errorBuilder: (_, _, _) => Icon(
               Icons.verified_user_outlined,
               color: ThemeDefine.kColorBlue,
             ),

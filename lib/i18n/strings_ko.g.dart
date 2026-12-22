@@ -973,6 +973,13 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => '일관된 해시 (consistent-hashing)';
 	@override String get loadBalanceRoundRobinTip => '정상 노드 간에 요청을 순차적으로 분산합니다. 일관된 해시는 동일 대상을 같은 노드에 고정합니다';
 	@override String get allSources => '전체 구독';
+	@override String get sortProfiles => '프로필 순서 변경';
+	@override String get sortProfilesTips => '오른쪽 핸들을 드래그하여 자유롭게 순서를 변경하세요';
+	@override String get pinToTop => '맨 위로 이동';
+	@override String get accentColor => '강조 색상';
+	@override String get accentColorTips => '앱의 기본 강조 색상을 사용자 지정합니다';
+	@override String get accentColorCustomHex => '사용자 지정 HEX (예: #00BCDF)';
+	@override String get accentColorInvalidHex => '유효하지 않은 HEX 색상입니다';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsKo {
 			'meta.loadBalanceConsistentHash' => '일관된 해시 (consistent-hashing)',
 			'meta.loadBalanceRoundRobinTip' => '정상 노드 간에 요청을 순차적으로 분산합니다. 일관된 해시는 동일 대상을 같은 노드에 고정합니다',
 			'meta.allSources' => '전체 구독',
+			'meta.sortProfiles' => '프로필 순서 변경',
+			'meta.sortProfilesTips' => '오른쪽 핸들을 드래그하여 자유롭게 순서를 변경하세요',
+			'meta.pinToTop' => '맨 위로 이동',
+			'meta.accentColor' => '강조 색상',
+			'meta.accentColorTips' => '앱의 기본 강조 색상을 사용자 지정합니다',
+			'meta.accentColorCustomHex' => '사용자 지정 HEX (예: #00BCDF)',
+			'meta.accentColorInvalidHex' => '유효하지 않은 HEX 색상입니다',
 			'permission.camera' => '카메라',
 			'permission.screen' => '화면 녹화',
 			'permission.appQuery' => '애플리케이션 목록 가져오기',
@@ -2300,6 +2314,8 @@ extension on TranslationsKo {
 			'widget.tapToConnect' => '탭하여 연결',
 			'widget.tapToDisconnect' => '탭하여 연결 해제',
 			'widget.modeRule' => '규칙',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => '글로벌',
 			'widget.modeDirect' => '직접 연결',
 			'widget.refresh' => '새로고침',

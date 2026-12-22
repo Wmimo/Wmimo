@@ -414,7 +414,7 @@ class GroupItemTimerIntervalPicker extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: Text(
                 _duratingToString(options.duration, tcontext.meta.disable),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: ThemeConfig.kFontSizeListSubItem,
                   color: ThemeDefine.kColorBlue,
                   fontWeight: FontWeight.w500,

@@ -497,6 +497,13 @@ class VPNService {
       if (enable) {
         await setSystemProxy(true);
       }
+      if (Platform.isAndroid) {
+        unawaited(
+          _syncAndroidNotificationAfterConnect(
+            ClashSettingManager.getConfigsMode().name,
+          ),
+        );
+      }
       return null;
     } finally {
       _isOperating = false;
@@ -598,6 +605,9 @@ class VPNService {
       }
 
       CoreWatchdog.setUserConnected(true);
+      if (Platform.isAndroid) {
+        unawaited(_syncAndroidNotificationAfterConnect(savedMode.name));
+      }
       return null;
     } finally {
       _isOperating = false;
@@ -630,22 +640,44 @@ class VPNService {
     }
   }
 
+  static Future<void> _syncAndroidNotificationAfterConnect(
+    String modeName,
+  ) async {
+    String? nodeName;
+    try {
+      final result = await ClashHttpApi.getNowProxy(modeName);
+      if (result.error == null &&
+          result.data != null &&
+          result.data!.isNotEmpty) {
+        nodeName = result.data!.first.name;
+      }
+    } catch (_) {}
+    await updateAndroidNotificationInfo(
+      nodeName: nodeName,
+      profileName: ProfileManager.getCurrent()?.getShowName(),
+    );
+  }
+
   static Future<void> updateAndroidNotificationInfo({
     String? nodeName,
     String? mode,
     String? profileName,
   }) async {
+    final resolvedProfile = (profileName != null && profileName.trim().isNotEmpty)
+        ? profileName.trim()
+        : (ProfileManager.getCurrent()?.getShowName().trim() ?? '');
+    final resolvedNode = nodeName?.trim() ?? '';
+
     await FlutterVpnService.updateNotification(
-      nodeName: nodeName,
+      nodeName: resolvedNode.isNotEmpty ? resolvedNode : nodeName,
       mode: mode,
-      profileName: profileName,
+      profileName: resolvedProfile.isNotEmpty ? resolvedProfile : profileName,
     );
     if (!Platform.isAndroid) return;
     final parts = <String>[
-      if (profileName != null && profileName.trim().isNotEmpty)
-        profileName.trim(),
+      if (resolvedProfile.isNotEmpty) resolvedProfile,
       if (mode != null && mode.trim().isNotEmpty) mode.trim(),
-      if (nodeName != null && nodeName.trim().isNotEmpty) nodeName.trim(),
+      if (resolvedNode.isNotEmpty) resolvedNode,
     ];
     final content =
         parts.isNotEmpty ? parts.join(' · ') : t.meta.notifVpnConnected;
@@ -654,6 +686,8 @@ class VPNService {
       await platform.invokeMethod('updateNotification', {
         'notificationContent': content,
         'notificationDisconnect': t.meta.notifDisconnect,
+        if (resolvedProfile.isNotEmpty) 'profileName': resolvedProfile,
+        if (resolvedNode.isNotEmpty) 'nodeName': resolvedNode,
       });
     } catch (e) {
       Log.w("VPNService.updateAndroidNotificationInfo err: $e");

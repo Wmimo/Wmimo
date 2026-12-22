@@ -245,7 +245,7 @@ class DialogUtils {
                 actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                 title: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.help_outline_rounded,
                       size: 20,
                       color: ThemeDefine.kColorBlue,

@@ -762,7 +762,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
             valueListenable: _dataVersion,
             builder: (context, _, _) => Text(
               "${_cachedFiltered.length}/${_connections.length}",
-              style: const TextStyle(
+              style: TextStyle(
                 color: ThemeDefine.kColorBlue,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

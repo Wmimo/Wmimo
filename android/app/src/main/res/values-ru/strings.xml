@@ -35,4 +35,6 @@
     <string name="widget_mode_global">Глобальный</string>
     <string name="widget_mode_direct">Напрямую</string>
     <string name="widget_refresh">Обновить</string>
+    <string name="widget_compact_name">Wmimo · Переключатель 1×1</string>
+    <string name="widget_compact_desc">Компактный переключатель VPN 1×1 в одно касание</string>
 </resources>

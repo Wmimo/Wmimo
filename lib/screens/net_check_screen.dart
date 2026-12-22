@@ -620,7 +620,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
           ),
           child: Text(
             Platform.operatingSystem.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
               fontFamily: 'monospace',
@@ -635,7 +635,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                 ? tcontext.NetCheckScreen.reDiagnostics
                 : tcontext.NetCheckScreen.checkButton,
             icon: isBusy
-                ? const SizedBox(
+                ? SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
@@ -904,7 +904,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                           ? Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.radar_rounded,
                                   color: ThemeDefine.kColorBlue,
                                   size: 22,
@@ -912,7 +912,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                                 const SizedBox(height: 2),
                                 Text(
                                   "$completedSteps/${_diagnosticSteps.length}",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'monospace',
@@ -1672,7 +1672,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.terminal_rounded,
                               size: 13,
                               color: ThemeDefine.kColorBlue,
@@ -1680,7 +1680,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                             const SizedBox(width: 5),
                             Text(
                               tcontext.NetCheckScreen.details,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: ThemeDefine.kColorBlue,
@@ -2111,7 +2111,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                   ),
                   child: Text(
                     latencyBadge,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w700,
@@ -2249,7 +2249,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                     color: ThemeDefine.kColorBlue.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.alt_route_rounded,
                     size: 18,
                     color: ThemeDefine.kColorBlue,
@@ -2299,7 +2299,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen>
                     ),
                     child: Text(
                       '$linesCount lines',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.w700,

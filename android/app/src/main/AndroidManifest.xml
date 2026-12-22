@@ -157,6 +157,18 @@
             </intent-filter>
         </receiver>
         <receiver
+            android:name=".WmimoCompactToggleWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_compact_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.wmimo.app.widget.ACTION_TOGGLE_VPN" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_compact_toggle_info" />
+        </receiver>
+        <receiver
             android:name=".WmimoStatusWidgetProvider"
             android:exported="true"
             android:label="@string/widget_status_name">

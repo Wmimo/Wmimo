@@ -376,6 +376,7 @@ class MyAppState extends State<MyApp>
     _themes.addListener(_onThemeChanged);
     SettingManager.onAnimationsChanged.add(_onAnimationsChanged);
     SettingManager.onTvModeChanged.add(_onAnimationsChanged);
+    _themes.setAccentColor(SettingManager.getConfig().ui.accentColor, false);
     _themes.setTheme(SettingManager.getConfig().ui.theme, false);
     WidgetsBinding.instance.addObserver(this);
     if (PlatformUtils.isPC()) {
@@ -406,7 +407,6 @@ class MyAppState extends State<MyApp>
           'languageTag': event.languageTag,
         }).catchError((_) => null);
         platform.invokeMethod('updateNotification', {
-          'notificationContent': t.meta.notifVpnConnected,
           'notificationDisconnect': t.meta.notifDisconnect,
         }).catchError((_) => null);
       }
@@ -502,6 +502,7 @@ class MyAppState extends State<MyApp>
       child: Consumer<Themes>(
         builder: (context, appTheme, _) {
           if (appTheme.theme().isEmpty) {
+            appTheme.setAccentColor(SettingManager.getConfig().ui.accentColor, false);
             appTheme.setTheme(SettingManager.getConfig().ui.theme, false);
           }
           Widget app = Shortcuts(

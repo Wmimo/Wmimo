@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "ラウンドロビン (round-robin)",
     "loadBalanceConsistentHash": "コンシステントハッシュ (consistent-hashing)",
     "loadBalanceRoundRobinTip": "正常なノード間でリクエストを順番に振り分けます。ハッシュ方式では同じ宛先を同一ノードに固定します",
-    "allSources": "すべてのソース"
+    "allSources": "すべてのソース",
+    "sortProfiles": "プロファイルの並び替え",
+    "sortProfilesTips": "右側のハンドルをドラッグして自由に並び替えます",
+    "pinToTop": "先頭へ移動",
+    "accentColor": "アクセントカラー",
+    "accentColorTips": "アプリのメインカラーをカスタマイズします",
+    "accentColorCustomHex": "カスタムHEX（例: #00BCDF）",
+    "accentColorInvalidHex": "無効なHEXカラー形式です"
   },
   "permission": {
     "camera": "カメラ",

@@ -176,7 +176,7 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
               color: ThemeDefine.kColorBlue.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.dashboard_customize_outlined,
               size: 20,
               color: ThemeDefine.kColorBlue,

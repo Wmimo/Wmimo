@@ -973,6 +973,13 @@ class Translations$meta$zh_TW implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => '一致性雜湊 (consistent-hashing)';
 	@override String get loadBalanceRoundRobinTip => '依序在可用節點間輪流分派請求；一致性雜湊會讓相同網域固定走同一節點';
 	@override String get allSources => '全部訂閱';
+	@override String get sortProfiles => '訂閱排序';
+	@override String get sortProfilesTips => '拖動右側手柄或長按項目自由調整順序';
+	@override String get pinToTop => '置頂';
+	@override String get accentColor => '主題配色';
+	@override String get accentColorTips => '自訂應用程式品牌主色調（預設天空青藍）';
+	@override String get accentColorCustomHex => '自訂十六進位色值（如 #00BCDF）';
+	@override String get accentColorInvalidHex => '色值格式無效，請輸入 6 位十六進位顏色';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsZhTw {
 			'meta.loadBalanceConsistentHash' => '一致性雜湊 (consistent-hashing)',
 			'meta.loadBalanceRoundRobinTip' => '依序在可用節點間輪流分派請求；一致性雜湊會讓相同網域固定走同一節點',
 			'meta.allSources' => '全部訂閱',
+			'meta.sortProfiles' => '訂閱排序',
+			'meta.sortProfilesTips' => '拖動右側手柄或長按項目自由調整順序',
+			'meta.pinToTop' => '置頂',
+			'meta.accentColor' => '主題配色',
+			'meta.accentColorTips' => '自訂應用程式品牌主色調（預設天空青藍）',
+			'meta.accentColorCustomHex' => '自訂十六進位色值（如 #00BCDF）',
+			'meta.accentColorInvalidHex' => '色值格式無效，請輸入 6 位十六進位顏色',
 			'permission.camera' => '相機',
 			'permission.screen' => '螢幕錄製',
 			'permission.appQuery' => '取得應用程式列表',
@@ -2300,6 +2314,8 @@ extension on TranslationsZhTw {
 			'widget.tapToConnect' => '點擊連線',
 			'widget.tapToDisconnect' => '點擊中斷',
 			'widget.modeRule' => '規則',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => '全域',
 			'widget.modeDirect' => '直連',
 			'widget.refresh' => '重新整理',

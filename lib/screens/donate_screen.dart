@@ -611,7 +611,7 @@ class _DonateScreenState extends LasyRenderingState<DonateScreen> {
               ),
             ),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.volunteer_activism_rounded,
             color: ThemeDefine.kColorBlue,
             size: 22,
@@ -802,7 +802,7 @@ class _DonateScreenState extends LasyRenderingState<DonateScreen> {
                             ),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.hub_rounded,
                             size: 12,
                             color: ThemeDefine.kColorBlue,
@@ -997,7 +997,7 @@ class _DonateScreenState extends LasyRenderingState<DonateScreen> {
                               const SizedBox(width: 4),
                               Text(
                                 tcontext.meta.clickToCopy,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: ThemeDefine.kColorBlue,
@@ -1117,7 +1117,7 @@ class _DonateScreenState extends LasyRenderingState<DonateScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 1),
             child: Icon(
               Icons.info_outline_rounded,

@@ -973,6 +973,13 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => 'Консистентное хеширование (consistent-hashing)';
 	@override String get loadBalanceRoundRobinTip => 'Поочередно распределять запросы по рабочим узлам; хеширование закрепляет домен за одним узлом';
 	@override String get allSources => 'Все источники';
+	@override String get sortProfiles => 'Порядок профилей';
+	@override String get sortProfilesTips => 'Перетащите маркер справа для изменения порядка профилей';
+	@override String get pinToTop => 'Наверх';
+	@override String get accentColor => 'Акцентный цвет';
+	@override String get accentColorTips => 'Настройте основной акцентный цвет приложения';
+	@override String get accentColorCustomHex => 'Свой HEX-код (напр. #00BCDF)';
+	@override String get accentColorInvalidHex => 'Неверный формат HEX-цвета';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsRu {
 			'meta.loadBalanceConsistentHash' => 'Консистентное хеширование (consistent-hashing)',
 			'meta.loadBalanceRoundRobinTip' => 'Поочередно распределять запросы по рабочим узлам; хеширование закрепляет домен за одним узлом',
 			'meta.allSources' => 'Все источники',
+			'meta.sortProfiles' => 'Порядок профилей',
+			'meta.sortProfilesTips' => 'Перетащите маркер справа для изменения порядка профилей',
+			'meta.pinToTop' => 'Наверх',
+			'meta.accentColor' => 'Акцентный цвет',
+			'meta.accentColorTips' => 'Настройте основной акцентный цвет приложения',
+			'meta.accentColorCustomHex' => 'Свой HEX-код (напр. #00BCDF)',
+			'meta.accentColorInvalidHex' => 'Неверный формат HEX-цвета',
 			'permission.camera' => 'Камера',
 			'permission.screen' => 'Запись экрана',
 			'permission.appQuery' => 'Получить список приложений',
@@ -2300,6 +2314,8 @@ extension on TranslationsRu {
 			'widget.tapToConnect' => 'Нажмите для подключения',
 			'widget.tapToDisconnect' => 'Нажмите для отключения',
 			'widget.modeRule' => 'Правила',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => 'Глобальный',
 			'widget.modeDirect' => 'Напрямую',
 			'widget.refresh' => 'Обновить',

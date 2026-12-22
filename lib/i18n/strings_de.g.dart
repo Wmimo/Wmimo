@@ -973,6 +973,13 @@ class _Translations$meta$de implements Translations$meta$en {
 	@override String get loadBalanceConsistentHash => 'Consistent Hashing (Ziel-Bindung)';
 	@override String get loadBalanceRoundRobinTip => 'Anfragen der Reihe nach über gesunde Knoten verteilen; Hashing bindet ein Ziel an einen Knoten';
 	@override String get allSources => 'Alle Quellen';
+	@override String get sortProfiles => 'Profile neu anordnen';
+	@override String get sortProfilesTips => 'Ziehen Sie den Griff rechts, um Profile frei zu sortieren';
+	@override String get pinToTop => 'Nach oben';
+	@override String get accentColor => 'Akzentfarbe';
+	@override String get accentColorTips => 'Primäre Akzentfarbe der App anpassen';
+	@override String get accentColorCustomHex => 'Benutzerdefinierter Hex-Code (z. B. #00BCDF)';
+	@override String get accentColorInvalidHex => 'Ungültiger Hex-Farbcode';
 }
 
 // Path: permission
@@ -2108,6 +2115,13 @@ extension on TranslationsDe {
 			'meta.loadBalanceConsistentHash' => 'Consistent Hashing (Ziel-Bindung)',
 			'meta.loadBalanceRoundRobinTip' => 'Anfragen der Reihe nach über gesunde Knoten verteilen; Hashing bindet ein Ziel an einen Knoten',
 			'meta.allSources' => 'Alle Quellen',
+			'meta.sortProfiles' => 'Profile neu anordnen',
+			'meta.sortProfilesTips' => 'Ziehen Sie den Griff rechts, um Profile frei zu sortieren',
+			'meta.pinToTop' => 'Nach oben',
+			'meta.accentColor' => 'Akzentfarbe',
+			'meta.accentColorTips' => 'Primäre Akzentfarbe der App anpassen',
+			'meta.accentColorCustomHex' => 'Benutzerdefinierter Hex-Code (z. B. #00BCDF)',
+			'meta.accentColorInvalidHex' => 'Ungültiger Hex-Farbcode',
 			'permission.camera' => 'Kamera',
 			'permission.screen' => 'Bildschirmaufnahme',
 			'permission.appQuery' => 'App-Liste abrufen',
@@ -2300,6 +2314,8 @@ extension on TranslationsDe {
 			'widget.tapToConnect' => 'Zum Verbinden tippen',
 			'widget.tapToDisconnect' => 'Zum Trennen tippen',
 			'widget.modeRule' => 'Regel',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => 'Global',
 			'widget.modeDirect' => 'Direkt',
 			'widget.refresh' => 'Aktualisieren',

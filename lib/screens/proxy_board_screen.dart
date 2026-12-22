@@ -17,6 +17,7 @@ import 'package:wmimo/app/modules/clash_setting_manager.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/utils/home_widget_service.dart';
+import 'package:wmimo/app/utils/node_delay_cache.dart';
 import 'package:wmimo/app/utils/node_region_helper.dart';
 import 'package:wmimo/app/utils/profile_merger.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
@@ -61,6 +62,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
   final ScrollController _sourceScrollController = ScrollController();
   List<ClashProxiesNode> _allNodes = [];
   Map<String, ClashProxiesNode> _nodeMap = {};
+  String _loadedProfileId = "";
   bool _loading = false;
 
   final Map<String, ValueNotifier<NodeLatencyState>> _nodeLatencyNotifiers = {};
@@ -88,6 +90,12 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       final nextDelay = delay ?? notifier.value.delay;
       final nextTesting = isTesting ?? notifier.value.isTesting;
       notifier.value = NodeLatencyState(nextDelay, nextTesting);
+    }
+    if (delay != null && delay != 0 && _loadedProfileId.isNotEmpty) {
+      final node = _nodeMap[nodeName];
+      if (node == null || !ClashProtocolType.isGroupType(node.type)) {
+        NodeDelayCache.put(_loadedProfileId, nodeName, delay);
+      }
     }
   }
 
@@ -279,6 +287,19 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
   }
 
   void _onProfileChanged(String id) {
+    if (_loadedProfileId.isNotEmpty && _allNodes.isNotEmpty) {
+      final toCache = <String, int>{};
+      for (final n in _allNodes) {
+        if (!ClashProtocolType.isGroupType(n.type) &&
+            n.delay != null &&
+            n.delay != 0) {
+          toCache[n.name] = n.delay!;
+        }
+      }
+      if (toCache.isNotEmpty) {
+        NodeDelayCache.putAll(_loadedProfileId, toCache);
+      }
+    }
     _pendingGroupSelections.clear();
     for (final notifier in _nodeLatencyNotifiers.values) {
       notifier.dispose();
@@ -286,6 +307,9 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
     _nodeLatencyNotifiers.clear();
     if (mounted) {
       setState(() {
+        _allNodes = [];
+        _nodeMap = {};
+        _loadedProfileId = id;
         _selectedSourceTag = "ALL";
         _selectedRegionCode = "ALL";
       });
@@ -371,10 +395,15 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
     }
 
     try {
-      final existingDelays = <String, int?>{
-        for (var n in _allNodes)
-          if (n.delay != null) n.name: n.delay,
-      };
+      final currentProfileId = ProfileManager.getCurrent()?.id ?? "";
+      await NodeDelayCache.ensureLoaded();
+      final cachedDelays = NodeDelayCache.getForProfile(currentProfileId);
+      final existingDelays = _loadedProfileId == currentProfileId
+          ? <String, int?>{
+              for (var n in _allNodes)
+                if (n.delay != null && n.delay != 0) n.name: n.delay,
+            }
+          : const <String, int?>{};
 
       final started = await VPNService.getStarted();
       _isVpnStarted = started;
@@ -409,19 +438,31 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       }
 
       if (targetNodes.isNotEmpty) {
+        final freshToCache = <String, int>{};
         for (var n in targetNodes) {
-          if (n.delay == null && existingDelays.containsKey(n.name)) {
-            n.delay = existingDelays[n.name];
+          final hasLiveDelay = n.delay != null && n.delay != 0;
+          if (!hasLiveDelay) {
+            if (existingDelays.containsKey(n.name)) {
+              n.delay = existingDelays[n.name];
+            } else if (cachedDelays.containsKey(n.name)) {
+              n.delay = cachedDelays[n.name];
+            }
+          } else if (!ClashProtocolType.isGroupType(n.type)) {
+            freshToCache[n.name] = n.delay!;
           }
           if (!started && _pendingGroupSelections.containsKey(n.name)) {
             n.now = _pendingGroupSelections[n.name]!;
           }
+        }
+        if (currentProfileId.isNotEmpty && freshToCache.isNotEmpty) {
+          NodeDelayCache.putAll(currentProfileId, freshToCache);
         }
       }
 
       if (!mounted) return;
 
       setState(() {
+        _loadedProfileId = currentProfileId;
         _updateAllNodes(targetNodes);
         _loading = false;
       });
@@ -1159,7 +1200,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                     // Header
                     Row(
                       children: [
-                        const Icon(Icons.tune_rounded, size: 20, color: ThemeDefine.kColorBlue),
+                        Icon(Icons.tune_rounded, size: 20, color: ThemeDefine.kColorBlue),
                         const SizedBox(width: 8),
                         Text(
                           tcontext.meta.sortAndFilterNodes,
@@ -1439,7 +1480,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                     // Header
                     Row(
                       children: [
-                        const Icon(Icons.radar_rounded, size: 20, color: ThemeDefine.kColorBlue),
+                        Icon(Icons.radar_rounded, size: 20, color: ThemeDefine.kColorBlue),
                         const SizedBox(width: 8),
                         Text(
                           tcontext.meta.speedtestScenarioSwitch,
@@ -1467,7 +1508,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               side: BorderSide(color: ThemeDefine.kColorBlue.withValues(alpha: 0.4)),
                             ),
-                            icon: const Icon(Icons.bolt_rounded, size: 16, color: ThemeDefine.kColorBlue),
+                            icon: Icon(Icons.bolt_rounded, size: 16, color: ThemeDefine.kColorBlue),
                             label: Text(
                               tcontext.meta.speedtestAllNodes,
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
@@ -2297,7 +2338,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                     child: Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: ThemeDefine.kColorBlue,
                         shape: BoxShape.circle,
                       ),
@@ -2370,7 +2411,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                   "${tcontext.meta.latencyTest} (${_activeLatencyTarget.getDisplayName(isZh)})",
               onPressed: _nodesTesting.isNotEmpty ? null : _testAllDelay,
               icon: _nodesTesting.isNotEmpty
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
@@ -2437,7 +2478,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.radar_rounded,
                               size: 15,
                               color: ThemeDefine.kColorBlue,
@@ -2645,7 +2686,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.cloud_off_rounded,
                         size: 18,
                         color: ThemeDefine.kColorBlue,
@@ -3193,7 +3234,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                                   Translations.of(context).chain_proxy.hop_count_badge(
                                     count: ChainProxyManager.findChainByName(node.name)!.hops.length,
                                   ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 8.5,
                                     fontWeight: FontWeight.w700,
                                     color: ThemeDefine.kColorBlue,

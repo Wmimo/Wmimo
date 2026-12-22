@@ -165,7 +165,7 @@ class _LoginScreenState extends State<LoginStepAccountScreen> {
                     decoration: InputDecoration(
                       labelText: accountStr,
                       hintText: accountRequiredStr,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.person,
                         color: ThemeDefine.kColorBlue,
                       ),
@@ -190,7 +190,7 @@ class _LoginScreenState extends State<LoginStepAccountScreen> {
                     decoration: InputDecoration(
                       labelText: tcontext.loginScreen.password,
                       hintText: tcontext.loginScreen.passwordRequired,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.lock,
                         color: ThemeDefine.kColorBlue,
                       ),
@@ -234,7 +234,7 @@ class _LoginScreenState extends State<LoginStepAccountScreen> {
                       style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
                       child: Ink(
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: [ThemeDefine.kColorBlue, primaryPurple],
                           ),
                           borderRadius: BorderRadius.circular(14),

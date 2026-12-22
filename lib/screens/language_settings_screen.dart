@@ -285,7 +285,7 @@ class _LanguageSettingsScreenState
                   ),
                 ),
                 if (isSelected)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
                     color: ThemeDefine.kColorBlue,
                     size: 20,

@@ -252,7 +252,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                 ),
                 child: Text(
                   '${_filteredPackages.length}/${_allPackages.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ThemeDefine.kColorBlue,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -367,7 +367,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                       color: ThemeDefine.kColorBlue.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(11),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.shield_outlined,
                       color: ThemeDefine.kColorBlue,
                       size: 24,
@@ -791,7 +791,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                 ),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.inventory_2_outlined,
                 size: 19,
                 color: ThemeDefine.kColorBlue,
@@ -933,7 +933,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                           ),
                           child: Text(
                             'License #${index + 1}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: ThemeDefine.kColorBlue,

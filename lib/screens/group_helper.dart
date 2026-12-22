@@ -53,6 +53,7 @@ import 'package:wmimo/screens/uwp_loopback_screen.dart';
 import 'package:wmimo/screens/version_update_screen.dart';
 import 'package:wmimo/screens/webview_helper.dart';
 import 'package:wmimo/screens/widgets/sheet.dart';
+import 'package:wmimo/screens/widgets/accent_color_picker_sheet.dart';
 import 'package:wmimo/screens/widgets/home_cards_manager_sheet.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -552,6 +553,10 @@ class GroupHelper {
               Provider.of<Themes>(
                 context,
                 listen: false,
+              ).setAccentColor(setting.ui.accentColor, false);
+              Provider.of<Themes>(
+                context,
+                listen: false,
               ).setTheme(setting.ui.theme, true);
               await SettingManager.save();
               SettingManager.notifyTvModeChanged();
@@ -611,6 +616,19 @@ class GroupHelper {
                 listen: false,
               ).setTheme(selected, true);
               await SettingManager.save();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: tcontext.meta.accentColor,
+            tips: tcontext.meta.accentColorTips,
+            icon: Icons.palette_outlined,
+            text: ThemeDefine.formatHexColor(setting.ui.accentColor),
+            textColor: Color(setting.ui.accentColor),
+            onPush: () async {
+              await AccentColorPickerSheet.show(context);
+              setstate?.call();
             },
           ),
         ),

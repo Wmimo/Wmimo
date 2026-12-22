@@ -151,7 +151,7 @@ class _RulesScreenState extends State<RulesScreen> with AfterLayoutMixin {
           ),
           child: Text(
             "${filtered.length}/${_rules.length}",
-            style: const TextStyle(
+            style: TextStyle(
               color: ThemeDefine.kColorBlue,
               fontSize: 12,
               fontWeight: FontWeight.w600,

@@ -459,7 +459,7 @@ class _PerAppAndroidScreenState
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.sync_rounded, size: 16, color: ThemeDefine.kColorBlue),
+                        Icon(Icons.sync_rounded, size: 16, color: ThemeDefine.kColorBlue),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -1402,7 +1402,7 @@ class _PerAppAndroidScreenState
                     tcontext.PerAppAndroidScreen.configuredAppsCount(
                       p: selectedCount.toString(),
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: ThemeDefine.kColorBlue,

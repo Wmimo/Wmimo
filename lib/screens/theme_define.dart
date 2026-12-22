@@ -1,10 +1,64 @@
 import 'package:flutter/material.dart';
 
 class ThemeDefine {
-  // Brand Accents
-  static const kColorBlue = Color(0xFF00BCDF);
-  static const kColorBlueLight = Color(0xFF38BDF8);
-  static const kColorBlueDark = Color(0xFF0284C7);
+  // Brand Accents (dynamically customizable via Accent Color setting)
+  static const int kDefaultAccentColorValue = 0xFF00BCDF;
+  static const List<int> kPresetAccentColors = [
+    0xFF00BCDF, // Wmimo Cyan Blue (Default)
+    0xFF2563EB, // Royal Blue
+    0xFF6366F1, // Indigo
+    0xFF8B5CF6, // Violet
+    0xFFEC4899, // Rose Pink
+    0xFFF97316, // Coral Orange
+    0xFF10B981, // Emerald
+    0xFF64748B, // Slate
+  ];
+
+  static Color kColorBlue = const Color(kDefaultAccentColorValue);
+  static Color kColorBlueLight = const Color(0xFF38BDF8);
+  static Color kColorBlueDark = const Color(0xFF0284C7);
+
+  static int get accentColorValue => kColorBlue.toARGB32();
+
+  static void applyAccentColor(int colorValue) {
+    final normalized = (colorValue & 0x00FFFFFF) | 0xFF000000;
+    if (normalized == kDefaultAccentColorValue) {
+      kColorBlue = const Color(kDefaultAccentColorValue);
+      kColorBlueLight = const Color(0xFF38BDF8);
+      kColorBlueDark = const Color(0xFF0284C7);
+      return;
+    }
+    final primary = Color(normalized);
+    final hsl = HSLColor.fromColor(primary);
+    kColorBlue = primary;
+    kColorBlueLight = hsl
+        .withLightness((hsl.lightness + 0.12).clamp(0.0, 0.92))
+        .toColor();
+    kColorBlueDark = hsl
+        .withLightness((hsl.lightness - 0.12).clamp(0.08, 1.0))
+        .toColor();
+  }
+
+  static String formatHexColor(int colorValue) {
+    final rgb = colorValue & 0x00FFFFFF;
+    return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+  }
+
+  static int? parseHexColor(String raw) {
+    var s = raw.trim().toUpperCase();
+    if (s.startsWith('#')) s = s.substring(1);
+    if (s.startsWith('0X')) s = s.substring(2);
+    if (s.length == 3) {
+      s = '${s[0]}${s[0]}${s[1]}${s[1]}${s[2]}${s[2]}';
+    }
+    if (s.length == 8) {
+      s = s.substring(2);
+    }
+    if (s.length != 6) return null;
+    final parsed = int.tryParse(s, radix: 16);
+    if (parsed == null) return null;
+    return 0xFF000000 | parsed;
+  }
 
   // Neutral Colors
   static const kColorGrey = Color(0xFF98989D);

@@ -166,7 +166,7 @@ class _LoginStepProviderScreenState extends State<LoginStepProviderScreen> {
                     decoration: InputDecoration(
                       labelText: tcontext.loginScreen.providerName,
                       hintText: tcontext.loginScreen.providerNameRequired,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.business,
                         color: ThemeDefine.kColorBlue,
                       ),
@@ -190,7 +190,7 @@ class _LoginStepProviderScreenState extends State<LoginStepProviderScreen> {
                       style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
                       child: Ink(
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: [ThemeDefine.kColorBlue, primaryPurple],
                           ),
                           borderRadius: BorderRadius.circular(14),

@@ -305,7 +305,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
           height: 38,
           child: Row(
             children: [
-              const Icon(Icons.bolt_rounded, size: 18, color: ThemeDefine.kColorBlue),
+              Icon(Icons.bolt_rounded, size: 18, color: ThemeDefine.kColorBlue),
               const SizedBox(width: 9),
               Text(
                 tcontext.meta.test,
@@ -1011,7 +1011,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
             // 1. Header (matches IP Info header)
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.wifi_tethering_rounded,
                   size: 20,
                   color: ThemeDefine.kColorBlue,
@@ -1055,7 +1055,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
                                 color: theme.colorScheme.primary,
                               ),
                             )
-                          : const Icon(
+                          : Icon(
                               Icons.bolt_rounded,
                               size: 15,
                               color: ThemeDefine.kColorBlue,
@@ -1159,7 +1159,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 child: Text(
                                   tcontext.meta.reset,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: ThemeDefine.kColorBlue,
@@ -1203,7 +1203,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
   Widget _buildLatencyBadge(WebsiteTarget target, Translations tcontext) {
     Widget badgeContent;
     if (target.isTesting) {
-      badgeContent = const SizedBox(
+      badgeContent = SizedBox(
         key: ValueKey<String>('testing'),
         height: 16,
         child: Center(
@@ -1227,7 +1227,7 @@ class _WebsiteTestCardState extends State<WebsiteTestCard> {
         ),
         child: Text(
           tcontext.meta.test,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w600,
             color: ThemeDefine.kColorBlue,

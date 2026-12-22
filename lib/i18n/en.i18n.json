@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "Round-Robin (Switch in Turn)",
     "loadBalanceConsistentHash": "Consistent Hash (Pin by Target)",
     "loadBalanceRoundRobinTip": "Distribute requests across healthy nodes sequentially; consistent hashing pins the same destination to one node",
-    "allSources": "All Sources"
+    "allSources": "All Sources",
+    "sortProfiles": "Reorder Profiles",
+    "sortProfilesTips": "Drag the handle on the right to freely reorder profiles",
+    "pinToTop": "Move to Top",
+    "accentColor": "Accent Color",
+    "accentColorTips": "Customize the app primary accent color",
+    "accentColorCustomHex": "Custom Hex (e.g. #00BCDF)",
+    "accentColorInvalidHex": "Invalid hex color"
   },
   "permission": {
     "camera": "Camera",

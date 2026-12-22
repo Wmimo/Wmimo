@@ -294,7 +294,7 @@ class WmimoSearchBar extends StatelessWidget {
                             ),
                             child: Text(
                               badgeText!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
                                 color: ThemeDefine.kColorBlue,

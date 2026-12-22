@@ -357,7 +357,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline_rounded,
                         color: ThemeDefine.kColorBlue,
                         size: 20,
@@ -417,7 +417,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
               color: ThemeDefine.kColorBlue.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.link_off_rounded,
               size: 36,
               color: ThemeDefine.kColorBlue,
@@ -533,7 +533,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
                     child: Text(
                       tcontext.chain_proxy
                           .hop_count_badge(count: item.hops.length),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: ThemeDefine.kColorBlue,
@@ -668,7 +668,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
                             child: CircularProgressIndicator(strokeWidth: 1.5),
                           )
                         else
-                          const Icon(
+                          Icon(
                             Icons.bolt_rounded,
                             size: 16,
                             color: ThemeDefine.kColorBlue,

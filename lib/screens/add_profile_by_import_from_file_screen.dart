@@ -199,7 +199,7 @@ class _AddProfileByImportFromFileScreenState
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(
+                          Icon(
                             Icons.folder_open_rounded,
                             size: 18,
                             color: ThemeDefine.kColorBlue,

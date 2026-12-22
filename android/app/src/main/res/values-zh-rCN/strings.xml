@@ -35,4 +35,6 @@
     <string name="widget_mode_global">全局</string>
     <string name="widget_mode_direct">直连</string>
     <string name="widget_refresh">刷新</string>
+    <string name="widget_compact_name">Wmimo · 1×1 开关</string>
+    <string name="widget_compact_desc">极简 1×1 单格一键开关代理小组件</string>
 </resources>

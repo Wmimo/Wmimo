@@ -16,9 +16,13 @@ import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
+import java.io.BufferedReader
 import java.io.File
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -51,6 +55,16 @@ class WmimoVpnService : VpnService() {
         Executors.newSingleThreadScheduledExecutor()
     private var watchdogFuture: ScheduledFuture<*>? = null
     private var cpuWakeLock: PowerManager.WakeLock? = null
+    @Volatile
+    private var trafficThread: Thread? = null
+    @Volatile
+    private var trafficConnection: HttpURLConnection? = null
+    @Volatile
+    private var lastNotifiedUpSpeed = -1L
+    @Volatile
+    private var lastNotifiedDownSpeed = -1L
+    @Volatile
+    private var lastNotificationTimeMs = 0L
 
     private fun scheduleWatchdog(delayMs: Long) {
         watchdogFuture?.cancel(false)
@@ -141,6 +155,14 @@ class WmimoVpnService : VpnService() {
         var currentNotificationContent: String? = null
         @Volatile
         var currentNotificationDisconnect: String? = null
+        @Volatile
+        var currentProfileName: String? = null
+        @Volatile
+        var currentNodeName: String? = null
+        @Volatile
+        var currentUpSpeed: Long = 0L
+        @Volatile
+        var currentDownSpeed: Long = 0L
 
         fun resolveCoreExecutable(context: Context): File? {
             return try {
@@ -251,6 +273,12 @@ class WmimoVpnService : VpnService() {
                 intent?.getStringExtra("notificationDisconnect")?.let {
                     if (it.isNotEmpty()) currentNotificationDisconnect = it
                 }
+                intent?.getStringExtra("profileName")?.let {
+                    if (it.isNotBlank()) currentProfileName = it.trim()
+                }
+                intent?.getStringExtra("nodeName")?.let {
+                    if (it.isNotBlank()) currentNodeName = it.trim()
+                }
                 WmimoWidgetUpdater.clearVpnStoppedOverride(this)
                 startVpn()
             }
@@ -277,11 +305,17 @@ class WmimoVpnService : VpnService() {
                 intent?.getStringExtra("notificationDisconnect")?.let {
                     if (it.isNotEmpty()) currentNotificationDisconnect = it
                 }
+                intent?.getStringExtra("profileName")?.let {
+                    if (it.isNotBlank()) currentProfileName = it.trim()
+                }
+                intent?.getStringExtra("nodeName")?.let {
+                    if (it.isNotBlank()) currentNodeName = it.trim()
+                }
                 if (intent?.hasExtra("keepVpnOnTaskRemoved") == true) {
                     keepVpnOnTaskRemoved = intent.getBooleanExtra("keepVpnOnTaskRemoved", true)
                     WmimoWidgetUpdater.saveVpnKeepAlive(this, keepVpnOnTaskRemoved)
                 }
-                updateNotification()
+                updateNotification(force = true)
             }
         }
         return START_NOT_STICKY
@@ -299,10 +333,142 @@ class WmimoVpnService : VpnService() {
         }
     }
 
-    private fun updateNotification() {
+    private fun updateNotification(force: Boolean = false) {
         if (!isRunning) return
+        val now = System.currentTimeMillis()
+        if (!force && (now - lastNotificationTimeMs) < 950L) {
+            return
+        }
+        lastNotificationTimeMs = now
         val manager = getSystemService(NotificationManager::class.java)
         manager?.notify(NOTIFICATION_ID, createNotification(connecting = false))
+    }
+
+    private fun formatSpeed(bytesPerSec: Long): String {
+        val safe = if (bytesPerSec < 0L) 0L else bytesPerSec
+        return "${WmimoWidgetUpdater.formatBytes(safe)}/s"
+    }
+
+    private fun resolveProfileAndNode(): Pair<String, String> {
+        var profile = currentProfileName?.trim().orEmpty()
+        var node = currentNodeName?.trim().orEmpty()
+        if (profile.isEmpty() || node.isEmpty()) {
+            try {
+                val snap = WmimoWidgetUpdater.loadSnapshot(this)
+                if (profile.isEmpty()) {
+                    profile = snap.optString("profileName", "").trim()
+                }
+                if (node.isEmpty()) {
+                    node = snap.optString("currentNodeDisplay", "").trim()
+                        .ifEmpty { snap.optString("currentNode", "").trim() }
+                }
+            } catch (_: Throwable) {}
+        }
+        return Pair(profile, node)
+    }
+
+    private fun resolveControlEndpoint(): Pair<Int, String> {
+        try {
+            val snap = WmimoWidgetUpdater.loadSnapshot(this)
+            val snapPort = snap.optInt("controlPort", 0)
+            val snapSecret = snap.optString("controlSecret", "")
+            val nativeCfg = WmimoWidgetUpdater.loadNativeStartConfig(this)
+            val port = when {
+                snapPort > 0 -> snapPort
+                nativeCfg != null && nativeCfg.controlPort > 0 -> nativeCfg.controlPort
+                else -> 9090
+            }
+            val secret = snapSecret.ifEmpty { nativeCfg?.controlSecret ?: "" }
+            return Pair(port, secret)
+        } catch (_: Throwable) {
+            return Pair(9090, "")
+        }
+    }
+
+    private fun startTrafficMonitor() {
+        stopTrafficMonitor()
+        val gen = startGeneration.get()
+        lastNotifiedUpSpeed = -1L
+        lastNotifiedDownSpeed = -1L
+        val thread = Thread({
+            while (isRunning && startGeneration.get() == gen && !Thread.currentThread().isInterrupted) {
+                var conn: HttpURLConnection? = null
+                try {
+                    val (port, secret) = resolveControlEndpoint()
+                    val url = URL("http://127.0.0.1:$port/traffic")
+                    conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 3000
+                        readTimeout = 10000
+                        if (secret.isNotEmpty()) {
+                            setRequestProperty("Authorization", "Bearer $secret")
+                        }
+                    }
+                    trafficConnection = conn
+                    if (conn.responseCode == 200) {
+                        BufferedReader(InputStreamReader(conn.inputStream)).use { reader ->
+                            while (isRunning && startGeneration.get() == gen && !Thread.currentThread().isInterrupted) {
+                                val line = reader.readLine() ?: break
+                                if (line.isBlank()) continue
+                                try {
+                                    val json = JSONObject(line)
+                                    val up = json.optLong("up", 0L).coerceAtLeast(0L)
+                                    val down = json.optLong("down", 0L).coerceAtLeast(0L)
+                                    currentUpSpeed = up
+                                    currentDownSpeed = down
+                                    // Skip redundant notifications while completely idle at 0/0
+                                    if (up == 0L && down == 0L &&
+                                        lastNotifiedUpSpeed == 0L && lastNotifiedDownSpeed == 0L
+                                    ) {
+                                        continue
+                                    }
+                                    lastNotifiedUpSpeed = up
+                                    lastNotifiedDownSpeed = down
+                                    updateNotification(force = false)
+                                } catch (_: Throwable) {}
+                            }
+                        }
+                    }
+                } catch (_: Throwable) {
+                    // Loopback stream interrupted or Mihomo restarting; retry briefly
+                } finally {
+                    try {
+                        conn?.disconnect()
+                    } catch (_: Throwable) {}
+                    if (trafficConnection === conn) {
+                        trafficConnection = null
+                    }
+                }
+                if (isRunning && startGeneration.get() == gen) {
+                    try {
+                        Thread.sleep(2000L)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                }
+            }
+        }, "wmimo-notif-traffic").apply {
+            isDaemon = true
+        }
+        trafficThread = thread
+        thread.start()
+    }
+
+    private fun stopTrafficMonitor() {
+        val conn = trafficConnection
+        trafficConnection = null
+        try {
+            conn?.disconnect()
+        } catch (_: Throwable) {}
+        val thread = trafficThread
+        trafficThread = null
+        try {
+            thread?.interrupt()
+        } catch (_: Throwable) {}
+        currentUpSpeed = 0L
+        currentDownSpeed = 0L
+        lastNotifiedUpSpeed = -1L
+        lastNotifiedDownSpeed = -1L
     }
 
     private fun createNotificationChannel() {
@@ -340,23 +506,52 @@ class WmimoVpnService : VpnService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val title = getString(R.string.app_name)
-        val content = if (connecting) {
-            getString(R.string.tile_connecting)
+        val (profile, node) = resolveProfileAndNode()
+        val speedLine = "↑ ${formatSpeed(currentUpSpeed)}   ↓ ${formatSpeed(currentDownSpeed)}"
+        val title: String
+        val content: String
+        var bigTitle: String? = null
+        var bigBody: String? = null
+
+        if (connecting) {
+            title = profile.ifEmpty { getString(R.string.app_name) }
+            content = getString(R.string.tile_connecting)
         } else {
-            currentNotificationContent ?: getString(R.string.notif_vpn_connected)
+            title = when {
+                profile.isNotEmpty() && node.isNotEmpty() -> "$profile · $node"
+                profile.isNotEmpty() -> profile
+                node.isNotEmpty() -> node
+                !currentNotificationContent.isNullOrBlank() -> currentNotificationContent!!
+                else -> getString(R.string.app_name)
+            }
+            content = speedLine
+            if (profile.isNotEmpty() && node.isNotEmpty()) {
+                bigTitle = profile
+                bigBody = "$node\n$speedLine"
+            }
         }
         val disconnect = currentNotificationDisconnect ?: getString(R.string.notif_action_disconnect)
 
-        return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(content)
             .setSmallIcon(R.drawable.ic_statusbar)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
             .addAction(0, disconnect, stopPendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+
+        if (bigBody != null) {
+            builder.setStyle(
+                NotificationCompat.BigTextStyle()
+                    .setBigContentTitle(bigTitle)
+                    .bigText(bigBody)
+            )
+        }
+
+        return builder.build()
     }
 
     private fun startSilentVpn() {
@@ -619,6 +814,7 @@ class WmimoVpnService : VpnService() {
             append("tunnel:\n")
             append("  mtu: ").append(mtuVal).append('\n')
             append("  ipv4: 172.19.0.1\n")
+            append("  ipv6: 'fdfe:dcba:9876::1'\n")
             append("socks5:\n")
             append("  port: ").append(mixedPort).append('\n')
             append("  address: 127.0.0.1\n")
@@ -688,6 +884,12 @@ class WmimoVpnService : VpnService() {
 
             if (routeAllTraffic) {
                 builder.addRoute("0.0.0.0", 0)
+                // Capture IPv6 traffic into the TUN as well so WebRTC STUN / UDP
+                // cannot bypass the IPv4-only tunnel and leak the device's real IPv6.
+                try {
+                    builder.addAddress("fdfe:dcba:9876::1", 126)
+                    builder.addRoute("::", 0)
+                } catch (_: Exception) {}
                 builder.addDnsServer("8.8.8.8")
                 builder.addDnsServer("1.1.1.1")
             } else {
@@ -731,6 +933,8 @@ class WmimoVpnService : VpnService() {
                 consecutiveDeadChecks = 0
                 acquireWakeLockIfNeeded()
                 scheduleWatchdog(3000L)
+                startTrafficMonitor()
+                updateNotification(force = true)
                 WmimoWidgetUpdater.onVpnServiceStateChanged(this, true)
                 notifyTileStateChanged(true)
             } else if (!isRunning) {
@@ -752,6 +956,7 @@ class WmimoVpnService : VpnService() {
         watchdogFuture?.cancel(false)
         watchdogFuture = null
         consecutiveDeadChecks = 0
+        stopTrafficMonitor()
         releaseWakeLock()
         Tun2SocksBridge.stopAsync()
         val wasActive = isRunning || isServiceRunning || isStarting
@@ -760,6 +965,8 @@ class WmimoVpnService : VpnService() {
         isServiceRunning = false
         currentNotificationContent = null
         currentNotificationDisconnect = null
+        currentProfileName = null
+        currentNodeName = null
         terminateActiveNativeCore()
         if (killRecordedCore) {
             WmimoWidgetUpdater.terminateOrphanedCoreIfNeeded(this)

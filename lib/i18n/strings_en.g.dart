@@ -2585,6 +2585,27 @@ class Translations$meta$en {
 
 	/// en: 'All Sources'
 	String get allSources => 'All Sources';
+
+	/// en: 'Reorder Profiles'
+	String get sortProfiles => 'Reorder Profiles';
+
+	/// en: 'Drag the handle on the right to freely reorder profiles'
+	String get sortProfilesTips => 'Drag the handle on the right to freely reorder profiles';
+
+	/// en: 'Move to Top'
+	String get pinToTop => 'Move to Top';
+
+	/// en: 'Accent Color'
+	String get accentColor => 'Accent Color';
+
+	/// en: 'Customize the app primary accent color'
+	String get accentColorTips => 'Customize the app primary accent color';
+
+	/// en: 'Custom Hex (e.g. #00BCDF)'
+	String get accentColorCustomHex => 'Custom Hex (e.g. #00BCDF)';
+
+	/// en: 'Invalid hex color'
+	String get accentColorInvalidHex => 'Invalid hex color';
 }
 
 // Path: permission
@@ -4136,6 +4157,13 @@ extension on Translations {
 			'meta.loadBalanceConsistentHash' => 'Consistent Hash (Pin by Target)',
 			'meta.loadBalanceRoundRobinTip' => 'Distribute requests across healthy nodes sequentially; consistent hashing pins the same destination to one node',
 			'meta.allSources' => 'All Sources',
+			'meta.sortProfiles' => 'Reorder Profiles',
+			'meta.sortProfilesTips' => 'Drag the handle on the right to freely reorder profiles',
+			'meta.pinToTop' => 'Move to Top',
+			'meta.accentColor' => 'Accent Color',
+			'meta.accentColorTips' => 'Customize the app primary accent color',
+			'meta.accentColorCustomHex' => 'Custom Hex (e.g. #00BCDF)',
+			'meta.accentColorInvalidHex' => 'Invalid hex color',
 			'permission.camera' => 'Camera',
 			'permission.screen' => 'Screen Recording',
 			'permission.appQuery' => 'Get Application List',
@@ -4328,6 +4356,8 @@ extension on Translations {
 			'widget.tapToConnect' => 'Tap to Connect',
 			'widget.tapToDisconnect' => 'Tap to Stop',
 			'widget.modeRule' => 'Rule',
+			_ => null,
+		} ?? switch (path) {
 			'widget.modeGlobal' => 'Global',
 			'widget.modeDirect' => 'Direct',
 			'widget.refresh' => 'Refresh',

@@ -846,7 +846,14 @@
     "loadBalanceRoundRobin": "轮询切换 (round-robin)",
     "loadBalanceConsistentHash": "一致性哈希 (consistent-hashing)",
     "loadBalanceRoundRobinTip": "按顺序在可用节点间轮流分发请求；一致性哈希会使同一域名固定走同一节点",
-    "allSources": "全部订阅"
+    "allSources": "全部订阅",
+    "sortProfiles": "订阅排序",
+    "sortProfilesTips": "拖动右侧手柄或长按条目自由调整机场排序",
+    "pinToTop": "置顶",
+    "accentColor": "主题配色",
+    "accentColorTips": "自定义应用品牌主色调（默认天空青蓝）",
+    "accentColorCustomHex": "自定义十六进制色值（如 #00BCDF）",
+    "accentColorInvalidHex": "色值格式无效，请输入 6 位十六进制颜色"
   },
   "permission": {
     "camera": "摄像头",

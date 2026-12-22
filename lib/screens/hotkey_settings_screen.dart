@@ -255,7 +255,7 @@ class _HotkeySettingsScreenState extends State<HotkeySettingsScreen> {
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.fiber_manual_record_rounded,
                       size: 10,
                       color: ThemeDefine.kColorBlue,
@@ -263,7 +263,7 @@ class _HotkeySettingsScreenState extends State<HotkeySettingsScreen> {
                     const SizedBox(width: 6),
                     Text(
                       t.hotkeys.pressShortcut,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: ThemeDefine.kColorBlue,
@@ -378,7 +378,7 @@ class _HotkeySettingsScreenState extends State<HotkeySettingsScreen> {
                         children: [
                           Container(
                             height: 2.5,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
                                   ThemeDefine.kColorBlue,
@@ -405,7 +405,7 @@ class _HotkeySettingsScreenState extends State<HotkeySettingsScreen> {
                                       ),
                                     ),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.keyboard_outlined,
                                     color: ThemeDefine.kColorBlue,
                                     size: 21,

@@ -52,6 +52,22 @@ class WebdavClient {
     }
   }
 
+  void setSendTimeout(dynamic timeout) {
+    if (timeout is int) {
+      _dio.options.sendTimeout = Duration(milliseconds: timeout);
+    } else if (timeout is Duration) {
+      _dio.options.sendTimeout = timeout;
+    }
+  }
+
+  void setReceiveTimeout(dynamic timeout) {
+    if (timeout is int) {
+      _dio.options.receiveTimeout = Duration(milliseconds: timeout);
+    } else if (timeout is Duration) {
+      _dio.options.receiveTimeout = timeout;
+    }
+  }
+
   String _authHeader() {
     if (auth.user.isEmpty && auth.pwd.isEmpty) {
       return '';

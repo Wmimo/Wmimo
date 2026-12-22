@@ -157,7 +157,7 @@ class _VersionUpdateScreenState
                     color: ThemeDefine.kColorBlue.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.system_update_rounded,
                     color: ThemeDefine.kColorBlue,
                     size: 38,
@@ -170,7 +170,7 @@ class _VersionUpdateScreenState
                           p: checkVersion.version,
                         )
                       : tcontext.meta.discoveredNewVersion(version: checkVersion.version),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: ThemeConfig.kFontSizeListItem,
                     fontWeight: ThemeConfig.kFontWeightListItem,
                     color: ThemeDefine.kColorBlue,

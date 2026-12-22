@@ -35,4 +35,6 @@
     <string name="widget_mode_global">Global</string>
     <string name="widget_mode_direct">Direct</string>
     <string name="widget_refresh">Refresh</string>
+    <string name="widget_compact_name">Wmimo · 1×1 Switch</string>
+    <string name="widget_compact_desc">Compact 1×1 one-tap VPN toggle switch</string>
 </resources>

@@ -245,7 +245,7 @@ class _GeoAssetsScreenState extends LasyRenderingState<GeoAssetsScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.speed_rounded,
                 size: 19,
                 color: ThemeDefine.kColorBlue,
@@ -466,7 +466,7 @@ class _GeoAssetsScreenState extends LasyRenderingState<GeoAssetsScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.file_download_outlined,
                         color: ThemeDefine.kColorBlue,
                       ),
@@ -576,7 +576,7 @@ class _GeoAssetsScreenState extends LasyRenderingState<GeoAssetsScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.schedule_rounded,
                 size: 19,
                 color: ThemeDefine.kColorBlue,

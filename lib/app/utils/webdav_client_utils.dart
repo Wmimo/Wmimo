@@ -27,19 +27,25 @@ class WebdavClientUtils {
       url: uri.toString(),
       auth: BasicAuth(user: user.trim(), pwd: password.trim()),
     );
-    if (proxyPort != null && proxyPort != 0) {
-      final adapter = IOHttpClientAdapter(
-        createHttpClient: () {
-          final client = HttpClient()..idleTimeout = const Duration(seconds: 3);
-          client.findProxy = (Uri uri) => "PROXY 127.0.0.1:$proxyPort";
-          return client;
-        },
-      );
-      client.setHttpClientAdapter(adapter);
-    }
+    final adapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final httpClient = HttpClient()
+          ..connectionTimeout = const Duration(seconds: 15)
+          ..idleTimeout = const Duration(seconds: 30);
+        if (proxyPort != null && proxyPort != 0) {
+          httpClient.findProxy = (Uri uri) => "PROXY 127.0.0.1:$proxyPort";
+        } else {
+          httpClient.findProxy = (Uri uri) => "DIRECT";
+        }
+        return httpClient;
+      },
+    );
+    client.setHttpClientAdapter(adapter);
 
     client.setHeaders({'accept-charset': 'utf-8'});
-    client.setConnectTimeout(8000);
+    client.setConnectTimeout(15000);
+    client.setSendTimeout(90000);
+    client.setReceiveTimeout(90000);
 
     // Test whether the service can connect
     try {
@@ -75,12 +81,19 @@ class WebdavClientUtils {
     required String relativePath,
     required String localPath,
   }) async {
-    try {
-      await client.writeFile(localPath, _prefix + relativePath);
-    } catch (err) {
-      return ReturnResultError(err.toString());
+    Object? lastErr;
+    for (int attempt = 0; attempt < 2; attempt++) {
+      try {
+        await client.writeFile(localPath, _prefix + relativePath);
+        return null;
+      } catch (err) {
+        lastErr = err;
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 500));
+        }
+      }
     }
-    return null;
+    return ReturnResultError(lastErr.toString());
   }
 
   static Future<ReturnResultError?> delete(
@@ -100,11 +113,18 @@ class WebdavClientUtils {
     required String relativePath,
     required String localPath,
   }) async {
-    try {
-      await client.readFile(_prefix + relativePath, localPath);
-    } catch (err) {
-      return ReturnResultError(err.toString());
+    Object? lastErr;
+    for (int attempt = 0; attempt < 2; attempt++) {
+      try {
+        await client.readFile(_prefix + relativePath, localPath);
+        return null;
+      } catch (err) {
+        lastErr = err;
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 500));
+        }
+      }
     }
-    return null;
+    return ReturnResultError(lastErr.toString());
   }
 }

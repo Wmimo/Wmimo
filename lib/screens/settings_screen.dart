@@ -246,7 +246,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: ThemeDefine.kColorBlue.withValues(alpha: isDark ? 0.25 : 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notifications_active_rounded,
                   color: ThemeDefine.kColorBlue,
                   size: 24,
