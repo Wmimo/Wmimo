@@ -1,21 +1,29 @@
-Wmimo Datenschutzrichtlinie
+Wmimo Datenschutzerklärung (Privacy Policy)
+Stand: 22.12.2026
 
-Vielen Dank, dass Sie Wmimo nutzen. Wir setzen uns dafür ein, Ihre Privatsphäre zu schützen und Ihre Netzwerkkonfiguration sowie Ihren Datenverkehr vollständig unter Ihrer Kontrolle zu halten.
+Vielen Dank, dass Sie Wmimo nutzen. Diese Datenschutzerklärung erläutert transparent, wie Wmimo Daten lokal verarbeitet, wann externe Netzwerkanfragen erfolgen und wofür Systemberechtigungen verwendet werden.
 
 1. Keine Datenerhebung
-- Keine Erfassung personenbezogener Daten: Wmimo ist ein strikt lokaler Netzwerk-Client. Wir erheben, erfassen, laden hoch, verkaufen oder teilen keine persönlichen Kennungen, IP-Adressen, Standorte, Abonnement-URLs oder Proxy-Zugangsdaten.
-- Keine Protokollierung außerhalb des Geräts: Sämtliches Traffic-Routing, Regel-Matching, DNS-Auflösung (einschließlich DoH/DoT und Fake-IP), Geschwindigkeitstests und Netzwerkdiagnosen laufen lokal auf Ihrem Gerät und werden niemals an Server der Entwickler übertragen.
-- Keine Telemetrie oder Werbe-SDKs: Wmimo enthält keinerlei kommerzielle Analyse-, Tracking-, Telemetrie- oder Werbebibliotheken.
+- Keine Entwickler-Server: Wmimo ist ein rein lokal laufender Proxy-Client. Wir erheben, speichern, übertragen, verkaufen oder teilen weder persönliche Daten noch Browserverläufe, DNS-Abfragen oder Proxy-Zugangsdaten.
+- Keine Telemetrie- oder Werbe-SDKs: Wmimo enthält keinerlei Analyse-, Tracking- oder Werbebibliotheken Dritter.
 
-2. Lokaler Speicher, Zugangsdaten & Cloud-Backups
-- Geschützter lokaler Speicher: Importierte Abonnements, Routing-Vorlagen, Profil-Überschreibungen, Ketten-Proxy-Konfigurationen und Testverläufe verbleiben im Anwendungsdatenverzeichnis Ihres Geräts.
-- Vom Nutzer gesteuertes Backup & Sync: Wenn Sie Backup & Synchronisation (WebDAV, iCloud Drive oder lokalen ZIP-Export) nutzen, werden Sicherungsarchive ausschließlich an den von Ihnen festgelegten privaten Speicherort übertragen. Sie sind selbst für den Schutz Ihrer WebDAV-Zugangsdaten und exportierten ZIP-Dateien verantwortlich.
-- Drittanbieter-Knoten: Wmimo stellt keine Proxy-Server oder Abonnements bereit und betreibt keine solchen Dienste. Von Ihnen konfigurierte Drittanbieter-Server unterliegen den Richtlinien der jeweiligen Anbieter.
+2. Lokale Speicherung, Cache & Backups
+- Geschützter lokaler Speicher: Importierte Abonnements, Routing-Vorlagen, Profil-Patches, Chain-Proxy-Konfigurationen, Theme-/UI-Einstellungen und kurzlebige Latenz-Caches verbleiben ausschließlich im geschützten App-Verzeichnis Ihres Geräts.
+- Nutzerkontrollierte Backups: Bei WebDAV-, iCloud-Drive- oder lokalen ZIP-Backups werden Dateien ausschließlich an das von Ihnen konfigurierte private Ziel übertragen.
 
-3. Verwendete Berechtigungen
-- Netzwerk- & VPN-/TUN-Zugriff: Erforderlich zum Einrichten lokaler Tunnel-Schnittstellen und zum Weiterleiten des Datenverkehrs gemäß Ihrer Konfiguration.
-- Liste installierter Apps (nur Android App-spezifischer Proxy): Wird ausschließlich lokal beim Konfigurieren von Positiv-/Negativlisten gelesen und niemals vom Gerät übertragen.
-- Speicher-/Dateizugriff (bei Bedarf): Wird ausschließlich beim Importieren oder Exportieren von Konfigurationsarchiven und Diagnoseberichten verwendet.
+3. Externe Netzwerkanfragen
+Neben den von Ihnen genutzten Proxy-Knoten stellt Wmimo nur in folgenden Fällen externe Anfragen:
+- Abonnements & Drittanbieter-Knoten: Beim Abrufen eigener Abo-URLs wird standardmäßig `Wmimo/<Version>` als User-Agent gesendet. Eine optionale `X-HWID`-Gerätekennung wird nur übertragen, wenn Sie diese für das jeweilige Abo ausdrücklich aktivieren.
+- Update-Prüfung (nicht in F-Droid-Builds): Prüft GitHub Releases (github.com / api.github.com) auf neue Versionen und lädt Updates nach Bestätigung herunter (in F-Droid-Builds vollständig deaktiviert).
+- Optionale Tests & Regeldatenbanken: IP-Info, Website-Test, Latenztest (z. B. gstatic.com/generate_204), Geschwindigkeitstest sowie GeoIP/GeoSite-Updates kontaktieren die jeweiligen öffentlichen Endpunkte nur bei Aktivierung bzw. Auslösung.
 
-4. Open-Source-Transparenz
-Wmimo wird unter der GNU General Public License v3.0 (GPL-3.0) mit dem Mihomo-Kern veröffentlicht. Sie können den vollständigen Quellcode unter github.com/Wmimo/Wmimo einsehen.
+4. Systemberechtigungen
+- Netzwerk & VPN / TUN: Zum Aufbau lokaler Tunnel-Schnittstellen und zum Routing des Datenverkehrs.
+- Installierte Apps (nur Android Per-App-Proxy): Wird nur lokal beim Öffnen der App-Auswahl gelesen und niemals übertragen.
+- Kamera (bei Bedarf): Ausschließlich zum Scannen von Abo-QR-Codes; Bilder werden weder gespeichert noch hochgeladen.
+- Benachrichtigungen (Android 13+): Zeigt VPN-Status, aktuelles Profil/Knoten, Live-Geschwindigkeit und Trennen-Schaltfläche an.
+- Zwischenablage (bei Bedarf): Wird nur einmalig beim Klick auf „Aus Zwischenablage importieren“ gelesen; keine Hintergrundüberwachung.
+- Dateizugriff (bei Bedarf): Nur für Import/Export von Profilen, ZIP-Backups oder Diagnoseberichten.
+
+5. Open-Source-Transparenz & Kontakt
+Wmimo ist unter der GNU General Public License v3.0 (GPL-3.0) mit Mihomo-Kern quelloffen verfügbar: https://github.com/Wmimo/Wmimo | Kontakt: aisaniya@proton.me

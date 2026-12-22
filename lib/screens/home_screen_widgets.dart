@@ -21,11 +21,15 @@ import 'package:wmimo/app/utils/home_widget_service.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/mobile_permission_helper.dart';
 import 'package:wmimo/app/utils/move_to_background_utils.dart';
+import 'package:wmimo/app/utils/node_delay_cache.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/app/utils/vpn_action_handler.dart';
 import 'package:wmimo/i18n/strings.g.dart';
+import 'package:wmimo/screens/add_profile_by_import_from_file_screen.dart';
+import 'package:wmimo/screens/add_profile_by_scan_qrcode_screen.dart';
+import 'package:wmimo/screens/add_profile_by_url_screen.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/file_view_screen.dart';
 import 'package:wmimo/screens/group_helper.dart';
@@ -122,7 +126,13 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
   final ValueNotifier<num> _downloadTotalRaw = ValueNotifier<num>(0);
   final ValueNotifier<num> _memoryRaw = ValueNotifier<num>(0);
   final ValueNotifier<String> _proxyNow = ValueNotifier<String>("");
+  final ValueNotifier<int?> _proxyNowDelay = ValueNotifier<int?>(null);
+  final ValueNotifier<String> _connectedDuration = ValueNotifier<String>("");
+  DateTime? _connectedSince;
+  Timer? _uptimeTimer;
   bool _proxyNowUpdating = false;
+  bool _testingCurrentNode = false;
+  bool _updatingCurrentProfile = false;
 
   @override
   void initState() {
@@ -214,6 +224,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     BoardProviderNoticeManager.onEventCheck.remove(_onNoticeUpdate);
     BoardProviderNoticeManager.onEventReaded.remove(_onNoticeReaded);
     _debounceToggleTimer?.cancel();
+    _uptimeTimer?.cancel();
+    _uptimeTimer = null;
     _chartTick.dispose();
     _trafficSpeed.dispose();
     _trafficTotal.dispose();
@@ -223,6 +235,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     _downloadTotalRaw.dispose();
     _memoryRaw.dispose();
     _proxyNow.dispose();
+    _proxyNowDelay.dispose();
+    _connectedDuration.dispose();
     _focusNodeConnect.dispose();
     super.dispose();
   }
@@ -374,6 +388,29 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                                 color: ThemeDefine.kColorBlue,
                               ),
                             ),
+                          ] else if (connected) ...[
+                            ValueListenableBuilder<String>(
+                              valueListenable: _connectedDuration,
+                              builder: (context, uptime, _) {
+                                if (uptime.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Padding(
+                                  padding: const EdgeInsets.only(left: 5),
+                                  child: Text(
+                                    '· $uptime',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.55),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                           const SizedBox(width: 8),
                           Flexible(
@@ -442,6 +479,49 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                                               ),
                                             ),
                                           ),
+                                          if (connected)
+                                            ValueListenableBuilder<int?>(
+                                              valueListenable: _proxyNowDelay,
+                                              builder: (context, delay, _) {
+                                                return InkWell(
+                                                  borderRadius: BorderRadius.circular(4),
+                                                  onTap: _testingCurrentNode
+                                                      ? null
+                                                      : _testCurrentNodeDelay,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.only(left: 5),
+                                                    child: _testingCurrentNode
+                                                        ? SizedBox(
+                                                            width: 10,
+                                                            height: 10,
+                                                            child: CircularProgressIndicator(
+                                                              strokeWidth: 1.5,
+                                                              color: ThemeDefine.kColorBlue,
+                                                            ),
+                                                          )
+                                                        : (delay != null && delay > 0)
+                                                            ? Text(
+                                                                '${delay}ms',
+                                                                style: TextStyle(
+                                                                  fontSize: 10.5,
+                                                                  fontWeight: FontWeight.w700,
+                                                                  color: delay < 300
+                                                                      ? ThemeDefine.kColorGreenBright
+                                                                      : (delay < 800
+                                                                          ? ThemeDefine.kColorAmber
+                                                                          : ThemeDefine.kColorRed),
+                                                                ),
+                                                              )
+                                                            : Icon(
+                                                                Icons.bolt_rounded,
+                                                                size: 13,
+                                                                color: ThemeDefine.kColorBlue
+                                                                    .withValues(alpha: 0.8),
+                                                              ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -661,6 +741,10 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
             ),
           ),
         ),
+        if (ProfileManager.getProfiles().isEmpty) ...[
+          const SizedBox(height: 10),
+          _buildQuickStartCard(context, tcontext),
+        ],
         // 首页卡片动态排布 (支持自定义拖拽排序、卡片显隐与宽屏双栏并列)
         LayoutBuilder(
           builder: (context, constraints) {
@@ -937,6 +1021,301 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
 
 
 
+  String _formatUptime(Duration d) {
+    final totalSecs = d.inSeconds;
+    if (totalSecs < 60) return '${totalSecs}s';
+    final mins = d.inMinutes;
+    if (mins < 60) return '${mins}m';
+    final hours = d.inHours;
+    final remMins = mins % 60;
+    return remMins > 0 ? '${hours}h ${remMins}m' : '${hours}h';
+  }
+
+  void _startUptimeTimer() {
+    _connectedSince ??= DateTime.now();
+    _connectedDuration.value = _formatUptime(
+      DateTime.now().difference(_connectedSince!),
+    );
+    _uptimeTimer?.cancel();
+    _uptimeTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _connectedSince == null) return;
+      final next = _formatUptime(DateTime.now().difference(_connectedSince!));
+      if (_connectedDuration.value != next) {
+        _connectedDuration.value = next;
+      }
+    });
+  }
+
+  void _stopUptimeTimer() {
+    _uptimeTimer?.cancel();
+    _uptimeTimer = null;
+    _connectedSince = null;
+    _connectedDuration.value = "";
+    _proxyNowDelay.value = null;
+  }
+
+  Future<void> _testCurrentNodeDelay() async {
+    final nodeName = _proxyNow.value.trim();
+    if (nodeName.isEmpty ||
+        _state != FlutterVpnServiceState.connected ||
+        _testingCurrentNode) {
+      return;
+    }
+    setState(() => _testingCurrentNode = true);
+    try {
+      final setting = SettingManager.getConfig();
+      final testUrl = setting.delayTestUrl.isNotEmpty
+          ? setting.delayTestUrl
+          : "https://www.gstatic.com/generate_204";
+      final res = await ClashHttpApi.getDelay(
+        nodeName,
+        url: testUrl,
+        timeout: Duration(milliseconds: setting.delayTestTimeout),
+      );
+      final delay = (res.data != null && res.data! > 0) ? res.data! : -1;
+      _proxyNowDelay.value = delay > 0 ? delay : null;
+      final pid = ProfileManager.getCurrent()?.id ?? "";
+      if (pid.isNotEmpty) {
+        NodeDelayCache.put(pid, nodeName, delay);
+      }
+    } catch (_) {
+      _proxyNowDelay.value = null;
+    } finally {
+      if (mounted) {
+        setState(() => _testingCurrentNode = false);
+      }
+    }
+  }
+
+  Future<void> _updateCurrentProfileFromHome(ProfileSetting profile) async {
+    if (_updatingCurrentProfile || !profile.isRemote()) return;
+    HapticFeedback.selectionClick();
+    setState(() => _updatingCurrentProfile = true);
+    try {
+      final err = await ProfileManager.update(profile.id);
+      if (!mounted) return;
+      if (err != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(err.message)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _updatingCurrentProfile = false);
+      }
+    }
+  }
+
+  Widget _buildProfileRefreshButton(
+    BuildContext context,
+    ProfileSetting profile,
+    Translations tcontext,
+  ) {
+    final isBusy =
+        _updatingCurrentProfile || ProfileManager.updating.contains(profile.id);
+    return Tooltip(
+      message: tcontext.meta.update,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: isBusy ? null : () => _updateCurrentProfileFromHome(profile),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: isBusy
+              ? SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.8,
+                    color: ThemeDefine.kColorBlue,
+                  ),
+                )
+              : Icon(
+                  Icons.sync_rounded,
+                  size: 16,
+                  color: ThemeDefine.kColorBlue,
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickStartCard(BuildContext context, Translations tcontext) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    Widget actionPill({
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      bool primary = false,
+    }) {
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            decoration: BoxDecoration(
+              color: primary
+                  ? ThemeDefine.kColorBlue
+                  : (isDark
+                      ? ThemeDefine.kColorDarkInner
+                      : const Color(0xFFF1F5F9)),
+              borderRadius: BorderRadius.circular(10),
+              border: primary
+                  ? null
+                  : Border.all(
+                      color: theme.dividerColor.withValues(alpha: 0.3),
+                      width: 0.8,
+                    ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color: primary ? Colors.white : ThemeDefine.kColorBlue,
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: primary
+                        ? Colors.white
+                        : theme.colorScheme.onSurface.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: ThemeDefine.kColorBlue.withValues(alpha: isDark ? 0.35 : 0.25),
+          width: 1.0,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.rocket_launch_rounded,
+                  size: 17,
+                  color: ThemeDefine.kColorBlue,
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    tcontext.meta.noProfilesYet,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                actionPill(
+                  icon: Icons.content_paste_rounded,
+                  label: tcontext.meta.importFromClipboard,
+                  primary: true,
+                  onTap: () async {
+                    try {
+                      final data = await Clipboard.getData("text/plain");
+                      if (!mounted) return;
+                      final text = data?.text?.trim() ?? "";
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          settings: AddProfileByUrlScreen.routSettings(),
+                          builder: (_) => AddProfileByUrlScreen(url: text),
+                        ),
+                      );
+                      if (mounted) setState(() {});
+                    } catch (_) {}
+                  },
+                ),
+                const SizedBox(width: 8),
+                actionPill(
+                  icon: Icons.add_link_rounded,
+                  label: tcontext.meta.profileAddUrlOrContent,
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: AddProfileByUrlScreen.routSettings(),
+                        builder: (_) => AddProfileByUrlScreen(),
+                      ),
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+                const SizedBox(width: 8),
+                actionPill(
+                  icon: PlatformUtils.isMobile()
+                      ? Icons.qr_code_scanner_rounded
+                      : Icons.file_open_outlined,
+                  label: PlatformUtils.isMobile()
+                      ? tcontext.meta.qrcodeScan
+                      : tcontext.meta.profileImport,
+                  onTap: () async {
+                    if (PlatformUtils.isMobile()) {
+                      final value = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          settings: AddProfileByScanQrcodeScanScreen.routSettings(),
+                          builder: (_) => const AddProfileByScanQrcodeScanScreen(),
+                        ),
+                      );
+                      if (!mounted) return;
+                      if (value != null && value.qrcode != null) {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            settings: AddProfileByUrlScreen.routSettings(),
+                            builder: (_) => AddProfileByUrlScreen(url: value.qrcode!),
+                          ),
+                        );
+                      }
+                    } else {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          settings: AddProfileByImportFromFileScreen.routSettings(),
+                          builder: (_) => const AddProfileByImportFromFileScreen(),
+                        ),
+                      );
+                    }
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSubscriptionOrProfileCard({
     required BuildContext context,
     required ProfileSetting? profile,
@@ -1004,6 +1383,10 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                     ),
                   ),
                   const Spacer(),
+                  if (profile != null && profile.isRemote()) ...[
+                    _buildProfileRefreshButton(context, profile, tcontext),
+                    const SizedBox(width: 4),
+                  ],
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
@@ -1249,6 +1632,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                       ),
                     ),
                     const SizedBox(width: 4),
+                    _buildProfileRefreshButton(context, profile, tcontext),
+                    const SizedBox(width: 2),
                     InkWell(
                       borderRadius: BorderRadius.circular(6),
                       onTap: () {
@@ -1707,6 +2092,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     }
     _state = state;
     if (state == FlutterVpnServiceState.disconnected) {
+      _stopUptimeTimer();
       _disconnectToCore();
       Biz.vpnStateChanged(false);
       if (_desiredConnected == false) {
@@ -1714,6 +2100,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       }
     } else if (state == FlutterVpnServiceState.connecting) {
     } else if (state == FlutterVpnServiceState.connected) {
+      _startUptimeTimer();
       final savedMode = ClashSettingManager.getConfigsMode();
       unawaited(ClashHttpApi.setConfigsMode(savedMode.name));
       if (!AppLifecycleStateNofity.isPaused()) {
@@ -1727,6 +2114,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       _disconnectToCore();
     } else if (state == FlutterVpnServiceState.disconnecting) {
     } else {
+      _stopUptimeTimer();
       _disconnectToCore();
       Biz.vpnStateChanged(false);
     }
@@ -1994,7 +2382,16 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
           ClashSettingManager.getConfig().Mode ?? ClashConfigsMode.rule.name,
         );
         if (result.error == null && result.data != null && result.data!.isNotEmpty) {
-          _proxyNow.value = result.data!.first.name;
+          final activeNode = result.data!.first;
+          _proxyNow.value = activeNode.name;
+          final liveDelay = activeNode.delay;
+          if (liveDelay != null && liveDelay > 0) {
+            _proxyNowDelay.value = liveDelay;
+          } else {
+            final pid = ProfileManager.getCurrent()?.id ?? "";
+            final cached = NodeDelayCache.getForProfile(pid)[activeNode.name];
+            _proxyNowDelay.value = (cached != null && cached > 0) ? cached : null;
+          }
           _proxyNowUpdating = false;
           return;
         }

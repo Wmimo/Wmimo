@@ -1,21 +1,29 @@
 Wmimo Privacy Policy
+Last Updated: 2026-12-22
 
-Thank you for using Wmimo. We are committed to protecting your privacy and keeping your network configuration and traffic strictly under your control.
+Thank you for using Wmimo. This Privacy Policy accurately describes how Wmimo handles data locally, when the app initiates external network requests, and why each system permission is used.
 
 1. Zero Data Collection
-- No Personal Data Collected: Wmimo is a strictly local network client. We do not collect, record, upload, sell, or share personal identifiers, IP addresses, locations, subscription URLs, or proxy credentials.
-- No Browsing or DNS Logging Off-Device: All traffic routing, rule matching, DNS resolution (including DoH/DoT and Fake-IP), speed tests, and link diagnostics execute locally on your device and are never transmitted to developer-operated servers.
-- No Telemetry or Ad SDKs: Wmimo contains zero commercial analytics, tracking, telemetry SDKs, or advertising libraries.
+- No Developer-Operated Data Servers: Wmimo is a strictly local cross-platform proxy client. We do not operate user account or telemetry servers, and we never collect, upload, sell, or share your personal identity, browsing history, DNS queries, or proxy credentials.
+- No Analytics or Ad SDKs: Wmimo contains zero third-party analytics, crash-tracking telemetry, or advertising SDKs.
 
-2. Local Storage, Credentials & Cloud Backups
-- Protected Local Storage: Imported subscriptions, diversion templates, profile patches, chain proxy configs (Beta), and test history remain inside your device's application data directory.
-- User-Controlled Backup & Sync: When you invoke Backup & Sync (WebDAV, iCloud Drive, or local ZIP export), backup archives are sent exclusively to the private storage endpoint or local location you specify. You are responsible for safeguarding your WebDAV credentials and exported ZIP backups.
-- Third-Party Nodes: Wmimo does not provide or operate proxy servers or subscriptions. Any third-party servers you configure remain governed by those providers' policies.
+2. Local Storage, Caching & Backups
+- Protected Local Data: Imported subscriptions, diversion templates, profile patches, chain proxy configs, theme/UI preferences, and short-lived node latency cache are stored strictly inside your device's protected application data and cache directories.
+- User-Controlled Backup & Sync: When you invoke Backup & Sync (WebDAV, iCloud Drive, or local ZIP export), backup archives are sent exclusively to the private storage endpoint or local path you configure. Please safeguard your WebDAV credentials and exported archives.
 
-3. Permissions Used
-- Network & VPN / TUN Access: Required to establish local tunnel interfaces and route traffic as configured.
-- Installed Applications List (Android Per-App Proxy only): Read locally only when configuring Per-App Proxy allowlist/blocklist rules; never transmitted off-device.
-- Storage / File Access (On-Demand): Used solely when importing or exporting configuration archives and diagnostic reports.
+3. Actual External Network Requests
+Aside from the proxy nodes you connect to, Wmimo makes external requests only in these explicit cases:
+- Subscriptions & Third-Party Nodes: Fetching user-added subscription URLs sends `Wmimo/<version>` in the default User-Agent header. Optional `X-HWID` device identifiers are sent only if you explicitly enable `X-HWID` for a specific subscription. Third-party subscriptions and nodes are governed by their respective providers' policies.
+- App Update Checks (Non-F-Droid Builds): Queries GitHub Releases (github.com / api.github.com) to check for updates and downloads installers when confirmed. Automatic update checks are completely disabled in F-Droid builds.
+- Optional Diagnostics & Rule Databases: When enabled or triggered by you, Home IP Info, Website Connectivity Test, Node Latency Test (e.g. gstatic.com/generate_204 or your custom URL), Speed Test, and GeoIP/GeoSite updates contact the corresponding public third-party endpoints or repositories.
 
-4. Open-Source Transparency
-Wmimo is released under GNU General Public License v3.0 (GPL-3.0) using the Mihomo core. You can audit the full source code at github.com/Wmimo/Wmimo.
+4. System Permissions
+- Network & VPN / TUN Access: Establishes local tunnel interfaces and routes traffic according to your rules.
+- Installed Applications List (Android Per-App Proxy only): Read locally on-demand when opening Per-App Proxy to select allowlist/blocklist apps; never transmitted off-device.
+- Camera (On-Demand): Used solely when you tap Scan QR Code to import a subscription; images are never saved or uploaded.
+- Notifications (Android 13+): Displays the ongoing VPN foreground notification with connection state, active subscription/node, live speed, and quick disconnect action.
+- Clipboard (On-Demand): Read once only when you explicitly tap Import from Clipboard; never monitored in the background.
+- Storage / File Access (On-Demand): Used only when importing or exporting profiles, backup ZIPs, or diagnostic logs.
+
+5. Open-Source Transparency & Contact
+Wmimo is open-source under GNU General Public License v3.0 (GPL-3.0) with the Mihomo routing core. You can audit the full source code at https://github.com/Wmimo/Wmimo or contact us at aisaniya@proton.me.
