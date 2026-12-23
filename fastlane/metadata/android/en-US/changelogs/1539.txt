@@ -1,0 +1,5 @@
+- Upgraded theme accent color: live HSL sliders, preview card, auto contrast, 12 presets, and dynamic Wmimo logo tinting
+- Synced seasonal holiday tray icons with a dedicated toggle in Appearance settings
+- Fixed WebDAV/iCloud sync spinner hang and restored UI settings immediately without restart
+- Fixed Android per-app proxy reset after restart and concurrent save races
+- Fixed iOS TrollStore NetworkExtension signing entitlements
