@@ -8,6 +8,7 @@ class ThemeDataLight {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: ThemeDefine.kColorBlue,
       primary: ThemeDefine.kColorBlue,
+      onPrimary: ThemeDefine.onPrimaryColor,
       brightness: Brightness.light,
       surface: mainBgColor,
     );
@@ -79,7 +80,7 @@ class ThemeDataLight {
             }
             return ThemeDefine.kColorBlue;
           }),
-          foregroundColor: WidgetStateProperty.all(Colors.white),
+          foregroundColor: WidgetStateProperty.all(ThemeDefine.onPrimaryColor),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),

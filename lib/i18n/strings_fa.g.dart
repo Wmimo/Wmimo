@@ -980,6 +980,8 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get accentColorTips => 'سفارشی‌سازی رنگ اصلی برنامه';
 	@override String get accentColorCustomHex => 'کد HEX دلخواه (مثلاً #00BCDF)';
 	@override String get accentColorInvalidHex => 'کد رنگ HEX نامعتبر است';
+	@override String get holidayLogo => 'آیکون مناسبتی';
+	@override String get holidayLogoTips => 'تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsFa {
 			'meta.accentColorTips' => 'سفارشی‌سازی رنگ اصلی برنامه',
 			'meta.accentColorCustomHex' => 'کد HEX دلخواه (مثلاً #00BCDF)',
 			'meta.accentColorInvalidHex' => 'کد رنگ HEX نامعتبر است',
+			'meta.holidayLogo' => 'آیکون مناسبتی',
+			'meta.holidayLogoTips' => 'تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی',
 			'permission.camera' => 'دوربین',
 			'permission.screen' => 'ضبط صفحه',
 			'permission.appQuery' => 'دریافت فهرست برنامه‌ها',
@@ -2312,10 +2316,10 @@ extension on TranslationsFa {
 			'widget.noProfile' => 'بدون اشتراک',
 			'widget.noNodes' => 'بدون سرور',
 			'widget.tapToConnect' => 'لمس برای اتصال',
-			'widget.tapToDisconnect' => 'لمس برای قطع',
-			'widget.modeRule' => 'قانون',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => 'لمس برای قطع',
+			'widget.modeRule' => 'قانون',
 			'widget.modeGlobal' => 'سراسری',
 			'widget.modeDirect' => 'مستقیم',
 			'widget.refresh' => 'بروزرسانی',

@@ -343,31 +343,55 @@ class _BackupAndSyncIcloudScreenState
       return;
     }
     DialogUtils.showLoadingDialog(context, text: "");
-    String dir = await PathUtils.cacheDir();
-    String filePath = path.join(dir, BackupAndSyncUtils.getZipFileName());
-    ReturnResultError? error = await ICloudUtils.download(
-      relativePath: filename,
-      localPath: filePath,
-    );
-    if (!mounted) {
-      await FileUtils.deletePath(filePath);
-      return;
+    bool loadingDialogOpen = true;
+    void closeLoadingDialog() {
+      if (loadingDialogOpen && mounted) {
+        loadingDialogOpen = false;
+        Navigator.of(context, rootNavigator: true).pop();
+      }
     }
-    Navigator.pop(context);
-    if (error != null) {
-      await FileUtils.deletePath(filePath);
-      if (!mounted) return;
-      DialogUtils.showAlertDialog(
-        context,
-        error.message,
-        showCopy: true,
-        showFAQ: true,
-        withVersion: true,
+
+    String? filePath;
+    try {
+      String dir = await PathUtils.cacheDir();
+      filePath = path.join(dir, BackupAndSyncUtils.getZipFileName());
+      ReturnResultError? error = await ICloudUtils.download(
+        relativePath: filename,
+        localPath: filePath,
       );
-      return;
+      if (!mounted) {
+        return;
+      }
+      if (error != null) {
+        closeLoadingDialog();
+        DialogUtils.showAlertDialog(
+          context,
+          error.message,
+          showCopy: true,
+          showFAQ: true,
+          withVersion: true,
+        );
+        return;
+      }
+      closeLoadingDialog();
+      await BackupHelper.backupRestoreFromZip(context, filePath);
+    } catch (err) {
+      closeLoadingDialog();
+      if (mounted) {
+        DialogUtils.showAlertDialog(
+          context,
+          err.toString(),
+          showCopy: true,
+          showFAQ: true,
+          withVersion: true,
+        );
+      }
+    } finally {
+      closeLoadingDialog();
+      if (filePath != null) {
+        await FileUtils.deletePath(filePath);
+      }
     }
-    await BackupHelper.backupRestoreFromZip(context, filePath);
-    await FileUtils.deletePath(filePath);
   }
 
   Future<void> onTapDelete(String filename) async {

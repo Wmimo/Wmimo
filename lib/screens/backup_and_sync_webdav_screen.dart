@@ -18,9 +18,11 @@ import 'package:wmimo/screens/group_item_options.dart';
 import 'package:wmimo/screens/group_screen.dart';
 import 'package:wmimo/screens/theme_config.dart';
 import 'package:wmimo/screens/theme_define.dart';
+import 'package:wmimo/screens/themes.dart';
 import 'package:wmimo/screens/widgets/framework.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
+import 'package:provider/provider.dart';
 import 'package:webdav_client_plus/webdav_client_plus.dart';
 
 class BackupAndSyncWebdavScreen extends LasyRenderingStatefulWidget {
@@ -338,6 +340,7 @@ class _BackupAndSyncWebdavScreenState
     }
     _loading = false;
     if (_webdavClient == null) {
+      setState(() {});
       return;
     }
     _loading = true;
@@ -578,32 +581,80 @@ class _BackupAndSyncWebdavScreenState
       return;
     }
     DialogUtils.showLoadingDialog(context, text: "");
-    String dir = await PathUtils.cacheDir();
-    String filePath = path.join(dir, BackupAndSyncUtils.getZipFileName());
-    var error = await WebdavClientUtils.download(
-      _webdavClient!,
-      relativePath: filename,
-      localPath: filePath,
-    );
-    if (!mounted) {
-      await FileUtils.deletePath(filePath);
-      return;
+    bool loadingDialogOpen = true;
+    void closeLoadingDialog() {
+      if (loadingDialogOpen && mounted) {
+        loadingDialogOpen = false;
+        Navigator.of(context, rootNavigator: true).pop();
+      }
     }
-    Navigator.pop(context);
-    if (error != null) {
-      await FileUtils.deletePath(filePath);
-      if (!mounted) return;
-      DialogUtils.showAlertDialog(
-        context,
-        error.message,
-        showCopy: true,
-        showFAQ: true,
-        withVersion: true,
+
+    String? filePath;
+    try {
+      String dir = await PathUtils.cacheDir();
+      filePath = path.join(dir, BackupAndSyncUtils.getZipFileName());
+      var error = await WebdavClientUtils.download(
+        _webdavClient!,
+        relativePath: filename,
+        localPath: filePath,
       );
-      return;
+      if (!mounted) {
+        return;
+      }
+      if (error != null) {
+        closeLoadingDialog();
+        DialogUtils.showAlertDialog(
+          context,
+          error.message,
+          showCopy: true,
+          showFAQ: true,
+          withVersion: true,
+        );
+        return;
+      }
+      final restoreError = await BackupHelper.reloadFromZip(filePath);
+      closeLoadingDialog();
+      if (!mounted) {
+        return;
+      }
+      if (restoreError != null) {
+        DialogUtils.showAlertDialog(
+          context,
+          restoreError.message,
+          showCopy: true,
+          showFAQ: true,
+          withVersion: true,
+        );
+        return;
+      }
+      // Refresh text fields with restored WebDAV config and apply restored theme.
+      final restoredCfg = SettingManager.getConfig();
+      _urlController.text = restoredCfg.webdav.url;
+      _userController.text = restoredCfg.webdav.user;
+      _passwordController.text = restoredCfg.webdav.password;
+      try {
+        final themes = Provider.of<Themes>(context, listen: false);
+        themes.setAccentColor(restoredCfg.ui.accentColor, false);
+        themes.setTheme(restoredCfg.ui.theme, true);
+      } catch (_) {}
+      DialogUtils.showAlertDialog(context, tcontext.meta.importSuccess);
+    } catch (err) {
+      closeLoadingDialog();
+      if (mounted) {
+        DialogUtils.showAlertDialog(
+          context,
+          err.toString(),
+          showCopy: true,
+          showFAQ: true,
+          withVersion: true,
+        );
+      }
+    } finally {
+      closeLoadingDialog();
+      if (filePath != null) {
+        await FileUtils.deletePath(filePath);
+      }
     }
-    await BackupHelper.backupRestoreFromZip(context, filePath);
-    await FileUtils.deletePath(filePath);
   }
 
   Future<void> onTapDelete(String filename) async {

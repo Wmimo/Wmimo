@@ -980,6 +980,8 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get accentColorTips => 'Настройте основной акцентный цвет приложения';
 	@override String get accentColorCustomHex => 'Свой HEX-код (напр. #00BCDF)';
 	@override String get accentColorInvalidHex => 'Неверный формат HEX-цвета';
+	@override String get holidayLogo => 'Праздничная иконка';
+	@override String get holidayLogoTips => 'Автоматически менять иконку приложения и трея в праздники';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsRu {
 			'meta.accentColorTips' => 'Настройте основной акцентный цвет приложения',
 			'meta.accentColorCustomHex' => 'Свой HEX-код (напр. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Неверный формат HEX-цвета',
+			'meta.holidayLogo' => 'Праздничная иконка',
+			'meta.holidayLogoTips' => 'Автоматически менять иконку приложения и трея в праздники',
 			'permission.camera' => 'Камера',
 			'permission.screen' => 'Запись экрана',
 			'permission.appQuery' => 'Получить список приложений',
@@ -2312,10 +2316,10 @@ extension on TranslationsRu {
 			'widget.noProfile' => 'Нет профиля',
 			'widget.noNodes' => 'Нет узлов',
 			'widget.tapToConnect' => 'Нажмите для подключения',
-			'widget.tapToDisconnect' => 'Нажмите для отключения',
-			'widget.modeRule' => 'Правила',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => 'Нажмите для отключения',
+			'widget.modeRule' => 'Правила',
 			'widget.modeGlobal' => 'Глобальный',
 			'widget.modeDirect' => 'Напрямую',
 			'widget.refresh' => 'Обновить',

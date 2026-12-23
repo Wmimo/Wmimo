@@ -4,12 +4,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
-import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/assets_utils.dart';
 import 'package:wmimo/app/utils/move_to_background_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/theme_define.dart';
+import 'package:wmimo/screens/widgets/wmimo_logo.dart';
 import 'package:wmimo/screens/widgets/desktop_window_caption_bar.dart';
 import 'package:wmimo/screens/widgets/framework.dart';
 
@@ -578,10 +578,8 @@ class _WelcomeLanguageScreenState
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(color: borderColor, width: 1),
       ),
-      child: Image.asset(
-        HolidayLogoUtils.currentAppIconAsset(
-          fallback: 'assets/images/app_icon_128.png',
-        ),
+      child: WmimoLogo(
+        fallbackAsset: 'assets/images/app_icon_128.png',
         fit: BoxFit.contain,
         filterQuality: FilterQuality.medium,
         errorBuilder: (_, _, _) => Icon(

@@ -1,6 +1,5 @@
 
 import 'package:wmimo/app/modules/setting_manager.dart';
-import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
@@ -16,6 +15,7 @@ import 'package:wmimo/screens/qrcode_screen.dart';
 import 'package:wmimo/screens/user_agreement_screen.dart';
 import 'package:wmimo/screens/widgets/framework.dart';
 import 'package:wmimo/screens/widgets/wmimo_app_bar.dart';
+import 'package:wmimo/screens/widgets/wmimo_logo.dart';
 import 'package:flutter/material.dart';
 
 class AboutScreen extends LasyRenderingStatefulWidget {
@@ -76,8 +76,7 @@ class AboutScreenState extends LasyRenderingState<AboutScreen> {
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Image.asset(
-                                          HolidayLogoUtils.currentAppIconAsset(),
+                                        const WmimoLogo(
                                           width: 72,
                                           height: 72,
                                           fit: BoxFit.contain,

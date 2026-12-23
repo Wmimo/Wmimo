@@ -95,7 +95,7 @@ class _TrafficChartCardState extends State<TrafficChartCard> {
     final tcontext = Translations.of(context);
 
     final uploadColor = const Color(0xFFF59E0B);
-    final downloadColor = const Color(0xFF38BDF8);
+    final downloadColor = ThemeDefine.kColorBlueLight;
     final chartBgColor = isDark ? ThemeDefine.kColorDarkInner : const Color(0xFFF1F5F9);
     final borderColor = isDark ? ThemeDefine.kColorDarkBorder : const Color(0xFFE2E8F0);
 

@@ -980,6 +980,8 @@ class _Translations$meta$de implements Translations$meta$en {
 	@override String get accentColorTips => 'Primäre Akzentfarbe der App anpassen';
 	@override String get accentColorCustomHex => 'Benutzerdefinierter Hex-Code (z. B. #00BCDF)';
 	@override String get accentColorInvalidHex => 'Ungültiger Hex-Farbcode';
+	@override String get holidayLogo => 'Feiertags-Icon';
+	@override String get holidayLogoTips => 'App- und Tray-Icon an Feiertagen automatisch wechseln';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsDe {
 			'meta.accentColorTips' => 'Primäre Akzentfarbe der App anpassen',
 			'meta.accentColorCustomHex' => 'Benutzerdefinierter Hex-Code (z. B. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Ungültiger Hex-Farbcode',
+			'meta.holidayLogo' => 'Feiertags-Icon',
+			'meta.holidayLogoTips' => 'App- und Tray-Icon an Feiertagen automatisch wechseln',
 			'permission.camera' => 'Kamera',
 			'permission.screen' => 'Bildschirmaufnahme',
 			'permission.appQuery' => 'App-Liste abrufen',
@@ -2312,10 +2316,10 @@ extension on TranslationsDe {
 			'widget.noProfile' => 'Kein Profil',
 			'widget.noNodes' => 'Keine Knoten',
 			'widget.tapToConnect' => 'Zum Verbinden tippen',
-			'widget.tapToDisconnect' => 'Zum Trennen tippen',
-			'widget.modeRule' => 'Regel',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => 'Zum Trennen tippen',
+			'widget.modeRule' => 'Regel',
 			'widget.modeGlobal' => 'Global',
 			'widget.modeDirect' => 'Direkt',
 			'widget.refresh' => 'Aktualisieren',

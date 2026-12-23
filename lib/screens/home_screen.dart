@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:after_layout/after_layout.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
-import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/modules/auto_update_manager.dart';
 import 'package:wmimo/app/modules/biz.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
@@ -28,6 +27,7 @@ import 'package:wmimo/app/utils/system_scheme_utils.dart';
 import 'package:wmimo/app/utils/vpn_action_handler.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
+import 'package:wmimo/screens/widgets/wmimo_logo.dart';
 import 'package:wmimo/screens/home_screen_widgets.dart';
 import 'package:wmimo/screens/settings_screen.dart';
 import 'package:wmimo/screens/connections_screen.dart';
@@ -920,8 +920,7 @@ class _HomeScreenState extends State<HomeScreen>
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Image.asset(
-                                    HolidayLogoUtils.currentAppIconAsset(),
+                                  const WmimoLogo(
                                     width: 32,
                                     height: 32,
                                     fit: BoxFit.contain,

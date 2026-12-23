@@ -980,6 +980,8 @@ class _Translations$meta$es implements Translations$meta$en {
 	@override String get accentColorTips => 'Personaliza el color principal de la aplicación';
 	@override String get accentColorCustomHex => 'Hex personalizado (ej. #00BCDF)';
 	@override String get accentColorInvalidHex => 'Color hexadecimal no válido';
+	@override String get holidayLogo => 'Icono festivo';
+	@override String get holidayLogoTips => 'Cambiar automáticamente el icono de la app y la bandeja en festivos';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsEs {
 			'meta.accentColorTips' => 'Personaliza el color principal de la aplicación',
 			'meta.accentColorCustomHex' => 'Hex personalizado (ej. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Color hexadecimal no válido',
+			'meta.holidayLogo' => 'Icono festivo',
+			'meta.holidayLogoTips' => 'Cambiar automáticamente el icono de la app y la bandeja en festivos',
 			'permission.camera' => 'Cámara',
 			'permission.screen' => 'Grabación de Pantalla',
 			'permission.appQuery' => 'Obtener Lista de Aplicaciones',
@@ -2312,10 +2316,10 @@ extension on TranslationsEs {
 			'widget.noProfile' => 'Sin perfil',
 			'widget.noNodes' => 'Sin nodos',
 			'widget.tapToConnect' => 'Toca para conectar',
-			'widget.tapToDisconnect' => 'Toca para desconectar',
-			'widget.modeRule' => 'Regla',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => 'Toca para desconectar',
+			'widget.modeRule' => 'Regla',
 			'widget.modeGlobal' => 'Global',
 			'widget.modeDirect' => 'Directo',
 			'widget.refresh' => 'Actualizar',

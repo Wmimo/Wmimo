@@ -980,6 +980,8 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get accentColorTips => 'アプリのメインカラーをカスタマイズします';
 	@override String get accentColorCustomHex => 'カスタムHEX（例: #00BCDF）';
 	@override String get accentColorInvalidHex => '無効なHEXカラー形式です';
+	@override String get holidayLogo => 'ホリデーアイコン';
+	@override String get holidayLogoTips => '祝日にアプリとトレイのアイコンを自動で切り替えます';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsJa {
 			'meta.accentColorTips' => 'アプリのメインカラーをカスタマイズします',
 			'meta.accentColorCustomHex' => 'カスタムHEX（例: #00BCDF）',
 			'meta.accentColorInvalidHex' => '無効なHEXカラー形式です',
+			'meta.holidayLogo' => 'ホリデーアイコン',
+			'meta.holidayLogoTips' => '祝日にアプリとトレイのアイコンを自動で切り替えます',
 			'permission.camera' => 'カメラ',
 			'permission.screen' => '画面録画',
 			'permission.appQuery' => 'アプリケーションリストを取得',
@@ -2312,10 +2316,10 @@ extension on TranslationsJa {
 			'widget.noProfile' => 'プロファイルなし',
 			'widget.noNodes' => 'ノードなし',
 			'widget.tapToConnect' => 'タップして接続',
-			'widget.tapToDisconnect' => 'タップして切断',
-			'widget.modeRule' => 'ルール',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => 'タップして切断',
+			'widget.modeRule' => 'ルール',
 			'widget.modeGlobal' => 'グローバル',
 			'widget.modeDirect' => 'ダイレクト',
 			'widget.refresh' => '更新',

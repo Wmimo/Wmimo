@@ -5,13 +5,17 @@ class ThemeDefine {
   static const int kDefaultAccentColorValue = 0xFF00BCDF;
   static const List<int> kPresetAccentColors = [
     0xFF00BCDF, // Wmimo Cyan Blue (Default)
+    0xFF38BDF8, // Sky Light Blue
     0xFF2563EB, // Royal Blue
     0xFF6366F1, // Indigo
+    0xFFA78BFA, // Soft Lavender
     0xFF8B5CF6, // Violet
+    0xFFF472B6, // Sakura Pink
     0xFFEC4899, // Rose Pink
     0xFFF97316, // Coral Orange
+    0xFFF59E0B, // Warm Amber
+    0xFF14B8A6, // Mint Teal
     0xFF10B981, // Emerald
-    0xFF64748B, // Slate
   ];
 
   static Color kColorBlue = const Color(kDefaultAccentColorValue);
@@ -19,6 +23,28 @@ class ThemeDefine {
   static Color kColorBlueDark = const Color(0xFF0284C7);
 
   static int get accentColorValue => kColorBlue.toARGB32();
+
+  /// Returns a high-contrast foreground color (dark slate or white) for text/icons
+  /// placed on top of [color], preventing illegible white-on-pastel buttons.
+  static Color onColor(Color color) {
+    return color.computeLuminance() > 0.55
+        ? const Color(0xFF0F172A)
+        : Colors.white;
+  }
+
+  static Color get onPrimaryColor => onColor(kColorBlue);
+
+  /// Returns an accent color tuned for [brightness] readability: in dark mode,
+  /// overly dark custom colors are lifted so they stay legible on dark cards.
+  static Color adaptiveAccent(Brightness brightness) {
+    if (brightness == Brightness.dark) {
+      final hsl = HSLColor.fromColor(kColorBlue);
+      if (hsl.lightness < 0.48) {
+        return hsl.withLightness(0.60).toColor();
+      }
+    }
+    return kColorBlue;
+  }
 
   static void applyAccentColor(int colorValue) {
     final normalized = (colorValue & 0x00FFFFFF) | 0xFF000000;

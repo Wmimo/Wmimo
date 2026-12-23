@@ -853,7 +853,9 @@
     "accentColor": "Accent Color",
     "accentColorTips": "Customize the app primary accent color",
     "accentColorCustomHex": "Custom Hex (e.g. #00BCDF)",
-    "accentColorInvalidHex": "Invalid hex color"
+    "accentColorInvalidHex": "Invalid hex color",
+    "holidayLogo": "Holiday Theme Icon",
+    "holidayLogoTips": "Automatically switch app & tray icon during holidays"
   },
   "permission": {
     "camera": "Camera",

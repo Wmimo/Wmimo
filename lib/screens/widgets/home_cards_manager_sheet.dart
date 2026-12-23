@@ -351,7 +351,7 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
         break;
       case 'ip_info':
         icon = Icons.public_rounded;
-        iconColor = const Color(0xFF06B6D4);
+        iconColor = ThemeDefine.kColorBlue;
         title = tcontext.meta.ipInfo;
         value = ui.showIpInfo;
         onChanged = (val) {

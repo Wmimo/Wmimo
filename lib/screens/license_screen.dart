@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
-import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/theme_define.dart';
+import 'package:wmimo/screens/widgets/wmimo_logo.dart';
 import 'package:wmimo/screens/widgets/wmimo_app_bar.dart';
 
 class LicensePackageGroup {
@@ -354,8 +354,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(11),
-                child: Image.asset(
-                  HolidayLogoUtils.currentAppIconAsset(),
+                child: WmimoLogo(
                   width: 44,
                   height: 44,
                   fit: BoxFit.contain,

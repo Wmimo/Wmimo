@@ -30,6 +30,8 @@ class ClashSettingManager {
   static const fakeIpRange = "198.18.0.1/16";
   static const dnsHijack = "0.0.0.0:53";
   static RawConfig _setting = defaultConfig();
+  static bool _saving = false;
+  static bool _hasPendingSave = false;
 
   static Future<void> init() async {
     ClashHttpApi.getControlPort = () {
@@ -399,18 +401,57 @@ class ClashSettingManager {
   static Future<void> uninit() async {}
 
   static Future<void> save() async {
-    String filePath = await PathUtils.serviceCoreSettingFilePath();
-    const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-    final map = _setting.toJson();
-    MapHelper.removeNullOrEmpty(map, false, false);
-    String content = encoder.convert(map);
+    if (_saving) {
+      _hasPendingSave = true;
+      return;
+    }
+    _saving = true;
     try {
-      // Write-then-rename keeps the old file intact if the app is killed
-      // halfway; a plain overwrite would leave an empty file that the next
-      // start treats as "no settings" and replaces with defaults.
-      await SettingManager.writeConfigFileAtomic(filePath, content);
-    } catch (err) {
-      Log.w("ClashSettingManager.save exception  $filePath ${err.toString()}");
+      do {
+        _hasPendingSave = false;
+        String filePath = await PathUtils.serviceCoreSettingFilePath();
+        const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+        final map = _setting.toJson();
+        MapHelper.removeNullOrEmpty(map, false, false);
+        _ensureExtensionStructure(map);
+        String content = encoder.convert(map);
+        try {
+          // Write-then-rename keeps the old file intact if the app is killed
+          // halfway; a plain overwrite would leave an empty file that the next
+          // start treats as "no settings" and replaces with defaults.
+          await SettingManager.writeConfigFileAtomic(filePath, content);
+        } catch (err) {
+          Log.w("ClashSettingManager.save exception  $filePath ${err.toString()}");
+        }
+      } while (_hasPendingSave);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  /// Ensures required nested maps inside `extension` exist so
+  /// `RawConfig.fromJson` never throws on null/stripped empty maps.
+  static void _ensureExtensionStructure(Map<String, dynamic> map) {
+    final ext = map['extension'];
+    if (ext is! Map<String, dynamic>) {
+      return;
+    }
+    if (ext['geo-rule-set'] is! Map<String, dynamic>) {
+      ext['geo-rule-set'] = <String, dynamic>{};
+    }
+    final tun = ext['tun'];
+    if (tun is! Map<String, dynamic>) {
+      ext['tun'] = <String, dynamic>{
+        'http_proxy': <String, dynamic>{},
+        'per_app': <String, dynamic>{},
+      };
+    } else {
+      if (tun['http_proxy'] is! Map<String, dynamic>) {
+        tun['http_proxy'] = <String, dynamic>{};
+      }
+      if (tun['per_app'] is! Map<String, dynamic>) {
+        tun['per_app'] = <String, dynamic>{};
+      }
     }
   }
 
@@ -424,6 +465,7 @@ class ClashSettingManager {
       return null;
     }
     try {
+      _ensureExtensionStructure(map);
       return RawConfig.fromJson(map);
     } catch (err) {
       Log.w("ClashSettingManager.load exception ${err.toString()} ");

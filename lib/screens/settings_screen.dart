@@ -219,8 +219,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: isDark
-                  ? [const Color(0xFF0C243B), const Color(0xFF132F4C)]
-                  : [const Color(0xFFE0F2FE), const Color(0xFFF0F9FF)],
+                  ? [
+                      ThemeDefine.kColorBlue.withValues(alpha: 0.22),
+                      ThemeDefine.kColorBlue.withValues(alpha: 0.12),
+                    ]
+                  : [
+                      ThemeDefine.kColorBlue.withValues(alpha: 0.14),
+                      ThemeDefine.kColorBlue.withValues(alpha: 0.05),
+                    ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),

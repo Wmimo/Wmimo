@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
-import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
+import 'package:wmimo/screens/widgets/wmimo_logo.dart';
 
 /// Wraps [child] with desktop window drag-to-move and double-click-to-maximize
 /// behavior on PC platforms (Windows, macOS, Linux).
@@ -169,8 +169,7 @@ class _DesktopWindowCaptionBarState extends State<DesktopWindowCaptionBar>
                     ? Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Image.asset(
-                            HolidayLogoUtils.currentAppIconAsset(),
+                          const WmimoLogo(
                             width: 16,
                             height: 16,
                             fit: BoxFit.contain,

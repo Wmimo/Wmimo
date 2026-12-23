@@ -853,7 +853,9 @@
     "accentColor": "لون التمييز",
     "accentColorTips": "تخصيص اللون الأساسي للتطبيق",
     "accentColorCustomHex": "رمز HEX مخصص (مثل #00BCDF)",
-    "accentColorInvalidHex": "رمز لون HEX غير صالح"
+    "accentColorInvalidHex": "رمز لون HEX غير صالح",
+    "holidayLogo": "أيقونة المناسبات",
+    "holidayLogoTips": "تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد"
   },
   "permission": {
     "camera": "الكاميرا",

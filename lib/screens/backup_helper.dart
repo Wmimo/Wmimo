@@ -2,6 +2,7 @@
 
 import 'dart:io';
 
+import 'package:wmimo/app/clash/clash_config.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/chain_proxy_manager.dart';
 import 'package:wmimo/app/modules/clash_setting_manager.dart';
@@ -17,9 +18,11 @@ import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/zip_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
+import 'package:wmimo/screens/themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as path;
+import 'package:provider/provider.dart';
 
 class BackupHelper {
   static Future<ReturnResultError?> backupToZip(
@@ -80,9 +83,41 @@ class BackupHelper {
       await FileUtils.deletePath(stagingDir, recursive: true);
     }
 
+    // Snapshot local Android per-app proxy settings before overwriting so
+    // cross-device backups (e.g. from PC/iOS where perApp is empty) don't wipe it.
+    RawExtensionTunPerApp? previousAndroidPerApp;
+    if (Platform.isAndroid) {
+      final cur = ClashSettingManager.getConfig().Extension?.Tun.perApp;
+      if (cur != null &&
+          (cur.Enable == true ||
+              (cur.PackageIds != null && cur.PackageIds!.isNotEmpty))) {
+        previousAndroidPerApp = RawExtensionTunPerApp.by(
+          Enable: cur.Enable,
+          WhiteList: cur.WhiteList,
+          PackageIds: cur.PackageIds != null
+              ? List<String>.from(cur.PackageIds!)
+              : null,
+        );
+      }
+    }
+
     await VPNService.stop();
     await ProfileManager.removeAllProfile();
     await ProfilePatchManager.removeAllProfile();
+
+    // Remove stale .bak/.tmp fallback files before extracting so reload()
+    // never accidentally falls back to pre-restore config snapshots.
+    final settingPath = await PathUtils.settingFilePath();
+    final coreSettingPath = await PathUtils.serviceCoreSettingFilePath();
+    for (final stale in [
+      '$settingPath.bak',
+      '$settingPath.tmp',
+      '$coreSettingPath.bak',
+      '$coreSettingPath.tmp',
+    ]) {
+      await FileUtils.deletePath(stale);
+    }
+
     var dir = await PathUtils.profileDir();
     var error = await ZipUtils.unzip(zipPath, dir);
     if (error != null) {
@@ -90,11 +125,35 @@ class BackupHelper {
     }
 
     await SettingManager.reload();
+    await SettingManager.parseConfig();
     await ClashSettingManager.reload();
+
+    if (Platform.isAndroid && previousAndroidPerApp != null) {
+      final restored = ClashSettingManager.getConfig().Extension?.Tun.perApp;
+      final restoredEmpty = restored == null ||
+          (restored.Enable != true &&
+              (restored.PackageIds == null || restored.PackageIds!.isEmpty));
+      if (restoredEmpty && ClashSettingManager.getConfig().Extension != null) {
+        ClashSettingManager.getConfig().Extension!.Tun.perApp =
+            previousAndroidPerApp;
+      }
+    }
+
+    // Re-persist both configs atomically so `.bak` snapshots stay in sync
+    // with the restored files and survive abrupt exit/reboot.
+    await SettingManager.save();
+    await ClashSettingManager.save();
+
     await ProfileManager.reload();
     await ProfilePatchManager.reload();
     await DiversionTemplateManager.reload();
     await ChainProxyManager.load();
+
+    SettingManager.notifyTvModeChanged();
+    SettingManager.notifySideBySideLayoutChanged();
+    SettingManager.notifyHomeCardsChanged();
+    SettingManager.notifyAnimationsChanged();
+    SettingManager.notifyHolidayLogoChanged();
     return null;
   }
 
@@ -128,34 +187,49 @@ class BackupHelper {
       return null;
     }
     DialogUtils.showLoadingDialog(context, text: "");
-    String dir = await PathUtils.cacheDir();
-    String filePath = path.join(dir, BackupAndSyncUtils.getZipFileName());
-    var result = await HttpUtils.httpDownload(
-      downloadUri,
-      filePath,
-      null,
-      null,
-      false,
-      const Duration(seconds: 10),
-    );
+    bool loadingDialogOpen = true;
+    void closeLoadingDialog() {
+      if (loadingDialogOpen && context.mounted) {
+        loadingDialogOpen = false;
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+    }
 
-    if (!context.mounted) {
-      return null;
-    }
-    Navigator.pop(context);
-    if (result.error != null) {
-      DialogUtils.showAlertDialog(
-        context,
-        result.error!.message,
-        showCopy: true,
-        showFAQ: true,
-        withVersion: true,
+    String? filePath;
+    try {
+      String dir = await PathUtils.cacheDir();
+      filePath = path.join(dir, BackupAndSyncUtils.getZipFileName());
+      var result = await HttpUtils.httpDownload(
+        downloadUri,
+        filePath,
+        null,
+        null,
+        false,
+        const Duration(seconds: 30),
       );
-      return ReturnResultError(result.error!.message);
+
+      if (!context.mounted) {
+        return null;
+      }
+      closeLoadingDialog();
+      if (result.error != null) {
+        DialogUtils.showAlertDialog(
+          context,
+          result.error!.message,
+          showCopy: true,
+          showFAQ: true,
+          withVersion: true,
+        );
+        return ReturnResultError(result.error!.message);
+      }
+      await backupRestoreFromZip(context, filePath);
+      return null;
+    } finally {
+      closeLoadingDialog();
+      if (filePath != null) {
+        await FileUtils.deletePath(filePath);
+      }
     }
-    await backupRestoreFromZip(context, filePath);
-    await FileUtils.deletePath(filePath);
-    return null;
   }
 
   static Future<void> backupRestoreFromZip(
@@ -167,7 +241,12 @@ class BackupHelper {
     }
     final tcontext = Translations.of(context);
 
-    var error = await reloadFromZip(zipPath);
+    ReturnResultError? error;
+    try {
+      error = await reloadFromZip(zipPath);
+    } catch (err) {
+      error = ReturnResultError(err.toString());
+    }
     if (!context.mounted) {
       return;
     }
@@ -180,6 +259,12 @@ class BackupHelper {
         withVersion: true,
       );
     } else {
+      try {
+        final ui = SettingManager.getConfig().ui;
+        final themes = Provider.of<Themes>(context, listen: false);
+        themes.setAccentColor(ui.accentColor, false);
+        themes.setTheme(ui.theme, true);
+      } catch (_) {}
       DialogUtils.showAlertDialog(context, tcontext.meta.importSuccess);
     }
   }

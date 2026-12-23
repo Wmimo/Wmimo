@@ -853,7 +853,9 @@
     "accentColor": "アクセントカラー",
     "accentColorTips": "アプリのメインカラーをカスタマイズします",
     "accentColorCustomHex": "カスタムHEX（例: #00BCDF）",
-    "accentColorInvalidHex": "無効なHEXカラー形式です"
+    "accentColorInvalidHex": "無効なHEXカラー形式です",
+    "holidayLogo": "ホリデーアイコン",
+    "holidayLogoTips": "祝日にアプリとトレイのアイコンを自動で切り替えます"
   },
   "permission": {
     "camera": "カメラ",

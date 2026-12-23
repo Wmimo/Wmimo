@@ -1,6 +1,7 @@
 /// Resolves seasonal holiday-themed Wmimo app logo assets based on calendar date.
 abstract final class HolidayLogoUtils {
   static const String defaultIconAsset = 'assets/images/app_icon_256.png';
+  static bool enabled = true;
 
   static const Map<String, String> holidayAssets = {
     'new_year': 'assets/images/holidays/new_year.png',
@@ -14,16 +15,37 @@ abstract final class HolidayLogoUtils {
   };
 
   /// Returns the asset path for the active holiday logo, or [fallback] outside
-  /// holiday windows.
+  /// holiday windows or when seasonal holiday icons are disabled.
   static String currentAppIconAsset({
     DateTime? now,
     String fallback = defaultIconAsset,
   }) {
+    if (!enabled) {
+      return fallback;
+    }
     final id = activeHolidayId(now: now);
     if (id == null) {
       return fallback;
     }
     return holidayAssets[id] ?? fallback;
+  }
+
+  /// Returns the holiday tray icon asset path when today is inside a holiday
+  /// window (`.ico` on Windows, `.png` on macOS/Linux), or `null` otherwise.
+  static String? currentTrayIconAsset({
+    bool isWindows = false,
+    DateTime? now,
+  }) {
+    if (!enabled) {
+      return null;
+    }
+    final id = activeHolidayId(now: now);
+    if (id == null) {
+      return null;
+    }
+    return isWindows
+        ? 'assets/images/holidays/$id.ico'
+        : 'assets/images/holidays/$id.png';
   }
 
   /// Returns the active holiday key for [now] (defaults to local `DateTime.now()`),

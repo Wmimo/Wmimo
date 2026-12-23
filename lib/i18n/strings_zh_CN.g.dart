@@ -980,6 +980,8 @@ class Translations$meta$zh_CN implements Translations$meta$en {
 	@override String get accentColorTips => '自定义应用品牌主色调（默认天空青蓝）';
 	@override String get accentColorCustomHex => '自定义十六进制色值（如 #00BCDF）';
 	@override String get accentColorInvalidHex => '色值格式无效，请输入 6 位十六进制颜色';
+	@override String get holidayLogo => '节日主题图标';
+	@override String get holidayLogoTips => '在节日期间自动切换应用内与系统托盘图标';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsZhCn {
 			'meta.accentColorTips' => '自定义应用品牌主色调（默认天空青蓝）',
 			'meta.accentColorCustomHex' => '自定义十六进制色值（如 #00BCDF）',
 			'meta.accentColorInvalidHex' => '色值格式无效，请输入 6 位十六进制颜色',
+			'meta.holidayLogo' => '节日主题图标',
+			'meta.holidayLogoTips' => '在节日期间自动切换应用内与系统托盘图标',
 			'permission.camera' => '摄像头',
 			'permission.screen' => '屏幕录制',
 			'permission.appQuery' => '获取应用列表',
@@ -2312,10 +2316,10 @@ extension on TranslationsZhCn {
 			'widget.noProfile' => '暂无配置',
 			'widget.noNodes' => '暂无节点',
 			'widget.tapToConnect' => '点击连接',
-			'widget.tapToDisconnect' => '点击断开',
-			'widget.modeRule' => '规则',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => '点击断开',
+			'widget.modeRule' => '规则',
 			'widget.modeGlobal' => '全局',
 			'widget.modeDirect' => '直连',
 			'widget.refresh' => '刷新',

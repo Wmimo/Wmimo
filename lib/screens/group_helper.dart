@@ -633,6 +633,19 @@ class GroupHelper {
           ),
         ),
         GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: tcontext.meta.holidayLogo,
+            tips: tcontext.meta.holidayLogoTips,
+            switchValue: setting.ui.holidayLogo,
+            onSwitch: (bool value) async {
+              setting.ui.holidayLogo = value;
+              SettingManager.notifyHolidayLogoChanged();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: tcontext.meta.homeCardsManage,
             tips: tcontext.meta.homeCardsManageTips,

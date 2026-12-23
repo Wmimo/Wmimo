@@ -853,7 +853,9 @@
     "accentColor": "رنگ اصلی تم",
     "accentColorTips": "سفارشی‌سازی رنگ اصلی برنامه",
     "accentColorCustomHex": "کد HEX دلخواه (مثلاً #00BCDF)",
-    "accentColorInvalidHex": "کد رنگ HEX نامعتبر است"
+    "accentColorInvalidHex": "کد رنگ HEX نامعتبر است",
+    "holidayLogo": "آیکون مناسبتی",
+    "holidayLogoTips": "تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی"
   },
   "permission": {
     "camera": "دوربین",

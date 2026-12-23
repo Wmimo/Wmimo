@@ -853,7 +853,9 @@
     "accentColor": "Акцентный цвет",
     "accentColorTips": "Настройте основной акцентный цвет приложения",
     "accentColorCustomHex": "Свой HEX-код (напр. #00BCDF)",
-    "accentColorInvalidHex": "Неверный формат HEX-цвета"
+    "accentColorInvalidHex": "Неверный формат HEX-цвета",
+    "holidayLogo": "Праздничная иконка",
+    "holidayLogoTips": "Автоматически менять иконку приложения и трея в праздники"
   },
   "permission": {
     "camera": "Камера",

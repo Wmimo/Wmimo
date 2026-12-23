@@ -5,11 +5,35 @@ import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 
 void main() {
   group('HolidayLogoUtils Tests', () {
-    test('All 8 holiday asset PNGs exist on disk', () {
+    test('All 8 holiday asset PNGs and Windows ICOs exist on disk', () {
       expect(HolidayLogoUtils.holidayAssets.length, 8);
-      for (final assetPath in HolidayLogoUtils.holidayAssets.values) {
-        expect(File(assetPath).existsSync(), isTrue, reason: 'Missing $assetPath');
+      for (final entry in HolidayLogoUtils.holidayAssets.entries) {
+        expect(File(entry.value).existsSync(), isTrue, reason: 'Missing ${entry.value}');
+        final icoPath = 'assets/images/holidays/${entry.key}.ico';
+        expect(File(icoPath).existsSync(), isTrue, reason: 'Missing $icoPath');
       }
+      expect(
+        HolidayLogoUtils.currentTrayIconAsset(isWindows: true, now: DateTime(2026, 12, 25)),
+        'assets/images/holidays/christmas.ico',
+      );
+      expect(
+        HolidayLogoUtils.currentTrayIconAsset(isWindows: false, now: DateTime(2026, 12, 25)),
+        'assets/images/holidays/christmas.png',
+      );
+      expect(
+        HolidayLogoUtils.currentTrayIconAsset(isWindows: true, now: DateTime(2026, 12, 16)),
+        isNull,
+      );
+      HolidayLogoUtils.enabled = false;
+      expect(
+        HolidayLogoUtils.currentAppIconAsset(now: DateTime(2026, 12, 25)),
+        HolidayLogoUtils.defaultIconAsset,
+      );
+      expect(
+        HolidayLogoUtils.currentTrayIconAsset(isWindows: true, now: DateTime(2026, 12, 25)),
+        isNull,
+      );
+      HolidayLogoUtils.enabled = true;
     });
 
     test('Resolves fixed-date holidays accurately', () {

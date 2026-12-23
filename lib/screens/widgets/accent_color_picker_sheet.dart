@@ -7,6 +7,7 @@ import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/themes.dart';
+import 'package:wmimo/screens/widgets/wmimo_logo.dart';
 
 class AccentColorPickerSheet extends StatefulWidget {
   final bool isDialog;
@@ -42,6 +43,7 @@ class AccentColorPickerSheet extends StatefulWidget {
 
 class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
   late int _selectedColor;
+  late HSLColor _hsl;
   late TextEditingController _hexController;
   String? _errorText;
 
@@ -49,6 +51,7 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
   void initState() {
     super.initState();
     _selectedColor = SettingManager.getConfig().ui.accentColor;
+    _hsl = HSLColor.fromColor(Color(_selectedColor));
     _hexController = TextEditingController(
       text: ThemeDefine.formatHexColor(_selectedColor),
     );
@@ -60,11 +63,27 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
     super.dispose();
   }
 
+  void _previewHsl(HSLColor next) {
+    final color = next.toColor();
+    final normalized = (color.toARGB32() & 0x00FFFFFF) | 0xFF000000;
+    setState(() {
+      _hsl = next;
+      _selectedColor = normalized;
+      _errorText = null;
+      _hexController.text = ThemeDefine.formatHexColor(normalized);
+    });
+    if (mounted) {
+      Provider.of<Themes>(context, listen: false)
+          .setAccentColor(normalized, true);
+    }
+  }
+
   Future<void> _applyColor(int colorValue) async {
     HapticFeedback.selectionClick();
     final normalized = (colorValue & 0x00FFFFFF) | 0xFF000000;
     setState(() {
       _selectedColor = normalized;
+      _hsl = HSLColor.fromColor(Color(normalized));
       _errorText = null;
       _hexController.text = ThemeDefine.formatHexColor(normalized);
     });
@@ -86,6 +105,177 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
       return;
     }
     _applyColor(parsed);
+  }
+
+  Widget _buildLivePreview(
+    BuildContext context,
+    Color currentColor,
+    bool isDark,
+  ) {
+    final onAccent = ThemeDefine.onColor(currentColor);
+    final surface = isDark ? ThemeDefine.kColorDarkInner : ThemeDefine.kColorLightBg;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: currentColor.withValues(alpha: isDark ? 0.35 : 0.25),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              WmimoLogo(
+                width: 34,
+                height: 34,
+                allowHoliday: false,
+                overrideAccentColor: currentColor,
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: currentColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  ThemeDefine.formatHexColor(_selectedColor),
+                  style: TextStyle(
+                    color: onAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: currentColor.withValues(alpha: isDark ? 0.2 : 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: currentColor.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.bolt_rounded, size: 13, color: currentColor),
+                    const SizedBox(width: 3),
+                    Text(
+                      '42 ms',
+                      style: TextStyle(
+                        color: currentColor,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Container(
+                width: 38,
+                height: 22,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: currentColor,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                alignment: Alignment.centerRight,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: 0.68,
+              minHeight: 5,
+              backgroundColor:
+                  currentColor.withValues(alpha: isDark ? 0.18 : 0.14),
+              valueColor: AlwaysStoppedAnimation<Color>(currentColor),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGradientSlider({
+    required String label,
+    required double value,
+    required double min,
+    required double max,
+    required List<Color> gradientColors,
+    required ValueChanged<double> onChanged,
+    required ValueChanged<double> onChangeEnd,
+  }) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        SizedBox(
+          width: 24,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                height: 8,
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  gradient: LinearGradient(colors: gradientColors),
+                ),
+              ),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 8,
+                  activeTrackColor: Colors.transparent,
+                  inactiveTrackColor: Colors.transparent,
+                  thumbColor: Colors.white,
+                  overlayColor: Color(_selectedColor).withValues(alpha: 0.16),
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 8,
+                    elevation: 2,
+                  ),
+                ),
+                child: Slider(
+                  value: value.clamp(min, max),
+                  min: min,
+                  max: max,
+                  onChanged: onChanged,
+                  onChangeEnd: onChangeEnd,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -167,14 +357,16 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
           ),
           const Divider(height: 1, thickness: 0.8),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _buildLivePreview(context, currentColor, isDark),
+                const SizedBox(height: 16),
                 // Preset color grid
                 Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
+                  spacing: 10,
+                  runSpacing: 10,
                   children: ThemeDefine.kPresetAccentColors.map((colorVal) {
                     final selected = _selectedColor == colorVal;
                     final c = Color(colorVal);
@@ -183,8 +375,8 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
                       onTap: () => _applyColor(colorVal),
                       child: AnimatedContainer(
                         duration: ThemeDefine.durationMicro,
-                        width: 42,
-                        height: 42,
+                        width: 38,
+                        height: 38,
                         decoration: BoxDecoration(
                           color: c,
                           shape: BoxShape.circle,
@@ -203,17 +395,61 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
                           ],
                         ),
                         child: selected
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check_rounded,
-                                color: Colors.white,
-                                size: 20,
+                                color: ThemeDefine.onColor(c),
+                                size: 19,
                               )
                             : null,
                       ),
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
+                // HSL fine-tuning sliders
+                _buildGradientSlider(
+                  label: 'H',
+                  value: _hsl.hue,
+                  min: 0,
+                  max: 360,
+                  gradientColors: const [
+                    Color(0xFFFF0000),
+                    Color(0xFFFFFF00),
+                    Color(0xFF00FF00),
+                    Color(0xFF00FFFF),
+                    Color(0xFF0000FF),
+                    Color(0xFFFF00FF),
+                    Color(0xFFFF0000),
+                  ],
+                  onChanged: (v) => _previewHsl(_hsl.withHue(v)),
+                  onChangeEnd: (_) => _applyColor(_selectedColor),
+                ),
+                _buildGradientSlider(
+                  label: 'S',
+                  value: _hsl.saturation,
+                  min: 0.1,
+                  max: 1.0,
+                  gradientColors: [
+                    _hsl.withSaturation(0.1).toColor(),
+                    _hsl.withSaturation(1.0).toColor(),
+                  ],
+                  onChanged: (v) => _previewHsl(_hsl.withSaturation(v)),
+                  onChangeEnd: (_) => _applyColor(_selectedColor),
+                ),
+                _buildGradientSlider(
+                  label: 'L',
+                  value: _hsl.lightness,
+                  min: 0.18,
+                  max: 0.82,
+                  gradientColors: [
+                    _hsl.withLightness(0.18).toColor(),
+                    _hsl.withLightness(0.50).toColor(),
+                    _hsl.withLightness(0.82).toColor(),
+                  ],
+                  onChanged: (v) => _previewHsl(_hsl.withLightness(v)),
+                  onChangeEnd: (_) => _applyColor(_selectedColor),
+                ),
+                const SizedBox(height: 10),
                 // Custom HEX input
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,6 +479,16 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
                             vertical: 11,
                           ),
                         ),
+                        onChanged: (val) {
+                          final parsed = ThemeDefine.parseHexColor(val);
+                          if (parsed != null) {
+                            setState(() {
+                              _selectedColor = parsed;
+                              _hsl = HSLColor.fromColor(Color(parsed));
+                              _errorText = null;
+                            });
+                          }
+                        },
                         onSubmitted: (_) => _onApplyHex(),
                       ),
                     ),
@@ -252,7 +498,7 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: currentColor,
-                          foregroundColor: Colors.white,
+                          foregroundColor: ThemeDefine.onColor(currentColor),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                         ),
                         onPressed: _onApplyHex,

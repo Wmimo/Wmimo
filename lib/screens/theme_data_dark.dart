@@ -6,9 +6,11 @@ class ThemeDataDark {
   static const Color mainBgColor = ThemeDefine.kColorDarkBg;
 
   static ThemeData theme(BuildContext context) {
+    final darkPrimary = ThemeDefine.adaptiveAccent(Brightness.dark);
     final ColorScheme scheme = ColorScheme.fromSeed(
-      seedColor: ThemeDefine.kColorBlue,
-      primary: ThemeDefine.kColorBlue,
+      seedColor: darkPrimary,
+      primary: darkPrimary,
+      onPrimary: ThemeDefine.onColor(darkPrimary),
       brightness: Brightness.dark,
       surface: mainBgColor,
     ).copyWith(

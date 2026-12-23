@@ -8,6 +8,7 @@ import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/utils/app_registry_utils.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/convert_utils.dart';
+import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
@@ -41,6 +42,7 @@ class SettingConfigItemUI {
   bool delayTestSort = false;
   bool sideBySideLayout = true;
   bool enableAnimations = true;
+  bool holidayLogo = true;
   bool showTrafficChart = true;
   bool showWebsiteTest = true;
   bool showIpInfo = true;
@@ -72,6 +74,7 @@ class SettingConfigItemUI {
     'delay_test_sort': delayTestSort,
     'side_by_side_layout': sideBySideLayout,
     'enable_animations': enableAnimations,
+    'holiday_logo': holidayLogo,
     'show_traffic_chart': showTrafficChart,
     'show_website_test': showWebsiteTest,
     'show_ip_info': showIpInfo,
@@ -110,6 +113,8 @@ class SettingConfigItemUI {
     sideBySideLayout = map["side_by_side_layout"] ?? true;
     enableAnimations = map["enable_animations"] ?? true;
     ThemeDefine.enableAnimations = enableAnimations;
+    holidayLogo = map["holiday_logo"] ?? true;
+    HolidayLogoUtils.enabled = holidayLogo;
     showTrafficChart = map["show_traffic_chart"] ?? true;
     showWebsiteTest = map["show_website_test"] ?? true;
     showIpInfo = map["show_ip_info"] ?? true;
@@ -571,6 +576,16 @@ class SettingManager {
     }
   }
 
+  static final List<void Function()> onHolidayLogoChanged = [];
+  static void notifyHolidayLogoChanged() {
+    HolidayLogoUtils.enabled = _config.ui.holidayLogo;
+    for (final cb in onHolidayLogoChanged) {
+      try {
+        cb();
+      } catch (_) {}
+    }
+  }
+
   static final List<void Function()> onTvModeChanged = [];
   static void notifyTvModeChanged() {
     TextFieldEx.setPopupEdit(_config.ui.tvMode);
@@ -819,6 +834,7 @@ class SettingManager {
     _config.languageTag = languageTag;
     _config.window = window;
     ThemeDefine.enableAnimations = _config.ui.enableAnimations;
+    HolidayLogoUtils.enabled = _config.ui.holidayLogo;
     AppRegistryUtils.saveTheme(_config.ui.theme);
   }
 

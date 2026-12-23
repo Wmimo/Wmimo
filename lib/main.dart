@@ -21,6 +21,7 @@ import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/app/utils/app_scheme_actions.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/device_utils.dart';
+import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/native_theme_helper.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
@@ -358,6 +359,15 @@ class MyAppState extends State<MyApp>
     firstShowWindow(false);
   }
 
+  void _onHolidayLogoChanged() {
+    if (PlatformUtils.isPC()) {
+      _setTray(_trayGrey, false, false);
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   void _onThemeChanged() {
     if (PlatformUtils.isPC()) {
       _setTrayMenu(_trayGrey);
@@ -378,6 +388,9 @@ class MyAppState extends State<MyApp>
     SettingManager.onTvModeChanged.add(_onAnimationsChanged);
     _themes.setAccentColor(SettingManager.getConfig().ui.accentColor, false);
     _themes.setTheme(SettingManager.getConfig().ui.theme, false);
+    if (!SettingManager.onHolidayLogoChanged.contains(_onHolidayLogoChanged)) {
+      SettingManager.onHolidayLogoChanged.add(_onHolidayLogoChanged);
+    }
     WidgetsBinding.instance.addObserver(this);
     if (PlatformUtils.isPC()) {
       windowManager.addListener(this);
@@ -432,6 +445,7 @@ class MyAppState extends State<MyApp>
     _themes.removeListener(_onThemeChanged);
     SettingManager.onAnimationsChanged.remove(_onAnimationsChanged);
     SettingManager.onTvModeChanged.remove(_onAnimationsChanged);
+    SettingManager.onHolidayLogoChanged.remove(_onHolidayLogoChanged);
     AppLifecycleStateNofity.uninit();
     WidgetsBinding.instance.removeObserver(this);
     if (PlatformUtils.isPC()) {
@@ -712,22 +726,43 @@ class MyAppState extends State<MyApp>
 
       try {
         if (Platform.isWindows) {
-          String iconFile = grey ? 'grey_tray.ico' : 'tray.ico';
-          String iconPath = path.join(
+          final holidayAsset = grey
+              ? null
+              : HolidayLogoUtils.currentTrayIconAsset(isWindows: true);
+          final relPath = holidayAsset ??
+              (grey ? 'assets/images/grey_tray.ico' : 'assets/images/tray.ico');
+          final segments = relPath.split('/');
+          String iconPath = path.joinAll([
             PathUtils.appAssetsDir(),
             "flutter_assets",
-            "assets",
-            "images",
-            iconFile,
-          );
+            ...segments,
+          ]);
           if (!await File(iconPath).exists()) {
-            iconPath = path.join("assets", "images", iconFile);
+            iconPath = path.joinAll(segments);
+          }
+          if (!await File(iconPath).exists()) {
+            final fallbackFile = grey ? 'grey_tray.ico' : 'tray.ico';
+            iconPath = path.join(
+              PathUtils.appAssetsDir(),
+              "flutter_assets",
+              "assets",
+              "images",
+              fallbackFile,
+            );
+            if (!await File(iconPath).exists()) {
+              iconPath = path.join("assets", "images", fallbackFile);
+            }
           }
           await trayManager.setIcon(iconPath, isTemplate: false);
         } else {
+          final holidayAsset = grey
+              ? null
+              : HolidayLogoUtils.currentTrayIconAsset(isWindows: false);
+          final trayAsset = holidayAsset ??
+              (grey ? 'assets/images/grey_tray.png' : 'assets/images/tray.png');
           await trayManager.setIcon(
-            grey ? 'assets/images/grey_tray.png' : 'assets/images/tray.png',
-            isTemplate: Platform.isMacOS,
+            trayAsset,
+            isTemplate: Platform.isMacOS && holidayAsset == null,
           );
         }
         _trayGrey = grey;

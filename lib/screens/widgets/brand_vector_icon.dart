@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:wmimo/screens/theme_define.dart';
 
 /// Renders a 100% brand-accurate, pixel-perfect pure vector icon for latency test targets
 /// and speedtest servers (Cloudflare, Google, YouTube, OpenAI, Bilibili, Netflix,
@@ -29,7 +30,7 @@ class BrandVectorIcon extends StatelessWidget {
     Color bgColor;
 
     if (cleanId == 'default' || cleanId.contains('setting')) {
-      bgColor = const Color(0xFF00BCDF);
+      bgColor = ThemeDefine.kColorBlue;
       iconContent = Icon(
         Icons.tune_rounded,
         color: Colors.white,

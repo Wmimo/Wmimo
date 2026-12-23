@@ -853,7 +853,9 @@
     "accentColor": "主題配色",
     "accentColorTips": "自訂應用程式品牌主色調（預設天空青藍）",
     "accentColorCustomHex": "自訂十六進位色值（如 #00BCDF）",
-    "accentColorInvalidHex": "色值格式無效，請輸入 6 位十六進位顏色"
+    "accentColorInvalidHex": "色值格式無效，請輸入 6 位十六進位顏色",
+    "holidayLogo": "節日主題圖示",
+    "holidayLogoTips": "在節日期間自動切換應用程式與系統匣圖示"
   },
   "permission": {
     "camera": "相機",

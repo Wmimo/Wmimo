@@ -980,6 +980,8 @@ class Translations$meta$zh_TW implements Translations$meta$en {
 	@override String get accentColorTips => '自訂應用程式品牌主色調（預設天空青藍）';
 	@override String get accentColorCustomHex => '自訂十六進位色值（如 #00BCDF）';
 	@override String get accentColorInvalidHex => '色值格式無效，請輸入 6 位十六進位顏色';
+	@override String get holidayLogo => '節日主題圖示';
+	@override String get holidayLogoTips => '在節日期間自動切換應用程式與系統匣圖示';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsZhTw {
 			'meta.accentColorTips' => '自訂應用程式品牌主色調（預設天空青藍）',
 			'meta.accentColorCustomHex' => '自訂十六進位色值（如 #00BCDF）',
 			'meta.accentColorInvalidHex' => '色值格式無效，請輸入 6 位十六進位顏色',
+			'meta.holidayLogo' => '節日主題圖示',
+			'meta.holidayLogoTips' => '在節日期間自動切換應用程式與系統匣圖示',
 			'permission.camera' => '相機',
 			'permission.screen' => '螢幕錄製',
 			'permission.appQuery' => '取得應用程式列表',
@@ -2312,10 +2316,10 @@ extension on TranslationsZhTw {
 			'widget.noProfile' => '暫無配置',
 			'widget.noNodes' => '暫無節點',
 			'widget.tapToConnect' => '點擊連線',
-			'widget.tapToDisconnect' => '點擊中斷',
-			'widget.modeRule' => '規則',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => '點擊中斷',
+			'widget.modeRule' => '規則',
 			'widget.modeGlobal' => '全域',
 			'widget.modeDirect' => '直連',
 			'widget.refresh' => '重新整理',

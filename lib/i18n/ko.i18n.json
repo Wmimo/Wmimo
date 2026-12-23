@@ -853,7 +853,9 @@
     "accentColor": "강조 색상",
     "accentColorTips": "앱의 기본 강조 색상을 사용자 지정합니다",
     "accentColorCustomHex": "사용자 지정 HEX (예: #00BCDF)",
-    "accentColorInvalidHex": "유효하지 않은 HEX 색상입니다"
+    "accentColorInvalidHex": "유효하지 않은 HEX 색상입니다",
+    "holidayLogo": "기념일 테마 아이콘",
+    "holidayLogoTips": "기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다"
   },
   "permission": {
     "camera": "카메라",

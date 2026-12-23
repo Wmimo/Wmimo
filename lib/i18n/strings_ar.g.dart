@@ -980,6 +980,8 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get accentColorTips => 'تخصيص اللون الأساسي للتطبيق';
 	@override String get accentColorCustomHex => 'رمز HEX مخصص (مثل #00BCDF)';
 	@override String get accentColorInvalidHex => 'رمز لون HEX غير صالح';
+	@override String get holidayLogo => 'أيقونة المناسبات';
+	@override String get holidayLogoTips => 'تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsAr {
 			'meta.accentColorTips' => 'تخصيص اللون الأساسي للتطبيق',
 			'meta.accentColorCustomHex' => 'رمز HEX مخصص (مثل #00BCDF)',
 			'meta.accentColorInvalidHex' => 'رمز لون HEX غير صالح',
+			'meta.holidayLogo' => 'أيقونة المناسبات',
+			'meta.holidayLogoTips' => 'تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد',
 			'permission.camera' => 'الكاميرا',
 			'permission.screen' => 'تسجيل الشاشة',
 			'permission.appQuery' => 'الحصول على قائمة التطبيقات',
@@ -2312,10 +2316,10 @@ extension on TranslationsAr {
 			'widget.noProfile' => 'لا يوجد ملف',
 			'widget.noNodes' => 'لا توجد خوادم',
 			'widget.tapToConnect' => 'انقر للاتصال',
-			'widget.tapToDisconnect' => 'انقر لقطع الاتصال',
-			'widget.modeRule' => 'قواعد',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => 'انقر لقطع الاتصال',
+			'widget.modeRule' => 'قواعد',
 			'widget.modeGlobal' => 'شامل',
 			'widget.modeDirect' => 'مباشر',
 			'widget.refresh' => 'تحديث',

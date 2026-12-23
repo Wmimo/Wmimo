@@ -980,6 +980,8 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get accentColorTips => '앱의 기본 강조 색상을 사용자 지정합니다';
 	@override String get accentColorCustomHex => '사용자 지정 HEX (예: #00BCDF)';
 	@override String get accentColorInvalidHex => '유효하지 않은 HEX 색상입니다';
+	@override String get holidayLogo => '기념일 테마 아이콘';
+	@override String get holidayLogoTips => '기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다';
 }
 
 // Path: permission
@@ -2122,6 +2124,8 @@ extension on TranslationsKo {
 			'meta.accentColorTips' => '앱의 기본 강조 색상을 사용자 지정합니다',
 			'meta.accentColorCustomHex' => '사용자 지정 HEX (예: #00BCDF)',
 			'meta.accentColorInvalidHex' => '유효하지 않은 HEX 색상입니다',
+			'meta.holidayLogo' => '기념일 테마 아이콘',
+			'meta.holidayLogoTips' => '기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다',
 			'permission.camera' => '카메라',
 			'permission.screen' => '화면 녹화',
 			'permission.appQuery' => '애플리케이션 목록 가져오기',
@@ -2312,10 +2316,10 @@ extension on TranslationsKo {
 			'widget.noProfile' => '프로필 없음',
 			'widget.noNodes' => '노드 없음',
 			'widget.tapToConnect' => '탭하여 연결',
-			'widget.tapToDisconnect' => '탭하여 연결 해제',
-			'widget.modeRule' => '규칙',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => '탭하여 연결 해제',
+			'widget.modeRule' => '규칙',
 			'widget.modeGlobal' => '글로벌',
 			'widget.modeDirect' => '직접 연결',
 			'widget.refresh' => '새로고침',

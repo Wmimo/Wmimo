@@ -853,7 +853,9 @@
     "accentColor": "Color de acento",
     "accentColorTips": "Personaliza el color principal de la aplicación",
     "accentColorCustomHex": "Hex personalizado (ej. #00BCDF)",
-    "accentColorInvalidHex": "Color hexadecimal no válido"
+    "accentColorInvalidHex": "Color hexadecimal no válido",
+    "holidayLogo": "Icono festivo",
+    "holidayLogoTips": "Cambiar automáticamente el icono de la app y la bandeja en festivos"
   },
   "permission": {
     "camera": "Cámara",

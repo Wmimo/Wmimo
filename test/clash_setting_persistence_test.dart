@@ -52,4 +52,27 @@ void main() {
       isNull,
     );
   });
+
+  test('preserves perApp even when optional extension sub-maps were stripped',
+      () async {
+    final map = ClashSettingManager.defaultConfig().toJson();
+    final ext = map['extension'] as Map<String, dynamic>;
+    ext.remove('geo-rule-set');
+    final tun = ext['tun'] as Map<String, dynamic>;
+    tun.remove('http_proxy');
+    tun['per_app'] = {
+      'enable': true,
+      'white_list': true,
+      'package_ids': ['com.example.app1', 'com.example.app2'],
+    };
+    await SettingManager.writeConfigFileAtomic(file, jsonEncode(map));
+    final setting = await ClashSettingManager.readSettingFile(file);
+    expect(setting, isNotNull);
+    expect(setting!.Extension?.Tun.perApp.Enable, isTrue);
+    expect(setting.Extension?.Tun.perApp.WhiteList, isTrue);
+    expect(
+      setting.Extension?.Tun.perApp.PackageIds,
+      ['com.example.app1', 'com.example.app2'],
+    );
+  });
 }

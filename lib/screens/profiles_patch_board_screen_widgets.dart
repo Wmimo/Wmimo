@@ -120,7 +120,7 @@ class ProfilesPatchBoardItem extends StatelessWidget {
                             _buildPill(
                               setting.getType(),
                               setting.isRemote()
-                                  ? const Color(0xFF06B6D4)
+                                  ? ThemeDefine.kColorBlue
                                   : const Color(0xFF64748B),
                               isDark: isDark,
                             ),

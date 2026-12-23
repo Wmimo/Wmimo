@@ -58,7 +58,7 @@ class LogsScreen extends StatefulWidget {
     if (lower.contains("[dns]")) {
       categoryTag = "DNS";
       rawBracketTag = "[DNS]";
-      tagColor = const Color(0xFF06B6D4);
+      tagColor = ThemeDefine.kColorBlue;
       prefixesToStrip = const ["[dns]"];
     } else if (lower.contains("[tcp]")) {
       categoryTag = "TCP";

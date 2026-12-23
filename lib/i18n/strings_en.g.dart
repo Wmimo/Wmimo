@@ -2606,6 +2606,12 @@ class Translations$meta$en {
 
 	/// en: 'Invalid hex color'
 	String get accentColorInvalidHex => 'Invalid hex color';
+
+	/// en: 'Holiday Theme Icon'
+	String get holidayLogo => 'Holiday Theme Icon';
+
+	/// en: 'Automatically switch app & tray icon during holidays'
+	String get holidayLogoTips => 'Automatically switch app & tray icon during holidays';
 }
 
 // Path: permission
@@ -4164,6 +4170,8 @@ extension on Translations {
 			'meta.accentColorTips' => 'Customize the app primary accent color',
 			'meta.accentColorCustomHex' => 'Custom Hex (e.g. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Invalid hex color',
+			'meta.holidayLogo' => 'Holiday Theme Icon',
+			'meta.holidayLogoTips' => 'Automatically switch app & tray icon during holidays',
 			'permission.camera' => 'Camera',
 			'permission.screen' => 'Screen Recording',
 			'permission.appQuery' => 'Get Application List',
@@ -4354,10 +4362,10 @@ extension on Translations {
 			'widget.noProfile' => 'No Profile',
 			'widget.noNodes' => 'No Nodes',
 			'widget.tapToConnect' => 'Tap to Connect',
-			'widget.tapToDisconnect' => 'Tap to Stop',
-			'widget.modeRule' => 'Rule',
 			_ => null,
 		} ?? switch (path) {
+			'widget.tapToDisconnect' => 'Tap to Stop',
+			'widget.modeRule' => 'Rule',
 			'widget.modeGlobal' => 'Global',
 			'widget.modeDirect' => 'Direct',
 			'widget.refresh' => 'Refresh',
