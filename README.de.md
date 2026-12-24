@@ -34,7 +34,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/preview_themes.jpg" alt="Wmimo Themes Showcase" width="96%" />
+  <img src="docs/preview_themes.png" alt="Wmimo Themes Showcase" width="96%" />
   <p><sub><em>Modernes 18px-Mikrokarten-Dashboard, Live-Bézier-Durchsatzkurve, duale TUN- / Systemproxy-Engines und anpassbare Startseiten-Karten</em></sub></p>
 </div>
 

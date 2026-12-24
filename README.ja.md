@@ -34,7 +34,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/preview_themes.jpg" alt="Wmimo Themes Showcase" width="96%" />
+  <img src="docs/preview_themes.png" alt="Wmimo Themes Showcase" width="96%" />
   <p><sub><em>18px マイクロカードUI · ベジェ曲線トラフィックモニター · TUN / システムプロキシ両対応 · ホームカードカスタマイズ</em></sub></p>
 </div>
 

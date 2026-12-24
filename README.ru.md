@@ -34,7 +34,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/preview_themes.jpg" alt="Wmimo Themes Showcase" width="96%" />
+  <img src="docs/preview_themes.png" alt="Wmimo Themes Showcase" width="96%" />
   <p><sub><em>Карточный интерфейс 18px · График трафика Безье · Двойной движок TUN / Системный прокси</em></sub></p>
 </div>
 

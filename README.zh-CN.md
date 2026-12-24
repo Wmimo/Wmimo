@@ -34,7 +34,7 @@
 
 <br />
 
-<img src="docs/preview_themes.jpg" alt="Wmimo 浅色与深色动态主题展示" width="96%" />
+<img src="docs/preview_themes.png" alt="Wmimo 浅色与深色动态主题展示" width="96%" />
 
 <p><sub><em>浅色 / 深黑双主题 · 动态主题强调色与 Logo 联动 · 节日主题图标 · 实时贝塞尔流量曲线</em></sub></p>
 

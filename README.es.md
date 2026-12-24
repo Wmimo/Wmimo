@@ -34,7 +34,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/preview_themes.jpg" alt="Wmimo Themes Showcase" width="96%" />
+  <img src="docs/preview_themes.png" alt="Wmimo Themes Showcase" width="96%" />
   <p><sub><em>Tarjetas minimalistas de 18px · Gráfico Bezier en vivo · Motor dual TUN y Proxy del Sistema</em></sub></p>
 </div>
 

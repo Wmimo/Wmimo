@@ -34,7 +34,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/preview_themes.jpg" alt="Wmimo Themes Showcase" width="96%" />
+  <img src="docs/preview_themes.png" alt="Wmimo Themes Showcase" width="96%" />
   <p><sub><em>تصميم بطاقات 18px · رسم بياني حي لحركة البيانات · محرك مزدوج TUN ووكيل النظام</em></sub></p>
 </div>
 

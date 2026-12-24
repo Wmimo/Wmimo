@@ -34,7 +34,7 @@ Built with Flutter & Mihomo (`v1.19.36`) — zero telemetry, dynamic themed UI &
 
 <br />
 
-<img src="docs/preview_themes.jpg" alt="Wmimo Light & Dark Accent Themes Showcase" width="96%" />
+<img src="docs/preview_themes.png" alt="Wmimo Light & Dark Accent Themes Showcase" width="96%" />
 
 <p><sub><em>Light &amp; OLED Dark themes · Dynamic accent colors &amp; live-tinted logo · Seasonal holiday icons · Real-time traffic graph</em></sub></p>
 
