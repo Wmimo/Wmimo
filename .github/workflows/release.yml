@@ -991,7 +991,7 @@ jobs:
 
   publish-release:
     name: Publish GitHub Release
-    needs: [quality-gate, build-windows, build-windows-arm64, build-linux, build-linux-arm64, build-android, build-macos, build-ios]
+    needs: [quality-gate, build-windows, build-windows-arm64, build-linux, build-linux-arm64, build-android, build-macos]
     runs-on: ubuntu-latest
 
     steps:
@@ -1068,5 +1068,44 @@ jobs:
           make_latest: true
           generate_release_notes: true
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-ios:
+    name: Attach iOS Artifact to Release
+    needs: [publish-release, build-ios]
+    if: success()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Determine Release Tag
+        id: tag_info
+        run: |
+          TAG="${{ github.event.inputs.tag_name }}"
+          if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then
+            if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+              TAG="${{ github.ref_name }}"
+            fi
+          fi
+          if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then
+            PUBSPEC_VER=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1 | tr -d ' \r\n')
+            PUBSPEC_BUILD=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2 | tr -d ' \r\n')
+            TAG="${PUBSPEC_BUILD:+v${PUBSPEC_VER}.${PUBSPEC_BUILD}}"
+            TAG="${TAG:-v${PUBSPEC_VER}}"
+          fi
+          echo "release_tag=$TAG" >> $GITHUB_OUTPUT
+
+      - name: Download iOS Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ios-release
+          path: ios-assets
+
+      - name: Upload iOS Artifact to Existing Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ steps.tag_info.outputs.release_tag }}" ios-assets/* --clobber
 
 
