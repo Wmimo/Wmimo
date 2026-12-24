@@ -34,16 +34,7 @@
 </div>
 
 <div align="center">
-  <p>
-    <img src="docs/preview_desktop_light.png" alt="Wmimo Desktop Light Theme" width="47%" />
-    &nbsp;
-    <img src="docs/preview_desktop_dark.png" alt="Wmimo Desktop Dark Theme" width="47%" />
-  </p>
-  <p>
-    <img src="docs/preview_mobile_light.png" alt="Wmimo Mobile Light Theme" width="23%" />
-    &nbsp;&nbsp;&nbsp;
-    <img src="docs/preview_mobile_dark.png" alt="Wmimo Mobile Dark Theme" width="23%" />
-  </p>
+  <img src="docs/preview_themes.jpg" alt="Wmimo Themes Showcase" width="96%" />
   <p><sub><em>18px マイクロカードUI · ベジェ曲線トラフィックモニター · TUN / システムプロキシ両対応 · ホームカードカスタマイズ</em></sub></p>
 </div>
 
