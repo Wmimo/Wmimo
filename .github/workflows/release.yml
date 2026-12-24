@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
 
@@ -51,19 +51,19 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
 
       - name: Cache Flutter SDK (Windows x64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/flutter
           key: flutter-sdk-windows-x64-3.47.9-v1
 
       - name: Cache Pub Dependencies (Windows x64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/AppData/Local/Pub/Cache
           key: pub-cache-windows-x64-${{ hashFiles('pubspec.lock') }}
@@ -184,7 +184,7 @@ jobs:
           Get-ChildItem -Path $distPath | Select-Object Name, Length
 
       - name: Upload Windows Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-release
           path: dist/*
@@ -195,7 +195,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
@@ -213,13 +213,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Cache Flutter SDK (Windows ARM64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/flutter
           key: flutter-sdk-windows-arm64-3.47.9-v1
 
       - name: Cache Pub Dependencies (Windows ARM64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/AppData/Local/Pub/Cache
           key: pub-cache-windows-arm64-${{ hashFiles('pubspec.lock') }}
@@ -377,7 +377,7 @@ jobs:
           Get-ChildItem -Path $distPath | Select-Object Name, Length
 
       - name: Upload Windows ARM64 Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-arm64-release
           path: dist/*
@@ -398,7 +398,7 @@ jobs:
           df -h
 
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
@@ -481,7 +481,7 @@ jobs:
           bash tool/package_linux.sh "$TAG"
 
       - name: Upload Linux Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-release
           path: dist/*
@@ -499,7 +499,7 @@ jobs:
           df -h
 
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
@@ -535,13 +535,13 @@ jobs:
           sudo gem install --no-document fpm
 
       - name: Cache Flutter SDK (Linux ARM64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/flutter
           key: flutter-sdk-linux-arm64-3.47.9-v1
 
       - name: Cache Pub Dependencies (Linux ARM64)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.pub-cache
           key: pub-cache-linux-arm64-${{ hashFiles('pubspec.lock') }}
@@ -604,7 +604,7 @@ jobs:
           bash tool/package_linux.sh "$TAG" arm64
 
       - name: Upload Linux ARM64 Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-arm64-release
           path: dist/*
@@ -624,13 +624,13 @@ jobs:
           df -h
 
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -794,7 +794,7 @@ jobs:
           ls -la dist/
 
       - name: Upload Android Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-release
           path: dist/*
@@ -805,7 +805,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
@@ -883,7 +883,7 @@ jobs:
           bash tool/package_macos.sh "$TAG"
 
       - name: Upload macOS Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-release
           path: dist/*macOS*
@@ -894,7 +894,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
@@ -983,7 +983,7 @@ jobs:
           bash tool/package_ios.sh "$TAG"
 
       - name: Upload iOS Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-release
           path: dist/*iOS*
@@ -995,7 +995,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Determine Release Tag
         id: tag_info
@@ -1040,7 +1040,7 @@ jobs:
           echo "Using release tag: $TAG, base version: $BASE_VER, build number: $BUILD_NUM"
 
       - name: Download All Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
