@@ -1,0 +1,4 @@
+- 升级 Mihomo 内核至 v1.19.36（新增 sudoku v2、Naive 入站/出站/UoT、Tailscale advertise-tags，修复 Linux 双栈与 macOS 进程匹配）
+- 修复删除配置文件时其它配置显示异常、已修改备注变回配置地址的问题
+- profiles.json 改为原子写入并支持 .bak 回退恢复，编辑与删除均等待落盘完成
+- 修复切换或删除配置后异步拉取返回旧配置节点的问题

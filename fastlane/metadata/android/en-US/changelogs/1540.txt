@@ -1,0 +1,4 @@
+- Upgraded Mihomo core to v1.19.36 (sudoku v2, Naive inbound/outbound/UoT, Tailscale advertise-tags, Linux dual-stack & macOS process fixes)
+- Fixed profile deletion race causing other profiles to display wrong names or revert to URLs
+- Switched profiles.json persistence to atomic write with .bak fallback recovery and awaited saves
+- Fixed stale async node fetches showing another profile's nodes after switching or deleting profiles

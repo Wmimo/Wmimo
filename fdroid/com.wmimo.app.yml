@@ -13,9 +13,9 @@ RepoType: git
 Repo: https://github.com/Wmimo/Wmimo.git
 
 Builds:
-  - versionName: 1.4.13
-    versionCode: 1539
-    commit: v1.4.13.1539
+  - versionName: 1.4.14
+    versionCode: 1540
+    commit: v1.4.14.1540
     output: build/app/outputs/apk/fdroid/release/app-fdroid-arm64-v8a-release-unsigned.apk
     srclibs:
       - flutter@3.47.9
@@ -42,5 +42,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$
-CurrentVersion: 1.4.13
-CurrentVersionCode: 1539
+CurrentVersion: 1.4.14
+CurrentVersionCode: 1540
