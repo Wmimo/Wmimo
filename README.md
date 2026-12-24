@@ -10,14 +10,14 @@
 
 **Next-Generation Cross-Platform Clash / Mihomo GUI Proxy Client**
 
-Built with Flutter & Mihomo Core (`v1.19.35`) — zero telemetry, multi-hop chaining, real-time diagnostics, and native OS integration across desktop and mobile.
+Built with Flutter & Mihomo Core (`v1.19.36`) — zero telemetry, multi-hop chaining, real-time diagnostics, and native OS integration across desktop and mobile.
 
 <p>
   <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
   <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
   <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
   <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
-  <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.35-FF6B6B?style=flat-square" alt="Mihomo" /></a>
+  <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.36-FF6B6B?style=flat-square" alt="Mihomo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
   <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
 </p>
@@ -70,7 +70,7 @@ Built with Flutter & Mihomo Core (`v1.19.35`) — zero telemetry, multi-hop chai
 ## Feature Highlights
 
 ### Core & Routing
-- **Mihomo `v1.19.35` Engine** — Full support for Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, and Direct, with background Isolate YAML parsing (`5,000` nodes in `~163 ms`).
+- **Mihomo `v1.19.36` Engine** — Full support for Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, and Direct, with background Isolate YAML parsing (`5,000` nodes in `~163 ms`).
 - **Profile Overrides & Core Logs** — YAML & JavaScript (`main(config, profileName)`) overrides with pre-save syntax validation, Isolate processing, atomic writes, drag-to-reorder, and smooth core reload; real-time Core Logs with `match rule` filtering, scroll-safe history, text copy, and 5 MB log rotation.
 - **Multi-Hop Chain Proxy `[Beta]`** — Visual `dialer-proxy` orchestration (`Entry ➔ Transit... ➔ Exit`) with drag/swap ordering, duplicate validation, and independent `chain_proxies.json` persistence across subscription updates.
 - **Mobile Per-App Proxy** — Android allowlist/blocklist with empty-whitelist leak guard, live VPN interface hot-swap without restarting Mihomo, and deduplicated app discovery with presets.

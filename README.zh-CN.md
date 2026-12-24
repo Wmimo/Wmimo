@@ -10,14 +10,14 @@
 
 **新一代全平台 Clash / Mihomo 桌面与移动端代理客户端**
 
-基于 Flutter 与 Mihomo (`v1.19.35`) 核心构建 —— 数据零遥测、多跳链式代理、并发链路诊断、实时波形测速与系统级原生融合。
+基于 Flutter 与 Mihomo (`v1.19.36`) 核心构建 —— 数据零遥测、多跳链式代理、并发链路诊断、实时波形测速与系统级原生融合。
 
 <p>
   <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
   <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
   <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
   <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
-  <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.35-FF6B6B?style=flat-square" alt="Mihomo" /></a>
+  <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.36-FF6B6B?style=flat-square" alt="Mihomo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
   <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
 </p>
@@ -70,7 +70,7 @@
 ## 核心特性
 
 ### 内核与路由控制
-- **Mihomo `v1.19.35` 引擎** — 完整支持 Shadowsocks、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH 与 Direct；后台 Isolate 解析订阅（5,000 节点仅 ~163 ms）。
+- **Mihomo `v1.19.36` 引擎** — 完整支持 Shadowsocks、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH 与 Direct；后台 Isolate 解析订阅（5,000 节点仅 ~163 ms）。
 - **配置覆写与核心日志** — 支持 YAML 与 JavaScript（`main(config, profileName)`）覆写、保存前语法校验、Isolate 解析与原子写入、拖拽排序与平滑重载；实时核心日志支持 `match rule` 过滤、防抢滚动、划词/长按复制与 5 MB 自动轮转。
 - **多跳链式代理 `[Beta]`** — 可视化 `dialer-proxy` 链式编排（入口 ➔ 中转 ➔ 出口），支持拖拽换序、重复校验，以及独立 `chain_proxies.json` 持久化（不受订阅更新覆盖）。
 - **移动端分应用代理** — Android 黑白名单支持空列表防漏流保护、VPN 句柄不断流热替换，以及去重应用探测与常用免授权预设。
