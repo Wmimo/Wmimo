@@ -157,7 +157,7 @@ class _ProfilesSettingsEditScreenState
     );
   }
 
-  void onTapSave() {
+  Future<void> onTapSave() async {
     String remarkText = _textControllerRemark.text.trim();
     String urlText = _textControllerUrl.text.trim();
     if (_profile.updateInterval != null) {
@@ -175,8 +175,10 @@ class _ProfilesSettingsEditScreenState
     _profile.url = urlText;
 
     ProfileManager.updateProfile(_profile.id, _profile);
-    ProfileManager.save();
-    Navigator.pop(context);
+    await ProfileManager.save();
+    if (mounted) {
+      Navigator.pop(context);
+    }
   }
 
   String? checkUrl(String oldUrl, String url) {

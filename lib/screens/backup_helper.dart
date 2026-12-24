@@ -109,11 +109,14 @@ class BackupHelper {
     // never accidentally falls back to pre-restore config snapshots.
     final settingPath = await PathUtils.settingFilePath();
     final coreSettingPath = await PathUtils.serviceCoreSettingFilePath();
+    final profilesConfigPath = await PathUtils.profilesConfigFilePath();
     for (final stale in [
       '$settingPath.bak',
       '$settingPath.tmp',
       '$coreSettingPath.bak',
       '$coreSettingPath.tmp',
+      '$profilesConfigPath.bak',
+      '$profilesConfigPath.tmp',
     ]) {
       await FileUtils.deletePath(stale);
     }

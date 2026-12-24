@@ -1210,7 +1210,8 @@ class _ProfilesBoardScreenWidget extends State<ProfilesBoardScreenWidget> {
           tcontext.meta.removeConfirm,
         );
         if (del == true) {
-          ProfileManager.remove(setting.id);
+          _nodeCounts.remove(setting.id);
+          await ProfileManager.remove(setting.id);
           if (mounted) setState(() {});
         }
       },

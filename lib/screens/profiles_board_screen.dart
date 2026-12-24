@@ -368,7 +368,9 @@ class _ProfilesBoardScreenState extends State<ProfilesBoardScreen>
   }
 
   Future<void> _onRemove(String id) async {
-    await _reloadProfiles();
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _onUpdate(String id, bool finish) async {

@@ -388,6 +388,7 @@ class ProfileManager {
   static Timer? _timerChecker;
   static bool _saving = false;
   static bool _hasPendingSave = false;
+  static int _mutationVersion = 0;
   static Future<void>? _loadingFuture;
   static bool _tickerUpdating = false;
 
@@ -468,7 +469,7 @@ class ProfileManager {
         const JsonEncoder encoder = JsonEncoder.withIndent('  ');
         String content = encoder.convert(_config);
         try {
-          await File(filePath).writeAsString(content, flush: true);
+          await SettingManager.writeConfigFileAtomic(filePath, content);
         } catch (err) {
           Log.w("ProfileManager.save exception  $filePath ${err.toString()}");
         }
@@ -492,22 +493,23 @@ class ProfileManager {
   }
 
   static Future<void> _loadInternal() async {
+    final startMutationVersion = _mutationVersion;
     String filePath = await PathUtils.profilesConfigFilePath();
-    var file = File(filePath);
-    bool exists = await file.exists();
     final tempConfig = ProfileConfig();
-    if (exists) {
+    final decoded = await SettingManager.readConfigMapWithFallback(filePath);
+    if (decoded != null) {
       try {
-        String content = await file.readAsString();
-        if (content.isNotEmpty) {
-          var config = jsonDecode(content);
-          tempConfig.fromJson(config);
-        }
+        tempConfig.fromJson(decoded);
       } catch (err) {
         Log.w("ProfileManager.load exception ${err.toString()} ");
       }
-    } else {
+    } else if (!await File(filePath).exists()) {
       await save();
+    } else {
+      // File exists and is unreadable with no valid backup: preserve in-memory
+      // profiles rather than wiping remarks by reconstructing from YAML files.
+      Log.w("ProfileManager.load unreadable $filePath and no valid backup");
+      return;
     }
 
     Map<String, String?> existProfiles = {};
@@ -550,6 +552,13 @@ class ProfileManager {
     }
     if (tempConfig._currentId.isEmpty && tempConfig.profiles.isNotEmpty) {
       tempConfig._currentId = tempConfig.profiles.first.id;
+    }
+
+    // If an in-memory mutation (remove/add/rename/reorder) happened while
+    // reading disk, discard the stale snapshot so we never resurrect deleted
+    // profiles or overwrite renamed remarks.
+    if (_mutationVersion != startMutationVersion) {
+      return;
     }
 
     _config._currentId = tempConfig._currentId;
@@ -634,8 +643,9 @@ class ProfileManager {
     if (index < 0) {
       return;
     }
+    _mutationVersion++;
     _config._currentId = id;
-    for (var event in onEventCurrentChanged) {
+    for (var event in List.of(onEventCurrentChanged)) {
       event(id);
     }
     save();
@@ -1446,6 +1456,7 @@ class ProfileManager {
   }
 
   static Future<void> remove(String id) async {
+    _mutationVersion++;
     _config.profiles.removeWhere((p) => p.id == id);
     for (final p in _config.profiles) {
       if (p.mergedSourceIds.contains(id)) {
@@ -1455,26 +1466,30 @@ class ProfileManager {
         }
       }
     }
-    for (var event in onEventRemove) {
-      event(id);
-    }
-    if (_config._currentId == id) {
+    final currentChanged = _config._currentId == id;
+    if (currentChanged) {
       _config._currentId = _config.profiles.isEmpty
           ? ""
           : _config.profiles.first.id;
-
-      for (var event in onEventCurrentChanged) {
-        event(_config._currentId);
-      }
     }
 
     final filePath = path.join(await PathUtils.profilesDir(), id);
     await FileUtils.deletePath(filePath);
     ProxyNodeLoader.clearCache(id);
     await save();
+
+    for (var event in List.of(onEventRemove)) {
+      event(id);
+    }
+    if (currentChanged) {
+      for (var event in List.of(onEventCurrentChanged)) {
+        event(_config._currentId);
+      }
+    }
   }
 
   static Future<void> removeAllProfile() async {
+    _mutationVersion++;
     var dir = await PathUtils.profilesDir();
     for (var profile in _config.profiles) {
       final filePath = path.join(dir, profile.id);
@@ -1483,10 +1498,10 @@ class ProfileManager {
     ProxyNodeLoader.clearCache();
     _config.profiles.clear();
     _config._currentId = "";
-    for (var event in onEventCurrentChanged) {
+    await save();
+    for (var event in List.of(onEventCurrentChanged)) {
       event(_config._currentId);
     }
-    await save();
   }
 
   static ProfileSetting? getProfile(String id) {
@@ -1519,6 +1534,7 @@ class ProfileManager {
   }
 
   static void updateProfile(String id, ProfileSetting profile) {
+    _mutationVersion++;
     for (int i = 0; i < _config.profiles.length; ++i) {
       if (_config.profiles[i].id == id) {
         _config.profiles[i] = profile;

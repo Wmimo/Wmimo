@@ -156,6 +156,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
   }
 
   bool _isVpnStarted = false;
+  int _fetchGeneration = 0;
   String _searchKeyword = "";
   String _sortMode = "default"; // "default", "delay_asc", "name_asc", "region"
   bool _hideTimeoutNodes = false;
@@ -287,6 +288,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
   }
 
   void _onProfileChanged(String id) {
+    _fetchGeneration++;
     if (_loadedProfileId.isNotEmpty && _allNodes.isNotEmpty) {
       final toCache = <String, int>{};
       for (final n in _allNodes) {
@@ -395,6 +397,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
     }
 
     try {
+      final fetchGen = _fetchGeneration;
       final currentProfileId = ProfileManager.getCurrent()?.id ?? "";
       await NodeDelayCache.ensureLoaded();
       final cachedDelays = NodeDelayCache.getForProfile(currentProfileId);
@@ -435,6 +438,12 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
 
       if (targetNodes.isEmpty) {
         targetNodes = await ProxyNodeLoader.loadCurrentProfileNodes();
+      }
+
+      if (!mounted ||
+          fetchGen != _fetchGeneration ||
+          (ProfileManager.getCurrent()?.id ?? "") != currentProfileId) {
+        return;
       }
 
       if (targetNodes.isNotEmpty) {
