@@ -240,10 +240,14 @@ class _RulesScreenState extends State<RulesScreen> with AfterLayoutMixin {
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        cacheExtent: 300,
+                        addAutomaticKeepAlives: false,
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final rule = filtered[index];
-                          return _buildRuleItem(rule, index + 1);
+                          return RepaintBoundary(
+                            child: _buildRuleItem(rule, index + 1),
+                          );
                         },
                       ),
               ),

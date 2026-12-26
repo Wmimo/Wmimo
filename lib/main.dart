@@ -482,6 +482,7 @@ class MyAppState extends State<MyApp>
         break;
       case AppLifecycleState.paused:
         AppLifecycleStateNofity.statePaused("paused");
+        _trimBackgroundMemory();
         break;
       case AppLifecycleState.hidden:
         AppLifecycleStateNofity.stateInactive("hidden");
@@ -495,9 +496,16 @@ class MyAppState extends State<MyApp>
     return AppExitResponse.cancel;
   }
 
+  void _trimBackgroundMemory() {
+    final imageCache = PaintingBinding.instance.imageCache;
+    imageCache.clearLiveImages();
+    imageCache.clear();
+  }
+
   @override
   void didHaveMemoryPressure() {
     Log.w("memoryPressure");
+    _trimBackgroundMemory();
   }
 
   @override
@@ -577,6 +585,7 @@ class MyAppState extends State<MyApp>
     await windowManager.hide();
     _windowVisibleForMac = false;
     AppLifecycleStateNofity.statePaused("close");
+    _trimBackgroundMemory();
   }
 
   @override

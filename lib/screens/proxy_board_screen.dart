@@ -2831,6 +2831,8 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                           horizontal: 16,
                           vertical: 4,
                         ),
+                        cacheExtent: 400,
+                        addAutomaticKeepAlives: false,
                         itemCount: groups.length,
                         itemBuilder: (context, index) {
                           final group = groups[index];
@@ -3077,6 +3079,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                       return GridView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         shrinkWrap: true,
+                        addAutomaticKeepAlives: false,
                         itemCount: nodes.length,
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: crossAxisCount,
