@@ -1,0 +1,6 @@
+- Persist selected proxy nodes across restarts and reconnects
+- Add persistent layout mode setting (auto / desktop / mobile)
+- Add configurable delay test concurrency (default 16, range 1-64)
+- Fix accent color picker confirm button closing dialog after save
+- Perf: pause background uptime tick, offload large connections JSON, optimize list scrolling, trim background image cache
+- Logs: load older history logs on demand (+500 per step)
