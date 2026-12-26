@@ -96,7 +96,7 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
     await SettingManager.save();
   }
 
-  void _onApplyHex() {
+  Future<void> _onApplyHex() async {
     final parsed = ThemeDefine.parseHexColor(_hexController.text);
     if (parsed == null) {
       setState(() {
@@ -104,7 +104,10 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
       });
       return;
     }
-    _applyColor(parsed);
+    await _applyColor(parsed);
+    if (mounted) {
+      Navigator.of(context).pop(parsed);
+    }
   }
 
   Widget _buildLivePreview(

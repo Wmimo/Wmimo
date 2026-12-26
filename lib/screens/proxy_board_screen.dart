@@ -19,6 +19,7 @@ import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/utils/home_widget_service.dart';
 import 'package:wmimo/app/utils/node_delay_cache.dart';
 import 'package:wmimo/app/utils/node_region_helper.dart';
+import 'package:wmimo/app/utils/node_selection_cache.dart';
 import 'package:wmimo/app/utils/profile_merger.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/app/utils/vpn_action_handler.dart';
@@ -400,7 +401,10 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       final fetchGen = _fetchGeneration;
       final currentProfileId = ProfileManager.getCurrent()?.id ?? "";
       await NodeDelayCache.ensureLoaded();
+      await NodeSelectionCache.ensureLoaded();
       final cachedDelays = NodeDelayCache.getForProfile(currentProfileId);
+      final savedSelections =
+          NodeSelectionCache.getForProfile(currentProfileId);
       final existingDelays = _loadedProfileId == currentProfileId
           ? <String, int?>{
               for (var n in _allNodes)
@@ -459,8 +463,13 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
           } else if (!ClashProtocolType.isGroupType(n.type)) {
             freshToCache[n.name] = n.delay!;
           }
-          if (!started && _pendingGroupSelections.containsKey(n.name)) {
-            n.now = _pendingGroupSelections[n.name]!;
+          if (!started) {
+            if (_pendingGroupSelections.containsKey(n.name)) {
+              n.now = _pendingGroupSelections[n.name]!;
+            } else if (savedSelections.containsKey(n.name) &&
+                n.all.contains(savedSelections[n.name])) {
+              n.now = savedSelections[n.name]!;
+            }
           }
         }
         if (currentProfileId.isNotEmpty && freshToCache.isNotEmpty) {
@@ -518,6 +527,11 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       group.now = node.name;
       _recalculateGroupDelays();
     });
+
+    final currentProfileId = ProfileManager.getCurrent()?.id ?? "";
+    if (currentProfileId.isNotEmpty) {
+      NodeSelectionCache.put(currentProfileId, group.name, node.name);
+    }
 
     if (_isVpnStarted) {
       _pendingGroupSelections.remove(group.name);

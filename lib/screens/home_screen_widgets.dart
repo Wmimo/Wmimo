@@ -22,6 +22,7 @@ import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/mobile_permission_helper.dart';
 import 'package:wmimo/app/utils/move_to_background_utils.dart';
 import 'package:wmimo/app/utils/node_delay_cache.dart';
+import 'package:wmimo/app/utils/node_selection_cache.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
@@ -2400,6 +2401,17 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       // Offline / disconnected fallback: load selected node from current profile
       final offlineNodes = await ProxyNodeLoader.loadCurrentProfileNodes();
       if (offlineNodes.isNotEmpty) {
+        await NodeSelectionCache.ensureLoaded();
+        final pid = ProfileManager.getCurrent()?.id ?? "";
+        final savedSelections = NodeSelectionCache.getForProfile(pid);
+        if (savedSelections.isNotEmpty) {
+          for (final n in offlineNodes) {
+            final saved = savedSelections[n.name];
+            if (saved != null && saved.isNotEmpty && n.all.contains(saved)) {
+              n.now = saved;
+            }
+          }
+        }
         final groups = offlineNodes
             .where((n) => ClashProtocolType.isGroupType(n.type))
             .toList();

@@ -1212,7 +1212,7 @@ class FlutterVpnService {
         _writeYamlEntry(headerBuf, 'profile', profileMap, 0);
         overriddenTopLevelKeys.add('profile');
       }
-    } else if (!noOverwrite) {
+    } else {
       _writeYamlEntry(
         headerBuf,
         'profile',

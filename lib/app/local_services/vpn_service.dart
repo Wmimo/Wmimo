@@ -23,6 +23,7 @@ import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/install_referrer_utils.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/network_utils.dart';
+import 'package:wmimo/app/utils/node_selection_cache.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/platform_utils.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
@@ -604,6 +605,12 @@ class VPNService {
         Log.w("VPNService: setConfigsMode(${savedMode.name}) failed: $e");
       }
 
+      try {
+        await NodeSelectionCache.restoreSelectionsForProfile(profile.id);
+      } catch (e) {
+        Log.w("VPNService: restoreSelectionsForProfile failed: $e");
+      }
+
       CoreWatchdog.setUserConnected(true);
       if (Platform.isAndroid) {
         unawaited(_syncAndroidNotificationAfterConnect(savedMode.name));
@@ -824,6 +831,9 @@ class VPNService {
                 path: configPath,
               );
               if (reloadErr == null) {
+                try {
+                  await NodeSelectionCache.restoreSelectionsForProfile(profile.id);
+                } catch (_) {}
                 Log.i("VPNService: Smooth hot-reload succeeded without restarting core");
                 return null;
               }

@@ -19,6 +19,7 @@ import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/node_region_helper.dart';
+import 'package:wmimo/app/utils/node_selection_cache.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/app/utils/vpn_action_handler.dart';
 import 'package:wmimo/i18n/strings.g.dart';
@@ -305,6 +306,10 @@ class HomeWidgetService {
               );
             }
             _currentNode = nodeStr;
+            final pid = ProfileManager.getCurrent()?.id ?? '';
+            if (pid.isNotEmpty) {
+              NodeSelectionCache.put(pid, group, nodeStr);
+            }
             Biz.proxySelected(nodeStr);
           }
         }
@@ -829,6 +834,10 @@ class HomeWidgetService {
           }
         }
         _currentNode = nodeName;
+        final pid = ProfileManager.getCurrent()?.id ?? '';
+        if (pid.isNotEmpty) {
+          NodeSelectionCache.put(pid, group, nodeName);
+        }
         Biz.proxySelected(nodeName);
         await refreshNodesAndSync(forceReload: true);
         return true;
