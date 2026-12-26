@@ -1042,7 +1042,11 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     );
     _uptimeTimer?.cancel();
     _uptimeTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || _connectedSince == null) return;
+      if (!mounted ||
+          _connectedSince == null ||
+          AppLifecycleStateNofity.isPaused()) {
+        return;
+      }
       final next = _formatUptime(DateTime.now().difference(_connectedSince!));
       if (_connectedDuration.value != next) {
         _connectedDuration.value = next;
@@ -2275,8 +2279,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
           upload: traffic.upload.toDouble(),
           download: traffic.download.toDouble(),
         ));
-        if (_trafficHistory.length > 3600) {
-          _trafficHistory.removeAt(0);
+        if (_trafficHistory.length > 3660) {
+          _trafficHistory.removeRange(0, _trafficHistory.length - 3600);
         }
         trafficSpeedNew =
             "↑ ${ClashHttpApi.convertTrafficToStringDouble(traffic.upload)}/s  ↓ ${ClashHttpApi.convertTrafficToStringDouble(traffic.download)}/s";

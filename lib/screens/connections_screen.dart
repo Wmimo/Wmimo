@@ -838,10 +838,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                         horizontal: 16,
                         vertical: 4,
                       ),
+                      cacheExtent: 300,
+                      addAutomaticKeepAlives: false,
                       itemCount: filtered.length,
                       itemBuilder: (context, index) {
                         final conn = filtered[index];
-                        return _buildConnectionItem(conn);
+                        return RepaintBoundary(
+                          child: _buildConnectionItem(conn),
+                        );
                       },
                     );
                   },

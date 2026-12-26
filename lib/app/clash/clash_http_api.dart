@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:wmimo/app/clash/clash_config.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
@@ -525,7 +526,10 @@ class ClashHttpApi {
       return ReturnResult(error: result.error);
     }
     try {
-      var decodedResponse = jsonDecode(result.data!.item2);
+      final raw = result.data!.item2;
+      final decodedResponse = raw.length > 65536
+          ? await Isolate.run(() => jsonDecode(raw))
+          : jsonDecode(raw);
       ClashConnections connections = ClashConnections();
       connections.fromJson(decodedResponse, true);
       return ReturnResult(data: connections);
