@@ -2612,6 +2612,21 @@ class Translations$meta$en {
 
 	/// en: 'Automatically switch app & tray icon during holidays'
 	String get holidayLogoTips => 'Automatically switch app & tray icon during holidays';
+
+	/// en: 'Layout Mode'
+	String get layoutMode => 'Layout Mode';
+
+	/// en: 'Lock sidebar (desktop) or bottom bar (mobile) so resizing the window won't switch layouts'
+	String get layoutModeTips => 'Lock sidebar (desktop) or bottom bar (mobile) so resizing the window won\'t switch layouts';
+
+	/// en: 'Auto (Follow Window)'
+	String get layoutModeAuto => 'Auto (Follow Window)';
+
+	/// en: 'Desktop (Sidebar)'
+	String get layoutModeDesktop => 'Desktop (Sidebar)';
+
+	/// en: 'Mobile (Bottom Bar)'
+	String get layoutModeMobile => 'Mobile (Bottom Bar)';
 }
 
 // Path: permission
@@ -4172,6 +4187,11 @@ extension on Translations {
 			'meta.accentColorInvalidHex' => 'Invalid hex color',
 			'meta.holidayLogo' => 'Holiday Theme Icon',
 			'meta.holidayLogoTips' => 'Automatically switch app & tray icon during holidays',
+			'meta.layoutMode' => 'Layout Mode',
+			'meta.layoutModeTips' => 'Lock sidebar (desktop) or bottom bar (mobile) so resizing the window won\'t switch layouts',
+			'meta.layoutModeAuto' => 'Auto (Follow Window)',
+			'meta.layoutModeDesktop' => 'Desktop (Sidebar)',
+			'meta.layoutModeMobile' => 'Mobile (Bottom Bar)',
 			'permission.camera' => 'Camera',
 			'permission.screen' => 'Screen Recording',
 			'permission.appQuery' => 'Get Application List',
@@ -4357,13 +4377,13 @@ extension on Translations {
 			'widget.upload' => 'Upload',
 			'widget.download' => 'Download',
 			'widget.sessionTotal' => 'Session',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => 'Plan Quota',
 			'widget.remaining' => 'Left',
 			'widget.noProfile' => 'No Profile',
 			'widget.noNodes' => 'No Nodes',
 			'widget.tapToConnect' => 'Tap to Connect',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => 'Tap to Stop',
 			'widget.modeRule' => 'Rule',
 			'widget.modeGlobal' => 'Global',

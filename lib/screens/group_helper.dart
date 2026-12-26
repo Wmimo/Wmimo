@@ -633,6 +633,40 @@ class GroupHelper {
           ),
         ),
         GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: tcontext.meta.layoutMode,
+            tips: tcontext.meta.layoutModeTips,
+            selected: switch (setting.ui.layoutMode) {
+              ThemeDefine.kLayoutModeDesktop => tcontext.meta.layoutModeDesktop,
+              ThemeDefine.kLayoutModeMobile => tcontext.meta.layoutModeMobile,
+              _ => tcontext.meta.layoutModeAuto,
+            },
+            strings: [
+              tcontext.meta.layoutModeAuto,
+              tcontext.meta.layoutModeDesktop,
+              tcontext.meta.layoutModeMobile,
+            ],
+            textWidthPercent: 0.42,
+            onPicker: (String? selected) async {
+              if (selected == null) {
+                return;
+              }
+              final mode = selected == tcontext.meta.layoutModeDesktop
+                  ? ThemeDefine.kLayoutModeDesktop
+                  : selected == tcontext.meta.layoutModeMobile
+                  ? ThemeDefine.kLayoutModeMobile
+                  : ThemeDefine.kLayoutModeAuto;
+              setting.ui.layoutMode = mode;
+              Provider.of<Themes>(
+                context,
+                listen: false,
+              ).setLayoutMode(mode, true);
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
             name: tcontext.meta.holidayLogo,
             tips: tcontext.meta.holidayLogoTips,

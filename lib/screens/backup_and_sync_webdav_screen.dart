@@ -635,6 +635,7 @@ class _BackupAndSyncWebdavScreenState
       try {
         final themes = Provider.of<Themes>(context, listen: false);
         themes.setAccentColor(restoredCfg.ui.accentColor, false);
+        themes.setLayoutMode(restoredCfg.ui.layoutMode, false);
         themes.setTheme(restoredCfg.ui.theme, true);
       } catch (_) {}
       DialogUtils.showAlertDialog(context, tcontext.meta.importSuccess);

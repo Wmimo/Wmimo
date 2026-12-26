@@ -30,6 +30,7 @@ const List<String> ProxyBypassDoaminsDefault = [
 
 class SettingConfigItemUI {
   String theme = ThemeDefine.kThemeSystem;
+  String layoutMode = ThemeDefine.kLayoutModeAuto;
   int accentColor = ThemeDefine.kDefaultAccentColorValue;
   bool autoOrientation = true;
   bool disableFontScaler = false;
@@ -64,6 +65,7 @@ class SettingConfigItemUI {
   List<String> homeCardsOrder = List<String>.from(kDefaultHomeCardsOrder);
   Map<String, dynamic> toJson() => {
     'theme': theme,
+    'layout_mode': layoutMode,
     'accent_color': accentColor,
     'auto_orientation': autoOrientation,
     'disable_font_scaler': disableFontScaler,
@@ -93,6 +95,14 @@ class SettingConfigItemUI {
       return;
     }
     theme = (map["theme"] as String?)?.trim().toLowerCase() ?? "";
+    final rawLayout = (map["layout_mode"] as String?)?.trim().toLowerCase();
+    if (rawLayout == ThemeDefine.kLayoutModeDesktop ||
+        rawLayout == ThemeDefine.kLayoutModeMobile ||
+        rawLayout == ThemeDefine.kLayoutModeAuto) {
+      layoutMode = rawLayout!;
+    } else {
+      layoutMode = ThemeDefine.kLayoutModeAuto;
+    }
     final rawAccent = map["accent_color"];
     if (rawAccent is int) {
       accentColor = (rawAccent & 0x00FFFFFF) | 0xFF000000;

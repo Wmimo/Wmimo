@@ -982,6 +982,11 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get accentColorInvalidHex => '無効なHEXカラー形式です';
 	@override String get holidayLogo => 'ホリデーアイコン';
 	@override String get holidayLogoTips => '祝日にアプリとトレイのアイコンを自動で切り替えます';
+	@override String get layoutMode => 'レイアウトモード';
+	@override String get layoutModeTips => 'ウィンドウサイズ変更時にサイドバー／下部バーが切り替わらないよう固定します';
+	@override String get layoutModeAuto => '自動（ウィンドウに従う）';
+	@override String get layoutModeDesktop => 'デスクトップ（サイドバー）';
+	@override String get layoutModeMobile => 'モバイル（下部バー）';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsJa {
 			'meta.accentColorInvalidHex' => '無効なHEXカラー形式です',
 			'meta.holidayLogo' => 'ホリデーアイコン',
 			'meta.holidayLogoTips' => '祝日にアプリとトレイのアイコンを自動で切り替えます',
+			'meta.layoutMode' => 'レイアウトモード',
+			'meta.layoutModeTips' => 'ウィンドウサイズ変更時にサイドバー／下部バーが切り替わらないよう固定します',
+			'meta.layoutModeAuto' => '自動（ウィンドウに従う）',
+			'meta.layoutModeDesktop' => 'デスクトップ（サイドバー）',
+			'meta.layoutModeMobile' => 'モバイル（下部バー）',
 			'permission.camera' => 'カメラ',
 			'permission.screen' => '画面録画',
 			'permission.appQuery' => 'アプリケーションリストを取得',
@@ -2311,13 +2321,13 @@ extension on TranslationsJa {
 			'widget.upload' => 'アップロード',
 			'widget.download' => 'ダウンロード',
 			'widget.sessionTotal' => '今回の通信量',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => 'プラン残量',
 			'widget.remaining' => '残り',
 			'widget.noProfile' => 'プロファイルなし',
 			'widget.noNodes' => 'ノードなし',
 			'widget.tapToConnect' => 'タップして接続',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => 'タップして切断',
 			'widget.modeRule' => 'ルール',
 			'widget.modeGlobal' => 'グローバル',

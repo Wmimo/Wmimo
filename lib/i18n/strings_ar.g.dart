@@ -982,6 +982,11 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get accentColorInvalidHex => 'رمز لون HEX غير صالح';
 	@override String get holidayLogo => 'أيقونة المناسبات';
 	@override String get holidayLogoTips => 'تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد';
+	@override String get layoutMode => 'وضع التخطيط';
+	@override String get layoutModeTips => 'تثبيت الشريط الجانبي أو السفلي حتى لا يتغير التخطيط عند تغيير حجم النافذة';
+	@override String get layoutModeAuto => 'تلقائي (حسب النافذة)';
+	@override String get layoutModeDesktop => 'سطح المكتب (شريط جانبي)';
+	@override String get layoutModeMobile => 'الجوال (شريط سفلي)';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsAr {
 			'meta.accentColorInvalidHex' => 'رمز لون HEX غير صالح',
 			'meta.holidayLogo' => 'أيقونة المناسبات',
 			'meta.holidayLogoTips' => 'تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد',
+			'meta.layoutMode' => 'وضع التخطيط',
+			'meta.layoutModeTips' => 'تثبيت الشريط الجانبي أو السفلي حتى لا يتغير التخطيط عند تغيير حجم النافذة',
+			'meta.layoutModeAuto' => 'تلقائي (حسب النافذة)',
+			'meta.layoutModeDesktop' => 'سطح المكتب (شريط جانبي)',
+			'meta.layoutModeMobile' => 'الجوال (شريط سفلي)',
 			'permission.camera' => 'الكاميرا',
 			'permission.screen' => 'تسجيل الشاشة',
 			'permission.appQuery' => 'الحصول على قائمة التطبيقات',
@@ -2311,13 +2321,13 @@ extension on TranslationsAr {
 			'widget.upload' => 'رفع',
 			'widget.download' => 'تنزيل',
 			'widget.sessionTotal' => 'الجلسة',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => 'حصة الباقة',
 			'widget.remaining' => 'المتبقي',
 			'widget.noProfile' => 'لا يوجد ملف',
 			'widget.noNodes' => 'لا توجد خوادم',
 			'widget.tapToConnect' => 'انقر للاتصال',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => 'انقر لقطع الاتصال',
 			'widget.modeRule' => 'قواعد',
 			'widget.modeGlobal' => 'شامل',

@@ -850,10 +850,10 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    var themes = Provider.of<Themes>(context, listen: false);
+    var themes = Provider.of<Themes>(context, listen: true);
     final tcontext = Translations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isDesktop = MediaQuery.of(context).size.width >= 640;
+    final isDesktop = themes.resolveIsDesktop(context);
 
     return Scaffold(
       appBar: PreferredSize(

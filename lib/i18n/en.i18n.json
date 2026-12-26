@@ -855,7 +855,12 @@
     "accentColorCustomHex": "Custom Hex (e.g. #00BCDF)",
     "accentColorInvalidHex": "Invalid hex color",
     "holidayLogo": "Holiday Theme Icon",
-    "holidayLogoTips": "Automatically switch app & tray icon during holidays"
+    "holidayLogoTips": "Automatically switch app & tray icon during holidays",
+    "layoutMode": "Layout Mode",
+    "layoutModeTips": "Lock sidebar (desktop) or bottom bar (mobile) so resizing the window won't switch layouts",
+    "layoutModeAuto": "Auto (Follow Window)",
+    "layoutModeDesktop": "Desktop (Sidebar)",
+    "layoutModeMobile": "Mobile (Bottom Bar)"
   },
   "permission": {
     "camera": "Camera",

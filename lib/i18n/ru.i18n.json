@@ -855,7 +855,12 @@
     "accentColorCustomHex": "Свой HEX-код (напр. #00BCDF)",
     "accentColorInvalidHex": "Неверный формат HEX-цвета",
     "holidayLogo": "Праздничная иконка",
-    "holidayLogoTips": "Автоматически менять иконку приложения и трея в праздники"
+    "holidayLogoTips": "Автоматически менять иконку приложения и трея в праздники",
+    "layoutMode": "Режим макета",
+    "layoutModeTips": "Закрепить боковую или нижнюю панель, чтобы изменение размера окна не меняло макет",
+    "layoutModeAuto": "Авто (по окну)",
+    "layoutModeDesktop": "Десктоп (боковая панель)",
+    "layoutModeMobile": "Мобильный (нижняя панель)"
   },
   "permission": {
     "camera": "Камера",

@@ -982,6 +982,11 @@ class _Translations$meta$de implements Translations$meta$en {
 	@override String get accentColorInvalidHex => 'Ungültiger Hex-Farbcode';
 	@override String get holidayLogo => 'Feiertags-Icon';
 	@override String get holidayLogoTips => 'App- und Tray-Icon an Feiertagen automatisch wechseln';
+	@override String get layoutMode => 'Layout-Modus';
+	@override String get layoutModeTips => 'Seitenleiste oder untere Leiste fixieren, damit Größenänderungen das Layout nicht wechseln';
+	@override String get layoutModeAuto => 'Auto (Fenster folgen)';
+	@override String get layoutModeDesktop => 'Desktop (Seitenleiste)';
+	@override String get layoutModeMobile => 'Mobil (Untere Leiste)';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsDe {
 			'meta.accentColorInvalidHex' => 'Ungültiger Hex-Farbcode',
 			'meta.holidayLogo' => 'Feiertags-Icon',
 			'meta.holidayLogoTips' => 'App- und Tray-Icon an Feiertagen automatisch wechseln',
+			'meta.layoutMode' => 'Layout-Modus',
+			'meta.layoutModeTips' => 'Seitenleiste oder untere Leiste fixieren, damit Größenänderungen das Layout nicht wechseln',
+			'meta.layoutModeAuto' => 'Auto (Fenster folgen)',
+			'meta.layoutModeDesktop' => 'Desktop (Seitenleiste)',
+			'meta.layoutModeMobile' => 'Mobil (Untere Leiste)',
 			'permission.camera' => 'Kamera',
 			'permission.screen' => 'Bildschirmaufnahme',
 			'permission.appQuery' => 'App-Liste abrufen',
@@ -2311,13 +2321,13 @@ extension on TranslationsDe {
 			'widget.upload' => 'Upload',
 			'widget.download' => 'Download',
 			'widget.sessionTotal' => 'Sitzung',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => 'Kontingent',
 			'widget.remaining' => 'Rest',
 			'widget.noProfile' => 'Kein Profil',
 			'widget.noNodes' => 'Keine Knoten',
 			'widget.tapToConnect' => 'Zum Verbinden tippen',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => 'Zum Trennen tippen',
 			'widget.modeRule' => 'Regel',
 			'widget.modeGlobal' => 'Global',

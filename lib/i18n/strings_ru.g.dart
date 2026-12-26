@@ -982,6 +982,11 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get accentColorInvalidHex => 'Неверный формат HEX-цвета';
 	@override String get holidayLogo => 'Праздничная иконка';
 	@override String get holidayLogoTips => 'Автоматически менять иконку приложения и трея в праздники';
+	@override String get layoutMode => 'Режим макета';
+	@override String get layoutModeTips => 'Закрепить боковую или нижнюю панель, чтобы изменение размера окна не меняло макет';
+	@override String get layoutModeAuto => 'Авто (по окну)';
+	@override String get layoutModeDesktop => 'Десктоп (боковая панель)';
+	@override String get layoutModeMobile => 'Мобильный (нижняя панель)';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsRu {
 			'meta.accentColorInvalidHex' => 'Неверный формат HEX-цвета',
 			'meta.holidayLogo' => 'Праздничная иконка',
 			'meta.holidayLogoTips' => 'Автоматически менять иконку приложения и трея в праздники',
+			'meta.layoutMode' => 'Режим макета',
+			'meta.layoutModeTips' => 'Закрепить боковую или нижнюю панель, чтобы изменение размера окна не меняло макет',
+			'meta.layoutModeAuto' => 'Авто (по окну)',
+			'meta.layoutModeDesktop' => 'Десктоп (боковая панель)',
+			'meta.layoutModeMobile' => 'Мобильный (нижняя панель)',
 			'permission.camera' => 'Камера',
 			'permission.screen' => 'Запись экрана',
 			'permission.appQuery' => 'Получить список приложений',
@@ -2311,13 +2321,13 @@ extension on TranslationsRu {
 			'widget.upload' => 'Отдача',
 			'widget.download' => 'Загрузка',
 			'widget.sessionTotal' => 'За сессию',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => 'Лимит трафика',
 			'widget.remaining' => 'Остаток',
 			'widget.noProfile' => 'Нет профиля',
 			'widget.noNodes' => 'Нет узлов',
 			'widget.tapToConnect' => 'Нажмите для подключения',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => 'Нажмите для отключения',
 			'widget.modeRule' => 'Правила',
 			'widget.modeGlobal' => 'Глобальный',

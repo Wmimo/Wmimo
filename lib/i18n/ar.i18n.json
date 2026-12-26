@@ -855,7 +855,12 @@
     "accentColorCustomHex": "رمز HEX مخصص (مثل #00BCDF)",
     "accentColorInvalidHex": "رمز لون HEX غير صالح",
     "holidayLogo": "أيقونة المناسبات",
-    "holidayLogoTips": "تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد"
+    "holidayLogoTips": "تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد",
+    "layoutMode": "وضع التخطيط",
+    "layoutModeTips": "تثبيت الشريط الجانبي أو السفلي حتى لا يتغير التخطيط عند تغيير حجم النافذة",
+    "layoutModeAuto": "تلقائي (حسب النافذة)",
+    "layoutModeDesktop": "سطح المكتب (شريط جانبي)",
+    "layoutModeMobile": "الجوال (شريط سفلي)"
   },
   "permission": {
     "camera": "الكاميرا",

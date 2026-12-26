@@ -855,7 +855,12 @@
     "accentColorCustomHex": "Benutzerdefinierter Hex-Code (z. B. #00BCDF)",
     "accentColorInvalidHex": "Ungültiger Hex-Farbcode",
     "holidayLogo": "Feiertags-Icon",
-    "holidayLogoTips": "App- und Tray-Icon an Feiertagen automatisch wechseln"
+    "holidayLogoTips": "App- und Tray-Icon an Feiertagen automatisch wechseln",
+    "layoutMode": "Layout-Modus",
+    "layoutModeTips": "Seitenleiste oder untere Leiste fixieren, damit Größenänderungen das Layout nicht wechseln",
+    "layoutModeAuto": "Auto (Fenster folgen)",
+    "layoutModeDesktop": "Desktop (Seitenleiste)",
+    "layoutModeMobile": "Mobil (Untere Leiste)"
   },
   "permission": {
     "camera": "Kamera",

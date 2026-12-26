@@ -982,6 +982,11 @@ class _Translations$meta$es implements Translations$meta$en {
 	@override String get accentColorInvalidHex => 'Color hexadecimal no válido';
 	@override String get holidayLogo => 'Icono festivo';
 	@override String get holidayLogoTips => 'Cambiar automáticamente el icono de la app y la bandeja en festivos';
+	@override String get layoutMode => 'Modo de diseño';
+	@override String get layoutModeTips => 'Fijar barra lateral o inferior para que cambiar el tamaño no altere el diseño';
+	@override String get layoutModeAuto => 'Auto (Seguir ventana)';
+	@override String get layoutModeDesktop => 'Escritorio (Barra lateral)';
+	@override String get layoutModeMobile => 'Móvil (Barra inferior)';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsEs {
 			'meta.accentColorInvalidHex' => 'Color hexadecimal no válido',
 			'meta.holidayLogo' => 'Icono festivo',
 			'meta.holidayLogoTips' => 'Cambiar automáticamente el icono de la app y la bandeja en festivos',
+			'meta.layoutMode' => 'Modo de diseño',
+			'meta.layoutModeTips' => 'Fijar barra lateral o inferior para que cambiar el tamaño no altere el diseño',
+			'meta.layoutModeAuto' => 'Auto (Seguir ventana)',
+			'meta.layoutModeDesktop' => 'Escritorio (Barra lateral)',
+			'meta.layoutModeMobile' => 'Móvil (Barra inferior)',
 			'permission.camera' => 'Cámara',
 			'permission.screen' => 'Grabación de Pantalla',
 			'permission.appQuery' => 'Obtener Lista de Aplicaciones',
@@ -2311,13 +2321,13 @@ extension on TranslationsEs {
 			'widget.upload' => 'Subida',
 			'widget.download' => 'Bajada',
 			'widget.sessionTotal' => 'Sesión',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => 'Cuota del plan',
 			'widget.remaining' => 'Restante',
 			'widget.noProfile' => 'Sin perfil',
 			'widget.noNodes' => 'Sin nodos',
 			'widget.tapToConnect' => 'Toca para conectar',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => 'Toca para desconectar',
 			'widget.modeRule' => 'Regla',
 			'widget.modeGlobal' => 'Global',

@@ -855,7 +855,12 @@
     "accentColorCustomHex": "自訂十六進位色值（如 #00BCDF）",
     "accentColorInvalidHex": "色值格式無效，請輸入 6 位十六進位顏色",
     "holidayLogo": "節日主題圖示",
-    "holidayLogoTips": "在節日期間自動切換應用程式與系統匣圖示"
+    "holidayLogoTips": "在節日期間自動切換應用程式與系統匣圖示",
+    "layoutMode": "介面版面模式",
+    "layoutModeTips": "鎖定桌面側邊欄或行動底部欄，調整視窗大小時保持不變",
+    "layoutModeAuto": "跟隨視窗（預設）",
+    "layoutModeDesktop": "桌面版面（側邊欄）",
+    "layoutModeMobile": "行動版面（底部欄）"
   },
   "permission": {
     "camera": "相機",

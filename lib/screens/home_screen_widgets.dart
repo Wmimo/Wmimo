@@ -750,7 +750,10 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
         LayoutBuilder(
           builder: (context, constraints) {
             final sideBySide = settings.ui.sideBySideLayout;
-            final isWide = sideBySide && constraints.maxWidth >= 580;
+            final layoutMode = settings.ui.layoutMode;
+            final isWide = sideBySide &&
+                layoutMode != ThemeDefine.kLayoutModeMobile &&
+                constraints.maxWidth >= 580;
             final order = settings.ui.homeCardsOrder;
 
             Widget? buildCard(String id) {

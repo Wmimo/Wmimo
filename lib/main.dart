@@ -387,6 +387,7 @@ class MyAppState extends State<MyApp>
     SettingManager.onAnimationsChanged.add(_onAnimationsChanged);
     SettingManager.onTvModeChanged.add(_onAnimationsChanged);
     _themes.setAccentColor(SettingManager.getConfig().ui.accentColor, false);
+    _themes.setLayoutMode(SettingManager.getConfig().ui.layoutMode, false);
     _themes.setTheme(SettingManager.getConfig().ui.theme, false);
     if (!SettingManager.onHolidayLogoChanged.contains(_onHolidayLogoChanged)) {
       SettingManager.onHolidayLogoChanged.add(_onHolidayLogoChanged);
@@ -517,6 +518,7 @@ class MyAppState extends State<MyApp>
         builder: (context, appTheme, _) {
           if (appTheme.theme().isEmpty) {
             appTheme.setAccentColor(SettingManager.getConfig().ui.accentColor, false);
+            appTheme.setLayoutMode(SettingManager.getConfig().ui.layoutMode, false);
             appTheme.setTheme(SettingManager.getConfig().ui.theme, false);
           }
           Widget app = Shortcuts(

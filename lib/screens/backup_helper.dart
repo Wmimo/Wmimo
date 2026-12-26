@@ -266,6 +266,7 @@ class BackupHelper {
         final ui = SettingManager.getConfig().ui;
         final themes = Provider.of<Themes>(context, listen: false);
         themes.setAccentColor(ui.accentColor, false);
+        themes.setLayoutMode(ui.layoutMode, false);
         themes.setTheme(ui.theme, true);
       } catch (_) {}
       DialogUtils.showAlertDialog(context, tcontext.meta.importSuccess);

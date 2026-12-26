@@ -9,7 +9,38 @@ import 'package:wmimo/screens/theme_define.dart';
 
 class Themes with ChangeNotifier {
   String _theme = ThemeDefine.kThemeSystem;
+  String _layoutMode = ThemeDefine.kLayoutModeAuto;
   int _accentColor = ThemeDefine.kDefaultAccentColorValue;
+
+  void setLayoutMode(String mode, bool notify) {
+    switch (mode) {
+      case ThemeDefine.kLayoutModeAuto:
+      case ThemeDefine.kLayoutModeDesktop:
+      case ThemeDefine.kLayoutModeMobile:
+        _layoutMode = mode;
+      default:
+        _layoutMode = ThemeDefine.kLayoutModeAuto;
+    }
+    if (!notify) {
+      return;
+    }
+    notifyListeners();
+  }
+
+  String layoutMode() {
+    return _layoutMode;
+  }
+
+  bool resolveIsDesktop(BuildContext context) {
+    switch (_layoutMode) {
+      case ThemeDefine.kLayoutModeDesktop:
+        return true;
+      case ThemeDefine.kLayoutModeMobile:
+        return false;
+      default:
+        return MediaQuery.of(context).size.width >= 640;
+    }
+  }
 
   void setAccentColor(int colorValue, bool notify) {
     final normalized = (colorValue & 0x00FFFFFF) | 0xFF000000;

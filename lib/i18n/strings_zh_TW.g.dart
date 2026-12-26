@@ -982,6 +982,11 @@ class Translations$meta$zh_TW implements Translations$meta$en {
 	@override String get accentColorInvalidHex => '色值格式無效，請輸入 6 位十六進位顏色';
 	@override String get holidayLogo => '節日主題圖示';
 	@override String get holidayLogoTips => '在節日期間自動切換應用程式與系統匣圖示';
+	@override String get layoutMode => '介面版面模式';
+	@override String get layoutModeTips => '鎖定桌面側邊欄或行動底部欄，調整視窗大小時保持不變';
+	@override String get layoutModeAuto => '跟隨視窗（預設）';
+	@override String get layoutModeDesktop => '桌面版面（側邊欄）';
+	@override String get layoutModeMobile => '行動版面（底部欄）';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsZhTw {
 			'meta.accentColorInvalidHex' => '色值格式無效，請輸入 6 位十六進位顏色',
 			'meta.holidayLogo' => '節日主題圖示',
 			'meta.holidayLogoTips' => '在節日期間自動切換應用程式與系統匣圖示',
+			'meta.layoutMode' => '介面版面模式',
+			'meta.layoutModeTips' => '鎖定桌面側邊欄或行動底部欄，調整視窗大小時保持不變',
+			'meta.layoutModeAuto' => '跟隨視窗（預設）',
+			'meta.layoutModeDesktop' => '桌面版面（側邊欄）',
+			'meta.layoutModeMobile' => '行動版面（底部欄）',
 			'permission.camera' => '相機',
 			'permission.screen' => '螢幕錄製',
 			'permission.appQuery' => '取得應用程式列表',
@@ -2311,13 +2321,13 @@ extension on TranslationsZhTw {
 			'widget.upload' => '上傳',
 			'widget.download' => '下載',
 			'widget.sessionTotal' => '本次流量',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => '方案餘量',
 			'widget.remaining' => '剩餘',
 			'widget.noProfile' => '暫無配置',
 			'widget.noNodes' => '暫無節點',
 			'widget.tapToConnect' => '點擊連線',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => '點擊中斷',
 			'widget.modeRule' => '規則',
 			'widget.modeGlobal' => '全域',

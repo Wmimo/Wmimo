@@ -109,6 +109,10 @@ class ThemeDefine {
   static const String kThemeLight = "light";
   static const String kThemeDark = "dark";
 
+  static const String kLayoutModeAuto = "auto";
+  static const String kLayoutModeDesktop = "desktop";
+  static const String kLayoutModeMobile = "mobile";
+
   // 4-Tier Radius Hierarchy
   static const double kRadiusLarge = 16.0;
   static const double kRadiusMedium = 12.0;

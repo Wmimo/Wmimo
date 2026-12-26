@@ -982,6 +982,11 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get accentColorInvalidHex => '유효하지 않은 HEX 색상입니다';
 	@override String get holidayLogo => '기념일 테마 아이콘';
 	@override String get holidayLogoTips => '기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다';
+	@override String get layoutMode => '레이아웃 모드';
+	@override String get layoutModeTips => '창 크기를 조절해도 사이드바/하단 바가 전환되지 않도록 고정합니다';
+	@override String get layoutModeAuto => '자동 (창 크기 따름)';
+	@override String get layoutModeDesktop => '데스크톱 (사이드바)';
+	@override String get layoutModeMobile => '모바일 (하단 바)';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsKo {
 			'meta.accentColorInvalidHex' => '유효하지 않은 HEX 색상입니다',
 			'meta.holidayLogo' => '기념일 테마 아이콘',
 			'meta.holidayLogoTips' => '기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다',
+			'meta.layoutMode' => '레이아웃 모드',
+			'meta.layoutModeTips' => '창 크기를 조절해도 사이드바/하단 바가 전환되지 않도록 고정합니다',
+			'meta.layoutModeAuto' => '자동 (창 크기 따름)',
+			'meta.layoutModeDesktop' => '데스크톱 (사이드바)',
+			'meta.layoutModeMobile' => '모바일 (하단 바)',
 			'permission.camera' => '카메라',
 			'permission.screen' => '화면 녹화',
 			'permission.appQuery' => '애플리케이션 목록 가져오기',
@@ -2311,13 +2321,13 @@ extension on TranslationsKo {
 			'widget.upload' => '업로드',
 			'widget.download' => '다운로드',
 			'widget.sessionTotal' => '세션 트래픽',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => '데이터 잔여량',
 			'widget.remaining' => '잔여',
 			'widget.noProfile' => '프로필 없음',
 			'widget.noNodes' => '노드 없음',
 			'widget.tapToConnect' => '탭하여 연결',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => '탭하여 연결 해제',
 			'widget.modeRule' => '규칙',
 			'widget.modeGlobal' => '글로벌',

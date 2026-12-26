@@ -855,7 +855,12 @@
     "accentColorCustomHex": "自定义十六进制色值（如 #00BCDF）",
     "accentColorInvalidHex": "色值格式无效，请输入 6 位十六进制颜色",
     "holidayLogo": "节日主题图标",
-    "holidayLogoTips": "在节日期间自动切换应用内与系统托盘图标"
+    "holidayLogoTips": "在节日期间自动切换应用内与系统托盘图标",
+    "layoutMode": "界面布局模式",
+    "layoutModeTips": "锁定桌面侧边栏或移动底部栏，调整窗口大小时保持不变",
+    "layoutModeAuto": "跟随窗口（默认）",
+    "layoutModeDesktop": "桌面布局（侧边栏）",
+    "layoutModeMobile": "移动布局（底部栏）"
   },
   "permission": {
     "camera": "摄像头",

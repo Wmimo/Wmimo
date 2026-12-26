@@ -982,6 +982,11 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get accentColorInvalidHex => 'کد رنگ HEX نامعتبر است';
 	@override String get holidayLogo => 'آیکون مناسبتی';
 	@override String get holidayLogoTips => 'تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی';
+	@override String get layoutMode => 'حالت چیدمان';
+	@override String get layoutModeTips => 'قفل کردن نوار کناری یا پایینی تا تغییر اندازه پنجره چیدمان را عوض نکند';
+	@override String get layoutModeAuto => 'خودکار (مطابق پنجره)';
+	@override String get layoutModeDesktop => 'دسکتاپ (نوار کناری)';
+	@override String get layoutModeMobile => 'موبایل (نوار پایینی)';
 }
 
 // Path: permission
@@ -2126,6 +2131,11 @@ extension on TranslationsFa {
 			'meta.accentColorInvalidHex' => 'کد رنگ HEX نامعتبر است',
 			'meta.holidayLogo' => 'آیکون مناسبتی',
 			'meta.holidayLogoTips' => 'تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی',
+			'meta.layoutMode' => 'حالت چیدمان',
+			'meta.layoutModeTips' => 'قفل کردن نوار کناری یا پایینی تا تغییر اندازه پنجره چیدمان را عوض نکند',
+			'meta.layoutModeAuto' => 'خودکار (مطابق پنجره)',
+			'meta.layoutModeDesktop' => 'دسکتاپ (نوار کناری)',
+			'meta.layoutModeMobile' => 'موبایل (نوار پایینی)',
 			'permission.camera' => 'دوربین',
 			'permission.screen' => 'ضبط صفحه',
 			'permission.appQuery' => 'دریافت فهرست برنامه‌ها',
@@ -2311,13 +2321,13 @@ extension on TranslationsFa {
 			'widget.upload' => 'آپلود',
 			'widget.download' => 'دانلود',
 			'widget.sessionTotal' => 'ترافیک نشست',
+			_ => null,
+		} ?? switch (path) {
 			'widget.quota' => 'حجم اشتراک',
 			'widget.remaining' => 'باقی‌مانده',
 			'widget.noProfile' => 'بدون اشتراک',
 			'widget.noNodes' => 'بدون سرور',
 			'widget.tapToConnect' => 'لمس برای اتصال',
-			_ => null,
-		} ?? switch (path) {
 			'widget.tapToDisconnect' => 'لمس برای قطع',
 			'widget.modeRule' => 'قانون',
 			'widget.modeGlobal' => 'سراسری',

@@ -855,7 +855,12 @@
     "accentColorCustomHex": "Hex personalizado (ej. #00BCDF)",
     "accentColorInvalidHex": "Color hexadecimal no válido",
     "holidayLogo": "Icono festivo",
-    "holidayLogoTips": "Cambiar automáticamente el icono de la app y la bandeja en festivos"
+    "holidayLogoTips": "Cambiar automáticamente el icono de la app y la bandeja en festivos",
+    "layoutMode": "Modo de diseño",
+    "layoutModeTips": "Fijar barra lateral o inferior para que cambiar el tamaño no altere el diseño",
+    "layoutModeAuto": "Auto (Seguir ventana)",
+    "layoutModeDesktop": "Escritorio (Barra lateral)",
+    "layoutModeMobile": "Móvil (Barra inferior)"
   },
   "permission": {
     "camera": "Cámara",

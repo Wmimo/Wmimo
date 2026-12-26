@@ -855,7 +855,12 @@
     "accentColorCustomHex": "사용자 지정 HEX (예: #00BCDF)",
     "accentColorInvalidHex": "유효하지 않은 HEX 색상입니다",
     "holidayLogo": "기념일 테마 아이콘",
-    "holidayLogoTips": "기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다"
+    "holidayLogoTips": "기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다",
+    "layoutMode": "레이아웃 모드",
+    "layoutModeTips": "창 크기를 조절해도 사이드바/하단 바가 전환되지 않도록 고정합니다",
+    "layoutModeAuto": "자동 (창 크기 따름)",
+    "layoutModeDesktop": "데스크톱 (사이드바)",
+    "layoutModeMobile": "모바일 (하단 바)"
   },
   "permission": {
     "camera": "카메라",
