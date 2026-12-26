@@ -860,7 +860,9 @@
     "layoutModeTips": "Fijar barra lateral o inferior para que cambiar el tamaño no altere el diseño",
     "layoutModeAuto": "Auto (Seguir ventana)",
     "layoutModeDesktop": "Escritorio (Barra lateral)",
-    "layoutModeMobile": "Móvil (Barra inferior)"
+    "layoutModeMobile": "Móvil (Barra inferior)",
+    "delayTestConcurrency": "Concurrencia de pruebas",
+    "delayTestConcurrencyTips": "Máximo de pruebas paralelas (1-64). Valores bajos reducen uso y timeouts"
   },
   "permission": {
     "camera": "Cámara",

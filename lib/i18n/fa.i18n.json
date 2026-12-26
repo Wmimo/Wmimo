@@ -860,7 +860,9 @@
     "layoutModeTips": "قفل کردن نوار کناری یا پایینی تا تغییر اندازه پنجره چیدمان را عوض نکند",
     "layoutModeAuto": "خودکار (مطابق پنجره)",
     "layoutModeDesktop": "دسکتاپ (نوار کناری)",
-    "layoutModeMobile": "موبایل (نوار پایینی)"
+    "layoutModeMobile": "موبایل (نوار پایینی)",
+    "delayTestConcurrency": "همزمانی تست تاخیر",
+    "delayTestConcurrencyTips": "حداکثر تست‌های همزمان (1-64). مقادیر کمتر فشار و تایم‌اوت را کاهش می‌دهند"
   },
   "permission": {
     "camera": "دوربین",

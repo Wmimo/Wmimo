@@ -987,6 +987,8 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get layoutModeAuto => 'Авто (по окну)';
 	@override String get layoutModeDesktop => 'Десктоп (боковая панель)';
 	@override String get layoutModeMobile => 'Мобильный (нижняя панель)';
+	@override String get delayTestConcurrency => 'Параллельность тестов задержки';
+	@override String get delayTestConcurrencyTips => 'Макс. одновременных проверок (1-64). Меньшее значение снижает нагрузку';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsRu {
 			'meta.layoutModeAuto' => 'Авто (по окну)',
 			'meta.layoutModeDesktop' => 'Десктоп (боковая панель)',
 			'meta.layoutModeMobile' => 'Мобильный (нижняя панель)',
+			'meta.delayTestConcurrency' => 'Параллельность тестов задержки',
+			'meta.delayTestConcurrencyTips' => 'Макс. одновременных проверок (1-64). Меньшее значение снижает нагрузку',
 			'permission.camera' => 'Камера',
 			'permission.screen' => 'Запись экрана',
 			'permission.appQuery' => 'Получить список приложений',
@@ -2319,10 +2323,10 @@ extension on TranslationsRu {
 			'widget.quickSwitchTitle' => 'Быстрое переключение',
 			'widget.quickSwitchDesc' => 'Переключение узлов, режимов и профилей с главного экрана',
 			'widget.upload' => 'Отдача',
-			'widget.download' => 'Загрузка',
-			'widget.sessionTotal' => 'За сессию',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => 'Загрузка',
+			'widget.sessionTotal' => 'За сессию',
 			'widget.quota' => 'Лимит трафика',
 			'widget.remaining' => 'Остаток',
 			'widget.noProfile' => 'Нет профиля',

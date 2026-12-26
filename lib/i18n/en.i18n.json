@@ -860,7 +860,9 @@
     "layoutModeTips": "Lock sidebar (desktop) or bottom bar (mobile) so resizing the window won't switch layouts",
     "layoutModeAuto": "Auto (Follow Window)",
     "layoutModeDesktop": "Desktop (Sidebar)",
-    "layoutModeMobile": "Mobile (Bottom Bar)"
+    "layoutModeMobile": "Mobile (Bottom Bar)",
+    "delayTestConcurrency": "Delay Test Concurrency",
+    "delayTestConcurrencyTips": "Max parallel latency tests (1-64). Lower values reduce CPU/memory spikes and timeouts"
   },
   "permission": {
     "camera": "Camera",

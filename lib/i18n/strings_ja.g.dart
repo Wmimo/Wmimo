@@ -987,6 +987,8 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get layoutModeAuto => '自動（ウィンドウに従う）';
 	@override String get layoutModeDesktop => 'デスクトップ（サイドバー）';
 	@override String get layoutModeMobile => 'モバイル（下部バー）';
+	@override String get delayTestConcurrency => '遅延テスト並列数';
+	@override String get delayTestConcurrencyTips => '一括遅延テストの最大並列数（1-64）。下げると負荷とタイムアウトを減らせます';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsJa {
 			'meta.layoutModeAuto' => '自動（ウィンドウに従う）',
 			'meta.layoutModeDesktop' => 'デスクトップ（サイドバー）',
 			'meta.layoutModeMobile' => 'モバイル（下部バー）',
+			'meta.delayTestConcurrency' => '遅延テスト並列数',
+			'meta.delayTestConcurrencyTips' => '一括遅延テストの最大並列数（1-64）。下げると負荷とタイムアウトを減らせます',
 			'permission.camera' => 'カメラ',
 			'permission.screen' => '画面録画',
 			'permission.appQuery' => 'アプリケーションリストを取得',
@@ -2319,10 +2323,10 @@ extension on TranslationsJa {
 			'widget.quickSwitchTitle' => 'クイック切替',
 			'widget.quickSwitchDesc' => 'ホーム画面からノード、モード、プロファイルを素早く切替',
 			'widget.upload' => 'アップロード',
-			'widget.download' => 'ダウンロード',
-			'widget.sessionTotal' => '今回の通信量',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => 'ダウンロード',
+			'widget.sessionTotal' => '今回の通信量',
 			'widget.quota' => 'プラン残量',
 			'widget.remaining' => '残り',
 			'widget.noProfile' => 'プロファイルなし',

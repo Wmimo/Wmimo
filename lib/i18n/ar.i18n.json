@@ -860,7 +860,9 @@
     "layoutModeTips": "تثبيت الشريط الجانبي أو السفلي حتى لا يتغير التخطيط عند تغيير حجم النافذة",
     "layoutModeAuto": "تلقائي (حسب النافذة)",
     "layoutModeDesktop": "سطح المكتب (شريط جانبي)",
-    "layoutModeMobile": "الجوال (شريط سفلي)"
+    "layoutModeMobile": "الجوال (شريط سفلي)",
+    "delayTestConcurrency": "تزامن اختبار التأخير",
+    "delayTestConcurrencyTips": "أقصى عدد لاختبارات التأخير المتزامنة (1-64). القيم الأقل تقلل الضغط"
   },
   "permission": {
     "camera": "الكاميرا",

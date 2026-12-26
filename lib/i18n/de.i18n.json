@@ -860,7 +860,9 @@
     "layoutModeTips": "Seitenleiste oder untere Leiste fixieren, damit Größenänderungen das Layout nicht wechseln",
     "layoutModeAuto": "Auto (Fenster folgen)",
     "layoutModeDesktop": "Desktop (Seitenleiste)",
-    "layoutModeMobile": "Mobil (Untere Leiste)"
+    "layoutModeMobile": "Mobil (Untere Leiste)",
+    "delayTestConcurrency": "Latenztest-Parallelität",
+    "delayTestConcurrencyTips": "Max. parallele Tests (1-64). Niedrigere Werte senken Last und Timeouts"
   },
   "permission": {
     "camera": "Kamera",

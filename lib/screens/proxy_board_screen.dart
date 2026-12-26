@@ -740,7 +740,9 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
         }
       }
 
-      final workerCount = nodesToTest.length < 16 ? nodesToTest.length : 16;
+      final maxConcurrency = setting.delayTestConcurrency.clamp(1, 64);
+      final workerCount =
+          nodesToTest.length < maxConcurrency ? nodesToTest.length : maxConcurrency;
       final workers = List.generate(workerCount, (_) => worker());
       await Future.wait(workers);
       _recalculateGroupDelays();
@@ -829,7 +831,10 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       }
     }
 
-    final workerCount = allLeafNodeNames.length < 20 ? allLeafNodeNames.length : 20;
+    final maxConcurrency = setting.delayTestConcurrency.clamp(1, 64);
+    final workerCount = allLeafNodeNames.length < maxConcurrency
+        ? allLeafNodeNames.length
+        : maxConcurrency;
     final workers = List.generate(workerCount, (_) => worker());
     await Future.wait(workers);
     _recalculateGroupDelays();
@@ -916,7 +921,9 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       }
     }
 
-    final workerCount = targetNodes.length < 16 ? targetNodes.length : 16;
+    final maxConcurrency = setting.delayTestConcurrency.clamp(1, 64);
+    final workerCount =
+        targetNodes.length < maxConcurrency ? targetNodes.length : maxConcurrency;
     final workers = List.generate(workerCount, (_) => worker());
     await Future.wait(workers);
     _recalculateGroupDelays();

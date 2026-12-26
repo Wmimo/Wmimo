@@ -987,6 +987,8 @@ class _Translations$meta$de implements Translations$meta$en {
 	@override String get layoutModeAuto => 'Auto (Fenster folgen)';
 	@override String get layoutModeDesktop => 'Desktop (Seitenleiste)';
 	@override String get layoutModeMobile => 'Mobil (Untere Leiste)';
+	@override String get delayTestConcurrency => 'Latenztest-Parallelität';
+	@override String get delayTestConcurrencyTips => 'Max. parallele Tests (1-64). Niedrigere Werte senken Last und Timeouts';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsDe {
 			'meta.layoutModeAuto' => 'Auto (Fenster folgen)',
 			'meta.layoutModeDesktop' => 'Desktop (Seitenleiste)',
 			'meta.layoutModeMobile' => 'Mobil (Untere Leiste)',
+			'meta.delayTestConcurrency' => 'Latenztest-Parallelität',
+			'meta.delayTestConcurrencyTips' => 'Max. parallele Tests (1-64). Niedrigere Werte senken Last und Timeouts',
 			'permission.camera' => 'Kamera',
 			'permission.screen' => 'Bildschirmaufnahme',
 			'permission.appQuery' => 'App-Liste abrufen',
@@ -2319,10 +2323,10 @@ extension on TranslationsDe {
 			'widget.quickSwitchTitle' => 'Schnellwechsel',
 			'widget.quickSwitchDesc' => 'Knoten, Modi und Profile direkt vom Startbildschirm wechseln',
 			'widget.upload' => 'Upload',
-			'widget.download' => 'Download',
-			'widget.sessionTotal' => 'Sitzung',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => 'Download',
+			'widget.sessionTotal' => 'Sitzung',
 			'widget.quota' => 'Kontingent',
 			'widget.remaining' => 'Rest',
 			'widget.noProfile' => 'Kein Profil',

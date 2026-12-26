@@ -987,6 +987,8 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get layoutModeAuto => 'خودکار (مطابق پنجره)';
 	@override String get layoutModeDesktop => 'دسکتاپ (نوار کناری)';
 	@override String get layoutModeMobile => 'موبایل (نوار پایینی)';
+	@override String get delayTestConcurrency => 'همزمانی تست تاخیر';
+	@override String get delayTestConcurrencyTips => 'حداکثر تست‌های همزمان (1-64). مقادیر کمتر فشار و تایم‌اوت را کاهش می‌دهند';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsFa {
 			'meta.layoutModeAuto' => 'خودکار (مطابق پنجره)',
 			'meta.layoutModeDesktop' => 'دسکتاپ (نوار کناری)',
 			'meta.layoutModeMobile' => 'موبایل (نوار پایینی)',
+			'meta.delayTestConcurrency' => 'همزمانی تست تاخیر',
+			'meta.delayTestConcurrencyTips' => 'حداکثر تست‌های همزمان (1-64). مقادیر کمتر فشار و تایم‌اوت را کاهش می‌دهند',
 			'permission.camera' => 'دوربین',
 			'permission.screen' => 'ضبط صفحه',
 			'permission.appQuery' => 'دریافت فهرست برنامه‌ها',
@@ -2319,10 +2323,10 @@ extension on TranslationsFa {
 			'widget.quickSwitchTitle' => 'تغییر سریع',
 			'widget.quickSwitchDesc' => 'تغییر سریع سرورها، حالت مسیریابی و اشتراک از صفحه اصلی',
 			'widget.upload' => 'آپلود',
-			'widget.download' => 'دانلود',
-			'widget.sessionTotal' => 'ترافیک نشست',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => 'دانلود',
+			'widget.sessionTotal' => 'ترافیک نشست',
 			'widget.quota' => 'حجم اشتراک',
 			'widget.remaining' => 'باقی‌مانده',
 			'widget.noProfile' => 'بدون اشتراک',

@@ -869,6 +869,22 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
+            name: tcontext.meta.delayTestConcurrency,
+            tips: tcontext.meta.delayTestConcurrencyTips,
+            text: setting.delayTestConcurrency.toString(),
+            textWidthPercent: 0.3,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              final parsed = int.tryParse(value);
+              if (parsed != null) {
+                setting.delayTestConcurrency = parsed.clamp(1, 64);
+                SettingManager.save();
+              }
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
             name: tcontext.meta.userAgent,
             text: setting.userAgent(),
             textWidthPercent: 0.6,

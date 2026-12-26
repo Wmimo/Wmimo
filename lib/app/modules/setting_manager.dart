@@ -436,6 +436,7 @@ class SettingConfig {
   int boardLocalPort = kDefaultBoardPort;
   String delayTestUrl = kDefaultDelayTestUrl;
   int delayTestTimeout = 5000;
+  int delayTestConcurrency = 16;
   bool hideDockIcon = false; //macos
   bool showTrayTraffic = false; //macos
   bool excludeFromRecent = false; //android
@@ -462,6 +463,7 @@ class SettingConfig {
     'board_port': boardLocalPort,
     'delay_test_url': delayTestUrl,
     'delay_test_url_timeout': delayTestTimeout,
+    'delay_test_concurrency': delayTestConcurrency,
     'hide_dock_icon': hideDockIcon,
     'show_tray_traffic': showTrayTraffic,
     'exclude_from_recent': excludeFromRecent,
@@ -508,6 +510,8 @@ class SettingConfig {
     boardLocalPort = map["board_port"] ?? kDefaultBoardPort;
     delayTestUrl = map["delay_test_url"] ?? kDefaultDelayTestUrl;
     delayTestTimeout = map["delay_test_url_timeout"] ?? 5000;
+    final rawConcurrency = map["delay_test_concurrency"];
+    delayTestConcurrency = (rawConcurrency is int ? rawConcurrency : 16).clamp(1, 64);
     hideDockIcon = map["hide_dock_icon"] ?? false;
     showTrayTraffic = map["show_tray_traffic"] ?? false;
     excludeFromRecent = map["exclude_from_recent"] ?? false;

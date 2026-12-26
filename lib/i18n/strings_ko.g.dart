@@ -987,6 +987,8 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get layoutModeAuto => '자동 (창 크기 따름)';
 	@override String get layoutModeDesktop => '데스크톱 (사이드바)';
 	@override String get layoutModeMobile => '모바일 (하단 바)';
+	@override String get delayTestConcurrency => '지연 테스트 동시 실행 수';
+	@override String get delayTestConcurrencyTips => '일괄 지연 테스트 최대 동시 실행 수(1-64). 낮추면 부하와 시간 초과를 줄입니다';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsKo {
 			'meta.layoutModeAuto' => '자동 (창 크기 따름)',
 			'meta.layoutModeDesktop' => '데스크톱 (사이드바)',
 			'meta.layoutModeMobile' => '모바일 (하단 바)',
+			'meta.delayTestConcurrency' => '지연 테스트 동시 실행 수',
+			'meta.delayTestConcurrencyTips' => '일괄 지연 테스트 최대 동시 실행 수(1-64). 낮추면 부하와 시간 초과를 줄입니다',
 			'permission.camera' => '카메라',
 			'permission.screen' => '화면 녹화',
 			'permission.appQuery' => '애플리케이션 목록 가져오기',
@@ -2319,10 +2323,10 @@ extension on TranslationsKo {
 			'widget.quickSwitchTitle' => '빠른 전환',
 			'widget.quickSwitchDesc' => '홈 화면에서 프록시 노드, 라우팅 모드, 프로필을 즉시 전환',
 			'widget.upload' => '업로드',
-			'widget.download' => '다운로드',
-			'widget.sessionTotal' => '세션 트래픽',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => '다운로드',
+			'widget.sessionTotal' => '세션 트래픽',
 			'widget.quota' => '데이터 잔여량',
 			'widget.remaining' => '잔여',
 			'widget.noProfile' => '프로필 없음',

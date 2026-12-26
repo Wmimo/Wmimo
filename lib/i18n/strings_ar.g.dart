@@ -987,6 +987,8 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get layoutModeAuto => 'تلقائي (حسب النافذة)';
 	@override String get layoutModeDesktop => 'سطح المكتب (شريط جانبي)';
 	@override String get layoutModeMobile => 'الجوال (شريط سفلي)';
+	@override String get delayTestConcurrency => 'تزامن اختبار التأخير';
+	@override String get delayTestConcurrencyTips => 'أقصى عدد لاختبارات التأخير المتزامنة (1-64). القيم الأقل تقلل الضغط';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsAr {
 			'meta.layoutModeAuto' => 'تلقائي (حسب النافذة)',
 			'meta.layoutModeDesktop' => 'سطح المكتب (شريط جانبي)',
 			'meta.layoutModeMobile' => 'الجوال (شريط سفلي)',
+			'meta.delayTestConcurrency' => 'تزامن اختبار التأخير',
+			'meta.delayTestConcurrencyTips' => 'أقصى عدد لاختبارات التأخير المتزامنة (1-64). القيم الأقل تقلل الضغط',
 			'permission.camera' => 'الكاميرا',
 			'permission.screen' => 'تسجيل الشاشة',
 			'permission.appQuery' => 'الحصول على قائمة التطبيقات',
@@ -2319,10 +2323,10 @@ extension on TranslationsAr {
 			'widget.quickSwitchTitle' => 'تبديل سريع',
 			'widget.quickSwitchDesc' => 'تبديل الخوادم وأوضاع التوجيه والملفات الشخصية من الشاشة الرئيسية',
 			'widget.upload' => 'رفع',
-			'widget.download' => 'تنزيل',
-			'widget.sessionTotal' => 'الجلسة',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => 'تنزيل',
+			'widget.sessionTotal' => 'الجلسة',
 			'widget.quota' => 'حصة الباقة',
 			'widget.remaining' => 'المتبقي',
 			'widget.noProfile' => 'لا يوجد ملف',

@@ -860,7 +860,9 @@
     "layoutModeTips": "锁定桌面侧边栏或移动底部栏，调整窗口大小时保持不变",
     "layoutModeAuto": "跟随窗口（默认）",
     "layoutModeDesktop": "桌面布局（侧边栏）",
-    "layoutModeMobile": "移动布局（底部栏）"
+    "layoutModeMobile": "移动布局（底部栏）",
+    "delayTestConcurrency": "测速并发数",
+    "delayTestConcurrencyTips": "批量测延迟的最大并发数（1-64），调低可减少占用与误报超时"
   },
   "permission": {
     "camera": "摄像头",

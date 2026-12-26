@@ -860,7 +860,9 @@
     "layoutModeTips": "ウィンドウサイズ変更時にサイドバー／下部バーが切り替わらないよう固定します",
     "layoutModeAuto": "自動（ウィンドウに従う）",
     "layoutModeDesktop": "デスクトップ（サイドバー）",
-    "layoutModeMobile": "モバイル（下部バー）"
+    "layoutModeMobile": "モバイル（下部バー）",
+    "delayTestConcurrency": "遅延テスト並列数",
+    "delayTestConcurrencyTips": "一括遅延テストの最大並列数（1-64）。下げると負荷とタイムアウトを減らせます"
   },
   "permission": {
     "camera": "カメラ",

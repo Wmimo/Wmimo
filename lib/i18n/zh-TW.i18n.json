@@ -860,7 +860,9 @@
     "layoutModeTips": "鎖定桌面側邊欄或行動底部欄，調整視窗大小時保持不變",
     "layoutModeAuto": "跟隨視窗（預設）",
     "layoutModeDesktop": "桌面版面（側邊欄）",
-    "layoutModeMobile": "行動版面（底部欄）"
+    "layoutModeMobile": "行動版面（底部欄）",
+    "delayTestConcurrency": "測速並行數",
+    "delayTestConcurrencyTips": "批次測延遲的最大並行數（1-64），調低可減少佔用與誤報超時"
   },
   "permission": {
     "camera": "相機",

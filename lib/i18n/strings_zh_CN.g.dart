@@ -987,6 +987,8 @@ class Translations$meta$zh_CN implements Translations$meta$en {
 	@override String get layoutModeAuto => '跟随窗口（默认）';
 	@override String get layoutModeDesktop => '桌面布局（侧边栏）';
 	@override String get layoutModeMobile => '移动布局（底部栏）';
+	@override String get delayTestConcurrency => '测速并发数';
+	@override String get delayTestConcurrencyTips => '批量测延迟的最大并发数（1-64），调低可减少占用与误报超时';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsZhCn {
 			'meta.layoutModeAuto' => '跟随窗口（默认）',
 			'meta.layoutModeDesktop' => '桌面布局（侧边栏）',
 			'meta.layoutModeMobile' => '移动布局（底部栏）',
+			'meta.delayTestConcurrency' => '测速并发数',
+			'meta.delayTestConcurrencyTips' => '批量测延迟的最大并发数（1-64），调低可减少占用与误报超时',
 			'permission.camera' => '摄像头',
 			'permission.screen' => '屏幕录制',
 			'permission.appQuery' => '获取应用列表',
@@ -2319,10 +2323,10 @@ extension on TranslationsZhCn {
 			'widget.quickSwitchTitle' => '快捷切换',
 			'widget.quickSwitchDesc' => '桌面一键切换常用代理节点、分流模式与配置订阅',
 			'widget.upload' => '上传',
-			'widget.download' => '下载',
-			'widget.sessionTotal' => '本次流量',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => '下载',
+			'widget.sessionTotal' => '本次流量',
 			'widget.quota' => '套餐余量',
 			'widget.remaining' => '剩余',
 			'widget.noProfile' => '暂无配置',

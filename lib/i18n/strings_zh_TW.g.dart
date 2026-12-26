@@ -987,6 +987,8 @@ class Translations$meta$zh_TW implements Translations$meta$en {
 	@override String get layoutModeAuto => '跟隨視窗（預設）';
 	@override String get layoutModeDesktop => '桌面版面（側邊欄）';
 	@override String get layoutModeMobile => '行動版面（底部欄）';
+	@override String get delayTestConcurrency => '測速並行數';
+	@override String get delayTestConcurrencyTips => '批次測延遲的最大並行數（1-64），調低可減少佔用與誤報超時';
 }
 
 // Path: permission
@@ -2136,6 +2138,8 @@ extension on TranslationsZhTw {
 			'meta.layoutModeAuto' => '跟隨視窗（預設）',
 			'meta.layoutModeDesktop' => '桌面版面（側邊欄）',
 			'meta.layoutModeMobile' => '行動版面（底部欄）',
+			'meta.delayTestConcurrency' => '測速並行數',
+			'meta.delayTestConcurrencyTips' => '批次測延遲的最大並行數（1-64），調低可減少佔用與誤報超時',
 			'permission.camera' => '相機',
 			'permission.screen' => '螢幕錄製',
 			'permission.appQuery' => '取得應用程式列表',
@@ -2319,10 +2323,10 @@ extension on TranslationsZhTw {
 			'widget.quickSwitchTitle' => '快速切換',
 			'widget.quickSwitchDesc' => '桌面一鍵切換常用代理節點、分流模式與配置訂閱',
 			'widget.upload' => '上傳',
-			'widget.download' => '下載',
-			'widget.sessionTotal' => '本次流量',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => '下載',
+			'widget.sessionTotal' => '本次流量',
 			'widget.quota' => '方案餘量',
 			'widget.remaining' => '剩餘',
 			'widget.noProfile' => '暫無配置',

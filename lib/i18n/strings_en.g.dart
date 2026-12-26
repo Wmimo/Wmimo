@@ -2627,6 +2627,12 @@ class Translations$meta$en {
 
 	/// en: 'Mobile (Bottom Bar)'
 	String get layoutModeMobile => 'Mobile (Bottom Bar)';
+
+	/// en: 'Delay Test Concurrency'
+	String get delayTestConcurrency => 'Delay Test Concurrency';
+
+	/// en: 'Max parallel latency tests (1-64). Lower values reduce CPU/memory spikes and timeouts'
+	String get delayTestConcurrencyTips => 'Max parallel latency tests (1-64). Lower values reduce CPU/memory spikes and timeouts';
 }
 
 // Path: permission
@@ -4192,6 +4198,8 @@ extension on Translations {
 			'meta.layoutModeAuto' => 'Auto (Follow Window)',
 			'meta.layoutModeDesktop' => 'Desktop (Sidebar)',
 			'meta.layoutModeMobile' => 'Mobile (Bottom Bar)',
+			'meta.delayTestConcurrency' => 'Delay Test Concurrency',
+			'meta.delayTestConcurrencyTips' => 'Max parallel latency tests (1-64). Lower values reduce CPU/memory spikes and timeouts',
 			'permission.camera' => 'Camera',
 			'permission.screen' => 'Screen Recording',
 			'permission.appQuery' => 'Get Application List',
@@ -4375,10 +4383,10 @@ extension on Translations {
 			'widget.quickSwitchTitle' => 'Quick Switch',
 			'widget.quickSwitchDesc' => 'Switch proxy nodes, outbound modes, and profiles from home screen',
 			'widget.upload' => 'Upload',
-			'widget.download' => 'Download',
-			'widget.sessionTotal' => 'Session',
 			_ => null,
 		} ?? switch (path) {
+			'widget.download' => 'Download',
+			'widget.sessionTotal' => 'Session',
 			'widget.quota' => 'Plan Quota',
 			'widget.remaining' => 'Left',
 			'widget.noProfile' => 'No Profile',
