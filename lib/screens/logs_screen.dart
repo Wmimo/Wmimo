@@ -145,6 +145,8 @@ class _LogEntry {
 
 class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
   static const int _maxEntries = 2000;
+  static const int _initialHistoryCount = 500;
+  static const int _historyPageStep = 500;
 
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -156,6 +158,9 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
   bool _userScrolledUp = false;
   bool _isProgrammaticScroll = false;
   int _newLogsWhilePaused = 0;
+  int _loadedHistoryLimit = _initialHistoryCount;
+  bool _hasMoreHistory = false;
+  bool _isLoadingMoreHistory = false;
   String _searchKeyword = "";
   String _selectedLevel = "ALL"; // ALL, INFO, WARN, ERROR, DEBUG
   final List<_LogEntry> _entries = [];
@@ -299,7 +304,9 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     final incoming = List<ClashLog>.of(_pendingLogs);
     _pendingLogs.clear();
 
-    final bool willTrim = (_entries.length + incoming.length) > _maxEntries;
+    final int maxKeep =
+        _loadedHistoryLimit > _maxEntries ? _loadedHistoryLimit : _maxEntries;
+    final bool willTrim = (_entries.length + incoming.length) > maxKeep;
     final kw = _searchKeyword;
 
     for (final log in incoming) {
@@ -316,7 +323,7 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     }
 
     if (willTrim) {
-      _entries.removeRange(0, _entries.length - _maxEntries);
+      _entries.removeRange(0, _entries.length - maxKeep);
       _recomputeLogCaches();
     }
   }
@@ -469,35 +476,91 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
     } catch (_) {}
   }
 
-  Future<List<ClashLog>> _readRecentLogsFromFile() async {
+  Future<List<ClashLog>> _readRecentLogsFromFile({
+    int limit = _initialHistoryCount,
+  }) async {
     final List<ClashLog> loaded = [];
     try {
       final logPath = await PathUtils.serviceLogFilePath();
       final file = File(logPath);
       if (await file.exists()) {
-        final parsed = await _parseLinesFromTail(file);
-        if (parsed.isNotEmpty) return parsed;
+        final result = await _parseLinesFromTail(file, limit: limit);
+        if (result.$1.isNotEmpty) {
+          _hasMoreHistory = result.$2;
+          return result.$1;
+        }
       }
 
       // Fallback to std error file if core log doesn't exist or is empty
       final errPath = await PathUtils.serviceStdErrorFilePath();
       final errFile = File(errPath);
       if (await errFile.exists()) {
-        return await _parseLinesFromTail(errFile);
+        final result = await _parseLinesFromTail(errFile, limit: limit);
+        _hasMoreHistory = result.$2;
+        return result.$1;
       }
+      _hasMoreHistory = false;
     } catch (_) {}
     return loaded;
   }
 
-  static Future<List<ClashLog>> _parseLinesFromTail(File file) async {
+  Future<void> _loadMoreHistory() async {
+    if (_isLoadingMoreHistory || !_hasMoreHistory) return;
+    _isLoadingMoreHistory = true;
+    _notifyLogsChanged();
+    try {
+      final nextLimit = _loadedHistoryLimit + _historyPageStep;
+      final logs = await _readRecentLogsFromFile(limit: nextLimit);
+      if (!mounted) return;
+      _loadedHistoryLimit = nextLimit;
+      if (logs.isNotEmpty) {
+        final existingCount = _entries.length;
+        final prevMaxExtent = _scrollController.hasClients
+            ? _scrollController.position.maxScrollExtent
+            : 0.0;
+        final prevOffset =
+            _scrollController.hasClients ? _scrollController.offset : 0.0;
+        final extraCount = logs.length - existingCount;
+        if (extraCount > 0) {
+          final older = logs.take(extraCount).map(_LogEntry.new).toList();
+          _entries.insertAll(0, older);
+          _recomputeLogCaches();
+          _notifyLogsChanged();
+          if (_scrollController.hasClients) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted || !_scrollController.hasClients) return;
+              final newMaxExtent = _scrollController.position.maxScrollExtent;
+              final delta = newMaxExtent - prevMaxExtent;
+              if (delta > 0) {
+                _scrollController.jumpTo(
+                  (prevOffset + delta).clamp(0.0, newMaxExtent),
+                );
+              }
+            });
+          }
+        }
+      }
+    } finally {
+      _isLoadingMoreHistory = false;
+      if (mounted) _notifyLogsChanged();
+    }
+  }
+
+  static Future<(List<ClashLog>, bool)> _parseLinesFromTail(
+    File file, {
+    int limit = _initialHistoryCount,
+  }) async {
     final List<ClashLog> logs = [];
+    bool hasMore = false;
     try {
       final length = await file.length();
-      if (length == 0) return logs;
+      if (length == 0) return (logs, false);
 
       List<String> lines;
-      const int maxReadBytes = 384 * 1024; // 384 KB
+      final int maxReadBytes =
+          (limit * 768).clamp(384 * 1024, 5 * 1024 * 1024);
       if (length > maxReadBytes) {
+        hasMore = true;
         final raf = await file.open(mode: FileMode.read);
         try {
           await raf.setPosition(length - maxReadBytes);
@@ -514,13 +577,17 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
         lines = await file.readAsLines();
       }
 
-      final recent = lines.length > 500 ? lines.sublist(lines.length - 500) : lines;
+      final nonEmpty = lines.where((l) => l.trim().isNotEmpty).toList();
+      if (nonEmpty.length > limit) {
+        hasMore = true;
+      }
+      final recent =
+          nonEmpty.length > limit ? nonEmpty.sublist(nonEmpty.length - limit) : nonEmpty;
       for (final line in recent) {
-        if (line.trim().isEmpty) continue;
         logs.add(ClashLog.fromLogLine(line));
       }
     } catch (_) {}
-    return logs;
+    return (logs, hasMore);
   }
 
   void _stopLogStream() {
@@ -1059,9 +1126,35 @@ class _LogsScreenState extends State<LogsScreen> with AfterLayoutMixin {
                                     child: ListView.builder(
                                       controller: _scrollController,
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                      itemCount: filtered.length,
+                                      cacheExtent: 300,
+                                      addAutomaticKeepAlives: false,
+                                      itemCount: filtered.length + (_hasMoreHistory ? 1 : 0),
                                       itemBuilder: (context, index) {
-                                        return _buildLogItem(filtered[index]);
+                                        if (_hasMoreHistory && index == 0) {
+                                          return Center(
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(bottom: 6),
+                                              child: TextButton.icon(
+                                                onPressed: _isLoadingMoreHistory ? null : _loadMoreHistory,
+                                                icon: _isLoadingMoreHistory
+                                                    ? const SizedBox(
+                                                        width: 14,
+                                                        height: 14,
+                                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                                      )
+                                                    : const Icon(Icons.history_rounded, size: 16),
+                                                label: Text(
+                                                  '$_loadedHistoryLimit + $_historyPageStep',
+                                                  style: const TextStyle(fontSize: 12),
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                        final itemIndex = _hasMoreHistory ? index - 1 : index;
+                                        return RepaintBoundary(
+                                          child: _buildLogItem(filtered[itemIndex]),
+                                        );
                                       },
                                     ),
                                   ),
