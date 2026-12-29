@@ -2,128 +2,118 @@
 
 [**简体中文**](README.zh-CN.md) · [**English**](README.md) · [**繁體中文**](README.zh-TW.md) · [**繁體中文（香港）**](README.zh-HK.md) · [**日本語**](README.ja.md) · [**한국어**](README.ko.md) · [**Русский**](README.ru.md) · [**Español**](README.es.md) · [**Deutsch**](README.de.md) · [**Français**](README.fr.md) · [**Türkçe**](README.tr.md) · [**Português**](README.pt.md) · [**العربية**](README.ar.md) · [**فارسی**](README.fa.md)
 
-</div>
+<br />
 
----
+<img src="assets/images/app_icon_256.png" width="88" height="88" alt="Wmimo Logo" />
 
-<div align="center">
-  <img src="assets/images/app_icon_256.png" width="96" height="96" alt="Wmimo Logo" />
-  <h1>Wmimo</h1>
-  <p><strong>Cliente Proxy Multiplataforma Clash / Mihomo de Nueva Generación</strong></p>
-  <p>Desarrollado con Flutter y el núcleo Mihomo (v1.19.36). Ejecución estrictamente local sin telemetría, proxy en cadena multisalto, diagnóstico concurrente y test de velocidad con gráfico en vivo.</p>
+# Wmimo
 
-  <p>
-    <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
-    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
-    <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
-    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
-    <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.36-FF6B6B?style=flat-square" alt="Mihomo" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
-    <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
-  </p>
+**Cliente proxy GUI multiplataforma Clash / Mihomo de nueva generación**
 
-  <p>
-    <a href="https://github.com/Wmimo/Wmimo/releases"><b>Descargar</b></a> ·
-    <a href="#sec-platforms"><b>Plataformas</b></a> ·
-    <a href="#sec-features"><b>Funciones</b></a> ·
-    <a href="#sec-quickstart"><b>Inicio Rápido</b></a> ·
-    <a href="#sec-build"><b>Compilar</b></a> ·
-    <a href="#sec-security"><b>Seguridad</b></a> ·
-    <a href="#sec-community"><b>Comunidad</b></a>
-  </p>
-</div>
+Desarrollado con Flutter y Mihomo (`v1.19.36`): cero telemetría, interfaz y logotipo con temas dinámicos, encadenamiento multisalto, diagnóstico en tiempo real e integración nativa con el sistema operativo.
 
-<div align="center">
-  <img src="docs/preview_themes.png" alt="Wmimo Themes Showcase" width="96%" />
-  <p><sub><em>Tarjetas minimalistas de 18px · Gráfico Bezier en vivo · Motor dual TUN y Proxy del Sistema</em></sub></p>
+<p>
+  <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
+  <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
+  <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
+  <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
+  <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.36-FF6B6B?style=flat-square" alt="Mihomo" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
+  <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
+</p>
+
+<p>
+  <a href="https://github.com/Wmimo/Wmimo/releases"><b>Descargar</b></a> ·
+  <a href="#sec-platforms"><b>Plataformas</b></a> ·
+  <a href="#sec-features"><b>Características</b></a> ·
+  <a href="#sec-quickstart"><b>Inicio rápido</b></a> ·
+  <a href="#sec-build"><b>Compilar</b></a> ·
+  <a href="#sec-security"><b>Privacidad y licencia</b></a> ·
+  <a href="#sec-community"><b>Comunidad</b></a>
+</p>
+
+<br />
+
+<img src="docs/preview_themes.png" alt="Muestra de temas claros y oscuros con colores de acento de Wmimo" width="96%" />
+
+<p><sub><em>Temas claro y oscuro OLED · Colores de acento dinámicos y logotipo teñido en vivo · Barra lateral plegable · Gráfico de tráfico en tiempo real</em></sub></p>
+
 </div>
 
 ---
 
 <a id="sec-platforms"></a>
 
-## Plataformas Compatibles y Paquetes
+## Plataformas compatibles
 
-| Plataforma | Arquitectura | Paquetes Oficiales | Funciones Destacadas |
-| :--- | :--- | :--- | :--- |
-| **Windows** | `x64`, `arm64` | Instalador (`.exe`), Portable (`.zip`) | Proxy del sistema sin elevación, Wintun TUN firmado WHQL (Admin), exención UWP, bandeja adaptable, atajos globales |
-| **macOS** | `Universal` (`arm64` + `x64`) | `.dmg`, Portable (`.zip`) | Autorización segura de servicio/TUN, icono en barra de menú, iCloud Drive, atajos globales |
-| **Linux** | `x64`, `arm64` | `.deb`, `.rpm`, `.AppImage`, Arch `PKGBUILD` (`wmimo-bin`), `.tar.gz` | `setcap` / TUN, Proxy del sistema, interfaz GTK3, atajos globales |
-| **Android** | `arm64-v8a`, `armeabi-v7a`, `x86_64` | APKs por ABI y Universal `.apk` (`standard` en GitHub Release y `fdroid` FOSS puro para F-Droid / IzzyOnDroid) | Proxy por App en caliente sin reiniciar núcleo, optimización de batería, widgets nativos de pantalla de inicio y ajuste rápido QS |
-| **iOS** | `arm64` | `.ipa` sin firmar (TrollStore / Sideload) | Túnel VPN Network Extension, widgets nativos de pantalla de inicio, interruptor en el Centro de Control y sincronización iCloud ([dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md)) |
+- **Windows** (`x64`, `arm64`) — Instalador `.exe` / Portable `.zip` · Proxy del sistema, Wintun TUN, modo portátil, bandeja adaptable y atajos globales
+- **macOS** (`Universal`) — Instalador `.dmg` / Portable `.zip` · Proxy del sistema y TUN, barra de menú adaptable, sincronización con iCloud Drive y atajos globales
+- **Linux** (`x64`, `arm64`) — `.deb`, `.rpm`, `.AppImage`, `PKGBUILD`, `.tar.gz` · TUN mediante `setcap` / servicio, proxy del sistema, interfaz GTK3 y atajos globales
+- **Android** (`arm64-v8a`, `armeabi-v7a`, `x86_64`) — `.apk` `standard` y `fdroid` · Proxy por aplicación con cambio en caliente, widgets 1×1 y de estado, mosaico de ajustes rápidos
+- **iOS** (`arm64`) — `.ipa` sin firmar (TrollStore / Sideload) · VPN con Network Extension, widgets y sincronización con iCloud Drive ([Guía](dev-docs/APPLE_DEVELOPMENT.md))
 
-> Descargue los binarios desde [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) y verifique las firmas APK (SHA-256) y Wintun en [SECURITY.md](SECURITY.md).
-
----
+> [!TIP]
+> Descarga los binarios oficiales desde [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) y verifica las huellas de los APK y las firmas de Wintun en [SECURITY.md](SECURITY.md).
 
 <a id="sec-features"></a>
 
-## Matriz de Capacidades y Características
+## Características destacadas
 
-| Módulo | Capacidades Clave |
-| :--- | :--- |
-| **Núcleo Mihomo (`v1.19.36`)** | SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Análisis en Isolate (`5,000` nodos en `~163 ms`) |
-| **Proxy en Cadena** | Basado en **`dialer-proxy`** multisalto, reordenamiento de saltos, validación antiduplicados, persistencia en `chain_proxies.json` |
-| **Proxy por App (Android)** | Protección ante lista blanca vacía, intercambio en vivo sin reiniciar Mihomo, preajustes sin permisos adicionales |
-| **Diagnóstico (`NetCheck`)** | Pipeline concurrente de 5 pasos (filtra adaptadores TUN, DNS/Fake-IP, puertos, proxy/TUN, nodo activo) + consulta de dominio y autorreparación |
-| **Test de Velocidad (`SpeedTest`)** | Descarga/subida multihilo HTTP, Ping/Jitter estable, gráfico de ondas en vivo, calificación por uso y latencia de servidores CDN |
-| **Copias y Sincronización** | WebDAV, iCloud Drive, exportación/restauración `.zip` con `chain_proxies.json`, verificación previa y protección Zip-Slip |
-| **UI Personalizable, Scripts JS y Barra Lateral** | Temas claro/oscuro, gestor de tarjetas en inicio, tarjeta fija de tráfico en tiempo real en la barra lateral de escritorio (`SidebarTrafficCard`), nuevo flujo de bienvenida en 2 pasos, página minimalista de donaciones, rotación automática habilitada por defecto, máscara de IP |
-| **Privacidad e Idiomas** | Cero SDKs de telemetría/publicidad; **14 idiomas × 1,066 claves (100%)** (incluidos `Deutsch`, `Français`, `Türkçe`, `Português`, `繁體中文（香港）`) y 10 políticas de privacidad y términos de uso locales (`assets/txts/`) |
-
----
+- **Núcleo Mihomo `v1.19.36`** — Compatible con Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Naive y Sudoku v2; el análisis en Isolate en segundo plano procesa `5,000` nodos en `~163 ms`.
+- **Temas dinámicos y diseño adaptable** — Modos claro y oscuro OLED, 12 colores de acento predefinidos + controles deslizantes HSL + vista previa en vivo, contraste de texto automático, logotipo teñido en tiempo real y barra lateral de escritorio plegable / autocompacta.
+- **Proxy en cadena multisalto** — Orquestación visual de `dialer-proxy` (`Entrada ➔ Tránsito ➔ Salida`) persistida en `chain_proxies.json`, independiente de las actualizaciones de suscripción.
+- **Anulaciones, scripts JS y estabilidad de perfiles** — Scripts YAML y JavaScript (`main(config, profileName)`) con creación desde plantillas, autodetección, resaltado de sintaxis, guardado con `Ctrl/Cmd+S`, vista previa en seco con medición de tiempo y encadenamiento global ordenado de múltiples scripts; escrituras atómicas en `profiles.json` con recuperación `.bak`, reordenamiento por arrastre, registros del núcleo en tiempo real con reglas coincidentes y rotación de registros de 5 MB.
+- **Diagnóstico y prueba de velocidad** — Canalización concurrente `NetCheck` de 5 pasos con autorreparación, además de `SpeedTest` multiflujo con gráfico de forma de onda en vivo, Ping/Jitter y distintivos de latencia CDN.
+- **Sincronización y actualizaciones en flujo** — Copias de seguridad en WebDAV, iCloud Drive y `.zip` local/URL con restauración atómica preparada previamente; actualizador en flujo continuo con progreso en vivo, cancelación y verificación SHA-256.
+- **Proxy por aplicación en Android y 14 idiomas** — Lista de permitidos/bloqueados con cambio en caliente de VPN y protección contra lista blanca vacía; **14 idiomas × 1,066 claves** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
 
 <a id="sec-quickstart"></a>
 
-## Inicio Rápido
+## Inicio rápido
 
-1. **Descargar**: Obtenga el instalador en [GitHub Releases](https://github.com/Wmimo/Wmimo/releases).
-2. **Importar Suscripción**: Pegue su enlace Clash/Mihomo o archivo YAML en Suscripciones.
-3. **Conectar**: Active el interruptor principal en la vista general.
+1. **Instalar** — Descarga el paquete correspondiente a tu sistema operativo desde [GitHub Releases](https://github.com/Wmimo/Wmimo/releases).
+2. **Importar** — Abre **Suscripciones** y pega una URL de Clash/Mihomo o importa un archivo YAML local.
+3. **Conectar** — Activa el interruptor principal en **Resumen** para empezar a enrutar el tráfico.
 
 <details>
-<summary><b>Notas por Plataforma (Windows / Android / macOS y Linux / iOS)</b></summary>
+<summary><b>Notas de configuración por plataforma</b></summary>
 
-- **Windows**: El proxy del sistema no requiere privilegios; ejecute como administrador para modo TUN. Use la carpeta `portable` para modo portátil.
-- **Android**: Excluya Wmimo de la optimización de batería; los cambios de Proxy por App se aplican en vivo.
-- **iOS**: Distribuido como `.ipa` sin firmar ([dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md)).
+- **Windows**: El proxy del sistema funciona sin elevación; ejecuta como administrador para el **modo TUN** con Wintun. Crea una carpeta `portable` junto a `wmimo.exe` para almacenamiento autónomo.
+- **Android**: Concede el permiso de VPN al conectar por primera vez y excluye Wmimo de la **optimización de batería** para mantener el proceso activo en segundo plano.
+- **macOS y Linux**: Activar TUN solicita autorización una sola vez para el servicio del núcleo (`osascript` / `pkexec`).
+- **iOS**: `.ipa` sin firmar para TrollStore o sideloading personal; consulta [dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md).
 
 </details>
 
----
-
 <a id="sec-build"></a>
 
-## Compilar desde el Código Fuente
+## Compilar desde el código fuente
 
-- [Flutter SDK](https://flutter.dev/docs/get-started/install) (`>= 3.35.0`) y [Dart SDK](https://dart.dev/get-dart) (`>= 3.12.2`)
-- Herramientas nativas (VS 2022 C++ / Xcode / GTK3 & CMake / Android SDK)
+Requiere [Flutter SDK](https://flutter.dev/docs/get-started/install) (`>= 3.35.0`), [Dart SDK](https://dart.dev/get-dart) (`>= 3.12.2`) y la cadena de herramientas nativa del sistema operativo de destino.
 
 ```bash
 git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 flutter pub get && dart run slang
 dart run tool/download_all_cores.dart
 flutter run
-# Release: flutter build {windows|macos|linux} --release
-# Android: flutter build apk --flavor standard --release
-# Android F-Droid (FOSS): flutter build apk --flavor fdroid --dart-define=FDROID=true --release
+
+# Compilaciones de lanzamiento
+flutter build {windows|macos|linux} --release
+flutter build apk --flavor standard --release
+flutter build apk --flavor fdroid --dart-define=FDROID=true --release
 ```
 
-- **Documentación de Desarrollo**: [dev-docs/DEVELOPMENT.md](dev-docs/DEVELOPMENT.md) (incluye 8 tutoriales desde cero y 26 guías detalladas de todos los módulos) · **Guía de compilación F-Droid**: [dev-docs/FDROID_SUBMISSION.md](dev-docs/FDROID_SUBMISSION.md)
+<sub>Documentación: [Centro de desarrollo](dev-docs/DEVELOPMENT.md) · [Benchmarks](dev-docs/BENCHMARKS.md) · [Guía de F-Droid](dev-docs/FDROID_SUBMISSION.md)</sub>
 
----
+<a id="sec-security"></a>
 
-## Rendimiento y Verificación
+## Privacidad, seguridad y licencia
 
-- **Análisis de nodos**: `~30,670 nodos/s` (`5,000` nodos en `~163 ms` vía Isolate).
-- **Cobertura i18n**: **10/14 idiomas × 1,066 claves = 100.0%** + 10 políticas de privacidad locales (`assets/txts/`).
-- **Análisis estático**: `flutter analyze lib test third_party/libclash_vpn_service`.
+- **Cero telemetría** — Ejecución estrictamente local sin análisis, informes de fallos ni SDK de publicidad. Consulta [privacy_policy_es.txt](assets/txts/privacy_policy_es.txt).
+- **Verificación** — Las huellas SHA-256 oficiales de los APK de Android y los avisos de Wintun están documentados en [SECURITY.md](SECURITY.md).
+- **Licencia** — [GPL-3.0-or-later](LICENSE). Los crates independientes del espacio de trabajo de Rust tienen doble licencia bajo [MIT](rust/LICENSE-MIT) o [Apache-2.0](rust/LICENSE-APACHE). Consulta [THIRDPARTY_LICENSES.md](THIRDPARTY_LICENSES.md).
 
-Metodología completa en [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).
-
----
-
-## Historial de Estrellas
+## Star History
 
 <div align="center">
   <a href="https://www.star-history.com/#Wmimo/Wmimo&type=date">
@@ -137,22 +127,16 @@ Metodología completa en [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).
 
 ---
 
-<a id="sec-security"></a>
-
-## Seguridad, Privacidad y Licencia
-
-- **Cero Recopilación de Datos**: [assets/txts/privacy_policy_es.txt](assets/txts/privacy_policy_es.txt)
-- **Autenticidad de Binarios**: [SECURITY.md](SECURITY.md)
-- Bajo licencia **GNU General Public License v3.0 (GPL-3.0-or-later)** ([LICENSE](LICENSE)).
-- Rust Crates: [MIT](rust/LICENSE-MIT) / [Apache-2.0](rust/LICENSE-APACHE) independientes; GPL-3.0 junto con Wmimo.
-- Componentes de terceros: [THIRDPARTY_LICENSES.md](THIRDPARTY_LICENSES.md), [dev-docs/LICENSES_AND_COMPONENTS.md](dev-docs/LICENSES_AND_COMPONENTS.md)
-
----
-
 <a id="sec-community"></a>
 
-## Comunidad y Soporte
+<div align="center">
 
-- **Sitio Web**: [wmimo.buzz](https://wmimo.buzz) · **Canal de Telegram**: [t.me/wmimoapp](https://t.me/wmimoapp) · **Correo**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **Reportar Problemas**: [GitHub Issues](https://github.com/Wmimo/Wmimo/issues)
+[Sitio web oficial](https://wmimo.buzz) · [Canal de Telegram](https://t.me/wmimoapp) · [GitHub Issues](https://github.com/Wmimo/Wmimo/issues) · [aisaniya@proton.me](mailto:aisaniya@proton.me)
 
-**Agradecimientos**: **[GooRingX (vowe)](https://github.com/GooRingX)** · **[Mihomo (MetaCubeX)](https://github.com/MetaCubeX/mihomo)** · **[Flutter](https://flutter.dev/)**
+<br />
+
+<sub>
+  Desarrollado con agradecimiento a <a href="https://github.com/GooRingX"><b>GooRingX (vowe)</b></a> · <a href="https://github.com/MetaCubeX/mihomo"><b>Mihomo (MetaCubeX)</b></a> · <a href="https://flutter.dev/"><b>Flutter</b></a>
+</sub>
+
+</div>

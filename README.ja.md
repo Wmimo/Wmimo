@@ -2,129 +2,118 @@
 
 [**简体中文**](README.zh-CN.md) · [**English**](README.md) · [**繁體中文**](README.zh-TW.md) · [**繁體中文（香港）**](README.zh-HK.md) · [**日本語**](README.ja.md) · [**한국어**](README.ko.md) · [**Русский**](README.ru.md) · [**Español**](README.es.md) · [**Deutsch**](README.de.md) · [**Français**](README.fr.md) · [**Türkçe**](README.tr.md) · [**Português**](README.pt.md) · [**العربية**](README.ar.md) · [**فارسی**](README.fa.md)
 
-</div>
+<br />
 
----
+<img src="assets/images/app_icon_256.png" width="88" height="88" alt="Wmimo Logo" />
 
-<div align="center">
-  <img src="assets/images/app_icon_256.png" width="96" height="96" alt="Wmimo Logo" />
-  <h1>Wmimo</h1>
-  <p><strong>次世代クロスプラットフォーム Clash / Mihomo GUI プロキシクライアント</strong></p>
-  <p>Flutter と Mihomo コア (v1.19.36) により構築。テレメトリゼロの完全ローカル動作に加え、マルチホップチェーン、並列ネットワーク診断、リアルタイム波形速度測定を搭載。</p>
+# Wmimo
 
-  <p>
-    <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
-    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
-    <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
-    <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
-    <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.36-FF6B6B?style=flat-square" alt="Mihomo" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
-    <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
-  </p>
+**次世代クロスプラットフォーム Clash / Mihomo GUI プロキシクライアント**
 
-  <p>
-    <a href="https://github.com/Wmimo/Wmimo/releases"><b>ダウンロード</b></a> ·
-    <a href="#sec-platforms"><b>対応OS</b></a> ·
-    <a href="#sec-features"><b>主要機能</b></a> ·
-    <a href="#sec-quickstart"><b>クイックスタート</b></a> ·
-    <a href="#sec-build"><b>ビルド</b></a> ·
-    <a href="#sec-security"><b>セキュリティ</b></a> ·
-    <a href="#sec-community"><b>コミュニティ</b></a>
-  </p>
-</div>
+Flutter と Mihomo（`v1.19.36`）で構築 — ゼロテレメトリ、ダイナミックテーマ UI とロゴ、マルチホップチェーン、リアルタイム診断、ネイティブ OS 統合に対応。
 
-<div align="center">
-  <img src="docs/preview_themes.png" alt="Wmimo Themes Showcase" width="96%" />
-  <p><sub><em>18px マイクロカードUI · ベジェ曲線トラフィックモニター · TUN / システムプロキシ両対応 · ホームカードカスタマイズ</em></sub></p>
+<p>
+  <a href="https://github.com/Wmimo/Wmimo/stargazers"><img src="https://img.shields.io/github/stars/Wmimo/Wmimo?color=F59E0B&label=Stars&logo=github&style=flat-square" alt="Stars" /></a>
+  <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/v/release/Wmimo/Wmimo?color=00BCDF&label=Release&logo=github&style=flat-square" alt="Release" /></a>
+  <a href="https://github.com/Wmimo/Wmimo/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Wmimo/Wmimo/release.yml?style=flat-square&logo=githubactions&label=Build&color=2ea44f" alt="CI Build" /></a>
+  <a href="https://github.com/Wmimo/Wmimo/releases"><img src="https://img.shields.io/github/downloads/Wmimo/Wmimo/total?color=7952d2&style=flat-square&label=Downloads" alt="Downloads" /></a>
+  <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.36-FF6B6B?style=flat-square" alt="Mihomo" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
+  <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
+</p>
+
+<p>
+  <a href="https://github.com/Wmimo/Wmimo/releases"><b>ダウンロード</b></a> ·
+  <a href="#sec-platforms"><b>対応プラットフォーム</b></a> ·
+  <a href="#sec-features"><b>主な機能</b></a> ·
+  <a href="#sec-quickstart"><b>クイックスタート</b></a> ·
+  <a href="#sec-build"><b>ビルド</b></a> ·
+  <a href="#sec-security"><b>プライバシーとライセンス</b></a> ·
+  <a href="#sec-community"><b>コミュニティ</b></a>
+</p>
+
+<br />
+
+<img src="docs/preview_themes.png" alt="Wmimo Light & Dark Accent Themes Showcase" width="96%" />
+
+<p><sub><em>ライト &amp; OLED ダークテーマ · ダイナミックアクセントカラーとリアルタイム着色ロゴ · 折りたたみ式サイドバー · リアルタイムトラフィックグラフ</em></sub></p>
+
 </div>
 
 ---
 
 <a id="sec-platforms"></a>
 
-## 対応プラットフォームと配布パッケージ
+## 対応プラットフォーム
 
-| OS | アーキテクチャ | 配布形式 | 主なプラットフォーム機能 |
-| :--- | :--- | :--- | :--- |
-| **Windows** | `x64`, `arm64` | インストーラー (`.exe`)、ポータブル (`.zip`) | 権限不要のシステムプロキシ、WHQL 署名 Wintun TUN、UWP ループバック免除、トレイ速度表示、グローバルホットキー |
-| **macOS** | `Universal` (`arm64` + `x64`) | `.dmg`、ポータブル (`.zip`) | 安全な特権ヘルパー/TUN、メニューバー適応アイコン、iCloud Drive 同期、グローバルホットキー |
-| **Linux** | `x64`, `arm64` | `.deb`, `.rpm`, `.AppImage`, Arch `PKGBUILD` (`wmimo-bin`), `.tar.gz` | `setcap` / サービス権限 TUN、システムプロキシ、GTK3 デスクトップ統合、グローバルホットキー |
-| **Android** | `arm64-v8a`, `armeabi-v7a`, `x86_64` | ABI 分割 APK・ユニバーサル `.apk`（`standard` GitHub Release / `fdroid` F-Droid・IzzyOnDroid 純ソース FOSS フレーバー対応） | 無停止アプリ別プロキシホットスワップ、バッテリー最適化除外チェック、クイック設定タイル、フォアグラウンド通知、ネイティブホーム画面ウィジェット |
-| **iOS** | `arm64` | 未署名 `.ipa`（TrollStore / サイドロード） | Network Extension VPN トンネル、コントロールセンター クイックトグル、ホーム画面ウィジェット、iCloud 同期（[Apple 開発ガイド](dev-docs/APPLE_DEVELOPMENT.md)参照） |
+- **Windows**（`x64`, `arm64`）— `.exe` インストーラー / `.zip` ポータブル · システムプロキシ、Wintun TUN、ポータブルモード、適応型トレイ & グローバルホットキー
+- **macOS**（`Universal`）— `.dmg` インストーラー / `.zip` ポータブル · システムプロキシ & TUN、適応型メニューバー、iCloud Drive 同期 & グローバルホットキー
+- **Linux**（`x64`, `arm64`）— `.deb`, `.rpm`, `.AppImage`, `PKGBUILD`, `.tar.gz` · `setcap` / サービス TUN、システムプロキシ、GTK3 シェル & グローバルホットキー
+- **Android**（`arm64-v8a`, `armeabi-v7a`, `x86_64`）— `standard` & `fdroid` `.apk` · ホットスワップ対応アプリ別プロキシ、1×1 & ステータスウィジェット、クイック設定タイル
+- **iOS**（`arm64`）— 未署名 `.ipa`（TrollStore / サイドロード）· Network Extension VPN、ウィジェット & iCloud Drive 同期（[ガイド](dev-docs/APPLE_DEVELOPMENT.md)）
 
-> 公式バイナリは [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) から入手し、[SECURITY.md](SECURITY.md) の APK SHA-256 フィンガープリントで検証できます。
-
----
+> [!TIP]
+> 公式バイナリは [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) からダウンロードし、APK フィンガープリントと Wintun 署名については [SECURITY.md](SECURITY.md) で確認してください。
 
 <a id="sec-features"></a>
 
-## 主要機能一覧
+## 主な機能
 
-| モジュール | 概要 |
-| :--- | :--- |
-| **Mihomo コア (`v1.19.36`)** | SS / VMess / VLESS Reality / Trojan / Hysteria 1/2 / TUIC v5 / WireGuard / SSH • Isolate 並列 YAML 解析（5,000 ノード ~163 ms） |
-| **マルチホップチェーン** | **`dialer-proxy`** ベースで任意の中継ホップを構成可能（ドラッグ並替・重複検証・`chain_proxies.json` 永続化） |
-| **アプリ別プロキシ (Android)** | 空ホワイトリストの通信漏れ防止、コア再起動なしのホットスワップ、Launcher 連携＆プリセット |
-| **ネットワーク診断 (`NetCheck`)** | 2段階5ステップ並列診断（仮想 TUN 除外、DNS/Fake-IP 判定、ポート・プロキシ整合、出口 204 テスト）+ ドメイン調査 + ワンクリック修復 |
-| **速度測定 (`SpeedTest`)** | マルチストリーム計測、安定 Ping/Jitter、リアルタイム送受信波形グラフ、用途別評価（ゲーム/8K/通話）、CDN 遅延一括測定 |
-| **バックアップと同期** | WebDAV / iCloud Drive / ZIP インポート・エクスポート（`chain_proxies.json` 含む一時展開検証 & Zip-Slip 防御） |
-| **UI・JSスクリプト・折りたたみサイドバー** | ライト/ダーク両テーマ、ホームカード管理、デスクトップ左サイドバー常駐リアルタイム通信量カード（`SidebarTrafficCard`）、新 2 ステップ初回オンボーディング、モダンでミニマルな寄付ページ、画面自動回転デフォルト有効、IP・ISP プライバシーマスク表示 |
-| **プライバシー＆14言語対応** | 広告・追跡 SDK ゼロ、**14言語 × 1,066 キー（100%一致）**（`Deutsch`・`Français`・`Türkçe`・`Português`・`繁體中文（香港）` 含む）、10言語プライバシーポリシー＆利用規約（`assets/txts/`）搭載 |
-
----
+- **Mihomo `v1.19.36` コア** — Shadowsocks、VMess、VLESS（Reality）、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Naive、Sudoku v2 に対応。バックグラウンド Isolate パースにより `5,000` ノードを `~163 ms` で処理します。
+- **ダイナミックテーマ & 適応型レイアウト** — ライト & OLED ダークモード、12 種類のプリセットアクセントカラー + HSL スライダー + ライブプレビュー、自動テキストコントラスト調整、リアルタイム着色アプリ内ロゴ、折りたたみ / 自動コンパクト対応のデスクトップサイドバー。
+- **マルチホップチェーンプロキシ** — `chain_proxies.json` に永続化される視覚的な `dialer-proxy` オーケストレーション（`Entry ➔ Transit ➔ Exit`）。サブスクリプション更新から独立して保持されます。
+- **オーバーライド、JS スクリプト & プロファイルの安定性** — テンプレート作成、自動検出、シンタックスハイライト、`Ctrl/Cmd+S` 保存、計測付きドライランプレビュー、順序付きグローバルマルチスクリプトチェーンを備えた YAML & JS スクリプト（`main(config, profileName)`）。`.bak` リカバリ付きの `profiles.json` アトミック書き込み、ドラッグによる並べ替え、リアルタイムルール一致コアログ、5 MB ログローテーション。
+- **診断 & スピードテスト** — 自動修復を備えた 5 ステップ並列 `NetCheck` パイプラインと、ライブ波形チャート、Ping / ジッター、CDN レイテンシバッジ付きのマルチストリーム `SpeedTest`。
+- **同期 & ストリーミング更新** — プリステージされたアトミック復元を備えた WebDAV、iCloud Drive、ローカル / URL `.zip` バックアップ。ライブ進捗、キャンセル、SHA-256 検証対応のストリーミングアップデーター。
+- **Android アプリ別プロキシ & 14 言語対応** — ライブ VPN ホットスワップと空ホワイトリスト保護を備えた許可 / ブロックリスト。**14 言語 × 1,066 キー**（`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`）。
 
 <a id="sec-quickstart"></a>
 
 ## クイックスタート
 
-1. **ダウンロード**: [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) から OS 用パッケージを入手。
-2. **プロファイル追加**: 「サブスクリプション」で URL またはローカル YAML をインポート。
-3. **接続**: ホーム画面のスイッチをオンにして通信を開始します。
+1. **インストール** — [GitHub Releases](https://github.com/Wmimo/Wmimo/releases) からお使いの OS に合ったパッケージを取得します。
+2. **インポート** — **サブスクリプション** を開き、Clash / Mihomo の URL を貼り付けるか、ローカルの YAML ファイルをインポートします。
+3. **接続** — **概要** のマスタースイッチを切り替えてルーティングを開始します。
 
 <details>
-<summary><b>プラットフォーム別のヒント (Windows / Android / macOS・Linux / iOS)</b></summary>
+<summary><b>プラットフォーム別セットアップノート</b></summary>
 
-- **Windows**: 通常は権限不要のシステムプロキシ、TUN モードは管理者として実行してください。`portable` フォルダでポータブル動作に対応。
-- **Android**: バッテリー最適化の除外設定を推奨。アプリ別プロキシは接続中も即時反映されます。
-- **iOS**: 未署名 `.ipa` で配布（詳細は [dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md)）。
+- **Windows**：システムプロキシは管理者権限なしで利用できます。Wintun **TUN モード** を使用する場合は管理者として実行してください。`wmimo.exe` と同じフォルダに `portable` フォルダを作成すると、データを自己完結して保存できます。
+- **Android**：初回接続時に VPN 権限を許可し、バックグラウンドで安定して動作させるために Wmimo を**バッテリー最適化**の対象外に設定してください。
+- **macOS & Linux**：TUN を有効にすると、コアサービス認証（`osascript` / `pkexec`）が初回に 1 度だけ求められます。
+- **iOS**：TrollStore または個人サイドロード用の未署名 `.ipa` です。詳細は [dev-docs/APPLE_DEVELOPMENT.md](dev-docs/APPLE_DEVELOPMENT.md) を参照してください。
 
 </details>
-
----
 
 <a id="sec-build"></a>
 
 ## ソースからビルド
 
-- [Flutter SDK](https://flutter.dev/docs/get-started/install) (`>= 3.35.0`) & [Dart SDK](https://dart.dev/get-dart) (`>= 3.12.2`)
-- 各 OS ビルドツール (VS 2022 C++ / Xcode / GTK3 & CMake / Android SDK)
+[Flutter SDK](https://flutter.dev/docs/get-started/install)（`>= 3.35.0`）、[Dart SDK](https://dart.dev/get-dart)（`>= 3.12.2`）、および対象 OS 向けのネイティブツールチェーンが必要です。
 
 ```bash
 git clone https://github.com/Wmimo/Wmimo.git && cd Wmimo
 flutter pub get && dart run slang
 dart run tool/download_all_cores.dart
 flutter run
-# Release (Desktop): flutter build {windows|macos|linux} --release
-# Release (Android): flutter build apk --flavor standard --release
-# F-Droid (FOSS):    flutter build apk --flavor fdroid --dart-define=FDROID=true --release
+
+# リリースビルド
+flutter build {windows|macos|linux} --release
+flutter build apk --flavor standard --release
+flutter build apk --flavor fdroid --dart-define=FDROID=true --release
 ```
 
-- **開発者ドキュメントハブ**: [dev-docs/DEVELOPMENT.md](dev-docs/DEVELOPMENT.md)（ゼロからの構築チュートリアル 8 編 ＋ 全モジュール詳細実装ガイド 26 編）
-- **F-Droid ビルド＆提出ガイド**: [dev-docs/FDROID_SUBMISSION.md](dev-docs/FDROID_SUBMISSION.md)
+<sub>ドキュメント：[Development Hub](dev-docs/DEVELOPMENT.md) · [Benchmarks](dev-docs/BENCHMARKS.md) · [F-Droid Guide](dev-docs/FDROID_SUBMISSION.md)</sub>
 
----
+<a id="sec-security"></a>
 
-## ベンチマークと品質検証
+## プライバシー、セキュリティ、ライセンス
 
-- **サブスクリプション解析**: `~30,670 ノード/秒`（5,000 ノードを ~163 ms でバックグラウンド解析）。
-- **多言語カバレッジ**: **14/14 言語 × 1,066 キー = 100.0% カバレッジ** ＋ 10言語プライバシーポリシー（`assets/txts/`）（[dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)）。
-- **静的解析・ローカル検証**: `flutter analyze lib test third_party/libclash_vpn_service`、`flutter test` を実行。
+- **ゼロテレメトリ** — アナリティクス、クラッシュレポート、広告 SDK を一切含まない完全ローカル実行です。詳細は [privacy_policy_ja.txt](assets/txts/privacy_policy_ja.txt) をご覧ください。
+- **検証** — 公式 Android APK の SHA-256 フィンガープリントと Wintun に関する注意事項は [SECURITY.md](SECURITY.md) に記載されています。
+- **ライセンス** — [GPL-3.0-or-later](LICENSE)。スタンドアロンの Rust ワークスペースクレートは [MIT](rust/LICENSE-MIT) または [Apache-2.0](rust/LICENSE-APACHE) のデュアルライセンスです。詳細は [THIRDPARTY_LICENSES.md](THIRDPARTY_LICENSES.md) をご覧ください。
 
-詳細手順: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)
-
----
-
-## Star 推移グラフ
+## Star History
 
 <div align="center">
   <a href="https://www.star-history.com/#Wmimo/Wmimo&type=date">
@@ -138,22 +127,16 @@ flutter run
 
 ---
 
-<a id="sec-security"></a>
-
-## セキュリティ・プライバシー・ライセンス
-
-- **データ収集ゼロ**: [assets/txts/privacy_policy_ja.txt](assets/txts/privacy_policy_ja.txt)
-- **署名・証明書検証**: [SECURITY.md](SECURITY.md)
-- **GNU General Public License v3.0 (GPL-3.0-or-later)** に基づき公開（[LICENSE](LICENSE)）。
-- Rust クレート: 単体では [MIT](rust/LICENSE-MIT) / [Apache-2.0](rust/LICENSE-APACHE)、同梱配布時は GPL-3.0。
-- サードパーティ表記: [THIRDPARTY_LICENSES.md](THIRDPARTY_LICENSES.md) / [dev-docs/LICENSES_AND_COMPONENTS.md](dev-docs/LICENSES_AND_COMPONENTS.md)
-
----
-
 <a id="sec-community"></a>
 
-## コミュニティ
+<div align="center">
 
-- **公式サイト**: [wmimo.buzz](https://wmimo.buzz) · **Telegram チャンネル**: [t.me/wmimoapp](https://t.me/wmimoapp) · **メール**: [aisaniya@proton.me](mailto:aisaniya@proton.me) · **Issue トラッカー**: [GitHub Issues](https://github.com/Wmimo/Wmimo/issues)
+[公式サイト](https://wmimo.buzz) · [Telegram チャンネル](https://t.me/wmimoapp) · [GitHub Issues](https://github.com/Wmimo/Wmimo/issues) · [aisaniya@proton.me](mailto:aisaniya@proton.me)
 
-**謝辞**: **[GooRingX (vowe)](https://github.com/GooRingX)** · **[Mihomo (MetaCubeX)](https://github.com/MetaCubeX/mihomo)** · **[Flutter](https://flutter.dev/)**
+<br />
+
+<sub>
+  <a href="https://github.com/GooRingX"><b>GooRingX (vowe)</b></a> · <a href="https://github.com/MetaCubeX/mihomo"><b>Mihomo (MetaCubeX)</b></a> · <a href="https://flutter.dev/"><b>Flutter</b></a> への感謝を込めて開発されています
+</sub>
+
+</div>
