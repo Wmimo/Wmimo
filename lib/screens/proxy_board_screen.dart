@@ -16,6 +16,7 @@ import 'package:wmimo/app/modules/chain_proxy_manager.dart';
 import 'package:wmimo/app/modules/clash_setting_manager.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
+import 'package:wmimo/app/utils/favorite_nodes_cache.dart';
 import 'package:wmimo/app/utils/home_widget_service.dart';
 import 'package:wmimo/app/utils/node_delay_cache.dart';
 import 'package:wmimo/app/utils/node_region_helper.dart';
@@ -402,6 +403,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       final currentProfileId = ProfileManager.getCurrent()?.id ?? "";
       await NodeDelayCache.ensureLoaded();
       await NodeSelectionCache.ensureLoaded();
+      await FavoriteNodesCache.ensureLoaded();
       final cachedDelays = NodeDelayCache.getForProfile(currentProfileId);
       final savedSelections =
           NodeSelectionCache.getForProfile(currentProfileId);
@@ -1183,6 +1185,24 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
         if (cmp != 0) return cmp;
         return a.name.compareTo(b.name);
       });
+    }
+
+    // 5. Float favorited/pinned nodes to the top while preserving relative order
+    final favProfileId = ProfileManager.getCurrent()?.id ?? "";
+    final favSet = FavoriteNodesCache.getForProfile(favProfileId);
+    if (favSet.isNotEmpty) {
+      final pinned = <ClashProxiesNode>[];
+      final others = <ClashProxiesNode>[];
+      for (final n in list) {
+        if (favSet.contains(n.name)) {
+          pinned.add(n);
+        } else {
+          others.add(n);
+        }
+      }
+      if (pinned.isNotEmpty) {
+        list = [...pinned, ...others];
+      }
     }
 
     return list;
@@ -3185,6 +3205,8 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
     final isDark = theme.brightness == Brightness.dark;
     final flag = getFlagEmoji(node.name);
     final displayName = NodeRegionHelper.getDisplayNameWithoutFlag(node.name);
+    final favProfileId = ProfileManager.getCurrent()?.id ?? "";
+    final isFavorite = FavoriteNodesCache.isFavorite(favProfileId, node.name);
 
     return RepaintBoundary(
       child: Material(
@@ -3313,6 +3335,30 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                   ),
                 ),
                 const SizedBox(width: 4),
+
+                // Favorite / Pin Toggle
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    if (favProfileId.isEmpty) return;
+                    HapticFeedback.selectionClick();
+                    FavoriteNodesCache.toggle(favProfileId, node.name);
+                    setState(() {});
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Icon(
+                      isFavorite
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      size: 14,
+                      color: isFavorite
+                          ? ThemeDefine.kColorAmber
+                          : theme.colorScheme.onSurface.withValues(alpha: 0.28),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 2),
 
                 // Latency Badge / Test Trigger
                 _buildNodeLatencyBadge(context, node),
