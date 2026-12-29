@@ -102,40 +102,73 @@ else
   echo "[WARNING] bind/macos/core/wmimoService not found! Embedded core will rely on runtime fallback."
 fi
 
-# 4. Clean ad-hoc code signature for bundle components
+# 4. Clean ad-hoc code signature for bundle components (inside-out, without restricted entitlements)
 if command -v codesign >/dev/null 2>&1; then
   echo "Applying clean ad-hoc code signature to bundle components..."
-  ENTITLEMENTS="${ROOT_DIR}/macos/Runner/Runner.entitlements"
 
-  # Clean quarantine attributes
+  # Ad-hoc signed builds without a provisioning profile MUST NOT include
+  # restricted entitlements (icloud-*, ubiquity-*, application-groups),
+  # otherwise macOS AMFI refuses to launch the app ("无法打开").
+  ADHOC_ENTITLEMENTS="$(mktemp /tmp/wmimo_adhoc_entitlements_XXXXXX.plist)"
+  cat > "$ADHOC_ENTITLEMENTS" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
+	<true/>
+</dict>
+</plist>
+EOF
+
+  # Ensure executable bits on main binary and embedded core
+  for candidate_bin in "${APP_PATH}/Contents/MacOS/Wmimo" "${APP_PATH}/Contents/MacOS/wmimo" "$CORE_TARGET"; do
+    if [ -f "$candidate_bin" ]; then
+      chmod 755 "$candidate_bin"
+    fi
+  done
+
+  # Clean quarantine / resource-fork attributes before signing
   if command -v xattr >/dev/null 2>&1; then
     xattr -cr "$APP_PATH" 2>/dev/null || true
   fi
 
-  # Sign all Frameworks and dylibs first
+  # Sign nested dylibs first
   if [ -d "${APP_PATH}/Contents/Frameworks" ]; then
-    find "${APP_PATH}/Contents/Frameworks" -type f -perm +111 2>/dev/null | while read -r fw; do
-      codesign --force --sign - "$fw" 2>/dev/null || true
+    find "${APP_PATH}/Contents/Frameworks" -type f -name "*.dylib" 2>/dev/null | while read -r dylib; do
+      codesign --force --sign - "$dylib"
+    done
+    # Sign framework bundles properly (never just the inner binary alone)
+    find "${APP_PATH}/Contents/Frameworks" -maxdepth 2 -type d -name "*.framework" 2>/dev/null | while read -r fw; do
+      codesign --force --sign - "$fw"
     done
   fi
 
-  # Sign helper binaries in MacOS directory
-  if [ -d "${APP_PATH}/Contents/MacOS" ]; then
-    find "${APP_PATH}/Contents/MacOS" -type f -perm +111 2>/dev/null | while read -r bin; do
-      if [ -f "$ENTITLEMENTS" ]; then
-        codesign --force --sign - --entitlements "$ENTITLEMENTS" "$bin" 2>/dev/null || codesign --force --sign - "$bin" 2>/dev/null || true
-      else
-        codesign --force --sign - "$bin" 2>/dev/null || true
-      fi
-    done
+  # Sign helper binary (wmimoService) cleanly without app entitlements
+  if [ -f "$CORE_TARGET" ]; then
+    codesign --force --sign - "$CORE_TARGET"
   fi
 
-  # Sign App Bundle
-  if [ -f "$ENTITLEMENTS" ]; then
-    codesign --force --sign - --entitlements "$ENTITLEMENTS" "$APP_PATH" 2>/dev/null || true
-  else
-    codesign --force --sign - "$APP_PATH" 2>/dev/null || true
-  fi
+  # Sign App Bundle with safe ad-hoc entitlements
+  codesign --force --sign - --entitlements "$ADHOC_ENTITLEMENTS" "$APP_PATH"
+  rm -f "$ADHOC_ENTITLEMENTS"
+
+  # Verify signature integrity in CI logs
+  codesign --verify --deep --strict --verbose=2 "$APP_PATH" || {
+    echo "[WARNING] codesign verification reported an issue; inspecting..."
+  }
 fi
 
 # Detect Architecture of the built app (Universal, arm64, or x86_64)
@@ -182,8 +215,8 @@ trap cleanup EXIT
 # Prevent Spotlight / mdworker from indexing the stage directory
 touch "${STAGE_DIR}/.metadata_never_index"
 
-# Copy app bundle into stage directory
-cp -R "$APP_PATH" "${STAGE_DIR}/Wmimo.app"
+# Copy app bundle into stage directory (ditto preserves symlinks and code signatures)
+ditto "$APP_PATH" "${STAGE_DIR}/Wmimo.app"
 
 # Create Applications symlink for drag-and-drop install
 ln -s /Applications "${STAGE_DIR}/Applications"
