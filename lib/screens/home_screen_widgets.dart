@@ -2267,7 +2267,9 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
         _memoryRaw.value = body.memory;
         trafficTotalNew =
             "↑ ${ClashHttpApi.convertTrafficToStringDouble(body.uploadTotal)}  ↓ ${ClashHttpApi.convertTrafficToStringDouble(body.downloadTotal)} ";
-      } catch (err) {}
+      } catch (err) {
+        Log.w('HomeScreen._updateConnections parse connections error: $err');
+      }
       try {
         var obj = jsonDecode(tranffic);
         ClashTraffic traffic = ClashTraffic();
@@ -2284,7 +2286,9 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
         }
         trafficSpeedNew =
             "↑ ${ClashHttpApi.convertTrafficToStringDouble(traffic.upload)}/s  ↓ ${ClashHttpApi.convertTrafficToStringDouble(traffic.download)}/s";
-      } catch (err) {}
+      } catch (err) {
+        Log.w('HomeScreen._updateConnections parse traffic error: $err');
+      }
       if (!mounted) return;
       if (_lastNotifiedTrafficTotal != trafficTotalNew ||
           _lastNotifiedTrafficSpeed != trafficSpeedNew) {

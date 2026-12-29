@@ -8,6 +8,7 @@ import 'package:wmimo/app/clash/clash_http_api.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/chain_proxy_manager.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
+import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/node_region_helper.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/i18n/strings.g.dart';
@@ -89,7 +90,9 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
       _groupNames = gNames;
 
       await _refreshLiveStates();
-    } catch (_) {}
+    } catch (e) {
+      Log.w('ChainProxyScreen._loadData error: $e');
+    }
 
     if (mounted) {
       setState(() => _loading = false);
@@ -121,7 +124,9 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
         final primary = ClashHttpApi.findPrimaryRuleGroup(groups);
         _activePrimarySelected = primary?.now;
       }
-    } catch (_) {}
+    } catch (e) {
+      Log.w('ChainProxyScreen._refreshLiveStates error: $e');
+    }
   }
 
   Future<void> _testLatency(ChainProxyItem item) async {

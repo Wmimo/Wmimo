@@ -7,6 +7,7 @@ import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/app/utils/backup_and_sync_utils.dart';
+import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/webdav_client_utils.dart';
@@ -637,7 +638,9 @@ class _BackupAndSyncWebdavScreenState
         themes.setAccentColor(restoredCfg.ui.accentColor, false);
         themes.setLayoutMode(restoredCfg.ui.layoutMode, false);
         themes.setTheme(restoredCfg.ui.theme, true);
-      } catch (_) {}
+      } catch (e) {
+        Log.w('WebDAV restore theme sync error: $e');
+      }
       DialogUtils.showAlertDialog(context, tcontext.meta.importSuccess);
     } catch (err) {
       closeLoadingDialog();

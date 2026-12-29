@@ -1000,30 +1000,36 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                   ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: _buildMetricTile(
-                      context: context,
-                      icon: Icons.cloud_download_rounded,
-                      iconColor: const Color(0xFF00E5FF),
-                      label: tcontext.SpeedTestScreen.download,
-                      value: _downloadFinalMbps > 0
-                          ? '${_downloadFinalMbps.toStringAsFixed(1)}'
-                          : (_phase == SpeedTestPhase.download
-                              ? '${_displaySpeedMbps.toStringAsFixed(1)}'
-                              : '--'),
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _dialTick,
+                      builder: (context, _, __) => _buildMetricTile(
+                        context: context,
+                        icon: Icons.cloud_download_rounded,
+                        iconColor: const Color(0xFF00E5FF),
+                        label: tcontext.SpeedTestScreen.download,
+                        value: _downloadFinalMbps > 0
+                            ? _downloadFinalMbps.toStringAsFixed(1)
+                            : (_phase == SpeedTestPhase.download
+                                ? _displaySpeedMbps.toStringAsFixed(1)
+                                : '--'),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: _buildMetricTile(
-                      context: context,
-                      icon: Icons.cloud_upload_rounded,
-                      iconColor: const Color(0xFF8B5CF6),
-                      label: tcontext.SpeedTestScreen.upload,
-                      value: _uploadFinalMbps > 0
-                          ? '${_uploadFinalMbps.toStringAsFixed(1)}'
-                          : (_phase == SpeedTestPhase.upload
-                              ? '${_displaySpeedMbps.toStringAsFixed(1)}'
-                              : '--'),
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _dialTick,
+                      builder: (context, _, __) => _buildMetricTile(
+                        context: context,
+                        icon: Icons.cloud_upload_rounded,
+                        iconColor: const Color(0xFF8B5CF6),
+                        label: tcontext.SpeedTestScreen.upload,
+                        value: _uploadFinalMbps > 0
+                            ? _uploadFinalMbps.toStringAsFixed(1)
+                            : (_phase == SpeedTestPhase.upload
+                                ? _displaySpeedMbps.toStringAsFixed(1)
+                                : '--'),
+                      ),
                     ),
                   ),
                 ],
@@ -1887,9 +1893,26 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
     bool isDark,
   ) {
     final peakOverall = max(_peakDownloadMbps, _peakUploadMbps);
-    final avgShown = _uploadFinalMbps > 0 && _downloadFinalMbps > 0
-        ? '${_downloadFinalMbps.toStringAsFixed(1)} / ${_uploadFinalMbps.toStringAsFixed(1)} Mbps'
-        : '${peakOverall.toStringAsFixed(1)} Mbps';
+    double liveAvg(List<double> samples) {
+      if (samples.isEmpty) return 0.0;
+      double sum = 0.0;
+      for (final v in samples) {
+        sum += v;
+      }
+      return sum / samples.length;
+    }
+
+    final String avgShown;
+    if (_uploadFinalMbps > 0 && _downloadFinalMbps > 0) {
+      avgShown =
+          '${_downloadFinalMbps.toStringAsFixed(1)} / ${_uploadFinalMbps.toStringAsFixed(1)} Mbps';
+    } else if (_phase == SpeedTestPhase.upload && _uploadSamples.isNotEmpty) {
+      avgShown = '${liveAvg(_uploadSamples).toStringAsFixed(1)} Mbps';
+    } else if (_downloadSamples.isNotEmpty) {
+      avgShown = '${liveAvg(_downloadSamples).toStringAsFixed(1)} Mbps';
+    } else {
+      avgShown = '0.0 Mbps';
+    }
 
     return Card(
       elevation: 0,

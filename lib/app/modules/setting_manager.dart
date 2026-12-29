@@ -37,9 +37,7 @@ class SettingConfigItemUI {
   bool tvMode = maybeTv();
   bool hasExplicitTvMode = false;
   static bool detectedAndroidTv = false;
-  bool perAppHideSystemApp = true;
   bool perAppHideAppIcon = false;
-  bool delayTestSort = false;
   bool sideBySideLayout = true;
   bool enableAnimations = true;
   bool showTrafficChart = true;
@@ -69,9 +67,7 @@ class SettingConfigItemUI {
     'disable_font_scaler': disableFontScaler,
     'hide_after_launch': hideAfterLaunch,
     'tv_mode': tvMode,
-    'perapp_hide_system_app': perAppHideSystemApp,
     'perapp_hide_app_icon': perAppHideAppIcon,
-    'delay_test_sort': delayTestSort,
     'side_by_side_layout': sideBySideLayout,
     'enable_animations': enableAnimations,
     'show_traffic_chart': showTrafficChart,
@@ -114,9 +110,7 @@ class SettingConfigItemUI {
     autoOrientation = map["auto_orientation"] ?? true;
     disableFontScaler = map["disable_font_scaler"] ?? false;
     hideAfterLaunch = map["hide_after_launch"] ?? false;
-    perAppHideSystemApp = map["perapp_hide_system_app"] ?? true;
     perAppHideAppIcon = map["perapp_hide_app_icon"] ?? false;
-    delayTestSort = map["delay_test_sort"] ?? false;
     sideBySideLayout = map["side_by_side_layout"] ?? true;
     enableAnimations = map["enable_animations"] ?? true;
     ThemeDefine.enableAnimations = enableAnimations;
@@ -426,9 +420,6 @@ class SettingConfig {
   bool autoSetSystemProxy = getAutoSetSystemProxyDefault();
   List<String> systemProxyBypassDomain = ProxyBypassDoaminsDefault.toList();
   String _userAgent = "";
-  bool boardOnline = false;
-  String boardUrl = kDefaultBoardUrl;
-  int boardLocalPort = kDefaultBoardPort;
   String delayTestUrl = kDefaultDelayTestUrl;
   int delayTestTimeout = 5000;
   int delayTestConcurrency = 16;
@@ -438,7 +429,6 @@ class SettingConfig {
   bool wakeLock = false; //android
   bool autoConnectAtBoot = false; //android
   bool keepVpnOnTaskRemoved = true; //android
-  bool hideVpn = false; //ios
   List<Map<String, dynamic>>? websiteTestTargets;
 
   Map<String, dynamic> toJson() => {
@@ -448,14 +438,11 @@ class SettingConfig {
     'alway_on': alwayOn,
     'log_level': logLevel,
     'auto_update_channel': autoUpdateChannel,
-    'auto_download_udpate_pkg': autoDownloadUpdatePkg,
+    'auto_download_update_pkg': autoDownloadUpdatePkg,
     'auto_connect_after_launch': autoConnectAfterLaunch,
     'auto_set_system_proxy': autoSetSystemProxy,
     'system_proxy_bypass_domain': systemProxyBypassDomain,
     'user_agent': _userAgent,
-    'board_online': boardOnline,
-    'board_url': boardUrl,
-    'board_port': boardLocalPort,
     'delay_test_url': delayTestUrl,
     'delay_test_url_timeout': delayTestTimeout,
     'delay_test_concurrency': delayTestConcurrency,
@@ -465,7 +452,6 @@ class SettingConfig {
     'wake_lock': wakeLock,
     'auto_connect_at_boot': autoConnectAtBoot,
     'keep_vpn_on_task_removed': keepVpnOnTaskRemoved,
-    'hide_vpn': hideVpn,
     'dev_mode': devMode,
     'website_test_targets': websiteTestTargets,
     'window': window,
@@ -488,7 +474,10 @@ class SettingConfig {
     if (autoUpdateChannel.isEmpty) {
       autoUpdateChannel = "stable";
     }
-    autoDownloadUpdatePkg = map["auto_download_udpate_pkg"] ?? true;
+    autoDownloadUpdatePkg =
+        map["auto_download_update_pkg"] ??
+        map["auto_download_udpate_pkg"] ??
+        true;
     autoConnectAfterLaunch = map["auto_connect_after_launch"] ?? true;
     autoSetSystemProxy =
         map["auto_set_system_proxy"] ?? getAutoSetSystemProxyDefault();
@@ -500,9 +489,6 @@ class SettingConfig {
 
     _userAgent = map["user_agent"] ?? "";
 
-    boardOnline = map["board_online"] ?? false;
-    boardUrl = map["board_url"] ?? kDefaultBoardUrl;
-    boardLocalPort = map["board_port"] ?? kDefaultBoardPort;
     delayTestUrl = map["delay_test_url"] ?? kDefaultDelayTestUrl;
     delayTestTimeout = map["delay_test_url_timeout"] ?? 5000;
     final rawConcurrency = map["delay_test_concurrency"];
@@ -513,7 +499,6 @@ class SettingConfig {
     wakeLock = map["wake_lock"] ?? false;
     autoConnectAtBoot = map["auto_connect_at_boot"] ?? false;
     keepVpnOnTaskRemoved = map["keep_vpn_on_task_removed"] ?? true;
-    hideVpn = map["hide_vpn"] ?? false;
     devMode = map["dev_mode"] ?? false;
     if (map["website_test_targets"] is List) {
       websiteTestTargets = (map["website_test_targets"] as List)
