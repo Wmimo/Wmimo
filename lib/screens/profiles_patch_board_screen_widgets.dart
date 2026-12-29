@@ -3,15 +3,102 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as path;
 import 'package:wmimo/app/local_services/vpn_service.dart';
+import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/profile_patch_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
+import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/file_view_screen.dart';
 import 'package:wmimo/screens/profile_patch_settings_edit_screen.dart';
 import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/widgets/sheet.dart';
+
+/// Runs a JS script against the active subscription (or sample config) and
+/// presents the output YAML preview or error message in a dialog.
+Future<void> runScriptTestDialog(
+  BuildContext context,
+  String scriptContent,
+) async {
+  String? corePath;
+  String profileName = 'Sample';
+  try {
+    final currentProfile = ProfileManager.getCurrent();
+    if (currentProfile != null && currentProfile.id.isNotEmpty) {
+      final candidate = path.join(
+        await PathUtils.profilesDir(),
+        currentProfile.id,
+      );
+      if (await File(candidate).exists()) {
+        corePath = candidate;
+        profileName = currentProfile.remark;
+      }
+    }
+  } catch (_) {}
+
+  final result = await ProfilePatchManager.testScriptContent(
+    scriptContent,
+    corePath: corePath,
+    profileName: profileName,
+  );
+  if (!context.mounted) return;
+
+  final isError = result.error != null;
+  final title = isError ? '脚本试运行失败' : '脚本试运行成功 ($profileName)';
+  final bodyText = isError ? result.error!.message : (result.data ?? '');
+  final previewText = bodyText.length > 12000
+      ? '${bodyText.substring(0, 12000)}\n\n... (已截断，共 ${bodyText.length} 字符)'
+      : bodyText;
+
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Row(
+        children: [
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.check_circle_rounded,
+            color: isError ? Colors.redAccent : ThemeDefine.kColorGreenBright,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 380),
+          child: SingleChildScrollView(
+            child: SelectableText(
+              previewText,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: bodyText));
+            Navigator.of(ctx).pop();
+          },
+          child: const Text('复制'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text('关闭'),
+        ),
+      ],
+    ),
+  );
+}
 
 class ProfilesPatchBoardItem extends StatelessWidget {
   const ProfilesPatchBoardItem({
@@ -20,6 +107,8 @@ class ProfilesPatchBoardItem extends StatelessWidget {
     required this.selected,
     required this.showDivider,
     required this.onTap,
+    this.globalScriptEnabled = false,
+    this.onToggleGlobalScript,
     this.onTapMore,
   });
 
@@ -27,6 +116,8 @@ class ProfilesPatchBoardItem extends StatelessWidget {
   final bool selected;
   final bool showDivider;
   final VoidCallback onTap;
+  final bool globalScriptEnabled;
+  final VoidCallback? onToggleGlobalScript;
   final VoidCallback? onTapMore;
 
   Widget _buildPill(
@@ -138,6 +229,68 @@ class ProfilesPatchBoardItem extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (isJs && onToggleGlobalScript != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Tooltip(
+                      message: globalScriptEnabled
+                          ? '已开启全局叠加（点击关闭）'
+                          : '开启全局脚本叠加（可多脚本按顺序执行）',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: onToggleGlobalScript,
+                        child: AnimatedContainer(
+                          duration: ThemeDefine.durationMicro,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: globalScriptEnabled
+                                ? const Color(0xFFA855F7)
+                                    .withValues(alpha: isDark ? 0.25 : 0.14)
+                                : theme.colorScheme.onSurface
+                                    .withValues(alpha: isDark ? 0.08 : 0.05),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: globalScriptEnabled
+                                  ? const Color(0xFFA855F7)
+                                      .withValues(alpha: 0.6)
+                                  : Colors.transparent,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.layers_rounded,
+                                size: 13,
+                                color: globalScriptEnabled
+                                    ? const Color(0xFFA855F7)
+                                    : theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.5),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '叠加',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: globalScriptEnabled
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: globalScriptEnabled
+                                      ? const Color(0xFFA855F7)
+                                      : theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (onTapMore != null)
                   SizedBox(
                     width: 38,
@@ -218,6 +371,36 @@ class _ProfilesPatchBoardScreenWidget
 
     return Column(
       children: [
+        // Hint banner showing YAML + JS script chaining capability
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFA855F7).withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: const Color(0xFFA855F7).withValues(alpha: 0.22),
+              width: 0.8,
+            ),
+          ),
+          child: const Row(
+            children: [
+              Icon(
+                Icons.javascript_rounded,
+                size: 20,
+                color: Color(0xFFA855F7),
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '支持 YAML 覆写与 JS 脚本（main(config, profileName)）。开启“叠加”可让多个 JS 脚本按列表顺序全局生效。',
+                  style: TextStyle(fontSize: 11.5, height: 1.35),
+                ),
+              ),
+            ],
+          ),
+        ),
         // Built-in modes (non-draggable)
         Card(
           elevation: 0,
@@ -261,12 +444,28 @@ class _ProfilesPatchBoardScreenWidget
                     },
                     itemBuilder: (context, index) {
                       final setting = widget.settings[index];
+                      final isGlobalEnabled =
+                          setting.type == ProfilePatchFileType.js &&
+                          ProfilePatchManager.isGlobalScriptEnabled(setting.id);
                       return SizedBox(
                         key: ValueKey(setting.id),
                         child: ProfilesPatchBoardItem(
                           setting: setting,
                           selected: current.id == setting.id,
                           showDivider: index != widget.settings.length - 1,
+                          globalScriptEnabled: isGlobalEnabled,
+                          onToggleGlobalScript:
+                              setting.type == ProfilePatchFileType.js
+                              ? () async {
+                                  await ProfilePatchManager
+                                      .setGlobalScriptEnabled(
+                                        setting.id,
+                                        !isGlobalEnabled,
+                                      );
+                                  unawaited(_reloadCoreIfRunning());
+                                  if (mounted) setState(() {});
+                                }
+                              : null,
                           onTap: () => _selectPatch(setting.id),
                           onTapMore: () => showMore(setting),
                         ),
@@ -348,7 +547,10 @@ class _ProfilesPatchBoardScreenWidget
                             await File(tmpPath).delete();
                           } catch (_) {}
                         }
-                        if (ProfilePatchManager.getCurrent().id == setting.id) {
+                        if (ProfilePatchManager.getCurrent().id == setting.id ||
+                            ProfilePatchManager.isGlobalScriptEnabled(
+                              setting.id,
+                            )) {
                           unawaited(_reloadCoreIfRunning());
                         }
                         if (!editContext.mounted) return;
@@ -361,6 +563,10 @@ class _ProfilesPatchBoardScreenWidget
                           ),
                         );
                       },
+                onTest: setting.type == ProfilePatchFileType.js
+                    ? runScriptTestDialog
+                    : null,
+                testTooltip: '试运行脚本',
               ),
             ),
           );

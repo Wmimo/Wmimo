@@ -165,14 +165,17 @@ class ProfilePatchSetting {
 class ProfilePatchConfig {
   String _currentId = "";
   List<ProfilePatchSetting> profiles = [];
+  Set<String> enabledGlobalScripts = {};
 
   Map<String, dynamic> toJson() => {
     'current_id': _currentId,
     'profile_patchs': profiles,
+    'enabled_global_scripts': enabledGlobalScripts.toList(),
   };
 
   void fromJson(Map<String, dynamic>? map) {
     profiles.clear();
+    enabledGlobalScripts.clear();
     if (map == null) {
       return;
     }
@@ -183,6 +186,14 @@ class ProfilePatchConfig {
         ProfilePatchSetting ps = ProfilePatchSetting();
         ps.fromJson(value);
         profiles.add(ps);
+      }
+    }
+    final eg = map['enabled_global_scripts'];
+    if (eg is List) {
+      for (var value in eg) {
+        if (value is String && value.isNotEmpty) {
+          enabledGlobalScripts.add(value);
+        }
       }
     }
   }
@@ -243,6 +254,7 @@ class ProfilePatchManager {
     }
     _config._currentId = kProfilePatchBuildinOverwrite;
     _config.profiles = [];
+    _config.enabledGlobalScripts.clear();
     await load();
     for (var id in ids) {
       int index = _config.profiles.indexWhere((value) {
@@ -815,6 +827,8 @@ class ProfilePatchManager {
       }
     }
 
+    _config.enabledGlobalScripts.remove(id);
+
     for (var event in onEventRemove) {
       event(id);
     }
@@ -840,6 +854,7 @@ class ProfilePatchManager {
       await FileUtils.deletePath(filePath);
     }
     _config.profiles.clear();
+    _config.enabledGlobalScripts.clear();
     _config._currentId = "";
     for (var event in onEventCurrentChanged) {
       event(_config._currentId);
@@ -900,51 +915,208 @@ class ProfilePatchManager {
     }
   }
 
-  static Future<String> getProfilePatchScriptPath(
-    String corePath,
-    String id, {
-    String profileName = '',
+  static const String defaultJsScriptTemplate = '''// Clash / Mihomo 脚本覆写模板
+// 入口函数：main(config, profileName)
+// 返回修改后的 config 对象（或 YAML 字符串）
+
+function main(config, profileName) {
+  // 示例 1：在最前面追加自定义分流规则
+  // const extraRules = [
+  //   "DOMAIN-SUFFIX,example.com,DIRECT",
+  // ];
+  // config.rules = [...extraRules, ...(config.rules || [])];
+
+  // 示例 2：修改 DNS 或代理组配置
+  // if (config.dns) {
+  //   config.dns.ipv6 = false;
+  // }
+
+  return config;
+}
+''';
+
+  static const String _sampleTestYaml = '''mixed-port: 7890
+mode: rule
+proxies:
+  - name: "Sample-Node"
+    type: ss
+    server: example.com
+    port: 443
+    cipher: aes-128-gcm
+    password: demo
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - "Sample-Node"
+      - DIRECT
+rules:
+  - MATCH,PROXY
+''';
+
+  static bool isGlobalScriptEnabled(String id) {
+    return _config.enabledGlobalScripts.contains(id);
+  }
+
+  static Future<void> setGlobalScriptEnabled(String id, bool enabled) async {
+    final exists = _config.profiles.any(
+      (p) => p.id == id && p.type == ProfilePatchFileType.js,
+    );
+    if (!exists) {
+      _config.enabledGlobalScripts.remove(id);
+      return;
+    }
+    if (enabled) {
+      _config.enabledGlobalScripts.add(id);
+    } else {
+      _config.enabledGlobalScripts.remove(id);
+    }
+    for (var event in onEventCurrentChanged) {
+      event(_config._currentId);
+    }
+    await save();
+  }
+
+  /// Returns globally enabled JS script IDs in list order (drag-to-reorder).
+  static List<String> getEnabledGlobalScriptIds() {
+    if (_config.enabledGlobalScripts.isEmpty) {
+      return const [];
+    }
+    final ordered = <String>[];
+    for (final p in _config.profiles) {
+      if (p.type == ProfilePatchFileType.js &&
+          _config.enabledGlobalScripts.contains(p.id)) {
+        ordered.add(p.id);
+      }
+    }
+    return ordered;
+  }
+
+  /// Auto-detects whether a patch file/URL/content is a JavaScript script.
+  static ProfilePatchFileType detectPatchType({
+    String? fileNameOrUrl,
+    String? content,
+  }) {
+    if (fileNameOrUrl != null && fileNameOrUrl.trim().isNotEmpty) {
+      final raw = fileNameOrUrl.trim();
+      final uri = Uri.tryParse(raw);
+      final targetPath = (uri != null && uri.path.isNotEmpty ? uri.path : raw)
+          .toLowerCase();
+      if (targetPath.endsWith('.js') ||
+          targetPath.endsWith('.mjs') ||
+          targetPath.endsWith('.cjs')) {
+        return ProfilePatchFileType.js;
+      }
+      if (targetPath.endsWith('.yaml') || targetPath.endsWith('.yml')) {
+        return ProfilePatchFileType.yaml;
+      }
+    }
+    final sample = (content ?? fileNameOrUrl ?? '').trim();
+    if (sample.isNotEmpty) {
+      final hasJsMain = RegExp(
+        r'\bfunction\s+main\s*\(|\b(?:const|let|var)\s+main\s*=|\bmain\s*=\s*(?:async\s*)?\(',
+      ).hasMatch(sample);
+      if (hasJsMain) {
+        return ProfilePatchFileType.js;
+      }
+    }
+    return ProfilePatchFileType.yaml;
+  }
+
+  /// Creates a new local JavaScript script patch file from template or content.
+  static Future<ReturnResult<String>> createLocalScript({
+    String remark = "",
+    String? content,
   }) async {
-    if (id.isEmpty) {
-      id = _config._currentId;
+    final now = DateTime.now();
+    final id = "script_${now.microsecondsSinceEpoch}.js";
+    final savePath = path.join(await PathUtils.profilePatchsDir(), id);
+    String finalRemark = remark.trim();
+    if (finalRemark.isEmpty) {
+      finalRemark =
+          "Script-${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}";
     }
-    if (id == kProfilePatchBuildinOverwrite ||
-        id == kProfilePatchBuildinNoOverwrite) {
-      return corePath;
+    if (finalRemark.length > kRemarkMaxLength) {
+      finalRemark = finalRemark.substring(0, kRemarkMaxLength);
     }
-    int index = _config.profiles.indexWhere((value) {
-      return value.id == id;
-    });
-    if (index < 0) {
-      return corePath;
+    try {
+      await File(savePath).writeAsString(
+        content ?? defaultJsScriptTemplate,
+        flush: true,
+      );
+      _config.profiles.add(
+        ProfilePatchSetting(
+          id: id,
+          remark: finalRemark,
+          type: ProfilePatchFileType.js,
+        ),
+      );
+      for (var event in onEventAdd) {
+        event(id);
+      }
+      await save();
+      return ReturnResult(data: id);
+    } catch (err) {
+      return ReturnResult(
+        error: ReturnResultError("createLocalScript exception: $err"),
+      );
     }
-    final patch = _config.profiles[index];
+  }
 
-    final fileCore = File(corePath);
-    if (!await fileCore.exists()) {
-      return corePath;
+  /// Dry-runs a JavaScript script against [corePath] (or a built-in sample
+  /// config when [corePath] is missing/null) and returns the resulting YAML.
+  static Future<ReturnResult<String>> testScriptContent(
+    String scriptContent, {
+    String? corePath,
+    String profileName = 'Sample',
+  }) async {
+    final validationErr = validatePatchContent(
+      ProfilePatchFileType.js,
+      scriptContent,
+    );
+    if (validationErr != null) {
+      return ReturnResult(error: ReturnResultError(validationErr));
     }
+    String coreYaml = _sampleTestYaml;
+    if (corePath != null && corePath.isNotEmpty) {
+      final file = File(corePath);
+      if (await file.exists()) {
+        final content = await file.readAsString();
+        if (content.trim().isNotEmpty) {
+          coreYaml = content;
+        }
+      }
+    }
+    try {
+      final output = await _evaluateScriptContent(
+        scriptContent: scriptContent,
+        coreYamlContent: coreYaml,
+        profileName: profileName,
+        label: 'Test',
+      );
+      if (output == null) {
+        return ReturnResult(
+          error: ReturnResultError(
+            "Script returned null or an unsupported value (expected config object or YAML string).",
+          ),
+        );
+      }
+      return ReturnResult(data: output);
+    } catch (e) {
+      return ReturnResult(error: ReturnResultError(e.toString()));
+    }
+  }
 
-    final fileScriptPath = path.join(await PathUtils.profilePatchsDir(), id);
-    final fileScript = File(fileScriptPath);
-    if (!await fileScript.exists()) {
-      Log.w("evaluate ${patch.remark} filecontent($fileScriptPath) not exists");
-      return corePath;
-    }
-    String fileCoreContent = await fileCore.readAsString();
-    final fileScriptContent = await fileScript.readAsString();
-    if (fileCoreContent.isEmpty) {
-      Log.w("evaluate ${patch.remark} filecontent($corePath) is empty");
-      return corePath;
-    }
-    if (fileScriptContent.isEmpty) {
-      Log.w("evaluate ${patch.remark} filecontent($fileScriptPath) is empty");
-      return corePath;
-    }
+  static Future<String?> _evaluateScriptContent({
+    required String scriptContent,
+    required String coreYamlContent,
+    required String profileName,
+    required String label,
+  }) async {
     JavascriptRuntime? flutterJs;
     try {
       final fileCoreContentArg = await Isolate.run<String?>(() {
-        final result = EmojiUtils.unemojify(fileCoreContent);
+        final result = EmojiUtils.unemojify(coreYamlContent);
         final doc = loadYaml(result.item1);
         if (doc == null) {
           return null;
@@ -956,61 +1128,141 @@ class ProfilePatchManager {
         return encoded;
       });
       if (fileCoreContentArg == null) {
-        Log.w("evaluate ${patch.remark} loadYaml from $corePath failed");
-        return corePath;
+        Log.w("evaluate $label loadYaml failed");
+        return null;
       }
 
       flutterJs = getJavascriptRuntime();
       final profileNameArg = json.encode(profileName);
       final res = await flutterJs.evaluateAsync('''
-      $fileScriptContent
+      $scriptContent
       main($fileCoreContentArg, $profileNameArg)
     ''');
       if (res.isError) {
         throw res.stringResult;
       }
       if (res.rawResult == null) {
-        Log.w("evaluate ${patch.remark} rawResult is null");
-        return corePath;
+        Log.w("evaluate $label rawResult is null");
+        return null;
       }
 
-      String value = "";
       if (res.rawResult is String) {
-        value = res.rawResult;
+        return res.rawResult;
       } else if (res.rawResult is Map) {
         final rawMap = res.rawResult as Map;
-        value = await Isolate.run(() => _serializeYamlDocument(rawMap));
+        return await Isolate.run(() => _serializeYamlDocument(rawMap));
       } else if (res.rawResult is ffi.Pointer) {
         final data = flutterJs.convertValue<Map<String, dynamic>>(res);
         if (data == null) {
-          Log.w("evaluate ${patch.remark} convertValue returned null");
-          return corePath;
+          Log.w("evaluate $label convertValue returned null");
+          return null;
         }
-        value = await Isolate.run(() => _serializeYamlDocument(data));
+        return await Isolate.run(() => _serializeYamlDocument(data));
       } else {
         Log.w(
-          "evaluate ${patch.remark} rawResult type unsupport: ${res.rawResult.runtimeType}",
+          "evaluate $label rawResult type unsupport: ${res.rawResult.runtimeType}",
         );
-        return corePath;
+        return null;
       }
-
-      String newCorePath = await PathUtils.serviceCorePatchPath();
-      final tmpPath = "$newCorePath.tmp";
-      await File(tmpPath).writeAsString(value, flush: true);
-      try {
-        await File(tmpPath).rename(newCorePath);
-      } catch (_) {
-        await File(newCorePath).writeAsString(value, flush: true);
-        await FileUtils.deletePath(tmpPath);
-      }
-      return newCorePath;
     } catch (e) {
-      throw 'evaluate ${patch.remark} exception: ${e.toString()}';
+      throw 'evaluate $label exception: ${e.toString()}';
     } finally {
       try {
         flutterJs?.dispose();
       } catch (_) {}
     }
+  }
+
+  /// Evaluates enabled global JS scripts (in list order) and the optional
+  /// profile-selected JS patch [id], chaining outputs sequentially.
+  static Future<String> getProfilePatchScriptPath(
+    String corePath,
+    String id, {
+    String profileName = '',
+    bool includeGlobalScripts = true,
+    bool fallbackToCurrent = true,
+  }) async {
+    final chain = <ProfilePatchSetting>[];
+    final seen = <String>{};
+
+    if (includeGlobalScripts) {
+      for (final globalId in getEnabledGlobalScriptIds()) {
+        final idx = _config.profiles.indexWhere((p) => p.id == globalId);
+        if (idx >= 0 && seen.add(globalId)) {
+          chain.add(_config.profiles[idx]);
+        }
+      }
+    }
+
+    String targetId = id;
+    if (targetId.isEmpty && fallbackToCurrent) {
+      targetId = _config._currentId;
+    }
+    if (targetId.isNotEmpty &&
+        targetId != kProfilePatchBuildinOverwrite &&
+        targetId != kProfilePatchBuildinNoOverwrite) {
+      final index = _config.profiles.indexWhere((value) => value.id == targetId);
+      if (index >= 0 &&
+          _config.profiles[index].type == ProfilePatchFileType.js &&
+          seen.add(targetId)) {
+        chain.add(_config.profiles[index]);
+      }
+    }
+
+    if (chain.isEmpty) {
+      return corePath;
+    }
+
+    final fileCore = File(corePath);
+    if (!await fileCore.exists()) {
+      return corePath;
+    }
+    String currentYaml = await fileCore.readAsString();
+    if (currentYaml.isEmpty) {
+      Log.w("evaluate chain filecontent($corePath) is empty");
+      return corePath;
+    }
+
+    final patchDir = await PathUtils.profilePatchsDir();
+    bool appliedAny = false;
+    for (final patch in chain) {
+      final fileScriptPath = path.join(patchDir, patch.id);
+      final fileScript = File(fileScriptPath);
+      if (!await fileScript.exists()) {
+        Log.w("evaluate ${patch.remark} filecontent($fileScriptPath) not exists");
+        continue;
+      }
+      final fileScriptContent = await fileScript.readAsString();
+      if (fileScriptContent.isEmpty) {
+        Log.w("evaluate ${patch.remark} filecontent($fileScriptPath) is empty");
+        continue;
+      }
+      final resultYaml = await _evaluateScriptContent(
+        scriptContent: fileScriptContent,
+        coreYamlContent: currentYaml,
+        profileName: profileName,
+        label: patch.remark,
+      );
+      if (resultYaml != null && resultYaml.isNotEmpty) {
+        currentYaml = resultYaml;
+        appliedAny = true;
+      }
+    }
+
+    if (!appliedAny) {
+      return corePath;
+    }
+
+    String newCorePath = await PathUtils.serviceCorePatchPath();
+    final tmpPath = "$newCorePath.tmp";
+    await File(tmpPath).writeAsString(currentYaml, flush: true);
+    try {
+      await File(tmpPath).rename(newCorePath);
+    } catch (_) {
+      await File(newCorePath).writeAsString(currentYaml, flush: true);
+      await FileUtils.deletePath(tmpPath);
+    }
+    return newCorePath;
   }
 
   static void reorder(int oldIndex, int newIndex) {

@@ -50,6 +50,12 @@ class _AddProfilePatchByUrlScreenState
   void initState() {
     ++AddProfilePatchByUrlScreen.pushed;
     _textControllerLink.text = widget.url.trim();
+    if (_textControllerLink.text.isNotEmpty) {
+      _type = ProfilePatchManager.detectPatchType(
+        fileNameOrUrl: _textControllerLink.text,
+        content: _textControllerLink.text,
+      );
+    }
     if (widget.remark.trim().isNotEmpty) {
       _textControllerRemark.text = widget.remark.trim();
     } else if (widget.url.trim().isNotEmpty) {
@@ -67,14 +73,27 @@ class _AddProfilePatchByUrlScreenState
     final text = _textControllerLink.text.trim();
     if (text.isEmpty) return;
 
+    final detected = ProfilePatchManager.detectPatchType(
+      fileNameOrUrl: text,
+      content: text,
+    );
+    bool changed = false;
+    if (detected == ProfilePatchFileType.js && _type != ProfilePatchFileType.js) {
+      _type = ProfilePatchFileType.js;
+      changed = true;
+    }
+
     final currentRemark = _textControllerRemark.text.trim();
     if (currentRemark.isEmpty || currentRemark == _lastAutoRemark) {
       final smart = ProfileManager.extractSmartRemark(text);
       if (smart.isNotEmpty && smart != currentRemark) {
         _lastAutoRemark = smart;
         _textControllerRemark.text = smart;
-        setState(() {});
+        changed = true;
       }
+    }
+    if (changed) {
+      setState(() {});
     }
   }
 

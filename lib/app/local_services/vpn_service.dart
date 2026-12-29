@@ -289,7 +289,12 @@ class VPNService {
     config.work_dir = await PathUtils.profileDir();
     config.cache_dir = await PathUtils.cacheDir();
     if (patch.type == ProfilePatchFileType.yaml) {
-      config.core_path = corePath;
+      config.core_path = await ProfilePatchManager.getProfilePatchScriptPath(
+        corePath,
+        "",
+        profileName: profile.remark,
+        fallbackToCurrent: false,
+      );
       config.core_path_patch = await ProfilePatchManager.getProfilePatchPath(
         profile.patch,
       );

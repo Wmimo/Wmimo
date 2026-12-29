@@ -3,6 +3,7 @@ import 'package:wmimo/screens/theme_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:re_highlight/languages/javascript.dart';
 import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/languages/yaml.dart';
 import 'package:re_highlight/styles/atom-one-dark.dart';
@@ -18,12 +19,16 @@ class FileViewScreen extends StatefulWidget {
   final String title;
   final String content;
   final Function(BuildContext context, String content)? onSave;
+  final Future<void> Function(BuildContext context, String content)? onTest;
+  final String? testTooltip;
 
   const FileViewScreen({
     super.key,
     required this.title,
     required this.content,
     this.onSave,
+    this.onTest,
+    this.testTooltip,
   });
 
   @override
@@ -182,6 +187,22 @@ class _FileViewScreenState extends State<FileViewScreen> {
                       ),
                     ),
                   ],
+                  if (widget.onTest != null) ...[
+                    const SizedBox(width: 10),
+                    InkWell(
+                      onTap: () async {
+                        await widget.onTest!(context, _controller.text);
+                      },
+                      child: Tooltip(
+                        message: widget.testTooltip ?? 'Test',
+                        child: const SizedBox(
+                          width: 50,
+                          height: 30,
+                          child: Icon(Icons.play_arrow_rounded, size: 26),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 10),
@@ -232,6 +253,7 @@ class _FileViewScreenState extends State<FileViewScreen> {
                         languages: {
                           'yaml': CodeHighlightThemeMode(mode: langYaml),
                           'json': CodeHighlightThemeMode(mode: langJson),
+                          'js': CodeHighlightThemeMode(mode: langJavascript),
                         },
                         theme: Theme.of(context).brightness == Brightness.dark
                             ? atomOneDarkTheme

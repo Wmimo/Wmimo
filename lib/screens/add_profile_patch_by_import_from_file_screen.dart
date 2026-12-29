@@ -216,39 +216,40 @@ class _AddProfilePatchByImportFromFileScreenState
 
   Future<void> onPressChooseFile() async {
     final tcontext = Translations.of(context);
-    List<String> extensions = [];
-    List<String> extensionsAll = _type == ProfilePatchFileType.yaml
-        ? ['yaml', 'yml']
-        : ['js'];
-
-    extensions = _type == ProfilePatchFileType.yaml ? ['yaml', 'yml'] : ['js'];
+    const allowedAll = ['yaml', 'yml', 'js', 'mjs', 'cjs'];
 
     try {
       FilePickerResult? fresult = await FilePicker.pickFiles(
         type: Platform.isAndroid ? FileType.any : FileType.custom,
-        allowedExtensions: Platform.isAndroid ? null : extensions,
+        allowedExtensions: Platform.isAndroid ? null : allowedAll,
       );
       if (fresult != null) {
+        final fileName = fresult.files.first.name;
         String ext = path
-            .extension(fresult.files.first.name)
+            .extension(fileName)
             .replaceAll('.', '')
             .toLowerCase();
-        if (!extensionsAll.contains(ext)) {
+        if (!allowedAll.contains(ext)) {
           DialogUtils.showAlertDialog(
             context,
             tcontext.meta.fileTypeInvalid(p: ext),
           );
           return;
         }
+        final detected = ProfilePatchManager.detectPatchType(
+          fileNameOrUrl: fileName,
+        );
+        if (detected != _type) {
+          _type = detected;
+        }
         _filePath = fresult.files.first.path!;
-        final baseName =
-            path.basenameWithoutExtension(fresult.files.first.name);
+        final baseName = path.basenameWithoutExtension(fileName);
         if (_textControllerRemark.text.isEmpty) {
           _textControllerRemark.value = _textControllerRemark.value.copyWith(
             text: baseName,
           );
-          setState(() {});
         }
+        setState(() {});
       }
     } catch (err) {
       if (!mounted) {
