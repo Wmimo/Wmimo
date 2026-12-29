@@ -36,7 +36,7 @@
 
 <img src="docs/preview_themes.png" alt="Wmimo 浅色与深色动态主题展示" width="96%" />
 
-<p><sub><em>浅色 / 深黑双主题 · 动态主题强调色与 Logo 联动 · 节日主题图标 · 实时贝塞尔流量曲线</em></sub></p>
+<p><sub><em>浅色 / 深黑双主题 · 动态主题强调色与 Logo 联动 · 可折叠侧边栏 · 实时贝塞尔流量曲线</em></sub></p>
 
 </div>
 
@@ -60,12 +60,12 @@
 ## 核心特性
 
 - **Mihomo `v1.19.36` 引擎** — 完整支持 Shadowsocks、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Naive 与 Sudoku v2；后台 Isolate 解析订阅（5,000 节点仅 ~163 ms）。
-- **动态主题与节日图标** — 原生浅色 / 深黑双主题、12 套预设配色 + H/S/L 滑块与实时预览、自动对比度保护、应用内 Logo 实时随主题变色，并支持可选节日主题图标联动。
-- **多跳链式代理 `[Beta]`** — 可视化 `dialer-proxy` 编排（入口 ➔ 中转 ➔ 出口），独立保存于 `chain_proxies.json`，不受订阅更新覆盖。
-- **配置覆写与稳定性** — 支持 YAML / JavaScript 覆写与保存前语法校验、`profiles.json` 原子写入与 `.bak` 恢复、拖拽排序、实时规则匹配日志与 5 MB 自动轮转。
+- **动态主题与自适应布局** — 原生浅色 / 深黑双主题、12 套预设配色 + H/S/L 滑块与实时预览、自动对比度保护、应用内 Logo 实时随主题变色，并支持可折叠 / 窄屏自动收起侧边栏。
+- **多跳链式代理** — 可视化 `dialer-proxy` 编排（入口 ➔ 中转 ➔ 出口），独立保存于 `chain_proxies.json`，不受订阅更新覆盖。
+- **配置覆写、JS 脚本与稳定性** — 支持 YAML 覆写与 JavaScript 脚本（`main(config, profileName)`），内置模板新建、自动识别、语法高亮、`Ctrl/Cmd+S` 保存、一键试运行（含耗时）与全局多脚本按顺序叠加执行；`profiles.json` 原子写入与 `.bak` 恢复、拖拽排序、实时规则匹配日志与 5 MB 自动轮转。
 - **链路诊断与网络测速** — 并发 5 步 `NetCheck` 体检与一键自愈；多流 `SpeedTest` 支持实时双线波形曲线、Ping/抖动与 CDN 延迟徽标。
 - **备份同步与流式更新** — 支持 WebDAV、iCloud Drive 与本地/URL `.zip` 原子备份恢复；流式自动更新支持实时进度、取消与 SHA-256 校验。
-- **分应用代理与多语言** — Android 黑白名单支持不断流热生效与空列表防漏流保护；内置 **10 种语言**完整对齐。
+- **分应用代理与 14 国语言** — Android 黑白名单支持不断流热生效与空列表防漏流保护；内置 **14 种语言 × 1,066 词条**（简体中文、繁體中文、繁體中文（香港）、English、日本語、한국어、Русский、Deutsch、Español、Français、Türkçe、Português、العربية、فارسی）。
 
 <a id="sec-quickstart"></a>
 

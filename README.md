@@ -36,7 +36,7 @@ Built with Flutter & Mihomo (`v1.19.36`) — zero telemetry, dynamic themed UI &
 
 <img src="docs/preview_themes.png" alt="Wmimo Light & Dark Accent Themes Showcase" width="96%" />
 
-<p><sub><em>Light &amp; OLED Dark themes · Dynamic accent colors &amp; live-tinted logo · Seasonal holiday icons · Real-time traffic graph</em></sub></p>
+<p><sub><em>Light &amp; OLED Dark themes · Dynamic accent colors &amp; live-tinted logo · Collapsible sidebar · Real-time traffic graph</em></sub></p>
 
 </div>
 
@@ -60,12 +60,12 @@ Built with Flutter & Mihomo (`v1.19.36`) — zero telemetry, dynamic themed UI &
 ## Feature Highlights
 
 - **Mihomo `v1.19.36` Core** — Supports Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Naive, and Sudoku v2; background Isolate parsing handles `5,000` nodes in `~163 ms`.
-- **Dynamic Themes & Holiday Icons** — Light & OLED Dark modes, 12 preset accent colors + HSL sliders + live preview, automatic text contrast, live-tinted in-app logo, and optional seasonal holiday icons across app & tray.
-- **Multi-Hop Chain Proxy `[Beta]`** — Visual `dialer-proxy` orchestration (`Entry ➔ Transit ➔ Exit`) persisted in `chain_proxies.json`, independent of subscription updates.
-- **Overrides, Logs & Profile Stability** — YAML / JS overrides with pre-save validation, atomic `profiles.json` writes with `.bak` recovery, drag-to-reorder, real-time rule-matched Core Logs, and 5 MB log rotation.
+- **Dynamic Themes & Adaptive Layout** — Light & OLED Dark modes, 12 preset accent colors + HSL sliders + live preview, automatic text contrast, live-tinted in-app logo, and collapsible / auto-compact desktop sidebar.
+- **Multi-Hop Chain Proxy** — Visual `dialer-proxy` orchestration (`Entry ➔ Transit ➔ Exit`) persisted in `chain_proxies.json`, independent of subscription updates.
+- **Overrides, JS Scripts & Profile Stability** — YAML & JavaScript scripts (`main(config, profileName)`) with template creation, auto-detect, syntax highlighting, `Ctrl/Cmd+S` save, dry-run preview with timing, and ordered global multi-script chaining; atomic `profiles.json` writes with `.bak` recovery, drag-to-reorder, real-time rule-matched Core Logs, and 5 MB log rotation.
 - **Diagnostics & Speed Test** — Concurrent 5-step `NetCheck` pipeline with auto-repair, plus multi-stream `SpeedTest` with live waveform chart, Ping/Jitter, and CDN latency badges.
 - **Sync & Streaming Updates** — WebDAV, iCloud Drive, and local/URL `.zip` backups with pre-staged atomic restore; streaming updater with live progress, cancel, and SHA-256 verification.
-- **Android Per-App Proxy & Localization** — Allowlist/blocklist with live VPN hot-swap and empty-whitelist guard; **10 languages × 1,000+ keys** with full parity.
+- **Android Per-App Proxy & 14 Languages** — Allowlist/blocklist with live VPN hot-swap and empty-whitelist guard; **14 languages × 1,066 keys** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
 
 <a id="sec-quickstart"></a>
 
