@@ -559,11 +559,17 @@ class GroupHelper {
               Provider.of<Themes>(
                 context,
                 listen: false,
+              ).setLayoutMode(setting.ui.layoutMode, false);
+              Provider.of<Themes>(
+                context,
+                listen: false,
               ).setTheme(setting.ui.theme, true);
               await SettingManager.save();
               SettingManager.notifyTvModeChanged();
               SettingManager.notifySideBySideLayoutChanged();
               SettingManager.notifyAnimationsChanged();
+              SettingManager.notifyHolidayLogoChanged();
+              SettingManager.notifyHomeCardsChanged();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(tcontext.meta.resetSuccess)),
@@ -717,6 +723,30 @@ class GroupHelper {
             },
           ),
         ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: tcontext.meta.disableFontScaler,
+            switchValue: setting.ui.disableFontScaler,
+            onSwitch: (bool value) async {
+              setting.ui.disableFontScaler = value;
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        if (Platform.isIOS || Platform.isMacOS || Platform.isAndroid) ...[
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: tcontext.meta.alwayOnVPN,
+              switchValue: setting.alwayOn,
+              onSwitch: (bool value) async {
+                setting.alwayOn = value;
+                await SettingManager.save();
+                setstate?.call();
+              },
+            ),
+          ),
+        ],
         if (Platform.isAndroid) ...[
           GroupItemOptions(
             switchOptions: GroupItemSwitchOptions(
@@ -728,6 +758,40 @@ class GroupHelper {
                 setting.ui.hasExplicitTvMode = true;
                 await SettingManager.save();
                 SettingManager.notifyTvModeChanged();
+                setstate?.call();
+              },
+            ),
+          ),
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: tcontext.meta.excludeFromRecent,
+              switchValue: setting.excludeFromRecent,
+              onSwitch: (bool value) async {
+                setting.excludeFromRecent = value;
+                await SettingManager.save();
+                setstate?.call();
+              },
+            ),
+          ),
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: tcontext.meta.wakeLock,
+              switchValue: setting.wakeLock,
+              onSwitch: (bool value) async {
+                setting.wakeLock = value;
+                await SettingManager.save();
+                setstate?.call();
+              },
+            ),
+          ),
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: tcontext.meta.autoConnectAtBoot,
+              tips: tcontext.meta.autoConnectAtBootTips,
+              switchValue: setting.autoConnectAtBoot,
+              onSwitch: (bool value) async {
+                setting.autoConnectAtBoot = value;
+                await SettingManager.save();
                 setstate?.call();
               },
             ),
@@ -1507,6 +1571,15 @@ class GroupHelper {
             tips: "dns",
             onPush: () async {
               await showClashSettingsDNS(context);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "Hosts",
+            tips: "hosts",
+            onPush: () async {
+              await showClashSettingsHosts(context);
             },
           ),
         ),
@@ -2318,6 +2391,16 @@ class GroupHelper {
             textWidthPercent: 0.6,
             onChanged: (String value) {
               ruleset.GeoIpUrl = value;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "ASN",
+            text: ruleset.AsnUrl,
+            textWidthPercent: 0.6,
+            onChanged: (String value) {
+              ruleset.AsnUrl = value;
             },
           ),
         ),
