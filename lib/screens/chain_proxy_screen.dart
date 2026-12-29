@@ -316,7 +316,7 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
 
     return Scaffold(
       appBar: WmimoAppBar(
-        title: "${tcontext.chain_proxy.title} (Beta)",
+        title: tcontext.chain_proxy.title,
         actions: [
           if (hasEnabled)
             IconButton(

@@ -428,7 +428,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _buildSettingsRow(
                   context: context,
                   icon: Icons.link_rounded,
-                  title: "${tcontext.chain_proxy.title} (Beta)",
+                  title: tcontext.chain_proxy.title,
                   trailingText: activeChains > 0
                       ? tcontext.chain_proxy.active_count(
                           active: activeChains,

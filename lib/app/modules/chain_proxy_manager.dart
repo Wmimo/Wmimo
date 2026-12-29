@@ -8,8 +8,10 @@ import 'package:path/path.dart' as path;
 import 'package:yaml/yaml.dart';
 import 'package:wmimo/app/clash/clash_http_api.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
+import 'package:wmimo/app/modules/biz.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/utils/log.dart';
+import 'package:wmimo/app/utils/node_selection_cache.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 
@@ -250,6 +252,12 @@ class ChainProxyManager {
   }
 
   static Future<void> delete(String id) async {
+    final idx = _items.indexWhere((e) => e.id == id);
+    final removedName = idx >= 0 ? _items[idx].name : '';
+    if (removedName.isNotEmpty && await VPNService.getStarted()) {
+      await deactivateChainInPrimaryGroupWithGroup(removedName)
+          .catchError((_) => null);
+    }
     _items.removeWhere((e) => e.id == id);
     await save();
     _notifyChanged();
@@ -782,6 +790,11 @@ class ChainProxyManager {
     if (primary != null && primary.all.contains(chainName)) {
       final err = await ClashHttpApi.setProxiesNode(primary.name, chainName);
       if (err == null) {
+        final pid = ProfileManager.getCurrent()?.id ?? '';
+        if (pid.isNotEmpty) {
+          NodeSelectionCache.put(pid, primary.name, chainName);
+        }
+        Biz.proxySelected(chainName);
         return primary.name;
       }
     }
@@ -791,6 +804,11 @@ class ChainProxyManager {
       if (g.all.contains(chainName)) {
         final err = await ClashHttpApi.setProxiesNode(g.name, chainName);
         if (err == null) {
+          final pid = ProfileManager.getCurrent()?.id ?? '';
+          if (pid.isNotEmpty) {
+            NodeSelectionCache.put(pid, g.name, chainName);
+          }
+          Biz.proxySelected(chainName);
           return g.name;
         }
       }
@@ -834,6 +852,11 @@ class ChainProxyManager {
         if (fallback.isNotEmpty) {
           final err = await ClashHttpApi.setProxiesNode(g.name, fallback);
           if (err == null) {
+            final pid = ProfileManager.getCurrent()?.id ?? '';
+            if (pid.isNotEmpty) {
+              NodeSelectionCache.put(pid, g.name, fallback);
+            }
+            Biz.proxySelected(fallback);
             return (group: g.name, node: fallback);
           }
         }

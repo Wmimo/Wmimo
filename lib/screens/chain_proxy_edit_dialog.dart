@@ -342,26 +342,6 @@ class _ChainProxyEditDialogState extends State<ChainProxyEditDialog> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color:
-                                ThemeDefine.kColorBlue.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            "Beta",
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: ThemeDefine.kColorBlue,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ),

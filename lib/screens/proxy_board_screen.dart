@@ -2399,7 +2399,7 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
           ),
           // Chain Proxy button
           IconButton(
-            tooltip: "${tcontext.chain_proxy.title} (Beta)",
+            tooltip: tcontext.chain_proxy.title,
             icon: Builder(
               builder: (context) {
                 final enabledChains = ChainProxyManager.enabledCount;
