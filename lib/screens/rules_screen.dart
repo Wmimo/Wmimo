@@ -10,6 +10,7 @@ import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/theme_define.dart';
+import 'package:wmimo/screens/widgets/skeleton_box.dart';
 import 'package:wmimo/screens/widgets/wmimo_app_bar.dart';
 
 class RulesScreen extends StatefulWidget {
@@ -215,7 +216,9 @@ class _RulesScreenState extends State<RulesScreen> with AfterLayoutMixin {
 
               // Rules list
               Expanded(
-                child: filtered.isEmpty
+                child: (_loading && _rules.isEmpty)
+                    ? const SkeletonListPlaceholder(itemHeight: 54)
+                    : filtered.isEmpty
                     ? Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,

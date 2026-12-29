@@ -13,6 +13,7 @@ import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/theme_define.dart';
+import 'package:wmimo/screens/widgets/skeleton_box.dart';
 import 'package:wmimo/screens/widgets/wmimo_app_bar.dart';
 
 enum ConnectionSortType {
@@ -807,6 +808,9 @@ class _ConnectionsScreenState extends State<ConnectionsScreen>
                   valueListenable: _dataVersion,
                   builder: (context, _, _) {
                     final filtered = _cachedFiltered;
+                    if (_loading && _connections.isEmpty) {
+                      return const SkeletonListPlaceholder(itemHeight: 68);
+                    }
                     if (filtered.isEmpty) {
                       return Center(
                         child: Column(

@@ -145,6 +145,15 @@ class ThemeDataLight {
         }),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(strokeWidth: 2.5),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 3,
+        backgroundColor: const Color(0xFF0F172A),
+        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 13),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ThemeDefine.kRadiusMedium),
+        ),
+      ),
     );
   }
 }

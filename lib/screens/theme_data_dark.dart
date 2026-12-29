@@ -194,6 +194,16 @@ class ThemeDataDark {
         }),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(strokeWidth: 2.5),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 3,
+        backgroundColor: ThemeDefine.kColorDarkElevated,
+        contentTextStyle: const TextStyle(color: Color(0xFFF2F2F7), fontSize: 13),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ThemeDefine.kRadiusMedium),
+          side: const BorderSide(color: ThemeDefine.kColorDarkBorder, width: 0.8),
+        ),
+      ),
     );
   }
 }
