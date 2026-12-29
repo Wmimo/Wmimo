@@ -1,4 +1,5 @@
 import 'package:wmimo/screens/theme_define.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class ThemeDataLight {
@@ -17,6 +18,15 @@ class ThemeDataLight {
       useMaterial3: true,
       colorScheme: scheme,
       platform: TargetPlatform.iOS,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+        },
+      ),
       scaffoldBackgroundColor: scheme.surface,
       focusColor: ThemeDefine.kColorBlue.withValues(alpha: 0.18),
       cardTheme: CardThemeData(

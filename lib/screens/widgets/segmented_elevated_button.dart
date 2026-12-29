@@ -58,63 +58,91 @@ class _SegmentedElevatedButtonState extends State<SegmentedElevatedButton> {
         ),
       ),
       padding: const EdgeInsets.all(3),
-      child: Row(
-        children: List.generate(widget.segments.length, (index) {
-          final isSelected = widget.selected == index;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  widget.selected = index;
-                });
-                widget.onPressed?.call(index);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? (isDark
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final count = widget.segments.length;
+          if (count == 0) return const SizedBox.shrink();
+          final clampedIndex = widget.selected.clamp(0, count - 1);
+          final alignX = count == 1 ? 0.0 : -1.0 + (2.0 * clampedIndex) / (count - 1);
+          return Stack(
+            children: [
+              // Sliding active pill indicator
+              AnimatedAlign(
+                alignment: Alignment(alignX, 0),
+                duration: ThemeDefine.durationState,
+                curve: ThemeDefine.kCurveEmphasized,
+                child: FractionallySizedBox(
+                  widthFactor: 1.0 / count,
+                  heightFactor: 1.0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
                           ? ThemeDefine.kColorDarkElevated
-                          : Colors.white)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: isDark ? 0.25 : 0.06,
-                            ),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(9),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.25 : 0.06,
                           ),
-                        ]
-                      : null,
-                ),
-                child: Padding(
-                  padding: widget.padding ?? const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-                  child: Text(
-                    widget.segments[index].text,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.2,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.w500,
-                      color: isSelected
-                          ? ThemeDefine.kColorBlue
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
+              Row(
+                children: List.generate(count, (index) {
+                  final isSelected = clampedIndex == index;
+                  return Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        setState(() {
+                          widget.selected = index;
+                        });
+                        widget.onPressed?.call(index);
+                      },
+                      child: Container(
+                        alignment: Alignment.center,
+                        child: Padding(
+                          padding: widget.padding ??
+                              const EdgeInsets.symmetric(
+                                vertical: 2,
+                                horizontal: 4,
+                              ),
+                          child: AnimatedDefaultTextStyle(
+                            duration: ThemeDefine.durationMicro,
+                            curve: ThemeDefine.kCurveStandard,
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.2,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? ThemeDefine.kColorBlue
+                                  : theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.65),
+                            ),
+                            child: Text(
+                              widget.segments[index].text,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ],
           );
-        }),
+        },
       ),
     );
   }

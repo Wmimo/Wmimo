@@ -438,6 +438,15 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       AnimatedSwitcher(
                         duration: ThemeDefine.durationMicro,
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(
+                          scale: Tween<double>(begin: 0.86, end: 1.0)
+                              .animate(animation),
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        ),
                         child: Icon(
                           isSelected ? selectedIcon : icon,
                           key: ValueKey<bool>(isSelected),
@@ -783,6 +792,15 @@ class _HomeScreenState extends State<HomeScreen>
                           children: [
                             AnimatedSwitcher(
                               duration: ThemeDefine.durationMicro,
+                              transitionBuilder: (child, animation) =>
+                                  ScaleTransition(
+                                scale: Tween<double>(begin: 0.86, end: 1.0)
+                                    .animate(animation),
+                                child: FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                ),
+                              ),
                               child: Icon(
                                 isSelected ? item.selectedIcon : item.icon,
                                 key: ValueKey<bool>(isSelected),

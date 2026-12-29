@@ -707,25 +707,41 @@ class _ChainProxyScreenState extends State<ChainProxyScreen> {
                     onPressed: isActivating
                         ? null
                         : () => _toggleUseChain(item, isCurrentSelected),
-                    icon: isActivating
-                        ? const SizedBox(
-                            width: 12,
-                            height: 12,
-                            child: CircularProgressIndicator(strokeWidth: 1.5),
-                          )
-                        : Icon(
-                            isCurrentSelected
-                                ? Icons.check_circle_rounded
-                                : Icons.play_arrow_rounded,
-                            size: 15,
-                          ),
-                    label: Text(
-                      isCurrentSelected
-                          ? tcontext.meta.inUse
-                          : tcontext.chain_proxy.use_now,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                    icon: AnimatedSwitcher(
+                      duration: ThemeDefine.durationMicro,
+                      transitionBuilder: (child, animation) => ScaleTransition(
+                        scale: animation,
+                        child: FadeTransition(
+                          opacity: animation,
+                          child: child,
+                        ),
+                      ),
+                      child: isActivating
+                          ? const SizedBox(
+                              key: ValueKey('activating'),
+                              width: 12,
+                              height: 12,
+                              child: CircularProgressIndicator(strokeWidth: 1.5),
+                            )
+                          : Icon(
+                              isCurrentSelected
+                                  ? Icons.check_circle_rounded
+                                  : Icons.play_arrow_rounded,
+                              key: ValueKey<bool>(isCurrentSelected),
+                              size: 15,
+                            ),
+                    ),
+                    label: AnimatedSwitcher(
+                      duration: ThemeDefine.durationMicro,
+                      child: Text(
+                        isCurrentSelected
+                            ? tcontext.meta.inUse
+                            : tcontext.chain_proxy.use_now,
+                        key: ValueKey<bool>(isCurrentSelected),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     style: TextButton.styleFrom(
