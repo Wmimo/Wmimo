@@ -65,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _onInitAllFinished = false;
   String _initUrl = "";
   int _currentNavIndex = 0;
+  bool? _sidebarCollapsedOverride;
   FlutterVpnServiceState _vpnState = FlutterVpnServiceState.disconnected;
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
     5,
@@ -365,6 +366,7 @@ class _HomeScreenState extends State<HomeScreen>
     required IconData icon,
     required IconData selectedIcon,
     required String label,
+    bool compact = false,
   }) {
     final isSelected = _currentNavIndex == index;
     final theme = Theme.of(context);
@@ -378,7 +380,7 @@ class _HomeScreenState extends State<HomeScreen>
         ? const Color(0xFFD1D1D6)
         : const Color(0xFF334155);
 
-    return Padding(
+    final item = Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),
       child: Material(
         color: Colors.transparent,
@@ -413,7 +415,7 @@ class _HomeScreenState extends State<HomeScreen>
             duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
             curve: ThemeDefine.kCurveStandard,
             height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 12),
             decoration: BoxDecoration(
               color: isSelected
                   ? activeColor.withValues(alpha: isDark ? 0.18 : 0.12)
@@ -427,6 +429,8 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
             child: Row(
+              mainAxisAlignment:
+                  compact ? MainAxisAlignment.center : MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(
@@ -484,56 +488,69 @@ class _HomeScreenState extends State<HomeScreen>
                     ],
                   ),
                 ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: AnimatedDefaultTextStyle(
-                    duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
-                    curve: ThemeDefine.kCurveStandard,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.2,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w500,
-                      color: isSelected ? activeColor : inactiveTextColor,
-                    ),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      strutStyle: const StrutStyle(
+                if (!compact) ...[
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: AnimatedDefaultTextStyle(
+                      duration:
+                          ThemeDefine.duration(const Duration(milliseconds: 180)),
+                      curve: ThemeDefine.kCurveStandard,
+                      style: TextStyle(
                         fontSize: 13.5,
                         height: 1.2,
-                        forceStrutHeight: true,
+                        fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.w500,
+                        color: isSelected ? activeColor : inactiveTextColor,
+                      ),
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        strutStyle: const StrutStyle(
+                          fontSize: 13.5,
+                          height: 1.2,
+                          forceStrutHeight: true,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                AnimatedScale(
-                  scale: isSelected ? 1.0 : 0.0,
-                  duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
-                  curve: ThemeDefine.kCurveEmphasized,
-                  child: AnimatedOpacity(
-                    opacity: isSelected ? 1.0 : 0.0,
-                    duration: ThemeDefine.durationMicro,
-                    child: Container(
-                      width: 3,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: activeColor,
-                        borderRadius: BorderRadius.circular(1.5),
+                  AnimatedScale(
+                    scale: isSelected ? 1.0 : 0.0,
+                    duration:
+                        ThemeDefine.duration(const Duration(milliseconds: 180)),
+                    curve: ThemeDefine.kCurveEmphasized,
+                    child: AnimatedOpacity(
+                      opacity: isSelected ? 1.0 : 0.0,
+                      duration: ThemeDefine.durationMicro,
+                      child: Container(
+                        width: 3,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: activeColor,
+                          borderRadius: BorderRadius.circular(1.5),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
         ),
       ),
     );
+
+    if (compact) {
+      return Tooltip(
+        message: label,
+        waitDuration: const Duration(milliseconds: 300),
+        child: item,
+      );
+    }
+    return item;
   }
 
-  Widget _buildSidebarFooter(BuildContext context) {
+  Widget _buildSidebarFooter(BuildContext context, {bool compact = false}) {
     final tcontext = Translations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -549,8 +566,8 @@ class _HomeScreenState extends State<HomeScreen>
         ? tcontext.meta.connecting
         : (connected ? tcontext.meta.connected : tcontext.meta.disconnected);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
+    final footer = Padding(
+      padding: EdgeInsets.fromLTRB(compact ? 8 : 10, 0, compact ? 8 : 10, 12),
       child: Material(
         color: isDark
             ? ThemeDefine.kColorDarkCard
@@ -568,7 +585,10 @@ class _HomeScreenState extends State<HomeScreen>
           child: AnimatedContainer(
             duration: ThemeDefine.durationState,
             curve: ThemeDefine.kCurveStandard,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 0 : 12,
+              vertical: 10,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
@@ -579,72 +599,80 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
             child: Row(
+              mainAxisAlignment: compact
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
               children: [
-                AnimatedContainer(
-                  duration: ThemeDefine.duration(const Duration(milliseconds: 240)),
-                  curve: ThemeDefine.kCurveStandard,
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: connected
-                        ? ThemeDefine.kColorGreenBright
-                        : (connecting
-                            ? ThemeDefine.kColorBlue
-                            : const Color(0xFF94A3B8)),
-                    shape: BoxShape.circle,
-                    boxShadow: connected
-                        ? [
-                            BoxShadow(
-                              color: ThemeDefine.kColorGreenBright
-                                  .withValues(alpha: 0.5),
-                              blurRadius: 6,
-                              spreadRadius: 1.5,
-                            ),
-                          ]
-                        : const [],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
-                    switchInCurve: ThemeDefine.kCurveStandard,
-                    switchOutCurve: Curves.easeInCubic,
-                    layoutBuilder: (currentChild, previousChildren) {
-                      return Stack(
-                        alignment: AlignmentDirectional.centerStart,
-                        children: <Widget>[
-                          ...previousChildren,
-                          if (currentChild != null) currentChild,
-                        ],
-                      );
-                    },
-                    transitionBuilder: (child, animation) {
-                      return FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0, 0.25),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: Text(
-                      statusText,
-                      key: ValueKey<String>(statusText),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                if (!compact) ...[
+                  AnimatedContainer(
+                    duration:
+                        ThemeDefine.duration(const Duration(milliseconds: 240)),
+                    curve: ThemeDefine.kCurveStandard,
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: connected
+                          ? ThemeDefine.kColorGreenBright
+                          : (connecting
+                              ? ThemeDefine.kColorBlue
+                              : const Color(0xFF94A3B8)),
+                      shape: BoxShape.circle,
+                      boxShadow: connected
+                          ? [
+                              BoxShadow(
+                                color: ThemeDefine.kColorGreenBright
+                                    .withValues(alpha: 0.5),
+                                blurRadius: 6,
+                                spreadRadius: 1.5,
+                              ),
+                            ]
+                          : const [],
                     ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: ThemeDefine.duration(
+                          const Duration(milliseconds: 180)),
+                      switchInCurve: ThemeDefine.kCurveStandard,
+                      switchOutCurve: Curves.easeInCubic,
+                      layoutBuilder: (currentChild, previousChildren) {
+                        return Stack(
+                          alignment: AlignmentDirectional.centerStart,
+                          children: <Widget>[
+                            ...previousChildren,
+                            if (currentChild != null) currentChild,
+                          ],
+                        );
+                      },
+                      transitionBuilder: (child, animation) {
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.25),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Text(
+                        statusText,
+                        key: ValueKey<String>(statusText),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
                 AnimatedSwitcher(
-                  duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
+                  duration:
+                      ThemeDefine.duration(const Duration(milliseconds: 180)),
                   transitionBuilder: (child, animation) {
                     return FadeTransition(
                       opacity: animation,
@@ -679,6 +707,15 @@ class _HomeScreenState extends State<HomeScreen>
         ),
       ),
     );
+
+    if (compact) {
+      return Tooltip(
+        message: statusText,
+        waitDuration: const Duration(milliseconds: 300),
+        child: footer,
+      );
+    }
+    return footer;
   }
 
   Widget _buildBottomNavBar(BuildContext context) {
@@ -872,6 +909,8 @@ class _HomeScreenState extends State<HomeScreen>
     final tcontext = Translations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = themes.resolveIsDesktop(context);
+    final isCompactSidebar = _sidebarCollapsedOverride ??
+        (MediaQuery.of(context).size.width < 640);
 
     return Scaffold(
       appBar: PreferredSize(
@@ -909,9 +948,11 @@ class _HomeScreenState extends State<HomeScreen>
           child: isDesktop
               ? Row(
                   children: [
-                    // Left Sidebar Navigation (Clash Verge Style)
-                    Container(
-                      width: 180,
+                    // Left Sidebar Navigation (Clash Verge Style, collapsible)
+                    AnimatedContainer(
+                      duration: ThemeDefine.durationState,
+                      curve: ThemeDefine.kCurveStandard,
+                      width: isCompactSidebar ? 64 : 180,
                       decoration: BoxDecoration(
                         color: isDark
                             ? ThemeDefine.kColorDarkSidebar
@@ -930,37 +971,46 @@ class _HomeScreenState extends State<HomeScreen>
                           DesktopDragArea(
                             child: Padding(
                               padding: EdgeInsets.fromLTRB(
-                                14,
+                                isCompactSidebar ? 0 : 14,
                                 Platform.isMacOS ? 34 : 14,
-                                14,
+                                isCompactSidebar ? 0 : 14,
                                 12,
                               ),
                               child: Row(
+                                mainAxisAlignment: isCompactSidebar
+                                    ? MainAxisAlignment.center
+                                    : MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  const WmimoLogo(
-                                    width: 32,
-                                    height: 32,
+                                  WmimoLogo(
+                                    width: isCompactSidebar ? 28 : 32,
+                                    height: isCompactSidebar ? 28 : 32,
                                     fit: BoxFit.contain,
                                     filterQuality: FilterQuality.high,
                                   ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      AppUtils.getName(),
-                                      style: const TextStyle(
-                                        fontSize: 16.5,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.3,
+                                  if (!isCompactSidebar) ...[
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        AppUtils.getName(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 16.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.3,
+                                        ),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isCompactSidebar ? 10 : 14,
+                            ),
                             child: Divider(
                               height: 1,
                               thickness: 0.8,
@@ -972,8 +1022,9 @@ class _HomeScreenState extends State<HomeScreen>
                           const SizedBox(height: 10),
                           Expanded(
                             child: ListView(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isCompactSidebar ? 6 : 10,
+                              ),
                               children: [
                                 _buildNavItem(
                                   context: context,
@@ -981,6 +1032,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   icon: Icons.dashboard_outlined,
                                   selectedIcon: Icons.dashboard_rounded,
                                   label: tcontext.meta.overview,
+                                  compact: isCompactSidebar,
                                 ),
                                 _buildNavItem(
                                   context: context,
@@ -988,6 +1040,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   icon: Icons.alt_route_outlined,
                                   selectedIcon: Icons.alt_route_rounded,
                                   label: tcontext.meta.proxy,
+                                  compact: isCompactSidebar,
                                 ),
                                 _buildNavItem(
                                   context: context,
@@ -995,6 +1048,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   icon: Icons.dns_outlined,
                                   selectedIcon: Icons.dns_rounded,
                                   label: tcontext.meta.myProfiles,
+                                  compact: isCompactSidebar,
                                 ),
                                 _buildNavItem(
                                   context: context,
@@ -1002,6 +1056,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   icon: Icons.hub_outlined,
                                   selectedIcon: Icons.hub_rounded,
                                   label: tcontext.meta.connections,
+                                  compact: isCompactSidebar,
                                 ),
                                 _buildNavItem(
                                   context: context,
@@ -1009,15 +1064,56 @@ class _HomeScreenState extends State<HomeScreen>
                                   icon: Icons.tune_outlined,
                                   selectedIcon: Icons.tune_rounded,
                                   label: tcontext.meta.settingApp,
+                                  compact: isCompactSidebar,
                                 ),
                               ],
                             ),
                           ),
-                          SidebarTrafficCard(
-                            isConnected:
-                                _vpnState == FlutterVpnServiceState.connected,
+                          if (!isCompactSidebar)
+                            SidebarTrafficCard(
+                              isConnected:
+                                  _vpnState == FlutterVpnServiceState.connected,
+                            ),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              isCompactSidebar ? 8 : 10,
+                              0,
+                              isCompactSidebar ? 8 : 10,
+                              6,
+                            ),
+                            child: Align(
+                              alignment: isCompactSidebar
+                                  ? Alignment.center
+                                  : Alignment.centerRight,
+                              child: IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _sidebarCollapsedOverride =
+                                        !isCompactSidebar;
+                                  });
+                                },
+                                iconSize: 18,
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.all(6),
+                                constraints: const BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                color: isDark
+                                    ? const Color(0xFF98989D)
+                                    : const Color(0xFF64748B),
+                                icon: Icon(
+                                  isCompactSidebar
+                                      ? Icons.chevron_right_rounded
+                                      : Icons.chevron_left_rounded,
+                                ),
+                              ),
+                            ),
                           ),
-                          _buildSidebarFooter(context),
+                          _buildSidebarFooter(
+                            context,
+                            compact: isCompactSidebar,
+                          ),
                         ],
                       ),
                     ),
