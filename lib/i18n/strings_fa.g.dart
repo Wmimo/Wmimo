@@ -72,6 +72,7 @@ class TranslationsFa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$hotkeys$fa hotkeys = _Translations$hotkeys$fa._(_root);
 	@override late final _Translations$chain_proxy$fa chain_proxy = _Translations$chain_proxy$fa._(_root);
 	@override late final _Translations$widget$fa widget = _Translations$widget$fa._(_root);
+	@override late final _Translations$script$fa script = _Translations$script$fa._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class _Translations$widget$fa implements Translations$widget$en {
 	@override String get switchProfile => 'تغییر اشتراک';
 }
 
+// Path: script
+class _Translations$script$fa implements Translations$script$en {
+	_Translations$script$fa._(this._root);
+
+	final TranslationsFa _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => 'اسکریپت JS جدید (قالب)';
+	@override String get createFailed => 'ایجاد اسکریپت ناموفق بود';
+	@override String get dryRun => 'اجرای آزمایشی اسکریپت';
+	@override String get dryRunFailed => 'اجرای آزمایشی اسکریپت ناموفق بود';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => 'اجرای آزمایشی موفق (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (کوتاه شده، مجموع ${total} نویسه)';
+	@override String get overlay => 'هم‌پوشانی';
+	@override String overlayOrder({required Object order}) => 'هم‌پوشانی #${order}';
+	@override String get overlayOnTip => 'هم‌پوشانی سراسری فعال است (برای غیرفعال کردن بزنید)';
+	@override String get overlayOffTip => 'فعال‌سازی هم‌پوشانی سراسری (اجرای چند اسکریپت به ترتیب)';
+	@override String get bannerTip => 'از بازنویسی‌های YAML و اسکریپت‌های JS (main(config, profileName)) پشتیبانی می‌کند. برای اجرای ترتیبی چند اسکریپت، «هم‌پوشانی» را فعال کنید.';
+}
+
 // Path: main.tray
 class _Translations$main$tray$fa implements Translations$main$tray$en {
 	_Translations$main$tray$fa._(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsFa {
 			'widget.refresh' => 'بروزرسانی',
 			'widget.switchNode' => 'تغییر سرور',
 			'widget.switchProfile' => 'تغییر اشتراک',
+			'script.newScript' => 'اسکریپت JS جدید (قالب)',
+			'script.createFailed' => 'ایجاد اسکریپت ناموفق بود',
+			'script.dryRun' => 'اجرای آزمایشی اسکریپت',
+			'script.dryRunFailed' => 'اجرای آزمایشی اسکریپت ناموفق بود',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => 'اجرای آزمایشی موفق (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (کوتاه شده، مجموع ${total} نویسه)',
+			'script.overlay' => 'هم‌پوشانی',
+			'script.overlayOrder' => ({required Object order}) => 'هم‌پوشانی #${order}',
+			'script.overlayOnTip' => 'هم‌پوشانی سراسری فعال است (برای غیرفعال کردن بزنید)',
+			'script.overlayOffTip' => 'فعال‌سازی هم‌پوشانی سراسری (اجرای چند اسکریپت به ترتیب)',
+			'script.bannerTip' => 'از بازنویسی‌های YAML و اسکریپت‌های JS (main(config, profileName)) پشتیبانی می‌کند. برای اجرای ترتیبی چند اسکریپت، «هم‌پوشانی» را فعال کنید.',
 			_ => null,
 		};
 	}

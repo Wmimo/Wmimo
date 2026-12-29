@@ -72,6 +72,7 @@ class TranslationsEs with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$hotkeys$es hotkeys = _Translations$hotkeys$es._(_root);
 	@override late final _Translations$chain_proxy$es chain_proxy = _Translations$chain_proxy$es._(_root);
 	@override late final _Translations$widget$es widget = _Translations$widget$es._(_root);
+	@override late final _Translations$script$es script = _Translations$script$es._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class _Translations$widget$es implements Translations$widget$en {
 	@override String get switchProfile => 'Cambiar perfil';
 }
 
+// Path: script
+class _Translations$script$es implements Translations$script$en {
+	_Translations$script$es._(this._root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => 'Nuevo script JS (plantilla)';
+	@override String get createFailed => 'No se pudo crear el script';
+	@override String get dryRun => 'Probar script';
+	@override String get dryRunFailed => 'Error en la prueba del script';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => 'Prueba exitosa (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (truncado, ${total} caracteres en total)';
+	@override String get overlay => 'Capa';
+	@override String overlayOrder({required Object order}) => 'Capa #${order}';
+	@override String get overlayOnTip => 'Superposición global activada (toca para desactivar)';
+	@override String get overlayOffTip => 'Activar superposición global (ejecutar varios scripts en orden)';
+	@override String get bannerTip => 'Admite sobrescrituras YAML y scripts JS (main(config, profileName)). Activa «Capa» para ejecutar varios scripts JS globalmente en orden.';
+}
+
 // Path: main.tray
 class _Translations$main$tray$es implements Translations$main$tray$en {
 	_Translations$main$tray$es._(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsEs {
 			'widget.refresh' => 'Actualizar',
 			'widget.switchNode' => 'Cambiar nodo',
 			'widget.switchProfile' => 'Cambiar perfil',
+			'script.newScript' => 'Nuevo script JS (plantilla)',
+			'script.createFailed' => 'No se pudo crear el script',
+			'script.dryRun' => 'Probar script',
+			'script.dryRunFailed' => 'Error en la prueba del script',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => 'Prueba exitosa (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (truncado, ${total} caracteres en total)',
+			'script.overlay' => 'Capa',
+			'script.overlayOrder' => ({required Object order}) => 'Capa #${order}',
+			'script.overlayOnTip' => 'Superposición global activada (toca para desactivar)',
+			'script.overlayOffTip' => 'Activar superposición global (ejecutar varios scripts en orden)',
+			'script.bannerTip' => 'Admite sobrescrituras YAML y scripts JS (main(config, profileName)). Activa «Capa» para ejecutar varios scripts JS globalmente en orden.',
 			_ => null,
 		};
 	}

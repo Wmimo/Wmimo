@@ -72,6 +72,7 @@ class TranslationsZhCn with BaseTranslations<AppLocale, Translations> implements
 	@override late final Translations$hotkeys$zh_CN hotkeys = Translations$hotkeys$zh_CN.internal(_root);
 	@override late final Translations$chain_proxy$zh_CN chain_proxy = Translations$chain_proxy$zh_CN.internal(_root);
 	@override late final Translations$widget$zh_CN widget = Translations$widget$zh_CN.internal(_root);
+	@override late final Translations$script$zh_CN script = Translations$script$zh_CN.internal(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class Translations$widget$zh_CN implements Translations$widget$en {
 	@override String get switchProfile => '切换配置';
 }
 
+// Path: script
+class Translations$script$zh_CN implements Translations$script$en {
+	Translations$script$zh_CN.internal(this._root);
+
+	final TranslationsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => '新建 JS 脚本（带模板）';
+	@override String get createFailed => '创建脚本失败';
+	@override String get dryRun => '试运行脚本';
+	@override String get dryRunFailed => '脚本试运行失败';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => '试运行成功 (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (已截断，共 ${total} 字符)';
+	@override String get overlay => '叠加';
+	@override String overlayOrder({required Object order}) => '叠加 #${order}';
+	@override String get overlayOnTip => '已开启全局叠加（点击关闭）';
+	@override String get overlayOffTip => '开启全局脚本叠加（可多脚本按顺序执行）';
+	@override String get bannerTip => '支持 YAML 覆写与 JS 脚本（main(config, profileName)）。开启“叠加”可让多个 JS 脚本按列表顺序全局生效。';
+}
+
 // Path: main.tray
 class Translations$main$tray$zh_CN implements Translations$main$tray$en {
 	Translations$main$tray$zh_CN.internal(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsZhCn {
 			'widget.refresh' => '刷新',
 			'widget.switchNode' => '切换节点',
 			'widget.switchProfile' => '切换配置',
+			'script.newScript' => '新建 JS 脚本（带模板）',
+			'script.createFailed' => '创建脚本失败',
+			'script.dryRun' => '试运行脚本',
+			'script.dryRunFailed' => '脚本试运行失败',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => '试运行成功 (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (已截断，共 ${total} 字符)',
+			'script.overlay' => '叠加',
+			'script.overlayOrder' => ({required Object order}) => '叠加 #${order}',
+			'script.overlayOnTip' => '已开启全局叠加（点击关闭）',
+			'script.overlayOffTip' => '开启全局脚本叠加（可多脚本按顺序执行）',
+			'script.bannerTip' => '支持 YAML 覆写与 JS 脚本（main(config, profileName)）。开启“叠加”可让多个 JS 脚本按列表顺序全局生效。',
 			_ => null,
 		};
 	}

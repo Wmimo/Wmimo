@@ -72,6 +72,7 @@ class TranslationsRu with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$hotkeys$ru hotkeys = _Translations$hotkeys$ru._(_root);
 	@override late final _Translations$chain_proxy$ru chain_proxy = _Translations$chain_proxy$ru._(_root);
 	@override late final _Translations$widget$ru widget = _Translations$widget$ru._(_root);
+	@override late final _Translations$script$ru script = _Translations$script$ru._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class _Translations$widget$ru implements Translations$widget$en {
 	@override String get switchProfile => 'Сменить профиль';
 }
 
+// Path: script
+class _Translations$script$ru implements Translations$script$en {
+	_Translations$script$ru._(this._root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => 'Новый JS-скрипт (шаблон)';
+	@override String get createFailed => 'Не удалось создать скрипт';
+	@override String get dryRun => 'Тестовый запуск скрипта';
+	@override String get dryRunFailed => 'Ошибка тестового запуска скрипта';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => 'Тест выполнен (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (обрезано, всего ${total} симв.)';
+	@override String get overlay => 'Стек';
+	@override String overlayOrder({required Object order}) => 'Стек #${order}';
+	@override String get overlayOnTip => 'Глобальное наложение включено (нажмите для отключения)';
+	@override String get overlayOffTip => 'Включить глобальное наложение (последовательный запуск скриптов)';
+	@override String get bannerTip => 'Поддерживаются YAML-патчи и JS-скрипты (main(config, profileName)). Включите «Стек», чтобы применять несколько JS-скриптов по порядку.';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ru implements Translations$main$tray$en {
 	_Translations$main$tray$ru._(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsRu {
 			'widget.refresh' => 'Обновить',
 			'widget.switchNode' => 'Сменить узел',
 			'widget.switchProfile' => 'Сменить профиль',
+			'script.newScript' => 'Новый JS-скрипт (шаблон)',
+			'script.createFailed' => 'Не удалось создать скрипт',
+			'script.dryRun' => 'Тестовый запуск скрипта',
+			'script.dryRunFailed' => 'Ошибка тестового запуска скрипта',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => 'Тест выполнен (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (обрезано, всего ${total} симв.)',
+			'script.overlay' => 'Стек',
+			'script.overlayOrder' => ({required Object order}) => 'Стек #${order}',
+			'script.overlayOnTip' => 'Глобальное наложение включено (нажмите для отключения)',
+			'script.overlayOffTip' => 'Включить глобальное наложение (последовательный запуск скриптов)',
+			'script.bannerTip' => 'Поддерживаются YAML-патчи и JS-скрипты (main(config, profileName)). Включите «Стек», чтобы применять несколько JS-скриптов по порядку.',
 			_ => null,
 		};
 	}

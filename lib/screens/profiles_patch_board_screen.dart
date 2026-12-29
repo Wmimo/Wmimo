@@ -105,7 +105,7 @@ class _ProfilesPatchBoardScreenState
           Icons.javascript_rounded,
           color: Color(0xFFA855F7),
         ),
-        title: const Text('新建 JS 脚本（带模板）'),
+        title: Text(tcontext.script.newScript),
         onTap: () async {
           Navigator.of(context).pop();
           final result = await ProfilePatchManager.createLocalScript();
@@ -113,7 +113,7 @@ class _ProfilesPatchBoardScreenState
           if (result.error != null || result.data == null) {
             await DialogUtils.showAlertDialog(
               context,
-              result.error?.message ?? '创建脚本失败',
+              result.error?.message ?? tcontext.script.createFailed,
             );
             return;
           }

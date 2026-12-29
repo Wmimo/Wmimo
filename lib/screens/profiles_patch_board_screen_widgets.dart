@@ -91,7 +91,7 @@ Future<void> openPatchEditor(
                 );
               },
         onTest: isJs ? runScriptTestDialog : null,
-        testTooltip: '试运行脚本',
+        testTooltip: tcontext.script.dryRun,
       ),
     ),
   );
@@ -151,13 +151,17 @@ Future<void> runScriptTestDialog(
   }
   if (!context.mounted) return;
 
+  final tcontext = Translations.of(context);
   final isError = result.error != null;
   final title = isError
-      ? '脚本试运行失败'
-      : '试运行成功 ($profileName · ${sw.elapsedMilliseconds}ms)';
+      ? tcontext.script.dryRunFailed
+      : tcontext.script.dryRunSuccess(
+          profile: profileName,
+          ms: sw.elapsedMilliseconds.toString(),
+        );
   final bodyText = isError ? result.error!.message : (result.data ?? '');
   final previewText = bodyText.length > 12000
-      ? '${bodyText.substring(0, 12000)}\n\n... (已截断，共 ${bodyText.length} 字符)'
+      ? '${bodyText.substring(0, 12000)}\n\n${tcontext.script.truncated(total: bodyText.length.toString())}'
       : bodyText;
 
   await showDialog<void>(
@@ -197,11 +201,11 @@ Future<void> runScriptTestDialog(
             Clipboard.setData(ClipboardData(text: bodyText));
             Navigator.of(ctx).pop();
           },
-          child: const Text('复制'),
+          child: Text(tcontext.meta.copy),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('关闭'),
+          child: Text(tcontext.meta.close),
         ),
       ],
     ),
@@ -254,6 +258,7 @@ class ProfilesPatchBoardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tcontext = Translations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     String updateInterval = "";
@@ -344,8 +349,8 @@ class ProfilesPatchBoardItem extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 4),
                     child: Tooltip(
                       message: globalScriptEnabled
-                          ? '已开启全局叠加（点击关闭）'
-                          : '开启全局脚本叠加（可多脚本按顺序执行）',
+                          ? tcontext.script.overlayOnTip
+                          : tcontext.script.overlayOffTip,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(8),
                         onTap: onToggleGlobalScript,
@@ -384,8 +389,10 @@ class ProfilesPatchBoardItem extends StatelessWidget {
                               const SizedBox(width: 4),
                               Text(
                                 globalScriptEnabled && globalScriptOrder != null
-                                    ? '叠加 #$globalScriptOrder'
-                                    : '叠加',
+                                    ? tcontext.script.overlayOrder(
+                                        order: globalScriptOrder.toString(),
+                                      )
+                                    : tcontext.script.overlay,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: globalScriptEnabled
@@ -472,6 +479,7 @@ class _ProfilesPatchBoardScreenWidget
 
   @override
   Widget build(BuildContext context) {
+    final tcontext = Translations.of(context);
     final current = ProfilePatchManager.getCurrent();
 
     final buildinOverwrite = ProfilePatchSetting(
@@ -496,18 +504,18 @@ class _ProfilesPatchBoardScreenWidget
               width: 0.8,
             ),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.javascript_rounded,
                 size: 20,
                 color: Color(0xFFA855F7),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '支持 YAML 覆写与 JS 脚本（main(config, profileName)）。开启“叠加”可让多个 JS 脚本按列表顺序全局生效。',
-                  style: TextStyle(fontSize: 11.5, height: 1.35),
+                  tcontext.script.bannerTip,
+                  style: const TextStyle(fontSize: 11.5, height: 1.35),
                 ),
               ),
             ],
@@ -631,7 +639,7 @@ class _ProfilesPatchBoardScreenWidget
             size: 20,
             color: Color(0xFFA855F7),
           ),
-          title: const Text('试运行脚本'),
+          title: Text(tcontext.script.dryRun),
           onTap: () async {
             Navigator.of(context).pop();
             final filePath = await ProfilePatchManager.getProfilePatchPath(

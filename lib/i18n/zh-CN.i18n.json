@@ -1093,5 +1093,18 @@
     "refresh": "刷新",
     "switchNode": "切换节点",
     "switchProfile": "切换配置"
+  },
+  "script": {
+    "newScript": "新建 JS 脚本（带模板）",
+    "createFailed": "创建脚本失败",
+    "dryRun": "试运行脚本",
+    "dryRunFailed": "脚本试运行失败",
+    "dryRunSuccess": "试运行成功 ($profile · ${ms}ms)",
+    "truncated": "... (已截断，共 $total 字符)",
+    "overlay": "叠加",
+    "overlayOrder": "叠加 #$order",
+    "overlayOnTip": "已开启全局叠加（点击关闭）",
+    "overlayOffTip": "开启全局脚本叠加（可多脚本按顺序执行）",
+    "bannerTip": "支持 YAML 覆写与 JS 脚本（main(config, profileName)）。开启“叠加”可让多个 JS 脚本按列表顺序全局生效。"
   }
 }

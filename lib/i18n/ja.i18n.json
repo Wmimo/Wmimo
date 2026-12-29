@@ -1093,5 +1093,18 @@
     "refresh": "更新",
     "switchNode": "ノード切替",
     "switchProfile": "プロファイル切替"
+  },
+  "script": {
+    "newScript": "新規 JS スクリプト（テンプレート）",
+    "createFailed": "スクリプトの作成に失敗しました",
+    "dryRun": "スクリプトをテスト実行",
+    "dryRunFailed": "スクリプトのテスト実行に失敗しました",
+    "dryRunSuccess": "テスト実行成功 ($profile · ${ms}ms)",
+    "truncated": "... (省略されました。全 $total 文字)",
+    "overlay": "重ねる",
+    "overlayOrder": "重ねる #$order",
+    "overlayOnTip": "グローバルオーバーレイ有効（タップで無効化）",
+    "overlayOffTip": "グローバルスクリプトオーバーレイを有効化（複数スクリプトを順に実行）",
+    "bannerTip": "YAML 上書きと JS スクリプト（main(config, profileName)）に対応。「重ねる」を有効にすると複数の JS スクリプトを一覧順で全体に適用できます。"
   }
 }

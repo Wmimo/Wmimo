@@ -1093,5 +1093,18 @@
     "refresh": "重新整理",
     "switchNode": "切換節點",
     "switchProfile": "切換配置"
+  },
+  "script": {
+    "newScript": "新增 JS 腳本（含範本）",
+    "createFailed": "建立腳本失敗",
+    "dryRun": "試執行腳本",
+    "dryRunFailed": "腳本試執行失敗",
+    "dryRunSuccess": "試執行成功 ($profile · ${ms}ms)",
+    "truncated": "... (已截斷，共 $total 字元)",
+    "overlay": "疊加",
+    "overlayOrder": "疊加 #$order",
+    "overlayOnTip": "已開啟全域疊加（點擊關閉）",
+    "overlayOffTip": "開啟全域腳本疊加（可多腳本依序執行）",
+    "bannerTip": "支援 YAML 覆寫與 JS 腳本（main(config, profileName)）。開啟「疊加」可讓多個 JS 腳本依清單順序全域生效。"
   }
 }

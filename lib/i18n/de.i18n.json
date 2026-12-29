@@ -1093,5 +1093,18 @@
     "refresh": "Aktualisieren",
     "switchNode": "Knoten wechseln",
     "switchProfile": "Profil wechseln"
+  },
+  "script": {
+    "newScript": "Neues JS-Skript (Vorlage)",
+    "createFailed": "Skript konnte nicht erstellt werden",
+    "dryRun": "Skript-Testlauf",
+    "dryRunFailed": "Skript-Testlauf fehlgeschlagen",
+    "dryRunSuccess": "Testlauf erfolgreich ($profile · ${ms}ms)",
+    "truncated": "... (gekürzt, insgesamt $total Zeichen)",
+    "overlay": "Overlay",
+    "overlayOrder": "Overlay #$order",
+    "overlayOnTip": "Globales Overlay aktiv (zum Deaktivieren tippen)",
+    "overlayOffTip": "Globales Skript-Overlay aktivieren (mehrere Skripte der Reihe nach)",
+    "bannerTip": "Unterstützt YAML-Überschreibungen & JS-Skripte (main(config, profileName)). Aktiviere „Overlay“, um mehrere JS-Skripte global der Reihe nach auszuführen."
   }
 }

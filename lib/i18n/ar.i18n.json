@@ -1093,5 +1093,18 @@
     "refresh": "تحديث",
     "switchNode": "تبديل الخادم",
     "switchProfile": "تبديل الملف"
+  },
+  "script": {
+    "newScript": "سكربت JS جديد (قالب)",
+    "createFailed": "فشل إنشاء السكربت",
+    "dryRun": "تشغيل تجريبي للسكربت",
+    "dryRunFailed": "فشل التشغيل التجريبي للسكربت",
+    "dryRunSuccess": "نجح التشغيل التجريبي ($profile · ${ms}ms)",
+    "truncated": "... (مقتطع، إجمالي $total حرفًا)",
+    "overlay": "تراكب",
+    "overlayOrder": "تراكب #$order",
+    "overlayOnTip": "التراكب العام مفعّل (اضغط للإيقاف)",
+    "overlayOffTip": "تفعيل التراكب العام للسكربتات (تشغيل عدة سكربتات بالترتيب)",
+    "bannerTip": "يدعم تعديلات YAML وسكربتات JS (main(config, profileName)). فعّل «تراكب» لتشغيل عدة سكربتات JS عالميًا حسب ترتيب القائمة."
   }
 }

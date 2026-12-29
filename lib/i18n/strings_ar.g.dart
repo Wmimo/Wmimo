@@ -72,6 +72,7 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$hotkeys$ar hotkeys = _Translations$hotkeys$ar._(_root);
 	@override late final _Translations$chain_proxy$ar chain_proxy = _Translations$chain_proxy$ar._(_root);
 	@override late final _Translations$widget$ar widget = _Translations$widget$ar._(_root);
+	@override late final _Translations$script$ar script = _Translations$script$ar._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class _Translations$widget$ar implements Translations$widget$en {
 	@override String get switchProfile => 'تبديل الملف';
 }
 
+// Path: script
+class _Translations$script$ar implements Translations$script$en {
+	_Translations$script$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => 'سكربت JS جديد (قالب)';
+	@override String get createFailed => 'فشل إنشاء السكربت';
+	@override String get dryRun => 'تشغيل تجريبي للسكربت';
+	@override String get dryRunFailed => 'فشل التشغيل التجريبي للسكربت';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => 'نجح التشغيل التجريبي (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (مقتطع، إجمالي ${total} حرفًا)';
+	@override String get overlay => 'تراكب';
+	@override String overlayOrder({required Object order}) => 'تراكب #${order}';
+	@override String get overlayOnTip => 'التراكب العام مفعّل (اضغط للإيقاف)';
+	@override String get overlayOffTip => 'تفعيل التراكب العام للسكربتات (تشغيل عدة سكربتات بالترتيب)';
+	@override String get bannerTip => 'يدعم تعديلات YAML وسكربتات JS (main(config, profileName)). فعّل «تراكب» لتشغيل عدة سكربتات JS عالميًا حسب ترتيب القائمة.';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ar implements Translations$main$tray$en {
 	_Translations$main$tray$ar._(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsAr {
 			'widget.refresh' => 'تحديث',
 			'widget.switchNode' => 'تبديل الخادم',
 			'widget.switchProfile' => 'تبديل الملف',
+			'script.newScript' => 'سكربت JS جديد (قالب)',
+			'script.createFailed' => 'فشل إنشاء السكربت',
+			'script.dryRun' => 'تشغيل تجريبي للسكربت',
+			'script.dryRunFailed' => 'فشل التشغيل التجريبي للسكربت',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => 'نجح التشغيل التجريبي (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (مقتطع، إجمالي ${total} حرفًا)',
+			'script.overlay' => 'تراكب',
+			'script.overlayOrder' => ({required Object order}) => 'تراكب #${order}',
+			'script.overlayOnTip' => 'التراكب العام مفعّل (اضغط للإيقاف)',
+			'script.overlayOffTip' => 'تفعيل التراكب العام للسكربتات (تشغيل عدة سكربتات بالترتيب)',
+			'script.bannerTip' => 'يدعم تعديلات YAML وسكربتات JS (main(config, profileName)). فعّل «تراكب» لتشغيل عدة سكربتات JS عالميًا حسب ترتيب القائمة.',
 			_ => null,
 		};
 	}

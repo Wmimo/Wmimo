@@ -1093,5 +1093,18 @@
     "refresh": "Actualizar",
     "switchNode": "Cambiar nodo",
     "switchProfile": "Cambiar perfil"
+  },
+  "script": {
+    "newScript": "Nuevo script JS (plantilla)",
+    "createFailed": "No se pudo crear el script",
+    "dryRun": "Probar script",
+    "dryRunFailed": "Error en la prueba del script",
+    "dryRunSuccess": "Prueba exitosa ($profile · ${ms}ms)",
+    "truncated": "... (truncado, $total caracteres en total)",
+    "overlay": "Capa",
+    "overlayOrder": "Capa #$order",
+    "overlayOnTip": "Superposición global activada (toca para desactivar)",
+    "overlayOffTip": "Activar superposición global (ejecutar varios scripts en orden)",
+    "bannerTip": "Admite sobrescrituras YAML y scripts JS (main(config, profileName)). Activa «Capa» para ejecutar varios scripts JS globalmente en orden."
   }
 }

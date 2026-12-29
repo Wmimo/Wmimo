@@ -82,6 +82,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$hotkeys$en hotkeys = Translations$hotkeys$en._(_root);
 	late final Translations$chain_proxy$en chain_proxy = Translations$chain_proxy$en._(_root);
 	late final Translations$widget$en widget = Translations$widget$en._(_root);
+	late final Translations$script$en script = Translations$script$en._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -3307,6 +3308,48 @@ class Translations$widget$en {
 	String get switchProfile => 'Switch Profile';
 }
 
+// Path: script
+class Translations$script$en {
+	Translations$script$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'New JS Script (Template)'
+	String get newScript => 'New JS Script (Template)';
+
+	/// en: 'Failed to create script'
+	String get createFailed => 'Failed to create script';
+
+	/// en: 'Test Run Script'
+	String get dryRun => 'Test Run Script';
+
+	/// en: 'Script test run failed'
+	String get dryRunFailed => 'Script test run failed';
+
+	/// en: 'Test run succeeded ($profile · ${ms}ms)'
+	String dryRunSuccess({required Object profile, required Object ms}) => 'Test run succeeded (${profile} · ${ms}ms)';
+
+	/// en: '... (truncated, $total chars total)'
+	String truncated({required Object total}) => '... (truncated, ${total} chars total)';
+
+	/// en: 'Overlay'
+	String get overlay => 'Overlay';
+
+	/// en: 'Overlay #$order'
+	String overlayOrder({required Object order}) => 'Overlay #${order}';
+
+	/// en: 'Global overlay enabled (tap to disable)'
+	String get overlayOnTip => 'Global overlay enabled (tap to disable)';
+
+	/// en: 'Enable global script overlay (run multiple scripts in order)'
+	String get overlayOffTip => 'Enable global script overlay (run multiple scripts in order)';
+
+	/// en: 'Supports YAML overwrites & JS scripts (main(config, profileName)). Toggle "Overlay" to run multiple JS scripts globally in list order.'
+	String get bannerTip => 'Supports YAML overwrites & JS scripts (main(config, profileName)). Toggle "Overlay" to run multiple JS scripts globally in list order.';
+}
+
 // Path: main.tray
 class Translations$main$tray$en {
 	Translations$main$tray$en._(this._root);
@@ -4451,6 +4494,17 @@ extension on Translations {
 			'widget.refresh' => 'Refresh',
 			'widget.switchNode' => 'Switch Node',
 			'widget.switchProfile' => 'Switch Profile',
+			'script.newScript' => 'New JS Script (Template)',
+			'script.createFailed' => 'Failed to create script',
+			'script.dryRun' => 'Test Run Script',
+			'script.dryRunFailed' => 'Script test run failed',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => 'Test run succeeded (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (truncated, ${total} chars total)',
+			'script.overlay' => 'Overlay',
+			'script.overlayOrder' => ({required Object order}) => 'Overlay #${order}',
+			'script.overlayOnTip' => 'Global overlay enabled (tap to disable)',
+			'script.overlayOffTip' => 'Enable global script overlay (run multiple scripts in order)',
+			'script.bannerTip' => 'Supports YAML overwrites & JS scripts (main(config, profileName)). Toggle "Overlay" to run multiple JS scripts globally in list order.',
 			_ => null,
 		};
 	}

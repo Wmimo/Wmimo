@@ -72,6 +72,7 @@ class TranslationsZhTw with BaseTranslations<AppLocale, Translations> implements
 	@override late final Translations$hotkeys$zh_TW hotkeys = Translations$hotkeys$zh_TW.internal(_root);
 	@override late final Translations$chain_proxy$zh_TW chain_proxy = Translations$chain_proxy$zh_TW.internal(_root);
 	@override late final Translations$widget$zh_TW widget = Translations$widget$zh_TW.internal(_root);
+	@override late final Translations$script$zh_TW script = Translations$script$zh_TW.internal(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class Translations$widget$zh_TW implements Translations$widget$en {
 	@override String get switchProfile => '切換配置';
 }
 
+// Path: script
+class Translations$script$zh_TW implements Translations$script$en {
+	Translations$script$zh_TW.internal(this._root);
+
+	final TranslationsZhTw _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => '新增 JS 腳本（含範本）';
+	@override String get createFailed => '建立腳本失敗';
+	@override String get dryRun => '試執行腳本';
+	@override String get dryRunFailed => '腳本試執行失敗';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => '試執行成功 (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (已截斷，共 ${total} 字元)';
+	@override String get overlay => '疊加';
+	@override String overlayOrder({required Object order}) => '疊加 #${order}';
+	@override String get overlayOnTip => '已開啟全域疊加（點擊關閉）';
+	@override String get overlayOffTip => '開啟全域腳本疊加（可多腳本依序執行）';
+	@override String get bannerTip => '支援 YAML 覆寫與 JS 腳本（main(config, profileName)）。開啟「疊加」可讓多個 JS 腳本依清單順序全域生效。';
+}
+
 // Path: main.tray
 class Translations$main$tray$zh_TW implements Translations$main$tray$en {
 	Translations$main$tray$zh_TW.internal(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsZhTw {
 			'widget.refresh' => '重新整理',
 			'widget.switchNode' => '切換節點',
 			'widget.switchProfile' => '切換配置',
+			'script.newScript' => '新增 JS 腳本（含範本）',
+			'script.createFailed' => '建立腳本失敗',
+			'script.dryRun' => '試執行腳本',
+			'script.dryRunFailed' => '腳本試執行失敗',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => '試執行成功 (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (已截斷，共 ${total} 字元)',
+			'script.overlay' => '疊加',
+			'script.overlayOrder' => ({required Object order}) => '疊加 #${order}',
+			'script.overlayOnTip' => '已開啟全域疊加（點擊關閉）',
+			'script.overlayOffTip' => '開啟全域腳本疊加（可多腳本依序執行）',
+			'script.bannerTip' => '支援 YAML 覆寫與 JS 腳本（main(config, profileName)）。開啟「疊加」可讓多個 JS 腳本依清單順序全域生效。',
 			_ => null,
 		};
 	}

@@ -1093,5 +1093,18 @@
     "refresh": "Refresh",
     "switchNode": "Switch Node",
     "switchProfile": "Switch Profile"
+  },
+  "script": {
+    "newScript": "New JS Script (Template)",
+    "createFailed": "Failed to create script",
+    "dryRun": "Test Run Script",
+    "dryRunFailed": "Script test run failed",
+    "dryRunSuccess": "Test run succeeded ($profile · ${ms}ms)",
+    "truncated": "... (truncated, $total chars total)",
+    "overlay": "Overlay",
+    "overlayOrder": "Overlay #$order",
+    "overlayOnTip": "Global overlay enabled (tap to disable)",
+    "overlayOffTip": "Enable global script overlay (run multiple scripts in order)",
+    "bannerTip": "Supports YAML overwrites & JS scripts (main(config, profileName)). Toggle \"Overlay\" to run multiple JS scripts globally in list order."
   }
 }

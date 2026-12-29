@@ -72,6 +72,7 @@ class TranslationsDe with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$hotkeys$de hotkeys = _Translations$hotkeys$de._(_root);
 	@override late final _Translations$chain_proxy$de chain_proxy = _Translations$chain_proxy$de._(_root);
 	@override late final _Translations$widget$de widget = _Translations$widget$de._(_root);
+	@override late final _Translations$script$de script = _Translations$script$de._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class _Translations$widget$de implements Translations$widget$en {
 	@override String get switchProfile => 'Profil wechseln';
 }
 
+// Path: script
+class _Translations$script$de implements Translations$script$en {
+	_Translations$script$de._(this._root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => 'Neues JS-Skript (Vorlage)';
+	@override String get createFailed => 'Skript konnte nicht erstellt werden';
+	@override String get dryRun => 'Skript-Testlauf';
+	@override String get dryRunFailed => 'Skript-Testlauf fehlgeschlagen';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => 'Testlauf erfolgreich (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (gekürzt, insgesamt ${total} Zeichen)';
+	@override String get overlay => 'Overlay';
+	@override String overlayOrder({required Object order}) => 'Overlay #${order}';
+	@override String get overlayOnTip => 'Globales Overlay aktiv (zum Deaktivieren tippen)';
+	@override String get overlayOffTip => 'Globales Skript-Overlay aktivieren (mehrere Skripte der Reihe nach)';
+	@override String get bannerTip => 'Unterstützt YAML-Überschreibungen & JS-Skripte (main(config, profileName)). Aktiviere „Overlay“, um mehrere JS-Skripte global der Reihe nach auszuführen.';
+}
+
 // Path: main.tray
 class _Translations$main$tray$de implements Translations$main$tray$en {
 	_Translations$main$tray$de._(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsDe {
 			'widget.refresh' => 'Aktualisieren',
 			'widget.switchNode' => 'Knoten wechseln',
 			'widget.switchProfile' => 'Profil wechseln',
+			'script.newScript' => 'Neues JS-Skript (Vorlage)',
+			'script.createFailed' => 'Skript konnte nicht erstellt werden',
+			'script.dryRun' => 'Skript-Testlauf',
+			'script.dryRunFailed' => 'Skript-Testlauf fehlgeschlagen',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => 'Testlauf erfolgreich (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (gekürzt, insgesamt ${total} Zeichen)',
+			'script.overlay' => 'Overlay',
+			'script.overlayOrder' => ({required Object order}) => 'Overlay #${order}',
+			'script.overlayOnTip' => 'Globales Overlay aktiv (zum Deaktivieren tippen)',
+			'script.overlayOffTip' => 'Globales Skript-Overlay aktivieren (mehrere Skripte der Reihe nach)',
+			'script.bannerTip' => 'Unterstützt YAML-Überschreibungen & JS-Skripte (main(config, profileName)). Aktiviere „Overlay“, um mehrere JS-Skripte global der Reihe nach auszuführen.',
 			_ => null,
 		};
 	}

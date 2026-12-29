@@ -72,6 +72,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$hotkeys$ja hotkeys = _Translations$hotkeys$ja._(_root);
 	@override late final _Translations$chain_proxy$ja chain_proxy = _Translations$chain_proxy$ja._(_root);
 	@override late final _Translations$widget$ja widget = _Translations$widget$ja._(_root);
+	@override late final _Translations$script$ja script = _Translations$script$ja._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class _Translations$widget$ja implements Translations$widget$en {
 	@override String get switchProfile => 'プロファイル切替';
 }
 
+// Path: script
+class _Translations$script$ja implements Translations$script$en {
+	_Translations$script$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => '新規 JS スクリプト（テンプレート）';
+	@override String get createFailed => 'スクリプトの作成に失敗しました';
+	@override String get dryRun => 'スクリプトをテスト実行';
+	@override String get dryRunFailed => 'スクリプトのテスト実行に失敗しました';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => 'テスト実行成功 (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (省略されました。全 ${total} 文字)';
+	@override String get overlay => '重ねる';
+	@override String overlayOrder({required Object order}) => '重ねる #${order}';
+	@override String get overlayOnTip => 'グローバルオーバーレイ有効（タップで無効化）';
+	@override String get overlayOffTip => 'グローバルスクリプトオーバーレイを有効化（複数スクリプトを順に実行）';
+	@override String get bannerTip => 'YAML 上書きと JS スクリプト（main(config, profileName)）に対応。「重ねる」を有効にすると複数の JS スクリプトを一覧順で全体に適用できます。';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ja implements Translations$main$tray$en {
 	_Translations$main$tray$ja._(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsJa {
 			'widget.refresh' => '更新',
 			'widget.switchNode' => 'ノード切替',
 			'widget.switchProfile' => 'プロファイル切替',
+			'script.newScript' => '新規 JS スクリプト（テンプレート）',
+			'script.createFailed' => 'スクリプトの作成に失敗しました',
+			'script.dryRun' => 'スクリプトをテスト実行',
+			'script.dryRunFailed' => 'スクリプトのテスト実行に失敗しました',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => 'テスト実行成功 (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (省略されました。全 ${total} 文字)',
+			'script.overlay' => '重ねる',
+			'script.overlayOrder' => ({required Object order}) => '重ねる #${order}',
+			'script.overlayOnTip' => 'グローバルオーバーレイ有効（タップで無効化）',
+			'script.overlayOffTip' => 'グローバルスクリプトオーバーレイを有効化（複数スクリプトを順に実行）',
+			'script.bannerTip' => 'YAML 上書きと JS スクリプト（main(config, profileName)）に対応。「重ねる」を有効にすると複数の JS スクリプトを一覧順で全体に適用できます。',
 			_ => null,
 		};
 	}

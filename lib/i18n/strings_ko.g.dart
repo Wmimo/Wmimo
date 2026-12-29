@@ -72,6 +72,7 @@ class TranslationsKo with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$hotkeys$ko hotkeys = _Translations$hotkeys$ko._(_root);
 	@override late final _Translations$chain_proxy$ko chain_proxy = _Translations$chain_proxy$ko._(_root);
 	@override late final _Translations$widget$ko widget = _Translations$widget$ko._(_root);
+	@override late final _Translations$script$ko script = _Translations$script$ko._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1269,6 +1270,26 @@ class _Translations$widget$ko implements Translations$widget$en {
 	@override String get switchProfile => '프로필 전환';
 }
 
+// Path: script
+class _Translations$script$ko implements Translations$script$en {
+	_Translations$script$ko._(this._root);
+
+	final TranslationsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get newScript => '새 JS 스크립트 (템플릿)';
+	@override String get createFailed => '스크립트 생성 실패';
+	@override String get dryRun => '스크립트 테스트 실행';
+	@override String get dryRunFailed => '스크립트 테스트 실행 실패';
+	@override String dryRunSuccess({required Object profile, required Object ms}) => '테스트 실행 성공 (${profile} · ${ms}ms)';
+	@override String truncated({required Object total}) => '... (잘림, 총 ${total}자)';
+	@override String get overlay => '중첩';
+	@override String overlayOrder({required Object order}) => '중첩 #${order}';
+	@override String get overlayOnTip => '전역 중첩 활성화됨 (탭하여 끄기)';
+	@override String get overlayOffTip => '전역 스크립트 중첩 활성화 (여러 스크립트를 순서대로 실행)';
+	@override String get bannerTip => 'YAML 덮어쓰기 및 JS 스크립트(main(config, profileName))를 지원합니다. \'중첩\'을 켜면 여러 JS 스크립트가 목록 순서대로 전역 적용됩니다.';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ko implements Translations$main$tray$en {
 	_Translations$main$tray$ko._(this._root);
@@ -2365,6 +2386,17 @@ extension on TranslationsKo {
 			'widget.refresh' => '새로고침',
 			'widget.switchNode' => '노드 전환',
 			'widget.switchProfile' => '프로필 전환',
+			'script.newScript' => '새 JS 스크립트 (템플릿)',
+			'script.createFailed' => '스크립트 생성 실패',
+			'script.dryRun' => '스크립트 테스트 실행',
+			'script.dryRunFailed' => '스크립트 테스트 실행 실패',
+			'script.dryRunSuccess' => ({required Object profile, required Object ms}) => '테스트 실행 성공 (${profile} · ${ms}ms)',
+			'script.truncated' => ({required Object total}) => '... (잘림, 총 ${total}자)',
+			'script.overlay' => '중첩',
+			'script.overlayOrder' => ({required Object order}) => '중첩 #${order}',
+			'script.overlayOnTip' => '전역 중첩 활성화됨 (탭하여 끄기)',
+			'script.overlayOffTip' => '전역 스크립트 중첩 활성화 (여러 스크립트를 순서대로 실행)',
+			'script.bannerTip' => 'YAML 덮어쓰기 및 JS 스크립트(main(config, profileName))를 지원합니다. \'중첩\'을 켜면 여러 JS 스크립트가 목록 순서대로 전역 적용됩니다.',
 			_ => null,
 		};
 	}

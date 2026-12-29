@@ -1093,5 +1093,18 @@
     "refresh": "새로고침",
     "switchNode": "노드 전환",
     "switchProfile": "프로필 전환"
+  },
+  "script": {
+    "newScript": "새 JS 스크립트 (템플릿)",
+    "createFailed": "스크립트 생성 실패",
+    "dryRun": "스크립트 테스트 실행",
+    "dryRunFailed": "스크립트 테스트 실행 실패",
+    "dryRunSuccess": "테스트 실행 성공 ($profile · ${ms}ms)",
+    "truncated": "... (잘림, 총 $total자)",
+    "overlay": "중첩",
+    "overlayOrder": "중첩 #$order",
+    "overlayOnTip": "전역 중첩 활성화됨 (탭하여 끄기)",
+    "overlayOffTip": "전역 스크립트 중첩 활성화 (여러 스크립트를 순서대로 실행)",
+    "bannerTip": "YAML 덮어쓰기 및 JS 스크립트(main(config, profileName))를 지원합니다. '중첩'을 켜면 여러 JS 스크립트가 목록 순서대로 전역 적용됩니다."
   }
 }
