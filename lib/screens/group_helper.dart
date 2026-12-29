@@ -2098,6 +2098,31 @@ class GroupHelper {
             },
           ),
         ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "Interval (min)",
+            tips: "interval",
+            text: ntp.Interval?.toString() ?? "",
+            textWidthPercent: 0.4,
+            readOnly: ntp.OverWrite != true || ntp.Enable != true,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              ntp.Interval = int.tryParse(value);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "Write to System",
+            tips: "write-to-system",
+            switchValue: ntp.WriteToSystem,
+            onSwitch: ntp.OverWrite != true || ntp.Enable != true
+                ? null
+                : (bool value) async {
+                    ntp.WriteToSystem = value;
+                  },
+          ),
+        ),
       ];
 
       return [GroupItem(options: options)];
@@ -2230,6 +2255,30 @@ class GroupHelper {
                 ? null
                 : (bool value) async {
                     sniffer.OverrideDest = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "Force DNS Mapping",
+            tips: "force-dns-mapping",
+            switchValue: sniffer.ForceDnsMapping,
+            onSwitch: sniffer.OverWrite != true || sniffer.Enable != true
+                ? null
+                : (bool value) async {
+                    sniffer.ForceDnsMapping = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "Parse Pure IP",
+            tips: "parse-pure-ip",
+            switchValue: sniffer.ParsePureIp,
+            onSwitch: sniffer.OverWrite != true || sniffer.Enable != true
+                ? null
+                : (bool value) async {
+                    sniffer.ParsePureIp = value;
                   },
           ),
         ),

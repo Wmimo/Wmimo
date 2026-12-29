@@ -221,7 +221,6 @@ class _AddProfilePatchByUrlScreenState
                                     hintText:
                                         tcontext.meta.profileUrlOrContentHit,
                                   ),
-                                  onChanged: (text) {},
                                   onEditingComplete: () async {
                                     String url = _textControllerLink.text
                                         .trim();
