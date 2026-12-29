@@ -194,12 +194,12 @@ proxy-groups:
     });
   });
 
-  group('Chain Proxy UI widgets (Beta)', () {
+  group('Chain Proxy UI widgets', () {
     setUp(() async {
       await LocaleSettings.setLocale(AppLocale.zhCn);
     });
 
-    testWidgets('ChainProxyScreen shows Beta title and single add CTA without FAB overlap', (tester) async {
+    testWidgets('ChainProxyScreen shows title and single add CTA without FAB overlap', (tester) async {
       await tester.pumpWidget(
         TranslationProvider(
           child: const MaterialApp(
@@ -209,11 +209,13 @@ proxy-groups:
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('(Beta)'), findsOneWidget);
+      final zh = AppLocale.zhCn.buildSync();
+      expect(find.text(zh.chain_proxy.title), findsOneWidget);
+      expect(find.textContaining('Beta'), findsNothing);
       expect(find.byType(FloatingActionButton), findsNothing);
     });
 
-    testWidgets('ChainProxyEditDialog shows Beta badge and swaps hops cleanly', (tester) async {
+    testWidgets('ChainProxyEditDialog has no Beta badge and swaps hops cleanly', (tester) async {
       final nodes = [
         ClashProxiesNode()..name = '🇭🇰 香港 01'..type = 'VLESS',
         ClashProxiesNode()..name = '🇺🇸 美国 01'..type = 'Trojan',
@@ -249,7 +251,7 @@ proxy-groups:
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Beta'), findsOneWidget);
+      expect(find.text('Beta'), findsNothing);
       expect(find.text('互换相邻节点'), findsOneWidget);
 
       await tester.tap(find.text('互换相邻节点'));

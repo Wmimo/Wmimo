@@ -56,7 +56,8 @@ void main() {
           expect(find.text(zh.meta.launchAtStartup), findsOneWidget);
           expect(find.byType(Switch), findsAtLeastNWidgets(1));
         }
-        expect(find.textContaining('Beta'), findsAtLeastNWidgets(1));
+        expect(find.text(zh.chain_proxy.title), findsOneWidget);
+        expect(find.textContaining('Beta'), findsNothing);
         expect(find.text(zh.dns.geoAssetsTitle), findsOneWidget);
         expect(find.text(zh.meta.networkDiagnostics), findsOneWidget);
         expect(find.text(zh.meta.coreLog), findsOneWidget);
