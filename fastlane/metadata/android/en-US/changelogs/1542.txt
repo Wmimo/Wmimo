@@ -1,0 +1,8 @@
+- Fix macOS Universal build (arm64 + x86_64) and ad-hoc signing entitlements
+- Move macOS build to macos-15 and decouple publish-macos
+- Graduate Chain Proxy from Beta with selection sync & safe delete
+- Add favorite/pin nodes at the top of proxy groups
+- Expose missing app & Mihomo core settings (10 languages)
+- Fix X SVG icon rendering and smooth speed test bandwidth curve
+- Sync custom accent color to Android home screen widgets
+- Remove holiday theme icon feature and assets
