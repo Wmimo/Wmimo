@@ -1,0 +1,5 @@
+- JS scripting upgrade: template creation, auto-detect, syntax highlighting, Ctrl/Cmd+S save & dry-run preview with timing
+- Global multi-script chaining in order with shared runtime, isolated scopes & badges (#1/#2)
+- Collapsible & auto-compact desktop sidebar on narrow viewports
+- Motion & UI polish: sliding mode pill, unified transitions, floating SnackBar & skeletons
+- Fix speed test metrics, drop dead settings & fix nested navigator dialog pop
