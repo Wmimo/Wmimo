@@ -857,6 +857,7 @@ jobs:
           [ -z "$PUBSPEC_BUILD" ] && PUBSPEC_BUILD="1"
           echo "Building macOS application version $PUBSPEC_VER+$PUBSPEC_BUILD..."
           flutter build macos --release --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
+          file build/macos/Build/Products/Release/Wmimo.app/Contents/MacOS/Wmimo || true
 
       - name: Package macOS Artifacts (DMG & Zip)
         run: |

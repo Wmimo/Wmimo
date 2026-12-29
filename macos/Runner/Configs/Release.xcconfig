@@ -1,2 +1,4 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
+ONLY_ACTIVE_ARCH = NO
+ARCHS = arm64 x86_64
