@@ -949,178 +949,183 @@ class _HomeScreenState extends State<HomeScreen>
               ? Row(
                   children: [
                     // Left Sidebar Navigation (Clash Verge Style, collapsible)
-                    AnimatedContainer(
-                      duration: ThemeDefine.durationState,
-                      curve: ThemeDefine.kCurveStandard,
-                      width: isCompactSidebar ? 64 : 180,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? ThemeDefine.kColorDarkSidebar
-                            : const Color(0xFFF1F5F9),
-                        border: Border(
-                          right: BorderSide(
-                            color: isDark
-                                ? ThemeDefine.kColorDarkBorder
-                                : const Color(0xFFE2E8F0),
-                            width: 0.8,
-                          ),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          DesktopDragArea(
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                isCompactSidebar ? 0 : 14,
-                                Platform.isMacOS ? 34 : 14,
-                                isCompactSidebar ? 0 : 14,
-                                12,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: isCompactSidebar
-                                    ? MainAxisAlignment.center
-                                    : MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  WmimoLogo(
-                                    width: isCompactSidebar ? 28 : 32,
-                                    height: isCompactSidebar ? 28 : 32,
-                                    fit: BoxFit.contain,
-                                    filterQuality: FilterQuality.high,
-                                  ),
-                                  if (!isCompactSidebar) ...[
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        AppUtils.getName(),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 16.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.3,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isCompactSidebar ? 10 : 14,
-                            ),
-                            child: Divider(
-                              height: 1,
-                              thickness: 0.8,
+                    RepaintBoundary(
+                      child: Container(
+                        width: isCompactSidebar ? 64 : 180,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? ThemeDefine.kColorDarkSidebar
+                              : const Color(0xFFF1F5F9),
+                          border: Border(
+                            right: BorderSide(
                               color: isDark
                                   ? ThemeDefine.kColorDarkBorder
                                   : const Color(0xFFE2E8F0),
+                              width: 0.8,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Expanded(
-                            child: ListView(
+                        ),
+                        child: Column(
+                          children: [
+                            DesktopDragArea(
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  isCompactSidebar ? 0 : 14,
+                                  Platform.isMacOS ? 34 : 14,
+                                  isCompactSidebar ? 0 : 14,
+                                  12,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: isCompactSidebar
+                                      ? MainAxisAlignment.center
+                                      : MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    WmimoLogo(
+                                      width: isCompactSidebar ? 28 : 32,
+                                      height: isCompactSidebar ? 28 : 32,
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.high,
+                                    ),
+                                    if (!isCompactSidebar) ...[
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          AppUtils.getName(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 16.5,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: isCompactSidebar ? 6 : 10,
+                                horizontal: isCompactSidebar ? 10 : 14,
                               ),
-                              children: [
-                                _buildNavItem(
-                                  context: context,
-                                  index: 0,
-                                  icon: Icons.dashboard_outlined,
-                                  selectedIcon: Icons.dashboard_rounded,
-                                  label: tcontext.meta.overview,
-                                  compact: isCompactSidebar,
-                                ),
-                                _buildNavItem(
-                                  context: context,
-                                  index: 1,
-                                  icon: Icons.alt_route_outlined,
-                                  selectedIcon: Icons.alt_route_rounded,
-                                  label: tcontext.meta.proxy,
-                                  compact: isCompactSidebar,
-                                ),
-                                _buildNavItem(
-                                  context: context,
-                                  index: 2,
-                                  icon: Icons.dns_outlined,
-                                  selectedIcon: Icons.dns_rounded,
-                                  label: tcontext.meta.myProfiles,
-                                  compact: isCompactSidebar,
-                                ),
-                                _buildNavItem(
-                                  context: context,
-                                  index: 3,
-                                  icon: Icons.hub_outlined,
-                                  selectedIcon: Icons.hub_rounded,
-                                  label: tcontext.meta.connections,
-                                  compact: isCompactSidebar,
-                                ),
-                                _buildNavItem(
-                                  context: context,
-                                  index: 4,
-                                  icon: Icons.tune_outlined,
-                                  selectedIcon: Icons.tune_rounded,
-                                  label: tcontext.meta.settingApp,
-                                  compact: isCompactSidebar,
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (!isCompactSidebar)
-                            SidebarTrafficCard(
-                              isConnected:
-                                  _vpnState == FlutterVpnServiceState.connected,
-                            ),
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              isCompactSidebar ? 8 : 10,
-                              0,
-                              isCompactSidebar ? 8 : 10,
-                              6,
-                            ),
-                            child: Align(
-                              alignment: isCompactSidebar
-                                  ? Alignment.center
-                                  : Alignment.centerRight,
-                              child: IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    _sidebarCollapsedOverride =
-                                        !isCompactSidebar;
-                                  });
-                                },
-                                iconSize: 18,
-                                visualDensity: VisualDensity.compact,
-                                padding: const EdgeInsets.all(6),
-                                constraints: const BoxConstraints(
-                                  minWidth: 32,
-                                  minHeight: 32,
-                                ),
+                              child: Divider(
+                                height: 1,
+                                thickness: 0.8,
                                 color: isDark
-                                    ? const Color(0xFF98989D)
-                                    : const Color(0xFF64748B),
-                                icon: Icon(
-                                  isCompactSidebar
-                                      ? Icons.chevron_right_rounded
-                                      : Icons.chevron_left_rounded,
+                                    ? ThemeDefine.kColorDarkBorder
+                                    : const Color(0xFFE2E8F0),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Expanded(
+                              child: ListView(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isCompactSidebar ? 6 : 10,
+                                ),
+                                children: [
+                                  _buildNavItem(
+                                    context: context,
+                                    index: 0,
+                                    icon: Icons.dashboard_outlined,
+                                    selectedIcon: Icons.dashboard_rounded,
+                                    label: tcontext.meta.overview,
+                                    compact: isCompactSidebar,
+                                  ),
+                                  _buildNavItem(
+                                    context: context,
+                                    index: 1,
+                                    icon: Icons.alt_route_outlined,
+                                    selectedIcon: Icons.alt_route_rounded,
+                                    label: tcontext.meta.proxy,
+                                    compact: isCompactSidebar,
+                                  ),
+                                  _buildNavItem(
+                                    context: context,
+                                    index: 2,
+                                    icon: Icons.dns_outlined,
+                                    selectedIcon: Icons.dns_rounded,
+                                    label: tcontext.meta.myProfiles,
+                                    compact: isCompactSidebar,
+                                  ),
+                                  _buildNavItem(
+                                    context: context,
+                                    index: 3,
+                                    icon: Icons.hub_outlined,
+                                    selectedIcon: Icons.hub_rounded,
+                                    label: tcontext.meta.connections,
+                                    compact: isCompactSidebar,
+                                  ),
+                                  _buildNavItem(
+                                    context: context,
+                                    index: 4,
+                                    icon: Icons.tune_outlined,
+                                    selectedIcon: Icons.tune_rounded,
+                                    label: tcontext.meta.settingApp,
+                                    compact: isCompactSidebar,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Keep SidebarTrafficCard mounted to avoid tearing down
+                            // listeners/state on every collapse/expand toggle.
+                            Offstage(
+                              offstage: isCompactSidebar,
+                              child: SidebarTrafficCard(
+                                isConnected:
+                                    _vpnState == FlutterVpnServiceState.connected,
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                isCompactSidebar ? 8 : 10,
+                                0,
+                                isCompactSidebar ? 8 : 10,
+                                6,
+                              ),
+                              child: Align(
+                                alignment: isCompactSidebar
+                                    ? Alignment.center
+                                    : Alignment.centerRight,
+                                child: IconButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _sidebarCollapsedOverride =
+                                          !isCompactSidebar;
+                                    });
+                                  },
+                                  iconSize: 18,
+                                  visualDensity: VisualDensity.compact,
+                                  padding: const EdgeInsets.all(6),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 32,
+                                    minHeight: 32,
+                                  ),
+                                  color: isDark
+                                      ? const Color(0xFF98989D)
+                                      : const Color(0xFF64748B),
+                                  icon: Icon(
+                                    isCompactSidebar
+                                        ? Icons.chevron_right_rounded
+                                        : Icons.chevron_left_rounded,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          _buildSidebarFooter(
-                            context,
-                            compact: isCompactSidebar,
-                          ),
-                        ],
+                            _buildSidebarFooter(
+                              context,
+                              compact: isCompactSidebar,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     // Right Main Workspace
                     Expanded(
-                      child: Column(
-                        children: [
+                      child: RepaintBoundary(
+                        child: Column(
+                          children: [
                           if (PlatformUtils.isPC())
                             const DesktopWindowCaptionBar(),
                           Expanded(
@@ -1132,6 +1137,7 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                         ],
                       ),
+                    ),
                     ),
                   ],
                 )
