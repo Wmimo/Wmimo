@@ -1396,6 +1396,42 @@ class GroupHelper {
           ),
         ),
         GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "HTTP Port",
+            tips: "port",
+            text: setting.Port?.toString() ?? "",
+            textWidthPercent: 0.4,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              setting.Port = int.tryParse(value);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "SOCKS Port",
+            tips: "socks-port",
+            text: setting.SocksPort?.toString() ?? "",
+            textWidthPercent: 0.4,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              setting.SocksPort = int.tryParse(value);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "Bind Address",
+            tips: "bind-address",
+            text: setting.BindAddress ?? "",
+            textWidthPercent: 0.5,
+            hint: "*",
+            onChanged: (String value) {
+              setting.BindAddress = value.trim().isEmpty ? null : value.trim();
+            },
+          ),
+        ),
+        GroupItemOptions(
           stringPickerOptions: GroupItemStringPickerOptions(
             name: tcontext.meta.logLevel,
             tips: "log-level",
@@ -1729,6 +1765,27 @@ class GroupHelper {
                   },
           ),
         ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "Global UA",
+            tips: "global-ua",
+            text: setting.GlobalUA ?? "",
+            textWidthPercent: 0.5,
+            onChanged: (String value) {
+              setting.GlobalUA = value.trim().isEmpty ? null : value.trim();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "ETag Support",
+            tips: "etag-support",
+            switchValue: setting.ETagSupport,
+            onSwitch: (bool value) async {
+              setting.ETagSupport = value;
+            },
+          ),
+        ),
       ];
 
       return [GroupItem(options: options)];
@@ -1861,6 +1918,31 @@ class GroupHelper {
                 : (bool value) async {
                     tun.StrictRoute = value;
                   },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "Endpoint-Independent NAT",
+            tips: "endpoint-independent-nat",
+            switchValue: tun.EndpointIndependentNat,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    tun.EndpointIndependentNat = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "UDP Timeout (s)",
+            tips: "udp-timeout",
+            text: tun.UDPTimeout?.toString() ?? "",
+            textWidthPercent: 0.4,
+            readOnly: tun.OverWrite != true || tun.Enable != true,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              tun.UDPTimeout = int.tryParse(value);
+            },
           ),
         ),
         GroupItemOptions(
@@ -2450,6 +2532,42 @@ class GroupHelper {
             textWidthPercent: 0.6,
             onChanged: (String value) {
               ruleset.AsnUrl = value;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "Geodata Mode",
+            tips: "geodata-mode",
+            switchValue: ClashSettingManager.getConfig().GeodataMode,
+            onSwitch: (bool value) async {
+              ClashSettingManager.getConfig().GeodataMode = value;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "Geo Auto Update",
+            tips: "geo-auto-update",
+            switchValue: ClashSettingManager.getConfig().GeoAutoUpdate,
+            onSwitch: (bool value) async {
+              ClashSettingManager.getConfig().GeoAutoUpdate = value;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "Geo Update Interval (h)",
+            tips: "geo-update-interval",
+            text:
+                ClashSettingManager.getConfig().GeoUpdateInterval?.toString() ??
+                "",
+            textWidthPercent: 0.4,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              ClashSettingManager.getConfig().GeoUpdateInterval = int.tryParse(
+                value,
+              );
             },
           ),
         ),
