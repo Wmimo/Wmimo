@@ -63,13 +63,13 @@
 | 功能模組 | 核心能力摘要 |
 | :--- | :--- |
 | **Mihomo 路由核心** | `v1.19.36` • 涵蓋 SS、VMess、VLESS (Reality)、Trojan、Hysteria 1/2、TUIC v5、WireGuard、SSH、Direct；獨立 Isolate 解析訂閱（5,000 節點僅 ~163 ms） |
-| **多跳鏈式代理 `[Beta]`** | 採用 **`dialer-proxy`** 鏈式編排（入口策略/節點 ➔ 任意中繼跳 ➔ 出口落地），支援拖曳換序、防重複節點檢查，`chain_proxies.json` 獨立持久化 |
+| **多跳鏈式代理** | 採用 **`dialer-proxy`** 鏈式編排（入口策略/節點 ➔ 任意中繼跳 ➔ 出口落地），支援拖曳換序、防重複節點檢查，`chain_proxies.json` 獨立持久化 |
 | **行動端分應用代理** | 白名單空清單防漏流保護；VPN 執行期間平滑熱替換無需重啟核心；應用清單與 Launcher 去重合併及免授權常用預設 |
 | **網路鏈路診斷 (`NetCheck`)** | 兩階段 5 步並發體檢（過濾虛擬 TUN 網卡、DNS 與 Fake-IP 偵測、核心連接埠、代理/TUN 對齊、真實出口 204 握手含備援）+ 並發單網域排查 + 一鍵自癒 |
 | **內建網路測速 (`SpeedTest`)** | 多執行緒 HTTP 下載/上傳測速、穩態 Ping 與抖動採樣、即時雙線頻寬波形圖、場景評級（電競/8K/視訊）、並發節點延遲標記與代理前置檢查 |
 | **備份與雲端同步** | 支援 WebDAV、iCloud Drive、本機與 URL `.zip` 匯出還原；納入 `chain_proxies.json`，具備預解壓暫存驗證與 Zip-Slip 防護 |
 | **微卡片 UI 與監控** | 淺色/深黑雙主題、首頁卡片管理、桌面端左側邊欄常駐即時流量統計卡片（`SidebarTrafficCard`）、全新兩步首次引導流與現代極簡捐助頁、預設開啟螢幕自動旋轉、1m–60m 貝茲流量波紋圖、出口 IP 歸屬與隱私遮罩卡片 |
-| **零遙測與 10 國語言** | 零廣告與分析遙測 SDK，純本機運作；**10 種語言 × 1,022 個詞條（100% 對齊）**（含德語 `Deutsch`），並內建全 10 語系獨立《隱私權政策》與《使用者協議》（`assets/txts/`） |
+| **零遙測與 14 國語言** | 零廣告與分析遙測 SDK，純本機運作；**14 種語言 × 1,066 個詞條（100% 對齊）**（含 `Deutsch`、`Français`、`Türkçe`、`Português`、`繁體中文（香港）`），並內建全 10 語系獨立《隱私權政策》與《使用者協議》（`assets/txts/`） |
 
 ---
 
@@ -118,7 +118,7 @@ flutter run
 
 - **訂閱解析吞吐**：`~30,670 節點/秒`（背景 Isolate 解析 `5,000` 節點僅需 `~163 ms`）。
 - **格式快速判斷**：`isClashYaml` 檢測 `1,000` 節點僅需 `~1.4 ms`。
-- **i18n 完整度**：**10/10 語系 × 1,022 詞條 = 100.0% 覆蓋率**，且 10 語系《隱私權政策》與《使用者協議》（`assets/txts/`）全數齊全。
+- **i18n 完整度**：**14/14 語系 × 1,066 詞條 = 100.0% 覆蓋率**，且 10 語系《隱私權政策》與《使用者協議》（`assets/txts/`）全數齊全。
 - **本機驗證**：執行 `flutter analyze lib test third_party/libclash_vpn_service`、`flutter test test/benchmark_profile_scale_test.dart`、`flutter test test/i18n_integrity_test.dart` 與 `dart run tool/verify_i18n.dart`。
 
 完整基準報告請參閱 [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)。

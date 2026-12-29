@@ -63,13 +63,13 @@
 | 모듈 | 핵심 기능 |
 | :--- | :--- |
 | **Mihomo 라우팅 코어** | `v1.19.36` • SS, VMess, VLESS Reality, Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH • Isolate YAML 파서 (`5,000`개 노드 `~163 ms`) |
-| **멀티홉 체인 프록시 `[Beta]`** | **`dialer-proxy`** 기반 다단계 홉 구성, 드래그/스왑 순서 변경, 중복 검사, 구독 업데이트에도 유지되는 `chain_proxies.json` |
+| **멀티홉 체인 프록시** | **`dialer-proxy`** 기반 다단계 홉 구성, 드래그/스왑 순서 변경, 중복 검사, 구독 업데이트에도 유지되는 `chain_proxies.json` |
 | **모바일 앱별 프록시** | 빈 화이트리스트 누수 차단, 코어 재시작 없는 실시간 핫스왑, Launcher 통합 검색 및 무권한 프리셋 |
 | **네트워크 진단 (`NetCheck`)** | 2단계 5항목 병렬 진단(가상 TUN 제외, DNS/Fake-IP 점검, 포트, 프록시/TUN, 출구 204 핸드셰이크) + 도메인 검사 + 원클릭 자동 복구 |
 | **속도 측정 (`SpeedTest`)** | 다중 스트림 HTTP 속도 측정, 안정적 Ping/Jitter, 실시간 송수신 파형 그래프, 시나리오 등급, CDN 지연시간 배지 |
 | **백업 및 동기화** | WebDAV, iCloud Drive, 로컬/URL `.zip` 백업(체인 프록시 포함, 임시 스테이징 검증 및 Zip-Slip 차단) |
 | **UI 및 모니터링** | 라이트/다크 테마, 홈 카드 관리, 데스크톱 좌측 사이드바 상시 실시간 트래픽 통계 카드(`SidebarTrafficCard`), 새로운 2단계 초기 온보딩 플로우, 모던 미니멀 후원 페이지, 화면 회전 기본 활성화, 1m–60m 트래픽 차트, 출구 IP 마스킹 |
-| **개인정보 및 10개 언어** | 텔레메트리/광고 SDK 제로, **10개 언어 × 1,022개 키 100% 일치**(`Deutsch` 포함) 및 10개 언어 개인정보 처리방침·이용약관(`assets/txts/`) |
+| **개인정보 및 14개 언어** | 텔레메트리/광고 SDK 제로, **14개 언어 × 1,066개 키 100% 일치**(`Deutsch`, `Français`, `Türkçe`, `Português`, `繁體中文（香港）` 포함) 및 14개 언어 개인정보 처리방침·이용약관(`assets/txts/`) |
 
 ---
 
@@ -117,7 +117,7 @@ flutter run
 ## 성능 벤치마크 및 검증
 
 - **구독 파싱**: `~30,670 노드/초` (백그라운드 Isolate에서 `5,000` 노드 `~163 ms` 처리).
-- **국제화 커버리지**: **10/10 언어 × 1,022개 키 = 100.0% 커버리지** + 10개 언어 개인정보 처리방침(`assets/txts/`) ([dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)).
+- **국제화 커버리지**: **14/14 언어 × 1,066개 키 = 100.0% 커버리지** + 14개 언어 개인정보 처리방침(`assets/txts/`) ([dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)).
 - **정적 분석 및 로컬 검증**: `flutter analyze lib test third_party/libclash_vpn_service` 및 `flutter test` 실행.
 
 자세한 방법론: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md)

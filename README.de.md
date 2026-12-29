@@ -63,13 +63,13 @@
 | Modul | Zentrale Fähigkeiten |
 | :--- | :--- |
 | **Mihomo-Routing-Kern** | `v1.19.36` • Shadowsocks, VMess, VLESS (Reality), Trojan, Hysteria 1/2, TUIC v5, WireGuard, SSH, Direct • Isolate-YAML-Parser (`5.000` Knoten in `~163 ms`) |
-| **Multi-Hop-Ketten-Proxy `[Beta]`** | Auf **`dialer-proxy`** basierende Verkettung (`Eingang ➔ Transit... ➔ Ausgang`), Drag-&-Swap-Reihenfolge, Duplikatprüfung, atomare `chain_proxies.json` bleibt bei Abo-Updates erhalten |
+| **Multi-Hop-Ketten-Proxy** | Auf **`dialer-proxy`** basierende Verkettung (`Eingang ➔ Transit... ➔ Ausgang`), Drag-&-Swap-Reihenfolge, Duplikatprüfung, atomare `chain_proxies.json` bleibt bei Abo-Updates erhalten |
 | **Mobiler App-Proxy** | Android-Positiv-/Negativliste mit Schutz vor leerer Whitelist, Live-Hot-Swap der VPN-Schnittstelle ohne Mihomo-Neustart, deduplizierte App-Erkennung & Vorlagen ohne Berechtigung |
 | **Netzwerkdiagnose (`NetCheck`)** | 2-phasige parallele 5-Stufen-Diagnose (NIC/Gateway ohne virtuelle TUN-Adapter, DNS & Fake-IP `198.18.0.0/15`, Kern/Ports, Proxy/TUN, Aktiver-Knoten-204-Test) + Domain-Abfrage + 1-Klick-Reparatur |
 | **Geschwindigkeitstest (`SpeedTest`)** | Multi-Stream-HTTP-Download/-Upload, stabiler Ping & Jitter, Echtzeit-Zweikanal-Wellenform, Szenario-Bewertungen (`Gaming / 8K / Konferenzen`), parallele CDN-Latenzanzeige, Proxy-Vorabprüfung |
 | **Backup & Synchronisation** | WebDAV, iCloud Drive (iOS/macOS), lokaler & URL-`.zip`-Export/-Wiederherstellung; umfasst `chain_proxies.json`, fehlertolerante optionale Dateien, atomare Wiederherstellung & Zip-Slip-Schutz |
-| **Mikrokarten-UI & Live-Statistik** | Heller & OLED-dunkler Modus, anpassbarer Karten-Manager, permanenter Desktop-Seitenleisten-Datenverkehr (`SidebarTrafficCard`), neuer 2-Schritt-Erststart-Onboarding-Flow, moderne minimalistische Spendenseite, Multi-Span-Bézier-Kurve (`1m–60m`), Ausgangs-IP/Geo/ISP mit Datenschutz-Maskierung |
-| **Datenschutz & Lokalisierung** | Null Telemetrie-/Analyse-SDKs, rein lokale Ausführung, **10 Sprachen × 1,022 Schlüssel (100 % Abdeckung)** (inkl. `Deutsch`) sowie 10-sprachige Datenschutzrichtlinie & Nutzungsbedingungen (`assets/txts/`) |
+| **Mikrokarten-UI, JS-Skripte & Seitenleiste** | Heller & OLED-dunkler Modus, anpassbarer Karten-Manager, permanenter Desktop-Seitenleisten-Datenverkehr (`SidebarTrafficCard`), neuer 2-Schritt-Erststart-Onboarding-Flow, moderne minimalistische Spendenseite, Multi-Span-Bézier-Kurve (`1m–60m`), Ausgangs-IP/Geo/ISP mit Datenschutz-Maskierung |
+| **Datenschutz & Lokalisierung** | Null Telemetrie-/Analyse-SDKs, rein lokale Ausführung, **14 Sprachen × 1,066 Schlüssel (100 % Abdeckung)** (inkl. `Deutsch`, `Français`, `Türkçe`, `Português`, `繁體中文（香港）`) sowie 10-sprachige Datenschutzrichtlinie & Nutzungsbedingungen (`assets/txts/`) |
 
 ---
 
@@ -119,7 +119,7 @@ flutter run
 
 - **Abonnement-Parsing**: `~30.670 Knoten/s` — `5.000` Multi-Protokoll-Knoten werden in `~163 ms` in einem Hintergrund-Isolate geparst und gruppiert.
 - **Format-Schnellpfad**: `SubscriptionConverter.isClashYaml` erkennt `1.000` Knoten in `~1,4 ms`.
-- **i18n-Vollständigkeit**: **10/10 Sprachen × 1,022 Schlüssel = 100,0 % Abdeckung** (`0` fehlende Schlüssel, `0` leere Werte) + 10 lokalisierte Datenschutzrichtlinien (`assets/txts/`).
+- **i18n-Vollständigkeit**: **10/14 Sprachen × 1,066 Schlüssel = 100,0 % Abdeckung** (`0` fehlende Schlüssel, `0` leere Werte) + 10 lokalisierte Datenschutzrichtlinien (`assets/txts/`).
 - **Lokal reproduzieren**: Führen Sie `flutter analyze lib test third_party/libclash_vpn_service`, `flutter test test/benchmark_profile_scale_test.dart` und `flutter test` aus.
 
 Vollständige Benchmark-Methodik & Hardware-Details: [dev-docs/BENCHMARKS.md](dev-docs/BENCHMARKS.md).
