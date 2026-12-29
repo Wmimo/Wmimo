@@ -20,6 +20,7 @@ import 'package:wmimo/app/utils/favorite_nodes_cache.dart';
 import 'package:wmimo/app/utils/home_widget_service.dart';
 import 'package:wmimo/app/utils/node_delay_cache.dart';
 import 'package:wmimo/app/utils/node_region_helper.dart';
+import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/node_selection_cache.dart';
 import 'package:wmimo/app/utils/profile_merger.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
@@ -539,6 +540,9 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
       _pendingGroupSelections.remove(group.name);
       ClashHttpApi.setProxiesNode(group.name, node.name).then((err) {
         if (err != null) {
+          Log.w(
+            "setProxiesNode(${group.name}, ${node.name}) failed: ${err.message}",
+          );
           final primary = ClashHttpApi.findPrimaryRuleGroup(
             _allNodes
                 .where((n) => ClashProtocolType.isGroupType(n.type))
@@ -552,7 +556,9 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                 .catchError((_) => null);
           }
         }
-      }).catchError((_) {});
+      }).catchError((e) {
+        Log.w("setProxiesNode(${group.name}, ${node.name}) exception: $e");
+      });
     } else {
       _pendingGroupSelections[group.name] = node.name;
     }

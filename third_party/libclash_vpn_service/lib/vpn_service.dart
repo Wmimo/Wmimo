@@ -1034,6 +1034,26 @@ class FlutterVpnService {
           final parsed = _yamlToDart(loadYaml(yamlPatchStr));
           if (parsed is Map) {
             final yamlMap = Map<String, dynamic>.from(parsed);
+            // If the user's YAML overwrite explicitly defines proxy-groups,
+            // rule-providers, or sub-rules without Wmimo's internal
+            // overwrite-* flags, enable them instead of letting the default
+            // `false` values from service_core_patch_final.json silently drop
+            // the entire section.
+            if (yamlMap['proxy-groups'] is List &&
+                (yamlMap['proxy-groups'] as List).isNotEmpty &&
+                !yamlMap.containsKey('overwrite-proxy-groups')) {
+              yamlMap['overwrite-proxy-groups'] = true;
+            }
+            if (yamlMap['rule-providers'] is Map &&
+                (yamlMap['rule-providers'] as Map).isNotEmpty &&
+                !yamlMap.containsKey('overwrite-rule-providers')) {
+              yamlMap['overwrite-rule-providers'] = true;
+            }
+            if (yamlMap['sub-rules'] is Map &&
+                (yamlMap['sub-rules'] as Map).isNotEmpty &&
+                !yamlMap.containsKey('overwrite-sub-rules')) {
+              yamlMap['overwrite-sub-rules'] = true;
+            }
             patchJson = _deepMergeMap(
               patchJson ?? <String, dynamic>{},
               yamlMap,
