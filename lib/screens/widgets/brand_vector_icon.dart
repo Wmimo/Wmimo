@@ -550,6 +550,8 @@ Path _parseSvgPath(String svgPath) {
 
   double curX = 0.0;
   double curY = 0.0;
+  double startX = 0.0;
+  double startY = 0.0;
   double lastCtrlX = 0.0;
   double lastCtrlY = 0.0;
   String lastCmd = '';
@@ -573,6 +575,8 @@ Path _parseSvgPath(String svgPath) {
       case 'M':
         curX = double.parse(tokens[i++]);
         curY = double.parse(tokens[i++]);
+        startX = curX;
+        startY = curY;
         path.moveTo(curX, curY);
         lastCtrlX = curX;
         lastCtrlY = curY;
@@ -580,6 +584,8 @@ Path _parseSvgPath(String svgPath) {
       case 'm':
         curX += double.parse(tokens[i++]);
         curY += double.parse(tokens[i++]);
+        startX = curX;
+        startY = curY;
         path.moveTo(curX, curY);
         lastCtrlX = curX;
         lastCtrlY = curY;
@@ -705,6 +711,10 @@ Path _parseSvgPath(String svgPath) {
       case 'Z':
       case 'z':
         path.close();
+        curX = startX;
+        curY = startY;
+        lastCtrlX = curX;
+        lastCtrlY = curY;
         break;
       default:
         break;
