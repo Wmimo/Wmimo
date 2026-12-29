@@ -48,6 +48,14 @@ class _FileViewScreenState extends State<FileViewScreen> {
     _focusNode.onKeyEvent = ((_, event) {
       final keys = HardwareKeyboard.instance.logicalKeysPressed;
       final key = event.logicalKey;
+      if (event is KeyDownEvent &&
+          key == LogicalKeyboardKey.keyS &&
+          (HardwareKeyboard.instance.isControlPressed ||
+              HardwareKeyboard.instance.isMetaPressed) &&
+          widget.onSave != null) {
+        widget.onSave!(context, _controller.text);
+        return KeyEventResult.handled;
+      }
       if (!keys.contains(key)) {
         return KeyEventResult.ignored;
       }

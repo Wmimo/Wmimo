@@ -216,6 +216,7 @@ class ProfilesPatchBoardItem extends StatelessWidget {
     required this.showDivider,
     required this.onTap,
     this.globalScriptEnabled = false,
+    this.globalScriptOrder,
     this.onToggleGlobalScript,
     this.onTapMore,
   });
@@ -225,6 +226,7 @@ class ProfilesPatchBoardItem extends StatelessWidget {
   final bool showDivider;
   final VoidCallback onTap;
   final bool globalScriptEnabled;
+  final int? globalScriptOrder;
   final VoidCallback? onToggleGlobalScript;
   final VoidCallback? onTapMore;
 
@@ -381,7 +383,9 @@ class ProfilesPatchBoardItem extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                '叠加',
+                                globalScriptEnabled && globalScriptOrder != null
+                                    ? '叠加 #$globalScriptOrder'
+                                    : '叠加',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: globalScriptEnabled
@@ -557,9 +561,13 @@ class _ProfilesPatchBoardScreenWidget
                     },
                     itemBuilder: (context, index) {
                       final setting = widget.settings[index];
-                      final isGlobalEnabled =
-                          setting.type == ProfilePatchFileType.js &&
-                          ProfilePatchManager.isGlobalScriptEnabled(setting.id);
+                      final enabledIds =
+                          ProfilePatchManager.getEnabledGlobalScriptIds();
+                      final orderIndex =
+                          setting.type == ProfilePatchFileType.js
+                          ? enabledIds.indexOf(setting.id)
+                          : -1;
+                      final isGlobalEnabled = orderIndex >= 0;
                       return SizedBox(
                         key: ValueKey(setting.id),
                         child: ProfilesPatchBoardItem(
@@ -567,6 +575,10 @@ class _ProfilesPatchBoardScreenWidget
                           selected: current.id == setting.id,
                           showDivider: index != widget.settings.length - 1,
                           globalScriptEnabled: isGlobalEnabled,
+                          globalScriptOrder:
+                              isGlobalEnabled && enabledIds.length > 1
+                              ? orderIndex + 1
+                              : null,
                           onToggleGlobalScript:
                               setting.type == ProfilePatchFileType.js
                               ? () async {
@@ -612,6 +624,25 @@ class _ProfilesPatchBoardScreenWidget
           await openPatchEditor(context, setting);
         },
       ),
+      if (setting.type == ProfilePatchFileType.js)
+        ListTile(
+          leading: const Icon(
+            Icons.play_arrow_rounded,
+            size: 20,
+            color: Color(0xFFA855F7),
+          ),
+          title: const Text('试运行脚本'),
+          onTap: () async {
+            Navigator.of(context).pop();
+            final filePath = await ProfilePatchManager.getProfilePatchPath(
+              setting.id,
+            );
+            if (filePath.isEmpty || !await File(filePath).exists()) return;
+            final content = await File(filePath).readAsString();
+            if (!mounted) return;
+            await runScriptTestDialog(context, content);
+          },
+        ),
       if (setting.isRemote())
         ListTile(
           leading: const Icon(Icons.sync_rounded, size: 20),
@@ -630,7 +661,8 @@ class _ProfilesPatchBoardScreenWidget
                 showFAQ: true,
                 withVersion: true,
               );
-            } else if (ProfilePatchManager.getCurrent().id == setting.id) {
+            } else if (ProfilePatchManager.getCurrent().id == setting.id ||
+                ProfilePatchManager.isGlobalScriptEnabled(setting.id)) {
               unawaited(_reloadCoreIfRunning());
             }
           },
@@ -689,9 +721,11 @@ class _ProfilesPatchBoardScreenWidget
             "${tcontext.meta.remove}: ${setting.getShowName(context)}",
           );
           if (confirmed != true || !mounted) return;
-          final wasCurrent = ProfilePatchManager.getCurrent().id == setting.id;
+          final wasActive =
+              ProfilePatchManager.getCurrent().id == setting.id ||
+              ProfilePatchManager.isGlobalScriptEnabled(setting.id);
           await ProfilePatchManager.remove(setting.id);
-          if (wasCurrent) {
+          if (wasActive) {
             unawaited(_reloadCoreIfRunning());
           }
         },
