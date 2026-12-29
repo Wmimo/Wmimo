@@ -862,7 +862,22 @@
     "layoutModeDesktop": "デスクトップ（サイドバー）",
     "layoutModeMobile": "モバイル（下部バー）",
     "delayTestConcurrency": "遅延テスト並列数",
-    "delayTestConcurrencyTips": "一括遅延テストの最大並列数（1-64）。下げると負荷とタイムアウトを減らせます"
+    "delayTestConcurrencyTips": "一括遅延テストの最大並列数（1-64）。下げると負荷とタイムアウトを減らせます",
+    "hosts": "Hosts",
+    "httpPort": "HTTP ポート",
+    "socksPort": "SOCKS ポート",
+    "bindAddress": "バインドアドレス",
+    "globalUa": "グローバル UA",
+    "etagSupport": "ETag サポート",
+    "endpointIndependentNat": "エンドポイント非依存 NAT",
+    "udpTimeout": "UDP タイムアウト (秒)",
+    "ntpInterval": "同期間隔 (分)",
+    "ntpWriteToSystem": "システム時刻に反映",
+    "forceDnsMapping": "DNS マッピングを強制",
+    "parsePureIp": "純粋 IP を解析",
+    "geodataMode": "Geodata モード",
+    "geoAutoUpdate": "Geo 自動更新",
+    "geoUpdateInterval": "Geo 更新間隔 (時間)"
   },
   "permission": {
     "camera": "カメラ",

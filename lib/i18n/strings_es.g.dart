@@ -989,6 +989,21 @@ class _Translations$meta$es implements Translations$meta$en {
 	@override String get layoutModeMobile => 'Móvil (Barra inferior)';
 	@override String get delayTestConcurrency => 'Concurrencia de pruebas';
 	@override String get delayTestConcurrencyTips => 'Máximo de pruebas paralelas (1-64). Valores bajos reducen uso y timeouts';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'Puerto HTTP';
+	@override String get socksPort => 'Puerto SOCKS';
+	@override String get bindAddress => 'Dirección de enlace';
+	@override String get globalUa => 'UA global';
+	@override String get etagSupport => 'Soporte ETag';
+	@override String get endpointIndependentNat => 'NAT independiente de endpoint';
+	@override String get udpTimeout => 'Tiempo de espera UDP (s)';
+	@override String get ntpInterval => 'Intervalo (min)';
+	@override String get ntpWriteToSystem => 'Escribir en el sistema';
+	@override String get forceDnsMapping => 'Forzar mapeo DNS';
+	@override String get parsePureIp => 'Analizar IP pura';
+	@override String get geodataMode => 'Modo Geodata';
+	@override String get geoAutoUpdate => 'Actualización auto Geo';
+	@override String get geoUpdateInterval => 'Intervalo actualización Geo (h)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsEs {
 			'meta.layoutModeMobile' => 'Móvil (Barra inferior)',
 			'meta.delayTestConcurrency' => 'Concurrencia de pruebas',
 			'meta.delayTestConcurrencyTips' => 'Máximo de pruebas paralelas (1-64). Valores bajos reducen uso y timeouts',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'Puerto HTTP',
+			'meta.socksPort' => 'Puerto SOCKS',
+			'meta.bindAddress' => 'Dirección de enlace',
+			'meta.globalUa' => 'UA global',
+			'meta.etagSupport' => 'Soporte ETag',
+			'meta.endpointIndependentNat' => 'NAT independiente de endpoint',
+			'meta.udpTimeout' => 'Tiempo de espera UDP (s)',
+			'meta.ntpInterval' => 'Intervalo (min)',
+			'meta.ntpWriteToSystem' => 'Escribir en el sistema',
+			'meta.forceDnsMapping' => 'Forzar mapeo DNS',
+			'meta.parsePureIp' => 'Analizar IP pura',
+			'meta.geodataMode' => 'Modo Geodata',
+			'meta.geoAutoUpdate' => 'Actualización auto Geo',
+			'meta.geoUpdateInterval' => 'Intervalo actualización Geo (h)',
 			'permission.camera' => 'Cámara',
 			'permission.screen' => 'Grabación de Pantalla',
 			'permission.appQuery' => 'Obtener Lista de Aplicaciones',
@@ -2308,6 +2338,8 @@ extension on TranslationsEs {
 			'chain_proxy.reset_name' => 'Autonombrar según saltos',
 			'chain_proxy.use_now' => 'Usar ahora',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Se cambió "${group}" a "${name}"',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Active primero este proxy en cadena',
 			'chain_proxy.enable_before_test' => 'Active primero este proxy en cadena antes de probar latencia',
 			'chain_proxy.hop_duplicate_warning' => 'No se pueden seleccionar nodos duplicados en la misma cadena',
@@ -2323,8 +2355,6 @@ extension on TranslationsEs {
 			'widget.quickSwitchTitle' => 'Cambio rápido',
 			'widget.quickSwitchDesc' => 'Cambiar nodos, modos y perfiles desde la pantalla de inicio',
 			'widget.upload' => 'Subida',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => 'Bajada',
 			'widget.sessionTotal' => 'Sesión',
 			'widget.quota' => 'Cuota del plan',

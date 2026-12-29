@@ -989,6 +989,21 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get layoutModeMobile => 'Мобильный (нижняя панель)';
 	@override String get delayTestConcurrency => 'Параллельность тестов задержки';
 	@override String get delayTestConcurrencyTips => 'Макс. одновременных проверок (1-64). Меньшее значение снижает нагрузку';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'HTTP-порт';
+	@override String get socksPort => 'SOCKS-порт';
+	@override String get bindAddress => 'Адрес привязки';
+	@override String get globalUa => 'Глобальный UA';
+	@override String get etagSupport => 'Поддержка ETag';
+	@override String get endpointIndependentNat => 'Endpoint-Independent NAT';
+	@override String get udpTimeout => 'Таймаут UDP (с)';
+	@override String get ntpInterval => 'Интервал (мин)';
+	@override String get ntpWriteToSystem => 'Записывать в систему';
+	@override String get forceDnsMapping => 'Принудительный DNS-маппинг';
+	@override String get parsePureIp => 'Разбор чистого IP';
+	@override String get geodataMode => 'Режим Geodata';
+	@override String get geoAutoUpdate => 'Автообновление Geo';
+	@override String get geoUpdateInterval => 'Интервал обновления Geo (ч)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsRu {
 			'meta.layoutModeMobile' => 'Мобильный (нижняя панель)',
 			'meta.delayTestConcurrency' => 'Параллельность тестов задержки',
 			'meta.delayTestConcurrencyTips' => 'Макс. одновременных проверок (1-64). Меньшее значение снижает нагрузку',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'HTTP-порт',
+			'meta.socksPort' => 'SOCKS-порт',
+			'meta.bindAddress' => 'Адрес привязки',
+			'meta.globalUa' => 'Глобальный UA',
+			'meta.etagSupport' => 'Поддержка ETag',
+			'meta.endpointIndependentNat' => 'Endpoint-Independent NAT',
+			'meta.udpTimeout' => 'Таймаут UDP (с)',
+			'meta.ntpInterval' => 'Интервал (мин)',
+			'meta.ntpWriteToSystem' => 'Записывать в систему',
+			'meta.forceDnsMapping' => 'Принудительный DNS-маппинг',
+			'meta.parsePureIp' => 'Разбор чистого IP',
+			'meta.geodataMode' => 'Режим Geodata',
+			'meta.geoAutoUpdate' => 'Автообновление Geo',
+			'meta.geoUpdateInterval' => 'Интервал обновления Geo (ч)',
 			'permission.camera' => 'Камера',
 			'permission.screen' => 'Запись экрана',
 			'permission.appQuery' => 'Получить список приложений',
@@ -2308,6 +2338,8 @@ extension on TranslationsRu {
 			'chain_proxy.reset_name' => 'Назвать по цепочке узлов',
 			'chain_proxy.use_now' => 'Применить сейчас',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» переключена на «${name}»',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Сначала включите эту цепочку прокси',
 			'chain_proxy.enable_before_test' => 'Сначала включите эту цепочку прокси для замера задержки',
 			'chain_proxy.hop_duplicate_warning' => 'Нельзя выбирать одинаковые узлы в одной цепочке',
@@ -2323,8 +2355,6 @@ extension on TranslationsRu {
 			'widget.quickSwitchTitle' => 'Быстрое переключение',
 			'widget.quickSwitchDesc' => 'Переключение узлов, режимов и профилей с главного экрана',
 			'widget.upload' => 'Отдача',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => 'Загрузка',
 			'widget.sessionTotal' => 'За сессию',
 			'widget.quota' => 'Лимит трафика',

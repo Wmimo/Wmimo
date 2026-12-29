@@ -862,7 +862,22 @@
     "layoutModeDesktop": "데스크톱 (사이드바)",
     "layoutModeMobile": "모바일 (하단 바)",
     "delayTestConcurrency": "지연 테스트 동시 실행 수",
-    "delayTestConcurrencyTips": "일괄 지연 테스트 최대 동시 실행 수(1-64). 낮추면 부하와 시간 초과를 줄입니다"
+    "delayTestConcurrencyTips": "일괄 지연 테스트 최대 동시 실행 수(1-64). 낮추면 부하와 시간 초과를 줄입니다",
+    "hosts": "Hosts",
+    "httpPort": "HTTP 포트",
+    "socksPort": "SOCKS 포트",
+    "bindAddress": "바인드 주소",
+    "globalUa": "전역 UA",
+    "etagSupport": "ETag 지원",
+    "endpointIndependentNat": "엔드포인트 독립 NAT",
+    "udpTimeout": "UDP 시간 초과 (초)",
+    "ntpInterval": "동기화 간격 (분)",
+    "ntpWriteToSystem": "시스템 시간에 기록",
+    "forceDnsMapping": "DNS 매핑 강제",
+    "parsePureIp": "순수 IP 파싱",
+    "geodataMode": "Geodata 모드",
+    "geoAutoUpdate": "Geo 자동 업데이트",
+    "geoUpdateInterval": "Geo 업데이트 간격 (시간)"
   },
   "permission": {
     "camera": "카메라",

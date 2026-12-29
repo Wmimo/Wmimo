@@ -862,7 +862,22 @@
     "layoutModeDesktop": "دسکتاپ (نوار کناری)",
     "layoutModeMobile": "موبایل (نوار پایینی)",
     "delayTestConcurrency": "همزمانی تست تاخیر",
-    "delayTestConcurrencyTips": "حداکثر تست‌های همزمان (1-64). مقادیر کمتر فشار و تایم‌اوت را کاهش می‌دهند"
+    "delayTestConcurrencyTips": "حداکثر تست‌های همزمان (1-64). مقادیر کمتر فشار و تایم‌اوت را کاهش می‌دهند",
+    "hosts": "Hosts",
+    "httpPort": "پورت HTTP",
+    "socksPort": "پورت SOCKS",
+    "bindAddress": "آدرس اتصال",
+    "globalUa": "UA سراسری",
+    "etagSupport": "پشتیبانی ETag",
+    "endpointIndependentNat": "NAT مستقل از نقطه پایانی",
+    "udpTimeout": "تایم‌اوت UDP (ثانیه)",
+    "ntpInterval": "بازه زمانی (دقیقه)",
+    "ntpWriteToSystem": "نوشتن در سیستم",
+    "forceDnsMapping": "اجبار نگاشت DNS",
+    "parsePureIp": "تحلیل IP خالص",
+    "geodataMode": "حالت Geodata",
+    "geoAutoUpdate": "به‌روزرسانی خودکار Geo",
+    "geoUpdateInterval": "بازه به‌روزرسانی Geo (ساعت)"
   },
   "permission": {
     "camera": "دوربین",

@@ -989,6 +989,21 @@ class Translations$meta$zh_CN implements Translations$meta$en {
 	@override String get layoutModeMobile => '移动布局（底部栏）';
 	@override String get delayTestConcurrency => '测速并发数';
 	@override String get delayTestConcurrencyTips => '批量测延迟的最大并发数（1-64），调低可减少占用与误报超时';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'HTTP 端口';
+	@override String get socksPort => 'SOCKS 端口';
+	@override String get bindAddress => '绑定地址';
+	@override String get globalUa => '全局 UA';
+	@override String get etagSupport => 'ETag 支持';
+	@override String get endpointIndependentNat => '端点无关 NAT';
+	@override String get udpTimeout => 'UDP 超时 (秒)';
+	@override String get ntpInterval => '同步间隔 (分钟)';
+	@override String get ntpWriteToSystem => '写入系统时间';
+	@override String get forceDnsMapping => '强制 DNS 映射';
+	@override String get parsePureIp => '解析纯 IP';
+	@override String get geodataMode => 'Geodata 模式';
+	@override String get geoAutoUpdate => 'Geo 自动更新';
+	@override String get geoUpdateInterval => 'Geo 更新间隔 (小时)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsZhCn {
 			'meta.layoutModeMobile' => '移动布局（底部栏）',
 			'meta.delayTestConcurrency' => '测速并发数',
 			'meta.delayTestConcurrencyTips' => '批量测延迟的最大并发数（1-64），调低可减少占用与误报超时',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'HTTP 端口',
+			'meta.socksPort' => 'SOCKS 端口',
+			'meta.bindAddress' => '绑定地址',
+			'meta.globalUa' => '全局 UA',
+			'meta.etagSupport' => 'ETag 支持',
+			'meta.endpointIndependentNat' => '端点无关 NAT',
+			'meta.udpTimeout' => 'UDP 超时 (秒)',
+			'meta.ntpInterval' => '同步间隔 (分钟)',
+			'meta.ntpWriteToSystem' => '写入系统时间',
+			'meta.forceDnsMapping' => '强制 DNS 映射',
+			'meta.parsePureIp' => '解析纯 IP',
+			'meta.geodataMode' => 'Geodata 模式',
+			'meta.geoAutoUpdate' => 'Geo 自动更新',
+			'meta.geoUpdateInterval' => 'Geo 更新间隔 (小时)',
 			'permission.camera' => '摄像头',
 			'permission.screen' => '屏幕录制',
 			'permission.appQuery' => '获取应用列表',
@@ -2308,6 +2338,8 @@ extension on TranslationsZhCn {
 			'chain_proxy.reset_name' => '按节点自动命名',
 			'chain_proxy.use_now' => '设为当前',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '已在「${group}」中切换至「${name}」',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => '请先开启该链式代理后再应用',
 			'chain_proxy.enable_before_test' => '请先开启该链式代理后再测速',
 			'chain_proxy.hop_duplicate_warning' => '同一链式代理中不能重复选择相同节点',
@@ -2323,8 +2355,6 @@ extension on TranslationsZhCn {
 			'widget.quickSwitchTitle' => '快捷切换',
 			'widget.quickSwitchDesc' => '桌面一键切换常用代理节点、分流模式与配置订阅',
 			'widget.upload' => '上传',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => '下载',
 			'widget.sessionTotal' => '本次流量',
 			'widget.quota' => '套餐余量',

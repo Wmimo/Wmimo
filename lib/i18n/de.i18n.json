@@ -862,7 +862,22 @@
     "layoutModeDesktop": "Desktop (Seitenleiste)",
     "layoutModeMobile": "Mobil (Untere Leiste)",
     "delayTestConcurrency": "Latenztest-Parallelität",
-    "delayTestConcurrencyTips": "Max. parallele Tests (1-64). Niedrigere Werte senken Last und Timeouts"
+    "delayTestConcurrencyTips": "Max. parallele Tests (1-64). Niedrigere Werte senken Last und Timeouts",
+    "hosts": "Hosts",
+    "httpPort": "HTTP-Port",
+    "socksPort": "SOCKS-Port",
+    "bindAddress": "Bind-Adresse",
+    "globalUa": "Globaler UA",
+    "etagSupport": "ETag-Unterstützung",
+    "endpointIndependentNat": "Endpoint-unabhängiges NAT",
+    "udpTimeout": "UDP-Timeout (s)",
+    "ntpInterval": "Intervall (Min.)",
+    "ntpWriteToSystem": "In System schreiben",
+    "forceDnsMapping": "DNS-Mapping erzwingen",
+    "parsePureIp": "Reine IP parsen",
+    "geodataMode": "Geodata-Modus",
+    "geoAutoUpdate": "Geo-Auto-Update",
+    "geoUpdateInterval": "Geo-Update-Intervall (Std.)"
   },
   "permission": {
     "camera": "Kamera",

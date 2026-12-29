@@ -1397,7 +1397,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "HTTP Port",
+            name: tcontext.meta.httpPort,
             tips: "port",
             text: setting.Port?.toString() ?? "",
             textWidthPercent: 0.4,
@@ -1409,7 +1409,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "SOCKS Port",
+            name: tcontext.meta.socksPort,
             tips: "socks-port",
             text: setting.SocksPort?.toString() ?? "",
             textWidthPercent: 0.4,
@@ -1421,7 +1421,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "Bind Address",
+            name: tcontext.meta.bindAddress,
             tips: "bind-address",
             text: setting.BindAddress ?? "",
             textWidthPercent: 0.5,
@@ -1612,7 +1612,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
-            name: "Hosts",
+            name: tcontext.meta.hosts,
             tips: "hosts",
             onPush: () async {
               await showClashSettingsHosts(context);
@@ -1767,7 +1767,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "Global UA",
+            name: tcontext.meta.globalUa,
             tips: "global-ua",
             text: setting.GlobalUA ?? "",
             textWidthPercent: 0.5,
@@ -1778,7 +1778,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
-            name: "ETag Support",
+            name: tcontext.meta.etagSupport,
             tips: "etag-support",
             switchValue: setting.ETagSupport,
             onSwitch: (bool value) async {
@@ -1922,7 +1922,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
-            name: "Endpoint-Independent NAT",
+            name: tcontext.meta.endpointIndependentNat,
             tips: "endpoint-independent-nat",
             switchValue: tun.EndpointIndependentNat,
             onSwitch: tun.OverWrite != true || tun.Enable != true
@@ -1934,7 +1934,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "UDP Timeout (s)",
+            name: tcontext.meta.udpTimeout,
             tips: "udp-timeout",
             text: tun.UDPTimeout?.toString() ?? "",
             textWidthPercent: 0.4,
@@ -2182,7 +2182,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "Interval (min)",
+            name: tcontext.meta.ntpInterval,
             tips: "interval",
             text: ntp.Interval?.toString() ?? "",
             textWidthPercent: 0.4,
@@ -2195,7 +2195,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
-            name: "Write to System",
+            name: tcontext.meta.ntpWriteToSystem,
             tips: "write-to-system",
             switchValue: ntp.WriteToSystem,
             onSwitch: ntp.OverWrite != true || ntp.Enable != true
@@ -2342,7 +2342,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
-            name: "Force DNS Mapping",
+            name: tcontext.meta.forceDnsMapping,
             tips: "force-dns-mapping",
             switchValue: sniffer.ForceDnsMapping,
             onSwitch: sniffer.OverWrite != true || sniffer.Enable != true
@@ -2354,7 +2354,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
-            name: "Parse Pure IP",
+            name: tcontext.meta.parsePureIp,
             tips: "parse-pure-ip",
             switchValue: sniffer.ParsePureIp,
             onSwitch: sniffer.OverWrite != true || sniffer.Enable != true
@@ -2537,7 +2537,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
-            name: "Geodata Mode",
+            name: tcontext.meta.geodataMode,
             tips: "geodata-mode",
             switchValue: ClashSettingManager.getConfig().GeodataMode,
             onSwitch: (bool value) async {
@@ -2547,7 +2547,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
-            name: "Geo Auto Update",
+            name: tcontext.meta.geoAutoUpdate,
             tips: "geo-auto-update",
             switchValue: ClashSettingManager.getConfig().GeoAutoUpdate,
             onSwitch: (bool value) async {
@@ -2557,7 +2557,7 @@ class GroupHelper {
         ),
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "Geo Update Interval (h)",
+            name: tcontext.meta.geoUpdateInterval,
             tips: "geo-update-interval",
             text:
                 ClashSettingManager.getConfig().GeoUpdateInterval?.toString() ??

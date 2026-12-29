@@ -989,6 +989,21 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get layoutModeMobile => 'モバイル（下部バー）';
 	@override String get delayTestConcurrency => '遅延テスト並列数';
 	@override String get delayTestConcurrencyTips => '一括遅延テストの最大並列数（1-64）。下げると負荷とタイムアウトを減らせます';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'HTTP ポート';
+	@override String get socksPort => 'SOCKS ポート';
+	@override String get bindAddress => 'バインドアドレス';
+	@override String get globalUa => 'グローバル UA';
+	@override String get etagSupport => 'ETag サポート';
+	@override String get endpointIndependentNat => 'エンドポイント非依存 NAT';
+	@override String get udpTimeout => 'UDP タイムアウト (秒)';
+	@override String get ntpInterval => '同期間隔 (分)';
+	@override String get ntpWriteToSystem => 'システム時刻に反映';
+	@override String get forceDnsMapping => 'DNS マッピングを強制';
+	@override String get parsePureIp => '純粋 IP を解析';
+	@override String get geodataMode => 'Geodata モード';
+	@override String get geoAutoUpdate => 'Geo 自動更新';
+	@override String get geoUpdateInterval => 'Geo 更新間隔 (時間)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsJa {
 			'meta.layoutModeMobile' => 'モバイル（下部バー）',
 			'meta.delayTestConcurrency' => '遅延テスト並列数',
 			'meta.delayTestConcurrencyTips' => '一括遅延テストの最大並列数（1-64）。下げると負荷とタイムアウトを減らせます',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'HTTP ポート',
+			'meta.socksPort' => 'SOCKS ポート',
+			'meta.bindAddress' => 'バインドアドレス',
+			'meta.globalUa' => 'グローバル UA',
+			'meta.etagSupport' => 'ETag サポート',
+			'meta.endpointIndependentNat' => 'エンドポイント非依存 NAT',
+			'meta.udpTimeout' => 'UDP タイムアウト (秒)',
+			'meta.ntpInterval' => '同期間隔 (分)',
+			'meta.ntpWriteToSystem' => 'システム時刻に反映',
+			'meta.forceDnsMapping' => 'DNS マッピングを強制',
+			'meta.parsePureIp' => '純粋 IP を解析',
+			'meta.geodataMode' => 'Geodata モード',
+			'meta.geoAutoUpdate' => 'Geo 自動更新',
+			'meta.geoUpdateInterval' => 'Geo 更新間隔 (時間)',
 			'permission.camera' => 'カメラ',
 			'permission.screen' => '画面録画',
 			'permission.appQuery' => 'アプリケーションリストを取得',
@@ -2308,6 +2338,8 @@ extension on TranslationsJa {
 			'chain_proxy.reset_name' => 'ホップ名から自動命名',
 			'chain_proxy.use_now' => '今すぐ使用',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '「${group}」を「${name}」に切り替えました',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => '先にこのチェーンプロキシを有効にしてください',
 			'chain_proxy.enable_before_test' => '遅延測定の前にこのチェーンプロキシを有効にしてください',
 			'chain_proxy.hop_duplicate_warning' => '同じチェーン内で重複したノードは選択できません',
@@ -2323,8 +2355,6 @@ extension on TranslationsJa {
 			'widget.quickSwitchTitle' => 'クイック切替',
 			'widget.quickSwitchDesc' => 'ホーム画面からノード、モード、プロファイルを素早く切替',
 			'widget.upload' => 'アップロード',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => 'ダウンロード',
 			'widget.sessionTotal' => '今回の通信量',
 			'widget.quota' => 'プラン残量',

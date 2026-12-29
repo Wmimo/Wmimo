@@ -989,6 +989,21 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get layoutModeMobile => '모바일 (하단 바)';
 	@override String get delayTestConcurrency => '지연 테스트 동시 실행 수';
 	@override String get delayTestConcurrencyTips => '일괄 지연 테스트 최대 동시 실행 수(1-64). 낮추면 부하와 시간 초과를 줄입니다';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'HTTP 포트';
+	@override String get socksPort => 'SOCKS 포트';
+	@override String get bindAddress => '바인드 주소';
+	@override String get globalUa => '전역 UA';
+	@override String get etagSupport => 'ETag 지원';
+	@override String get endpointIndependentNat => '엔드포인트 독립 NAT';
+	@override String get udpTimeout => 'UDP 시간 초과 (초)';
+	@override String get ntpInterval => '동기화 간격 (분)';
+	@override String get ntpWriteToSystem => '시스템 시간에 기록';
+	@override String get forceDnsMapping => 'DNS 매핑 강제';
+	@override String get parsePureIp => '순수 IP 파싱';
+	@override String get geodataMode => 'Geodata 모드';
+	@override String get geoAutoUpdate => 'Geo 자동 업데이트';
+	@override String get geoUpdateInterval => 'Geo 업데이트 간격 (시간)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsKo {
 			'meta.layoutModeMobile' => '모바일 (하단 바)',
 			'meta.delayTestConcurrency' => '지연 테스트 동시 실행 수',
 			'meta.delayTestConcurrencyTips' => '일괄 지연 테스트 최대 동시 실행 수(1-64). 낮추면 부하와 시간 초과를 줄입니다',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'HTTP 포트',
+			'meta.socksPort' => 'SOCKS 포트',
+			'meta.bindAddress' => '바인드 주소',
+			'meta.globalUa' => '전역 UA',
+			'meta.etagSupport' => 'ETag 지원',
+			'meta.endpointIndependentNat' => '엔드포인트 독립 NAT',
+			'meta.udpTimeout' => 'UDP 시간 초과 (초)',
+			'meta.ntpInterval' => '동기화 간격 (분)',
+			'meta.ntpWriteToSystem' => '시스템 시간에 기록',
+			'meta.forceDnsMapping' => 'DNS 매핑 강제',
+			'meta.parsePureIp' => '순수 IP 파싱',
+			'meta.geodataMode' => 'Geodata 모드',
+			'meta.geoAutoUpdate' => 'Geo 자동 업데이트',
+			'meta.geoUpdateInterval' => 'Geo 업데이트 간격 (시간)',
 			'permission.camera' => '카메라',
 			'permission.screen' => '화면 녹화',
 			'permission.appQuery' => '애플리케이션 목록 가져오기',
@@ -2308,6 +2338,8 @@ extension on TranslationsKo {
 			'chain_proxy.reset_name' => '노드 이름으로 자동 설정',
 			'chain_proxy.use_now' => '바로 사용',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '"${group}"을 "${name}"(으)로 전환했습니다',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => '먼저 이 체인 프록시를 활성화하세요',
 			'chain_proxy.enable_before_test' => '지연 테스트 전에 먼저 체인 프록시를 활성화하세요',
 			'chain_proxy.hop_duplicate_warning' => '동일 체인 내에 중복 노드를 선택할 수 없습니다',
@@ -2323,8 +2355,6 @@ extension on TranslationsKo {
 			'widget.quickSwitchTitle' => '빠른 전환',
 			'widget.quickSwitchDesc' => '홈 화면에서 프록시 노드, 라우팅 모드, 프로필을 즉시 전환',
 			'widget.upload' => '업로드',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => '다운로드',
 			'widget.sessionTotal' => '세션 트래픽',
 			'widget.quota' => '데이터 잔여량',

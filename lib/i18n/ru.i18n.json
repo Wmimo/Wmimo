@@ -862,7 +862,22 @@
     "layoutModeDesktop": "Десктоп (боковая панель)",
     "layoutModeMobile": "Мобильный (нижняя панель)",
     "delayTestConcurrency": "Параллельность тестов задержки",
-    "delayTestConcurrencyTips": "Макс. одновременных проверок (1-64). Меньшее значение снижает нагрузку"
+    "delayTestConcurrencyTips": "Макс. одновременных проверок (1-64). Меньшее значение снижает нагрузку",
+    "hosts": "Hosts",
+    "httpPort": "HTTP-порт",
+    "socksPort": "SOCKS-порт",
+    "bindAddress": "Адрес привязки",
+    "globalUa": "Глобальный UA",
+    "etagSupport": "Поддержка ETag",
+    "endpointIndependentNat": "Endpoint-Independent NAT",
+    "udpTimeout": "Таймаут UDP (с)",
+    "ntpInterval": "Интервал (мин)",
+    "ntpWriteToSystem": "Записывать в систему",
+    "forceDnsMapping": "Принудительный DNS-маппинг",
+    "parsePureIp": "Разбор чистого IP",
+    "geodataMode": "Режим Geodata",
+    "geoAutoUpdate": "Автообновление Geo",
+    "geoUpdateInterval": "Интервал обновления Geo (ч)"
   },
   "permission": {
     "camera": "Камера",

@@ -989,6 +989,21 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get layoutModeMobile => 'موبایل (نوار پایینی)';
 	@override String get delayTestConcurrency => 'همزمانی تست تاخیر';
 	@override String get delayTestConcurrencyTips => 'حداکثر تست‌های همزمان (1-64). مقادیر کمتر فشار و تایم‌اوت را کاهش می‌دهند';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'پورت HTTP';
+	@override String get socksPort => 'پورت SOCKS';
+	@override String get bindAddress => 'آدرس اتصال';
+	@override String get globalUa => 'UA سراسری';
+	@override String get etagSupport => 'پشتیبانی ETag';
+	@override String get endpointIndependentNat => 'NAT مستقل از نقطه پایانی';
+	@override String get udpTimeout => 'تایم‌اوت UDP (ثانیه)';
+	@override String get ntpInterval => 'بازه زمانی (دقیقه)';
+	@override String get ntpWriteToSystem => 'نوشتن در سیستم';
+	@override String get forceDnsMapping => 'اجبار نگاشت DNS';
+	@override String get parsePureIp => 'تحلیل IP خالص';
+	@override String get geodataMode => 'حالت Geodata';
+	@override String get geoAutoUpdate => 'به‌روزرسانی خودکار Geo';
+	@override String get geoUpdateInterval => 'بازه به‌روزرسانی Geo (ساعت)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsFa {
 			'meta.layoutModeMobile' => 'موبایل (نوار پایینی)',
 			'meta.delayTestConcurrency' => 'همزمانی تست تاخیر',
 			'meta.delayTestConcurrencyTips' => 'حداکثر تست‌های همزمان (1-64). مقادیر کمتر فشار و تایم‌اوت را کاهش می‌دهند',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'پورت HTTP',
+			'meta.socksPort' => 'پورت SOCKS',
+			'meta.bindAddress' => 'آدرس اتصال',
+			'meta.globalUa' => 'UA سراسری',
+			'meta.etagSupport' => 'پشتیبانی ETag',
+			'meta.endpointIndependentNat' => 'NAT مستقل از نقطه پایانی',
+			'meta.udpTimeout' => 'تایم‌اوت UDP (ثانیه)',
+			'meta.ntpInterval' => 'بازه زمانی (دقیقه)',
+			'meta.ntpWriteToSystem' => 'نوشتن در سیستم',
+			'meta.forceDnsMapping' => 'اجبار نگاشت DNS',
+			'meta.parsePureIp' => 'تحلیل IP خالص',
+			'meta.geodataMode' => 'حالت Geodata',
+			'meta.geoAutoUpdate' => 'به‌روزرسانی خودکار Geo',
+			'meta.geoUpdateInterval' => 'بازه به‌روزرسانی Geo (ساعت)',
 			'permission.camera' => 'دوربین',
 			'permission.screen' => 'ضبط صفحه',
 			'permission.appQuery' => 'دریافت فهرست برنامه‌ها',
@@ -2308,6 +2338,8 @@ extension on TranslationsFa {
 			'chain_proxy.reset_name' => 'نام‌گذاری خودکار از گام‌ها',
 			'chain_proxy.use_now' => 'استفاده فوری',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» به «${name}» تغییر یافت',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'لطفاً ابتدا این پروکسی زنجیره‌ای را فعال کنید',
 			'chain_proxy.enable_before_test' => 'لطفاً پیش از تست تأخیر، این پروکسی زنجیره‌ای را فعال کنید',
 			'chain_proxy.hop_duplicate_warning' => 'امکان انتخاب گره‌های تکراری در یک زنجیره وجود ندارد',
@@ -2323,8 +2355,6 @@ extension on TranslationsFa {
 			'widget.quickSwitchTitle' => 'تغییر سریع',
 			'widget.quickSwitchDesc' => 'تغییر سریع سرورها، حالت مسیریابی و اشتراک از صفحه اصلی',
 			'widget.upload' => 'آپلود',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => 'دانلود',
 			'widget.sessionTotal' => 'ترافیک نشست',
 			'widget.quota' => 'حجم اشتراک',

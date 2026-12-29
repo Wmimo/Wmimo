@@ -862,7 +862,22 @@
     "layoutModeDesktop": "桌面版面（側邊欄）",
     "layoutModeMobile": "行動版面（底部欄）",
     "delayTestConcurrency": "測速並行數",
-    "delayTestConcurrencyTips": "批次測延遲的最大並行數（1-64），調低可減少佔用與誤報超時"
+    "delayTestConcurrencyTips": "批次測延遲的最大並行數（1-64），調低可減少佔用與誤報超時",
+    "hosts": "Hosts",
+    "httpPort": "HTTP 連接埠",
+    "socksPort": "SOCKS 連接埠",
+    "bindAddress": "綁定位址",
+    "globalUa": "全域 UA",
+    "etagSupport": "ETag 支援",
+    "endpointIndependentNat": "端點無關 NAT",
+    "udpTimeout": "UDP 逾時 (秒)",
+    "ntpInterval": "同步間隔 (分鐘)",
+    "ntpWriteToSystem": "寫入系統時間",
+    "forceDnsMapping": "強制 DNS 對應",
+    "parsePureIp": "解析純 IP",
+    "geodataMode": "Geodata 模式",
+    "geoAutoUpdate": "Geo 自動更新",
+    "geoUpdateInterval": "Geo 更新間隔 (小時)"
   },
   "permission": {
     "camera": "相機",

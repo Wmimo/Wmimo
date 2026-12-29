@@ -989,6 +989,21 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get layoutModeMobile => 'الجوال (شريط سفلي)';
 	@override String get delayTestConcurrency => 'تزامن اختبار التأخير';
 	@override String get delayTestConcurrencyTips => 'أقصى عدد لاختبارات التأخير المتزامنة (1-64). القيم الأقل تقلل الضغط';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'منفذ HTTP';
+	@override String get socksPort => 'منفذ SOCKS';
+	@override String get bindAddress => 'عنوان الربط';
+	@override String get globalUa => 'UA العام';
+	@override String get etagSupport => 'دعم ETag';
+	@override String get endpointIndependentNat => 'NAT مستقل عن نقطة النهاية';
+	@override String get udpTimeout => 'مهلة UDP (ث)';
+	@override String get ntpInterval => 'الفاصل الزمني (دقيقة)';
+	@override String get ntpWriteToSystem => 'الكتابة إلى النظام';
+	@override String get forceDnsMapping => 'فرض تعيين DNS';
+	@override String get parsePureIp => 'تحليل IP الصافي';
+	@override String get geodataMode => 'وضع Geodata';
+	@override String get geoAutoUpdate => 'تحديث Geo تلقائياً';
+	@override String get geoUpdateInterval => 'فاصل تحديث Geo (س)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsAr {
 			'meta.layoutModeMobile' => 'الجوال (شريط سفلي)',
 			'meta.delayTestConcurrency' => 'تزامن اختبار التأخير',
 			'meta.delayTestConcurrencyTips' => 'أقصى عدد لاختبارات التأخير المتزامنة (1-64). القيم الأقل تقلل الضغط',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'منفذ HTTP',
+			'meta.socksPort' => 'منفذ SOCKS',
+			'meta.bindAddress' => 'عنوان الربط',
+			'meta.globalUa' => 'UA العام',
+			'meta.etagSupport' => 'دعم ETag',
+			'meta.endpointIndependentNat' => 'NAT مستقل عن نقطة النهاية',
+			'meta.udpTimeout' => 'مهلة UDP (ث)',
+			'meta.ntpInterval' => 'الفاصل الزمني (دقيقة)',
+			'meta.ntpWriteToSystem' => 'الكتابة إلى النظام',
+			'meta.forceDnsMapping' => 'فرض تعيين DNS',
+			'meta.parsePureIp' => 'تحليل IP الصافي',
+			'meta.geodataMode' => 'وضع Geodata',
+			'meta.geoAutoUpdate' => 'تحديث Geo تلقائياً',
+			'meta.geoUpdateInterval' => 'فاصل تحديث Geo (س)',
 			'permission.camera' => 'الكاميرا',
 			'permission.screen' => 'تسجيل الشاشة',
 			'permission.appQuery' => 'الحصول على قائمة التطبيقات',
@@ -2308,6 +2338,8 @@ extension on TranslationsAr {
 			'chain_proxy.reset_name' => 'تسمية تلقائية حسب القفزات',
 			'chain_proxy.use_now' => 'استخدام الآن',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'تم تبديل "${group}" إلى "${name}"',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'يرجى تفعيل هذا الوكيل المتسلسل أولاً',
 			'chain_proxy.enable_before_test' => 'يرجى تفعيل هذا الوكيل المتسلسل قبل اختبار زمن الوصول',
 			'chain_proxy.hop_duplicate_warning' => 'لا يمكن اختيار عقد مكررة في نفس السلسلة',
@@ -2323,8 +2355,6 @@ extension on TranslationsAr {
 			'widget.quickSwitchTitle' => 'تبديل سريع',
 			'widget.quickSwitchDesc' => 'تبديل الخوادم وأوضاع التوجيه والملفات الشخصية من الشاشة الرئيسية',
 			'widget.upload' => 'رفع',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => 'تنزيل',
 			'widget.sessionTotal' => 'الجلسة',
 			'widget.quota' => 'حصة الباقة',

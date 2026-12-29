@@ -989,6 +989,21 @@ class _Translations$meta$de implements Translations$meta$en {
 	@override String get layoutModeMobile => 'Mobil (Untere Leiste)';
 	@override String get delayTestConcurrency => 'Latenztest-Parallelität';
 	@override String get delayTestConcurrencyTips => 'Max. parallele Tests (1-64). Niedrigere Werte senken Last und Timeouts';
+	@override String get hosts => 'Hosts';
+	@override String get httpPort => 'HTTP-Port';
+	@override String get socksPort => 'SOCKS-Port';
+	@override String get bindAddress => 'Bind-Adresse';
+	@override String get globalUa => 'Globaler UA';
+	@override String get etagSupport => 'ETag-Unterstützung';
+	@override String get endpointIndependentNat => 'Endpoint-unabhängiges NAT';
+	@override String get udpTimeout => 'UDP-Timeout (s)';
+	@override String get ntpInterval => 'Intervall (Min.)';
+	@override String get ntpWriteToSystem => 'In System schreiben';
+	@override String get forceDnsMapping => 'DNS-Mapping erzwingen';
+	@override String get parsePureIp => 'Reine IP parsen';
+	@override String get geodataMode => 'Geodata-Modus';
+	@override String get geoAutoUpdate => 'Geo-Auto-Update';
+	@override String get geoUpdateInterval => 'Geo-Update-Intervall (Std.)';
 }
 
 // Path: permission
@@ -2140,6 +2155,21 @@ extension on TranslationsDe {
 			'meta.layoutModeMobile' => 'Mobil (Untere Leiste)',
 			'meta.delayTestConcurrency' => 'Latenztest-Parallelität',
 			'meta.delayTestConcurrencyTips' => 'Max. parallele Tests (1-64). Niedrigere Werte senken Last und Timeouts',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'HTTP-Port',
+			'meta.socksPort' => 'SOCKS-Port',
+			'meta.bindAddress' => 'Bind-Adresse',
+			'meta.globalUa' => 'Globaler UA',
+			'meta.etagSupport' => 'ETag-Unterstützung',
+			'meta.endpointIndependentNat' => 'Endpoint-unabhängiges NAT',
+			'meta.udpTimeout' => 'UDP-Timeout (s)',
+			'meta.ntpInterval' => 'Intervall (Min.)',
+			'meta.ntpWriteToSystem' => 'In System schreiben',
+			'meta.forceDnsMapping' => 'DNS-Mapping erzwingen',
+			'meta.parsePureIp' => 'Reine IP parsen',
+			'meta.geodataMode' => 'Geodata-Modus',
+			'meta.geoAutoUpdate' => 'Geo-Auto-Update',
+			'meta.geoUpdateInterval' => 'Geo-Update-Intervall (Std.)',
 			'permission.camera' => 'Kamera',
 			'permission.screen' => 'Bildschirmaufnahme',
 			'permission.appQuery' => 'App-Liste abrufen',
@@ -2308,6 +2338,8 @@ extension on TranslationsDe {
 			'chain_proxy.reset_name' => 'Automatisch aus Hops benennen',
 			'chain_proxy.use_now' => 'Jetzt nutzen',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '„${group}“ zu „${name}“ gewechselt',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Bitte aktivieren Sie diesen Ketten-Proxy zuerst',
 			'chain_proxy.enable_before_test' => 'Bitte aktivieren Sie diesen Ketten-Proxy vor dem Latenztest',
 			'chain_proxy.hop_duplicate_warning' => 'Doppelte Knoten in derselben Kette sind nicht zulässig',
@@ -2323,8 +2355,6 @@ extension on TranslationsDe {
 			'widget.quickSwitchTitle' => 'Schnellwechsel',
 			'widget.quickSwitchDesc' => 'Knoten, Modi und Profile direkt vom Startbildschirm wechseln',
 			'widget.upload' => 'Upload',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => 'Download',
 			'widget.sessionTotal' => 'Sitzung',
 			'widget.quota' => 'Kontingent',

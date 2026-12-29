@@ -862,7 +862,22 @@
     "layoutModeDesktop": "سطح المكتب (شريط جانبي)",
     "layoutModeMobile": "الجوال (شريط سفلي)",
     "delayTestConcurrency": "تزامن اختبار التأخير",
-    "delayTestConcurrencyTips": "أقصى عدد لاختبارات التأخير المتزامنة (1-64). القيم الأقل تقلل الضغط"
+    "delayTestConcurrencyTips": "أقصى عدد لاختبارات التأخير المتزامنة (1-64). القيم الأقل تقلل الضغط",
+    "hosts": "Hosts",
+    "httpPort": "منفذ HTTP",
+    "socksPort": "منفذ SOCKS",
+    "bindAddress": "عنوان الربط",
+    "globalUa": "UA العام",
+    "etagSupport": "دعم ETag",
+    "endpointIndependentNat": "NAT مستقل عن نقطة النهاية",
+    "udpTimeout": "مهلة UDP (ث)",
+    "ntpInterval": "الفاصل الزمني (دقيقة)",
+    "ntpWriteToSystem": "الكتابة إلى النظام",
+    "forceDnsMapping": "فرض تعيين DNS",
+    "parsePureIp": "تحليل IP الصافي",
+    "geodataMode": "وضع Geodata",
+    "geoAutoUpdate": "تحديث Geo تلقائياً",
+    "geoUpdateInterval": "فاصل تحديث Geo (س)"
   },
   "permission": {
     "camera": "الكاميرا",

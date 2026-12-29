@@ -2633,6 +2633,51 @@ class Translations$meta$en {
 
 	/// en: 'Max parallel latency tests (1-64). Lower values reduce CPU/memory spikes and timeouts'
 	String get delayTestConcurrencyTips => 'Max parallel latency tests (1-64). Lower values reduce CPU/memory spikes and timeouts';
+
+	/// en: 'Hosts'
+	String get hosts => 'Hosts';
+
+	/// en: 'HTTP Port'
+	String get httpPort => 'HTTP Port';
+
+	/// en: 'SOCKS Port'
+	String get socksPort => 'SOCKS Port';
+
+	/// en: 'Bind Address'
+	String get bindAddress => 'Bind Address';
+
+	/// en: 'Global UA'
+	String get globalUa => 'Global UA';
+
+	/// en: 'ETag Support'
+	String get etagSupport => 'ETag Support';
+
+	/// en: 'Endpoint-Independent NAT'
+	String get endpointIndependentNat => 'Endpoint-Independent NAT';
+
+	/// en: 'UDP Timeout (s)'
+	String get udpTimeout => 'UDP Timeout (s)';
+
+	/// en: 'Interval (min)'
+	String get ntpInterval => 'Interval (min)';
+
+	/// en: 'Write to System'
+	String get ntpWriteToSystem => 'Write to System';
+
+	/// en: 'Force DNS Mapping'
+	String get forceDnsMapping => 'Force DNS Mapping';
+
+	/// en: 'Parse Pure IP'
+	String get parsePureIp => 'Parse Pure IP';
+
+	/// en: 'Geodata Mode'
+	String get geodataMode => 'Geodata Mode';
+
+	/// en: 'Geo Auto Update'
+	String get geoAutoUpdate => 'Geo Auto Update';
+
+	/// en: 'Geo Update Interval (h)'
+	String get geoUpdateInterval => 'Geo Update Interval (h)';
 }
 
 // Path: permission
@@ -4200,6 +4245,21 @@ extension on Translations {
 			'meta.layoutModeMobile' => 'Mobile (Bottom Bar)',
 			'meta.delayTestConcurrency' => 'Delay Test Concurrency',
 			'meta.delayTestConcurrencyTips' => 'Max parallel latency tests (1-64). Lower values reduce CPU/memory spikes and timeouts',
+			'meta.hosts' => 'Hosts',
+			'meta.httpPort' => 'HTTP Port',
+			'meta.socksPort' => 'SOCKS Port',
+			'meta.bindAddress' => 'Bind Address',
+			'meta.globalUa' => 'Global UA',
+			'meta.etagSupport' => 'ETag Support',
+			'meta.endpointIndependentNat' => 'Endpoint-Independent NAT',
+			'meta.udpTimeout' => 'UDP Timeout (s)',
+			'meta.ntpInterval' => 'Interval (min)',
+			'meta.ntpWriteToSystem' => 'Write to System',
+			'meta.forceDnsMapping' => 'Force DNS Mapping',
+			'meta.parsePureIp' => 'Parse Pure IP',
+			'meta.geodataMode' => 'Geodata Mode',
+			'meta.geoAutoUpdate' => 'Geo Auto Update',
+			'meta.geoUpdateInterval' => 'Geo Update Interval (h)',
 			'permission.camera' => 'Camera',
 			'permission.screen' => 'Screen Recording',
 			'permission.appQuery' => 'Get Application List',
@@ -4368,6 +4428,8 @@ extension on Translations {
 			'chain_proxy.reset_name' => 'Auto-name from hops',
 			'chain_proxy.use_now' => 'Use Now',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Switched "${group}" to "${name}"',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Please enable this chain proxy first',
 			'chain_proxy.enable_before_test' => 'Please enable this chain proxy before testing latency',
 			'chain_proxy.hop_duplicate_warning' => 'Cannot select duplicate nodes in the same chain',
@@ -4383,8 +4445,6 @@ extension on Translations {
 			'widget.quickSwitchTitle' => 'Quick Switch',
 			'widget.quickSwitchDesc' => 'Switch proxy nodes, outbound modes, and profiles from home screen',
 			'widget.upload' => 'Upload',
-			_ => null,
-		} ?? switch (path) {
 			'widget.download' => 'Download',
 			'widget.sessionTotal' => 'Session',
 			'widget.quota' => 'Plan Quota',
