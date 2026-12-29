@@ -656,6 +656,7 @@ class HomeWidgetService {
       'transitioning': isTransitioning,
       'vpnState': vpnState.name,
       'mode': mode.toLowerCase(),
+      'accentColor': SettingManager.getConfig().ui.accentColor,
       'profileId': profileId,
       'profileName': profileName,
       'groupName': groupName,

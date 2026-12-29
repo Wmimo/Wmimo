@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
+import 'package:wmimo/app/utils/home_widget_service.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/themes.dart';
@@ -94,6 +96,7 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
           .setAccentColor(normalized, true);
     }
     await SettingManager.save();
+    unawaited(HomeWidgetService.refreshNodesAndSync(forceReload: false));
   }
 
   Future<void> _onApplyHex() async {

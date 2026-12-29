@@ -439,7 +439,7 @@ object WmimoWidgetUpdater {
             }
             transitioning -> {
                 views.setInt(viewId, "setBackgroundResource", R.drawable.widget_pill_active_bg)
-                views.setInt(viewId, "setColorFilter", ContextCompat.getColor(context, R.color.widget_accent))
+                views.setInt(viewId, "setColorFilter", resolveAccentColor(context))
             }
             else -> {
                 views.setInt(viewId, "setBackgroundResource", R.drawable.widget_toggle_off_bg)
@@ -448,10 +448,28 @@ object WmimoWidgetUpdater {
         }
     }
 
+    @Volatile
+    private var lastAccentColor: Int = 0
+
+    private fun resolveAccentColor(context: Context, snap: JSONObject? = null): Int {
+        if (snap != null) {
+            val raw = snap.optLong("accentColor", 0L)
+            if (raw != 0L) {
+                val normalized = (raw or 0xFF000000L).toInt()
+                lastAccentColor = normalized
+                return normalized
+            }
+        }
+        if (lastAccentColor != 0) {
+            return lastAccentColor
+        }
+        return ContextCompat.getColor(context, R.color.widget_accent)
+    }
+
     private fun statusColor(context: Context, connected: Boolean, transitioning: Boolean): Int {
         return when {
             connected -> ContextCompat.getColor(context, R.color.widget_green)
-            transitioning -> ContextCompat.getColor(context, R.color.widget_accent)
+            transitioning -> resolveAccentColor(context)
             else -> ContextCompat.getColor(context, R.color.widget_grey)
         }
     }
@@ -477,6 +495,7 @@ object WmimoWidgetUpdater {
         val views = RemoteViews(context.packageName, R.layout.widget_compact_toggle)
         val connected = isEffectiveConnected()
         val transitioning = isEffectiveTransitioning(snap)
+        val accent = resolveAccentColor(context, snap)
 
         val stateText = when {
             transitioning -> label(context, snap, "connecting", R.string.tile_connecting)
@@ -492,7 +511,6 @@ object WmimoWidgetUpdater {
                 views.setTextColor(R.id.widget_compact_label, 0xFFFFFFFF.toInt())
             }
             transitioning -> {
-                val accent = ContextCompat.getColor(context, R.color.widget_accent)
                 views.setInt(R.id.widget_compact_root, "setBackgroundResource", R.drawable.widget_compact_off_bg)
                 views.setInt(R.id.widget_compact_icon, "setColorFilter", accent)
                 views.setTextColor(R.id.widget_compact_label, accent)
@@ -702,7 +720,7 @@ object WmimoWidgetUpdater {
 
         // Outbound Mode Pills
         val currentMode = snap.optString("mode", "rule").lowercase(Locale.US)
-        val accentColor = ContextCompat.getColor(context, R.color.widget_accent)
+        val accentColor = resolveAccentColor(context, snap)
         val secondaryColor = ContextCompat.getColor(context, R.color.widget_text_secondary)
 
         val modes = listOf(
