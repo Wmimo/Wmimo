@@ -611,12 +611,12 @@ class ProfilePatchManager {
     if (result.error != null) {
       return ReturnResult(error: result.error);
     }
+    final err = await validFileContentFormat(savePath);
+    if (err != null) {
+      FileUtils.deletePath(savePath);
+      return ReturnResult(error: err);
+    }
     if (type == ProfilePatchFileType.yaml) {
-      final err = await validFileContentFormat(savePath);
-      if (err != null) {
-        FileUtils.deletePath(savePath);
-        return ReturnResult(error: err);
-      }
       await FileUtils.append(savePath, "\n$urlComment$url\n");
     }
 
@@ -1195,6 +1195,9 @@ return typeof __out === 'string' ? __out : '';
         if (!isLast && res.rawResult is String) {
           final str = res.rawResult as String;
           if (str.isNotEmpty) {
+            Log.w(
+              "evaluate [$currentLabel] returned raw YAML string; skipping remaining ${scripts.length - i - 1} script(s)",
+            );
             return str;
           }
         }

@@ -120,25 +120,34 @@ Future<void> runScriptTestDialog(
   } catch (_) {}
 
   if (!context.mounted) return;
+  bool loadingClosed = false;
   showDialog<void>(
     context: context,
+    useRootNavigator: true,
     barrierDismissible: false,
     builder: (ctx) => const PopScope(
       canPop: false,
       child: Center(child: CircularProgressIndicator()),
     ),
-  );
+  ).whenComplete(() {
+    loadingClosed = true;
+  });
 
   final sw = Stopwatch()..start();
-  final result = await ProfilePatchManager.testScriptContent(
-    scriptContent,
-    corePath: corePath,
-    profileName: profileName,
-  );
-  sw.stop();
-
-  if (context.mounted) {
-    Navigator.of(context, rootNavigator: false).pop();
+  late ReturnResult<String> result;
+  try {
+    result = await ProfilePatchManager.testScriptContent(
+      scriptContent,
+      corePath: corePath,
+      profileName: profileName,
+    );
+  } catch (e) {
+    result = ReturnResult(error: ReturnResultError(e.toString()));
+  } finally {
+    sw.stop();
+    if (!loadingClosed && context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
   }
   if (!context.mounted) return;
 
