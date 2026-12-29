@@ -491,34 +491,47 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                                                       : _testCurrentNodeDelay,
                                                   child: Padding(
                                                     padding: const EdgeInsets.only(left: 5),
-                                                    child: _testingCurrentNode
-                                                        ? SizedBox(
-                                                            width: 10,
-                                                            height: 10,
-                                                            child: CircularProgressIndicator(
-                                                              strokeWidth: 1.5,
-                                                              color: ThemeDefine.kColorBlue,
-                                                            ),
-                                                          )
-                                                        : (delay != null && delay > 0)
-                                                            ? Text(
-                                                                '${delay}ms',
-                                                                style: TextStyle(
-                                                                  fontSize: 10.5,
-                                                                  fontWeight: FontWeight.w700,
-                                                                  color: delay < 300
-                                                                      ? ThemeDefine.kColorGreenBright
-                                                                      : (delay < 800
-                                                                          ? ThemeDefine.kColorAmber
-                                                                          : ThemeDefine.kColorRed),
-                                                                ),
-                                                              )
-                                                            : Icon(
-                                                                Icons.bolt_rounded,
-                                                                size: 13,
-                                                                color: ThemeDefine.kColorBlue
-                                                                    .withValues(alpha: 0.8),
+                                                    child: AnimatedSwitcher(
+                                                      duration: ThemeDefine.durationMicro,
+                                                      transitionBuilder: (child, animation) => ScaleTransition(
+                                                        scale: animation,
+                                                        child: FadeTransition(
+                                                          opacity: animation,
+                                                          child: child,
+                                                        ),
+                                                      ),
+                                                      child: _testingCurrentNode
+                                                          ? SizedBox(
+                                                              key: const ValueKey('testing'),
+                                                              width: 10,
+                                                              height: 10,
+                                                              child: CircularProgressIndicator(
+                                                                strokeWidth: 1.5,
+                                                                color: ThemeDefine.kColorBlue,
                                                               ),
+                                                            )
+                                                          : (delay != null && delay > 0)
+                                                              ? Text(
+                                                                  '${delay}ms',
+                                                                  key: ValueKey<String>('delay_$delay'),
+                                                                  style: TextStyle(
+                                                                    fontSize: 10.5,
+                                                                    fontWeight: FontWeight.w700,
+                                                                    color: delay < 300
+                                                                        ? ThemeDefine.kColorGreenBright
+                                                                        : (delay < 800
+                                                                            ? ThemeDefine.kColorAmber
+                                                                            : ThemeDefine.kColorRed),
+                                                                  ),
+                                                                )
+                                                              : Icon(
+                                                                  Icons.bolt_rounded,
+                                                                  key: const ValueKey('bolt'),
+                                                                  size: 13,
+                                                                  color: ThemeDefine.kColorBlue
+                                                                      .withValues(alpha: 0.8),
+                                                                ),
+                                                    ),
                                                   ),
                                                 );
                                               },

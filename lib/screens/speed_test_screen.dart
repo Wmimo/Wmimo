@@ -1160,26 +1160,36 @@ class _SpeedTestScreenState extends LasyRenderingState<SpeedTestScreen>
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
-                                      _phase == SpeedTestPhase.ping
-                                          ? 'ms'
-                                          : 'Mbps',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: (isDark
-                                                ? Colors.white
-                                                : Colors.black)
-                                            .withValues(alpha: 0.5),
+                                    AnimatedSwitcher(
+                                      duration: ThemeDefine.durationMicro,
+                                      child: Text(
+                                        _phase == SpeedTestPhase.ping
+                                            ? 'ms'
+                                            : 'Mbps',
+                                        key: ValueKey<bool>(
+                                          _phase == SpeedTestPhase.ping,
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: (isDark
+                                                  ? Colors.white
+                                                  : Colors.black)
+                                              .withValues(alpha: 0.5),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
-                                      _getPhaseDescription(tcontext),
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: phaseColor,
+                                    AnimatedSwitcher(
+                                      duration: ThemeDefine.durationMicro,
+                                      child: Text(
+                                        _getPhaseDescription(tcontext),
+                                        key: ValueKey<SpeedTestPhase>(_phase),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: phaseColor,
+                                        ),
                                       ),
                                     ),
                                   ],

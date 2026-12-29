@@ -3347,14 +3347,26 @@ class _ProxyBoardScreenState extends State<ProxyBoardScreen>
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(2),
-                    child: Icon(
-                      isFavorite
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
-                      size: 14,
-                      color: isFavorite
-                          ? ThemeDefine.kColorAmber
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.28),
+                    child: AnimatedSwitcher(
+                      duration: ThemeDefine.durationMicro,
+                      transitionBuilder: (child, animation) => ScaleTransition(
+                        scale: animation,
+                        child: FadeTransition(
+                          opacity: animation,
+                          child: child,
+                        ),
+                      ),
+                      child: Icon(
+                        isFavorite
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        key: ValueKey<bool>(isFavorite),
+                        size: 14,
+                        color: isFavorite
+                            ? ThemeDefine.kColorAmber
+                            : theme.colorScheme.onSurface
+                                .withValues(alpha: 0.28),
+                      ),
                     ),
                   ),
                 ),
