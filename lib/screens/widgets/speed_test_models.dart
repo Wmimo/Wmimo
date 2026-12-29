@@ -576,26 +576,49 @@ class SpeedChartPainter extends CustomPainter {
   ) {
     if (samples.length < 2) return;
 
-    final path = Path();
-    final fillPath = Path();
     final stepX = size.width / max(samples.length - 1, 1);
+    final minY = 3.0;
+    final maxY = size.height - 3.0;
 
+    final points = <Offset>[];
     for (int i = 0; i < samples.length; i++) {
       final x = i * stepX;
-      final normalized = (samples[i] / maxVal).clamp(0.0, 1.0);
-      final y = size.height - normalized * (size.height - 6) - 3;
-      if (i == 0) {
-        path.moveTo(x, y);
-        fillPath.moveTo(x, size.height);
-        fillPath.lineTo(x, y);
+      // Gentle 3-point moving average on interior samples to suppress sampling jitter.
+      final double smoothedVal;
+      if (i == 0 || i == samples.length - 1) {
+        smoothedVal = samples[i];
       } else {
-        path.lineTo(x, y);
-        fillPath.lineTo(x, y);
+        smoothedVal =
+            samples[i - 1] * 0.25 + samples[i] * 0.5 + samples[i + 1] * 0.25;
+      }
+      final normalized = (smoothedVal / maxVal).clamp(0.0, 1.0);
+      final y = size.height - normalized * (size.height - 6) - 3;
+      points.add(Offset(x, y));
+    }
+
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    if (points.length == 2) {
+      path.lineTo(points[1].dx, points[1].dy);
+    } else {
+      for (int i = 0; i < points.length - 1; i++) {
+        final p0 = i > 0 ? points[i - 1] : points[i];
+        final p1 = points[i];
+        final p2 = points[i + 1];
+        final p3 = i + 2 < points.length ? points[i + 2] : p2;
+
+        // Catmull-Rom to cubic Bezier with vertical clamping to avoid overshoot.
+        final cp1x = p1.dx + (p2.dx - p0.dx) / 6.0;
+        final cp1y = (p1.dy + (p2.dy - p0.dy) / 6.0).clamp(minY, maxY);
+        final cp2x = p2.dx - (p3.dx - p1.dx) / 6.0;
+        final cp2y = (p2.dy - (p3.dy - p1.dy) / 6.0).clamp(minY, maxY);
+        path.cubicTo(cp1x, cp1y, cp2x, cp2y, p2.dx, p2.dy);
       }
     }
 
-    fillPath.lineTo((samples.length - 1) * stepX, size.height);
-    fillPath.close();
+    final fillPath = Path.from(path)
+      ..lineTo(points.last.dx, size.height)
+      ..lineTo(points.first.dx, size.height)
+      ..close();
 
     final fillPaint = Paint()
       ..shader = LinearGradient(
@@ -621,6 +644,12 @@ class SpeedChartPainter extends CustomPainter {
   bool shouldRepaint(covariant SpeedChartPainter oldDelegate) {
     return oldDelegate.isDark != isDark ||
         oldDelegate.downloadSamples.length != downloadSamples.length ||
-        oldDelegate.uploadSamples.length != uploadSamples.length;
+        oldDelegate.uploadSamples.length != uploadSamples.length ||
+        (downloadSamples.isNotEmpty &&
+            oldDelegate.downloadSamples.isNotEmpty &&
+            oldDelegate.downloadSamples.last != downloadSamples.last) ||
+        (uploadSamples.isNotEmpty &&
+            oldDelegate.uploadSamples.isNotEmpty &&
+            oldDelegate.uploadSamples.last != uploadSamples.last);
   }
 }
