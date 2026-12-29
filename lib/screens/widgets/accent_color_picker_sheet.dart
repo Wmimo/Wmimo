@@ -134,7 +134,6 @@ class _AccentColorPickerSheetState extends State<AccentColorPickerSheet> {
               WmimoLogo(
                 width: 34,
                 height: 34,
-                allowHoliday: false,
                 overrideAccentColor: currentColor,
               ),
               const SizedBox(width: 10),

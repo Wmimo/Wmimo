@@ -156,7 +156,6 @@ class BackupHelper {
     SettingManager.notifySideBySideLayoutChanged();
     SettingManager.notifyHomeCardsChanged();
     SettingManager.notifyAnimationsChanged();
-    SettingManager.notifyHolidayLogoChanged();
     return null;
   }
 

@@ -980,8 +980,6 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get accentColorTips => 'Настройте основной акцентный цвет приложения';
 	@override String get accentColorCustomHex => 'Свой HEX-код (напр. #00BCDF)';
 	@override String get accentColorInvalidHex => 'Неверный формат HEX-цвета';
-	@override String get holidayLogo => 'Праздничная иконка';
-	@override String get holidayLogoTips => 'Автоматически менять иконку приложения и трея в праздники';
 	@override String get layoutMode => 'Режим макета';
 	@override String get layoutModeTips => 'Закрепить боковую или нижнюю панель, чтобы изменение размера окна не меняло макет';
 	@override String get layoutModeAuto => 'Авто (по окну)';
@@ -2146,8 +2144,6 @@ extension on TranslationsRu {
 			'meta.accentColorTips' => 'Настройте основной акцентный цвет приложения',
 			'meta.accentColorCustomHex' => 'Свой HEX-код (напр. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Неверный формат HEX-цвета',
-			'meta.holidayLogo' => 'Праздничная иконка',
-			'meta.holidayLogoTips' => 'Автоматически менять иконку приложения и трея в праздники',
 			'meta.layoutMode' => 'Режим макета',
 			'meta.layoutModeTips' => 'Закрепить боковую или нижнюю панель, чтобы изменение размера окна не меняло макет',
 			'meta.layoutModeAuto' => 'Авто (по окну)',
@@ -2338,10 +2334,10 @@ extension on TranslationsRu {
 			'chain_proxy.reset_name' => 'Назвать по цепочке узлов',
 			'chain_proxy.use_now' => 'Применить сейчас',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» переключена на «${name}»',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Сначала включите эту цепочку прокси',
 			'chain_proxy.enable_before_test' => 'Сначала включите эту цепочку прокси для замера задержки',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => 'Нельзя выбирать одинаковые узлы в одной цепочке',
 			'chain_proxy.hop_group_not_exit_warning' => 'Транзитные и выходные шаги должны быть конкретными узлами, а не группами',
 			'chain_proxy.picker_entry_hint' => 'Входной шаг поддерживает и узлы, и группы политик',

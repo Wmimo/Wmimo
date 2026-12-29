@@ -980,8 +980,6 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get accentColorTips => 'تخصيص اللون الأساسي للتطبيق';
 	@override String get accentColorCustomHex => 'رمز HEX مخصص (مثل #00BCDF)';
 	@override String get accentColorInvalidHex => 'رمز لون HEX غير صالح';
-	@override String get holidayLogo => 'أيقونة المناسبات';
-	@override String get holidayLogoTips => 'تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد';
 	@override String get layoutMode => 'وضع التخطيط';
 	@override String get layoutModeTips => 'تثبيت الشريط الجانبي أو السفلي حتى لا يتغير التخطيط عند تغيير حجم النافذة';
 	@override String get layoutModeAuto => 'تلقائي (حسب النافذة)';
@@ -2146,8 +2144,6 @@ extension on TranslationsAr {
 			'meta.accentColorTips' => 'تخصيص اللون الأساسي للتطبيق',
 			'meta.accentColorCustomHex' => 'رمز HEX مخصص (مثل #00BCDF)',
 			'meta.accentColorInvalidHex' => 'رمز لون HEX غير صالح',
-			'meta.holidayLogo' => 'أيقونة المناسبات',
-			'meta.holidayLogoTips' => 'تبديل أيقونة التطبيق وشريط النظام تلقائياً في الأعياد',
 			'meta.layoutMode' => 'وضع التخطيط',
 			'meta.layoutModeTips' => 'تثبيت الشريط الجانبي أو السفلي حتى لا يتغير التخطيط عند تغيير حجم النافذة',
 			'meta.layoutModeAuto' => 'تلقائي (حسب النافذة)',
@@ -2338,10 +2334,10 @@ extension on TranslationsAr {
 			'chain_proxy.reset_name' => 'تسمية تلقائية حسب القفزات',
 			'chain_proxy.use_now' => 'استخدام الآن',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'تم تبديل "${group}" إلى "${name}"',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'يرجى تفعيل هذا الوكيل المتسلسل أولاً',
 			'chain_proxy.enable_before_test' => 'يرجى تفعيل هذا الوكيل المتسلسل قبل اختبار زمن الوصول',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => 'لا يمكن اختيار عقد مكررة في نفس السلسلة',
 			'chain_proxy.hop_group_not_exit_warning' => 'يجب أن تكون قفزات العبور والخروج عقداً فعلية وليس مجموعات سياسات',
 			'chain_proxy.picker_entry_hint' => 'تدعم قفزة الدخول العقد الفعلية ومجموعات السياسات',

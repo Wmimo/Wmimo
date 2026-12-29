@@ -980,8 +980,6 @@ class _Translations$meta$es implements Translations$meta$en {
 	@override String get accentColorTips => 'Personaliza el color principal de la aplicación';
 	@override String get accentColorCustomHex => 'Hex personalizado (ej. #00BCDF)';
 	@override String get accentColorInvalidHex => 'Color hexadecimal no válido';
-	@override String get holidayLogo => 'Icono festivo';
-	@override String get holidayLogoTips => 'Cambiar automáticamente el icono de la app y la bandeja en festivos';
 	@override String get layoutMode => 'Modo de diseño';
 	@override String get layoutModeTips => 'Fijar barra lateral o inferior para que cambiar el tamaño no altere el diseño';
 	@override String get layoutModeAuto => 'Auto (Seguir ventana)';
@@ -2146,8 +2144,6 @@ extension on TranslationsEs {
 			'meta.accentColorTips' => 'Personaliza el color principal de la aplicación',
 			'meta.accentColorCustomHex' => 'Hex personalizado (ej. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Color hexadecimal no válido',
-			'meta.holidayLogo' => 'Icono festivo',
-			'meta.holidayLogoTips' => 'Cambiar automáticamente el icono de la app y la bandeja en festivos',
 			'meta.layoutMode' => 'Modo de diseño',
 			'meta.layoutModeTips' => 'Fijar barra lateral o inferior para que cambiar el tamaño no altere el diseño',
 			'meta.layoutModeAuto' => 'Auto (Seguir ventana)',
@@ -2338,10 +2334,10 @@ extension on TranslationsEs {
 			'chain_proxy.reset_name' => 'Autonombrar según saltos',
 			'chain_proxy.use_now' => 'Usar ahora',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Se cambió "${group}" a "${name}"',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Active primero este proxy en cadena',
 			'chain_proxy.enable_before_test' => 'Active primero este proxy en cadena antes de probar latencia',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => 'No se pueden seleccionar nodos duplicados en la misma cadena',
 			'chain_proxy.hop_group_not_exit_warning' => 'Los saltos intermedios y de salida deben ser nodos concretos, no grupos',
 			'chain_proxy.picker_entry_hint' => 'El salto de entrada admite tanto nodos como grupos de políticas',

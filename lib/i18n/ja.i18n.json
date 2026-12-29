@@ -854,8 +854,6 @@
     "accentColorTips": "アプリのメインカラーをカスタマイズします",
     "accentColorCustomHex": "カスタムHEX（例: #00BCDF）",
     "accentColorInvalidHex": "無効なHEXカラー形式です",
-    "holidayLogo": "ホリデーアイコン",
-    "holidayLogoTips": "祝日にアプリとトレイのアイコンを自動で切り替えます",
     "layoutMode": "レイアウトモード",
     "layoutModeTips": "ウィンドウサイズ変更時にサイドバー／下部バーが切り替わらないよう固定します",
     "layoutModeAuto": "自動（ウィンドウに従う）",

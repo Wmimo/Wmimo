@@ -980,8 +980,6 @@ class Translations$meta$zh_TW implements Translations$meta$en {
 	@override String get accentColorTips => '自訂應用程式品牌主色調（預設天空青藍）';
 	@override String get accentColorCustomHex => '自訂十六進位色值（如 #00BCDF）';
 	@override String get accentColorInvalidHex => '色值格式無效，請輸入 6 位十六進位顏色';
-	@override String get holidayLogo => '節日主題圖示';
-	@override String get holidayLogoTips => '在節日期間自動切換應用程式與系統匣圖示';
 	@override String get layoutMode => '介面版面模式';
 	@override String get layoutModeTips => '鎖定桌面側邊欄或行動底部欄，調整視窗大小時保持不變';
 	@override String get layoutModeAuto => '跟隨視窗（預設）';
@@ -2146,8 +2144,6 @@ extension on TranslationsZhTw {
 			'meta.accentColorTips' => '自訂應用程式品牌主色調（預設天空青藍）',
 			'meta.accentColorCustomHex' => '自訂十六進位色值（如 #00BCDF）',
 			'meta.accentColorInvalidHex' => '色值格式無效，請輸入 6 位十六進位顏色',
-			'meta.holidayLogo' => '節日主題圖示',
-			'meta.holidayLogoTips' => '在節日期間自動切換應用程式與系統匣圖示',
 			'meta.layoutMode' => '介面版面模式',
 			'meta.layoutModeTips' => '鎖定桌面側邊欄或行動底部欄，調整視窗大小時保持不變',
 			'meta.layoutModeAuto' => '跟隨視窗（預設）',
@@ -2338,10 +2334,10 @@ extension on TranslationsZhTw {
 			'chain_proxy.reset_name' => '依節點自動命名',
 			'chain_proxy.use_now' => '設為目前',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '已在「${group}」中切換至「${name}」',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => '請先開啟此鏈式代理後再套用',
 			'chain_proxy.enable_before_test' => '請先開啟此鏈式代理後再測速',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => '同一鏈式代理中不能重複選擇相同節點',
 			'chain_proxy.hop_group_not_exit_warning' => '中轉與落地節點必須為具體代理節點，不能使用策略組',
 			'chain_proxy.picker_entry_hint' => '支援選擇具體代理節點或策略組作為前置入口',

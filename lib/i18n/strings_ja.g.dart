@@ -980,8 +980,6 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get accentColorTips => 'アプリのメインカラーをカスタマイズします';
 	@override String get accentColorCustomHex => 'カスタムHEX（例: #00BCDF）';
 	@override String get accentColorInvalidHex => '無効なHEXカラー形式です';
-	@override String get holidayLogo => 'ホリデーアイコン';
-	@override String get holidayLogoTips => '祝日にアプリとトレイのアイコンを自動で切り替えます';
 	@override String get layoutMode => 'レイアウトモード';
 	@override String get layoutModeTips => 'ウィンドウサイズ変更時にサイドバー／下部バーが切り替わらないよう固定します';
 	@override String get layoutModeAuto => '自動（ウィンドウに従う）';
@@ -2146,8 +2144,6 @@ extension on TranslationsJa {
 			'meta.accentColorTips' => 'アプリのメインカラーをカスタマイズします',
 			'meta.accentColorCustomHex' => 'カスタムHEX（例: #00BCDF）',
 			'meta.accentColorInvalidHex' => '無効なHEXカラー形式です',
-			'meta.holidayLogo' => 'ホリデーアイコン',
-			'meta.holidayLogoTips' => '祝日にアプリとトレイのアイコンを自動で切り替えます',
 			'meta.layoutMode' => 'レイアウトモード',
 			'meta.layoutModeTips' => 'ウィンドウサイズ変更時にサイドバー／下部バーが切り替わらないよう固定します',
 			'meta.layoutModeAuto' => '自動（ウィンドウに従う）',
@@ -2338,10 +2334,10 @@ extension on TranslationsJa {
 			'chain_proxy.reset_name' => 'ホップ名から自動命名',
 			'chain_proxy.use_now' => '今すぐ使用',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '「${group}」を「${name}」に切り替えました',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => '先にこのチェーンプロキシを有効にしてください',
 			'chain_proxy.enable_before_test' => '遅延測定の前にこのチェーンプロキシを有効にしてください',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => '同じチェーン内で重複したノードは選択できません',
 			'chain_proxy.hop_group_not_exit_warning' => '中継・出口ホップにはグループではなく具体的なノードを指定してください',
 			'chain_proxy.picker_entry_hint' => '入口ホップは個別ノードとポリシーグループの両方に対応しています',

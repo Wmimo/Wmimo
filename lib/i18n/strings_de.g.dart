@@ -980,8 +980,6 @@ class _Translations$meta$de implements Translations$meta$en {
 	@override String get accentColorTips => 'Primäre Akzentfarbe der App anpassen';
 	@override String get accentColorCustomHex => 'Benutzerdefinierter Hex-Code (z. B. #00BCDF)';
 	@override String get accentColorInvalidHex => 'Ungültiger Hex-Farbcode';
-	@override String get holidayLogo => 'Feiertags-Icon';
-	@override String get holidayLogoTips => 'App- und Tray-Icon an Feiertagen automatisch wechseln';
 	@override String get layoutMode => 'Layout-Modus';
 	@override String get layoutModeTips => 'Seitenleiste oder untere Leiste fixieren, damit Größenänderungen das Layout nicht wechseln';
 	@override String get layoutModeAuto => 'Auto (Fenster folgen)';
@@ -2146,8 +2144,6 @@ extension on TranslationsDe {
 			'meta.accentColorTips' => 'Primäre Akzentfarbe der App anpassen',
 			'meta.accentColorCustomHex' => 'Benutzerdefinierter Hex-Code (z. B. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Ungültiger Hex-Farbcode',
-			'meta.holidayLogo' => 'Feiertags-Icon',
-			'meta.holidayLogoTips' => 'App- und Tray-Icon an Feiertagen automatisch wechseln',
 			'meta.layoutMode' => 'Layout-Modus',
 			'meta.layoutModeTips' => 'Seitenleiste oder untere Leiste fixieren, damit Größenänderungen das Layout nicht wechseln',
 			'meta.layoutModeAuto' => 'Auto (Fenster folgen)',
@@ -2338,10 +2334,10 @@ extension on TranslationsDe {
 			'chain_proxy.reset_name' => 'Automatisch aus Hops benennen',
 			'chain_proxy.use_now' => 'Jetzt nutzen',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '„${group}“ zu „${name}“ gewechselt',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Bitte aktivieren Sie diesen Ketten-Proxy zuerst',
 			'chain_proxy.enable_before_test' => 'Bitte aktivieren Sie diesen Ketten-Proxy vor dem Latenztest',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => 'Doppelte Knoten in derselben Kette sind nicht zulässig',
 			'chain_proxy.hop_group_not_exit_warning' => 'Transit- und Ausgangs-Hops müssen konkrete Proxy-Knoten sein, keine Gruppen',
 			'chain_proxy.picker_entry_hint' => 'Der Eingangs-Hop unterstützt sowohl Proxy-Knoten als auch Richtliniengruppen',

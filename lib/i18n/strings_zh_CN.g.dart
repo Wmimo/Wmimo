@@ -980,8 +980,6 @@ class Translations$meta$zh_CN implements Translations$meta$en {
 	@override String get accentColorTips => '自定义应用品牌主色调（默认天空青蓝）';
 	@override String get accentColorCustomHex => '自定义十六进制色值（如 #00BCDF）';
 	@override String get accentColorInvalidHex => '色值格式无效，请输入 6 位十六进制颜色';
-	@override String get holidayLogo => '节日主题图标';
-	@override String get holidayLogoTips => '在节日期间自动切换应用内与系统托盘图标';
 	@override String get layoutMode => '界面布局模式';
 	@override String get layoutModeTips => '锁定桌面侧边栏或移动底部栏，调整窗口大小时保持不变';
 	@override String get layoutModeAuto => '跟随窗口（默认）';
@@ -2146,8 +2144,6 @@ extension on TranslationsZhCn {
 			'meta.accentColorTips' => '自定义应用品牌主色调（默认天空青蓝）',
 			'meta.accentColorCustomHex' => '自定义十六进制色值（如 #00BCDF）',
 			'meta.accentColorInvalidHex' => '色值格式无效，请输入 6 位十六进制颜色',
-			'meta.holidayLogo' => '节日主题图标',
-			'meta.holidayLogoTips' => '在节日期间自动切换应用内与系统托盘图标',
 			'meta.layoutMode' => '界面布局模式',
 			'meta.layoutModeTips' => '锁定桌面侧边栏或移动底部栏，调整窗口大小时保持不变',
 			'meta.layoutModeAuto' => '跟随窗口（默认）',
@@ -2338,10 +2334,10 @@ extension on TranslationsZhCn {
 			'chain_proxy.reset_name' => '按节点自动命名',
 			'chain_proxy.use_now' => '设为当前',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '已在「${group}」中切换至「${name}」',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => '请先开启该链式代理后再应用',
 			'chain_proxy.enable_before_test' => '请先开启该链式代理后再测速',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => '同一链式代理中不能重复选择相同节点',
 			'chain_proxy.hop_group_not_exit_warning' => '中转与落地节点必须为具体代理节点，不能使用策略组',
 			'chain_proxy.picker_entry_hint' => '支持选择具体代理节点或策略组作为前置入口',

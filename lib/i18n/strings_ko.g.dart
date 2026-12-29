@@ -980,8 +980,6 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get accentColorTips => '앱의 기본 강조 색상을 사용자 지정합니다';
 	@override String get accentColorCustomHex => '사용자 지정 HEX (예: #00BCDF)';
 	@override String get accentColorInvalidHex => '유효하지 않은 HEX 색상입니다';
-	@override String get holidayLogo => '기념일 테마 아이콘';
-	@override String get holidayLogoTips => '기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다';
 	@override String get layoutMode => '레이아웃 모드';
 	@override String get layoutModeTips => '창 크기를 조절해도 사이드바/하단 바가 전환되지 않도록 고정합니다';
 	@override String get layoutModeAuto => '자동 (창 크기 따름)';
@@ -2146,8 +2144,6 @@ extension on TranslationsKo {
 			'meta.accentColorTips' => '앱의 기본 강조 색상을 사용자 지정합니다',
 			'meta.accentColorCustomHex' => '사용자 지정 HEX (예: #00BCDF)',
 			'meta.accentColorInvalidHex' => '유효하지 않은 HEX 색상입니다',
-			'meta.holidayLogo' => '기념일 테마 아이콘',
-			'meta.holidayLogoTips' => '기념일에 앱 및 트레이 아이콘을 자동으로 전환합니다',
 			'meta.layoutMode' => '레이아웃 모드',
 			'meta.layoutModeTips' => '창 크기를 조절해도 사이드바/하단 바가 전환되지 않도록 고정합니다',
 			'meta.layoutModeAuto' => '자동 (창 크기 따름)',
@@ -2338,10 +2334,10 @@ extension on TranslationsKo {
 			'chain_proxy.reset_name' => '노드 이름으로 자동 설정',
 			'chain_proxy.use_now' => '바로 사용',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '"${group}"을 "${name}"(으)로 전환했습니다',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => '먼저 이 체인 프록시를 활성화하세요',
 			'chain_proxy.enable_before_test' => '지연 테스트 전에 먼저 체인 프록시를 활성화하세요',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => '동일 체인 내에 중복 노드를 선택할 수 없습니다',
 			'chain_proxy.hop_group_not_exit_warning' => '경유 및 출구 홉은 정책 그룹이 아닌 실제 프록시 노드여야 합니다',
 			'chain_proxy.picker_entry_hint' => '진입 홉은 프록시 노드와 정책 그룹 모두 지원합니다',

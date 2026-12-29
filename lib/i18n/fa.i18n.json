@@ -854,8 +854,6 @@
     "accentColorTips": "سفارشی‌سازی رنگ اصلی برنامه",
     "accentColorCustomHex": "کد HEX دلخواه (مثلاً #00BCDF)",
     "accentColorInvalidHex": "کد رنگ HEX نامعتبر است",
-    "holidayLogo": "آیکون مناسبتی",
-    "holidayLogoTips": "تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی",
     "layoutMode": "حالت چیدمان",
     "layoutModeTips": "قفل کردن نوار کناری یا پایینی تا تغییر اندازه پنجره چیدمان را عوض نکند",
     "layoutModeAuto": "خودکار (مطابق پنجره)",

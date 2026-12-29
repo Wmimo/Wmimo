@@ -568,7 +568,6 @@ class GroupHelper {
               SettingManager.notifyTvModeChanged();
               SettingManager.notifySideBySideLayoutChanged();
               SettingManager.notifyAnimationsChanged();
-              SettingManager.notifyHolidayLogoChanged();
               SettingManager.notifyHomeCardsChanged();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -669,19 +668,6 @@ class GroupHelper {
                 context,
                 listen: false,
               ).setLayoutMode(mode, true);
-              await SettingManager.save();
-              setstate?.call();
-            },
-          ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: tcontext.meta.holidayLogo,
-            tips: tcontext.meta.holidayLogoTips,
-            switchValue: setting.ui.holidayLogo,
-            onSwitch: (bool value) async {
-              setting.ui.holidayLogo = value;
-              SettingManager.notifyHolidayLogoChanged();
               await SettingManager.save();
               setstate?.call();
             },

@@ -980,8 +980,6 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get accentColorTips => 'سفارشی‌سازی رنگ اصلی برنامه';
 	@override String get accentColorCustomHex => 'کد HEX دلخواه (مثلاً #00BCDF)';
 	@override String get accentColorInvalidHex => 'کد رنگ HEX نامعتبر است';
-	@override String get holidayLogo => 'آیکون مناسبتی';
-	@override String get holidayLogoTips => 'تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی';
 	@override String get layoutMode => 'حالت چیدمان';
 	@override String get layoutModeTips => 'قفل کردن نوار کناری یا پایینی تا تغییر اندازه پنجره چیدمان را عوض نکند';
 	@override String get layoutModeAuto => 'خودکار (مطابق پنجره)';
@@ -2146,8 +2144,6 @@ extension on TranslationsFa {
 			'meta.accentColorTips' => 'سفارشی‌سازی رنگ اصلی برنامه',
 			'meta.accentColorCustomHex' => 'کد HEX دلخواه (مثلاً #00BCDF)',
 			'meta.accentColorInvalidHex' => 'کد رنگ HEX نامعتبر است',
-			'meta.holidayLogo' => 'آیکون مناسبتی',
-			'meta.holidayLogoTips' => 'تغییر خودکار آیکون برنامه و سینی سیستم در روزهای مناسبتی',
 			'meta.layoutMode' => 'حالت چیدمان',
 			'meta.layoutModeTips' => 'قفل کردن نوار کناری یا پایینی تا تغییر اندازه پنجره چیدمان را عوض نکند',
 			'meta.layoutModeAuto' => 'خودکار (مطابق پنجره)',
@@ -2338,10 +2334,10 @@ extension on TranslationsFa {
 			'chain_proxy.reset_name' => 'نام‌گذاری خودکار از گام‌ها',
 			'chain_proxy.use_now' => 'استفاده فوری',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» به «${name}» تغییر یافت',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'لطفاً ابتدا این پروکسی زنجیره‌ای را فعال کنید',
 			'chain_proxy.enable_before_test' => 'لطفاً پیش از تست تأخیر، این پروکسی زنجیره‌ای را فعال کنید',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => 'امکان انتخاب گره‌های تکراری در یک زنجیره وجود ندارد',
 			'chain_proxy.hop_group_not_exit_warning' => 'گام‌های میانی و خروجی باید گره واقعی باشند نه گروه سیاست',
 			'chain_proxy.picker_entry_hint' => 'گام ورودی از گره‌ها و گروه‌های سیاست پشتیبانی می‌کند',

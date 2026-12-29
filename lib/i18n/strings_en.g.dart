@@ -2607,12 +2607,6 @@ class Translations$meta$en {
 	/// en: 'Invalid hex color'
 	String get accentColorInvalidHex => 'Invalid hex color';
 
-	/// en: 'Holiday Theme Icon'
-	String get holidayLogo => 'Holiday Theme Icon';
-
-	/// en: 'Automatically switch app & tray icon during holidays'
-	String get holidayLogoTips => 'Automatically switch app & tray icon during holidays';
-
 	/// en: 'Layout Mode'
 	String get layoutMode => 'Layout Mode';
 
@@ -4236,8 +4230,6 @@ extension on Translations {
 			'meta.accentColorTips' => 'Customize the app primary accent color',
 			'meta.accentColorCustomHex' => 'Custom Hex (e.g. #00BCDF)',
 			'meta.accentColorInvalidHex' => 'Invalid hex color',
-			'meta.holidayLogo' => 'Holiday Theme Icon',
-			'meta.holidayLogoTips' => 'Automatically switch app & tray icon during holidays',
 			'meta.layoutMode' => 'Layout Mode',
 			'meta.layoutModeTips' => 'Lock sidebar (desktop) or bottom bar (mobile) so resizing the window won\'t switch layouts',
 			'meta.layoutModeAuto' => 'Auto (Follow Window)',
@@ -4428,10 +4420,10 @@ extension on Translations {
 			'chain_proxy.reset_name' => 'Auto-name from hops',
 			'chain_proxy.use_now' => 'Use Now',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Switched "${group}" to "${name}"',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.enable_before_use' => 'Please enable this chain proxy first',
 			'chain_proxy.enable_before_test' => 'Please enable this chain proxy before testing latency',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_duplicate_warning' => 'Cannot select duplicate nodes in the same chain',
 			'chain_proxy.hop_group_not_exit_warning' => 'Transit and exit hops must be concrete proxy nodes, not policy groups',
 			'chain_proxy.picker_entry_hint' => 'Entry hop supports both proxy nodes and policy groups',

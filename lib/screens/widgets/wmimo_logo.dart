@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:wmimo/app/utils/holiday_logo_utils.dart';
 import 'package:wmimo/screens/theme_define.dart';
 
 /// Renders the Wmimo brand logo, automatically tinting the default cyan-blue
 /// cat logo to match the user's selected theme accent color while preserving
 /// the pure-white cat silhouette, gradient depth, and soft drop shadow.
-///
-/// During seasonal holidays (when [allowHoliday] and [HolidayLogoUtils.enabled]
-/// are true), the full-color holiday artwork is rendered untinted.
 class WmimoLogo extends StatelessWidget {
+  static const String defaultIconAsset = 'assets/images/app_icon_256.png';
+
   final double? width;
   final double? height;
   final BoxFit fit;
   final FilterQuality filterQuality;
   final String fallbackAsset;
-  final bool allowHoliday;
   final Color? overrideAccentColor;
   final ImageErrorWidgetBuilder? errorBuilder;
 
@@ -24,8 +21,7 @@ class WmimoLogo extends StatelessWidget {
     this.height,
     this.fit = BoxFit.contain,
     this.filterQuality = FilterQuality.high,
-    this.fallbackAsset = HolidayLogoUtils.defaultIconAsset,
-    this.allowHoliday = true,
+    this.fallbackAsset = defaultIconAsset,
     this.overrideAccentColor,
     this.errorBuilder,
   });
@@ -51,23 +47,14 @@ class WmimoLogo extends StatelessWidget {
     // Subscribe to Theme changes so accent color updates rebuild the logo live.
     Theme.of(context);
 
-    final asset = allowHoliday
-        ? HolidayLogoUtils.currentAppIconAsset(fallback: fallbackAsset)
-        : fallbackAsset;
-    final isHolidayAsset = asset != fallbackAsset;
-
     final image = Image.asset(
-      asset,
+      fallbackAsset,
       width: width,
       height: height,
       fit: fit,
       filterQuality: filterQuality,
       errorBuilder: errorBuilder,
     );
-
-    if (isHolidayAsset) {
-      return image;
-    }
 
     final target = overrideAccentColor ?? ThemeDefine.kColorBlue;
     if ((target.toARGB32() & 0x00FFFFFF) ==
