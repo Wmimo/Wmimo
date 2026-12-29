@@ -1078,7 +1078,7 @@ class _Translations$dns$fr implements Translations$dns$en {
 	@override String get useSystemHosts => 'Utiliser le fichier Hosts système';
 	@override String get enhancedMode => 'Mode avancé';
 	@override String get fakeIPFilterMode => 'Mode de filtrage ${_root.dns.fakeIp}';
-	@override String get fakeIPFilter => 'Filtre fake-ip';
+	@override String get fakeIPFilter => 'Filtre ${_root.dns.fakeIp}';
 	@override String get respectRules => 'Respecter les règles';
 	@override String get nameServer => 'Serveur de noms';
 	@override String get defaultNameServer => '${_root.dns.nameServer} ${_root.meta.byDefault}';
@@ -2226,7 +2226,7 @@ extension on TranslationsFr {
 			'dns.useSystemHosts' => 'Utiliser le fichier Hosts système',
 			'dns.enhancedMode' => 'Mode avancé',
 			'dns.fakeIPFilterMode' => 'Mode de filtrage ${_root.dns.fakeIp}',
-			'dns.fakeIPFilter' => 'Filtre fake-ip',
+			'dns.fakeIPFilter' => 'Filtre ${_root.dns.fakeIp}',
 			'dns.respectRules' => 'Respecter les règles',
 			'dns.nameServer' => 'Serveur de noms',
 			'dns.defaultNameServer' => '${_root.dns.nameServer} ${_root.meta.byDefault}',

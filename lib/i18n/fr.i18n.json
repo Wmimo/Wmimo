@@ -919,7 +919,7 @@
     "useSystemHosts": "Utiliser le fichier Hosts système",
     "enhancedMode": "Mode avancé",
     "fakeIPFilterMode": "Mode de filtrage @:{dns.fakeIp}",
-    "fakeIPFilter": "Filtre fake-ip",
+    "fakeIPFilter": "Filtre @:{dns.fakeIp}",
     "respectRules": "Respecter les règles",
     "nameServer": "Serveur de noms",
     "defaultNameServer": "@:{dns.nameServer} @:{meta.byDefault}",

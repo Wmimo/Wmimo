@@ -2820,7 +2820,7 @@ class Translations$dns$en {
 	String get fakeIPFilterMode => '${_root.dns.fakeIp} Filter Mode';
 
 	/// en: 'fake-ip Filter'
-	String get fakeIPFilter => 'fake-ip Filter';
+	String get fakeIPFilter => '${_root.dns.fakeIp} Filter';
 
 	/// en: 'Respect Rules'
 	String get respectRules => 'Respect Rules';
@@ -4334,7 +4334,7 @@ extension on Translations {
 			'dns.useSystemHosts' => 'Use System Hosts',
 			'dns.enhancedMode' => 'Enhanced Mode',
 			'dns.fakeIPFilterMode' => '${_root.dns.fakeIp} Filter Mode',
-			'dns.fakeIPFilter' => 'fake-ip Filter',
+			'dns.fakeIPFilter' => '${_root.dns.fakeIp} Filter',
 			'dns.respectRules' => 'Respect Rules',
 			'dns.nameServer' => 'NameServer',
 			'dns.defaultNameServer' => '${_root.meta.byDefault} ${_root.dns.nameServer}',

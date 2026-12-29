@@ -338,7 +338,7 @@ class _Translations$SpeedTestScreen$tr implements Translations$SpeedTestScreen$e
 	@override String get switchToDirect => 'Doğrudan Kullan';
 	@override String get testFailedNoData => 'Hız testi başarısız: sunucuya erişilemedi. Ağı kontrol edin veya sunucu değiştirin.';
 	@override String get activeNode => 'Etkin Çıkış Düğümü';
-	@override String get serverRegionCloudflare => 'Global Anycast CDN';
+	@override String get serverRegionCloudflare => 'Küresel Anycast CDN';
 	@override String get serverRegionFast => 'Medya Akışı Omurgası';
 	@override String get serverRegionApple => 'Apple / Akamai Edge CDN';
 	@override String get serverRegionCachefly => 'Global Omurga CDN';
@@ -1078,7 +1078,7 @@ class _Translations$dns$tr implements Translations$dns$en {
 	@override String get useSystemHosts => 'Sistem Hosts Kullan';
 	@override String get enhancedMode => 'Gelişmiş Mod';
 	@override String get fakeIPFilterMode => '${_root.dns.fakeIp} Filtre Modu';
-	@override String get fakeIPFilter => 'fake-ip Filtresi';
+	@override String get fakeIPFilter => '${_root.dns.fakeIp} Filtresi';
 	@override String get respectRules => 'Kurallara Uy';
 	@override String get nameServer => 'NameServer';
 	@override String get defaultNameServer => '${_root.meta.byDefault} ${_root.dns.nameServer}';
@@ -1524,7 +1524,7 @@ extension on TranslationsTr {
 			'SpeedTestScreen.switchToDirect' => 'Doğrudan Kullan',
 			'SpeedTestScreen.testFailedNoData' => 'Hız testi başarısız: sunucuya erişilemedi. Ağı kontrol edin veya sunucu değiştirin.',
 			'SpeedTestScreen.activeNode' => 'Etkin Çıkış Düğümü',
-			'SpeedTestScreen.serverRegionCloudflare' => 'Global Anycast CDN',
+			'SpeedTestScreen.serverRegionCloudflare' => 'Küresel Anycast CDN',
 			'SpeedTestScreen.serverRegionFast' => 'Medya Akışı Omurgası',
 			'SpeedTestScreen.serverRegionApple' => 'Apple / Akamai Edge CDN',
 			'SpeedTestScreen.serverRegionCachefly' => 'Global Omurga CDN',
@@ -2226,7 +2226,7 @@ extension on TranslationsTr {
 			'dns.useSystemHosts' => 'Sistem Hosts Kullan',
 			'dns.enhancedMode' => 'Gelişmiş Mod',
 			'dns.fakeIPFilterMode' => '${_root.dns.fakeIp} Filtre Modu',
-			'dns.fakeIPFilter' => 'fake-ip Filtresi',
+			'dns.fakeIPFilter' => '${_root.dns.fakeIp} Filtresi',
 			'dns.respectRules' => 'Kurallara Uy',
 			'dns.nameServer' => 'NameServer',
 			'dns.defaultNameServer' => '${_root.meta.byDefault} ${_root.dns.nameServer}',
