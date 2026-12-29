@@ -68,6 +68,8 @@ class TranslationsKo with BaseTranslations<AppLocale, Translations> implements T
 		'fa': 'فارسی',
 		'es': 'Español',
 		'de': 'Deutsch',
+		'fr': 'Français',
+		'tr': 'Türkçe',
 	};
 	@override late final _Translations$hotkeys$ko hotkeys = _Translations$hotkeys$ko._(_root);
 	@override late final _Translations$chain_proxy$ko chain_proxy = _Translations$chain_proxy$ko._(_root);
@@ -2295,6 +2297,8 @@ extension on TranslationsKo {
 			'locales.fa' => 'فارسی',
 			'locales.es' => 'Español',
 			'locales.de' => 'Deutsch',
+			'locales.fr' => 'Français',
+			'locales.tr' => 'Türkçe',
 			'hotkeys.title' => '단축키 설정',
 			'hotkeys.enableGlobal' => '글로벌 단축키 활성화',
 			'hotkeys.enableGlobalTip' => '백그라운드 또는 비활성 상태에서도 단축키가 작동합니다',
@@ -2355,10 +2359,10 @@ extension on TranslationsKo {
 			'chain_proxy.reset_name' => '노드 이름으로 자동 설정',
 			'chain_proxy.use_now' => '바로 사용',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '"${group}"을 "${name}"(으)로 전환했습니다',
-			'chain_proxy.enable_before_use' => '먼저 이 체인 프록시를 활성화하세요',
-			'chain_proxy.enable_before_test' => '지연 테스트 전에 먼저 체인 프록시를 활성화하세요',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.enable_before_use' => '먼저 이 체인 프록시를 활성화하세요',
+			'chain_proxy.enable_before_test' => '지연 테스트 전에 먼저 체인 프록시를 활성화하세요',
 			'chain_proxy.hop_duplicate_warning' => '동일 체인 내에 중복 노드를 선택할 수 없습니다',
 			'chain_proxy.hop_group_not_exit_warning' => '경유 및 출구 홉은 정책 그룹이 아닌 실제 프록시 노드여야 합니다',
 			'chain_proxy.picker_entry_hint' => '진입 홉은 프록시 노드와 정책 그룹 모두 지원합니다',

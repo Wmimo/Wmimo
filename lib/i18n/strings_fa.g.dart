@@ -68,6 +68,8 @@ class TranslationsFa with BaseTranslations<AppLocale, Translations> implements T
 		'fa': 'فارسی',
 		'es': 'Español',
 		'de': 'Deutsch',
+		'fr': 'Français',
+		'tr': 'Türkçe',
 	};
 	@override late final _Translations$hotkeys$fa hotkeys = _Translations$hotkeys$fa._(_root);
 	@override late final _Translations$chain_proxy$fa chain_proxy = _Translations$chain_proxy$fa._(_root);
@@ -2295,6 +2297,8 @@ extension on TranslationsFa {
 			'locales.fa' => 'فارسی',
 			'locales.es' => 'Español',
 			'locales.de' => 'Deutsch',
+			'locales.fr' => 'Français',
+			'locales.tr' => 'Türkçe',
 			'hotkeys.title' => 'تنظیمات کلیدهای میانبر',
 			'hotkeys.enableGlobal' => 'فعال‌سازی کلیدهای میانبر سراسری',
 			'hotkeys.enableGlobalTip' => 'پاسخ به کلیدهای میانبر حتی در پس‌زمینه',
@@ -2355,10 +2359,10 @@ extension on TranslationsFa {
 			'chain_proxy.reset_name' => 'نام‌گذاری خودکار از گام‌ها',
 			'chain_proxy.use_now' => 'استفاده فوری',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» به «${name}» تغییر یافت',
-			'chain_proxy.enable_before_use' => 'لطفاً ابتدا این پروکسی زنجیره‌ای را فعال کنید',
-			'chain_proxy.enable_before_test' => 'لطفاً پیش از تست تأخیر، این پروکسی زنجیره‌ای را فعال کنید',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.enable_before_use' => 'لطفاً ابتدا این پروکسی زنجیره‌ای را فعال کنید',
+			'chain_proxy.enable_before_test' => 'لطفاً پیش از تست تأخیر، این پروکسی زنجیره‌ای را فعال کنید',
 			'chain_proxy.hop_duplicate_warning' => 'امکان انتخاب گره‌های تکراری در یک زنجیره وجود ندارد',
 			'chain_proxy.hop_group_not_exit_warning' => 'گام‌های میانی و خروجی باید گره واقعی باشند نه گروه سیاست',
 			'chain_proxy.picker_entry_hint' => 'گام ورودی از گره‌ها و گروه‌های سیاست پشتیبانی می‌کند',

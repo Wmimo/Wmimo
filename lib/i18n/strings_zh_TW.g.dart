@@ -68,6 +68,8 @@ class TranslationsZhTw with BaseTranslations<AppLocale, Translations> implements
 		'fa': 'فارسی',
 		'es': 'Español',
 		'de': 'Deutsch',
+		'fr': 'Français',
+		'tr': 'Türkçe',
 	};
 	@override late final Translations$hotkeys$zh_TW hotkeys = Translations$hotkeys$zh_TW.internal(_root);
 	@override late final Translations$chain_proxy$zh_TW chain_proxy = Translations$chain_proxy$zh_TW.internal(_root);
@@ -2295,6 +2297,8 @@ extension on TranslationsZhTw {
 			'locales.fa' => 'فارسی',
 			'locales.es' => 'Español',
 			'locales.de' => 'Deutsch',
+			'locales.fr' => 'Français',
+			'locales.tr' => 'Türkçe',
 			'hotkeys.title' => '快速鍵設定',
 			'hotkeys.enableGlobal' => '啟用全域快速鍵',
 			'hotkeys.enableGlobalTip' => '在後台或非使用中狀態下亦可響應快速鍵',
@@ -2355,10 +2359,10 @@ extension on TranslationsZhTw {
 			'chain_proxy.reset_name' => '依節點自動命名',
 			'chain_proxy.use_now' => '設為目前',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '已在「${group}」中切換至「${name}」',
-			'chain_proxy.enable_before_use' => '請先開啟此鏈式代理後再套用',
-			'chain_proxy.enable_before_test' => '請先開啟此鏈式代理後再測速',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.enable_before_use' => '請先開啟此鏈式代理後再套用',
+			'chain_proxy.enable_before_test' => '請先開啟此鏈式代理後再測速',
 			'chain_proxy.hop_duplicate_warning' => '同一鏈式代理中不能重複選擇相同節點',
 			'chain_proxy.hop_group_not_exit_warning' => '中轉與落地節點必須為具體代理節點，不能使用策略組',
 			'chain_proxy.picker_entry_hint' => '支援選擇具體代理節點或策略組作為前置入口',

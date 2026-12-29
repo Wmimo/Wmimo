@@ -78,6 +78,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 		'fa': 'فارسی',
 		'es': 'Español',
 		'de': 'Deutsch',
+		'fr': 'Français',
+		'tr': 'Türkçe',
 	};
 	late final Translations$hotkeys$en hotkeys = Translations$hotkeys$en._(_root);
 	late final Translations$chain_proxy$en chain_proxy = Translations$chain_proxy$en._(_root);
@@ -4403,6 +4405,8 @@ extension on Translations {
 			'locales.fa' => 'فارسی',
 			'locales.es' => 'Español',
 			'locales.de' => 'Deutsch',
+			'locales.fr' => 'Français',
+			'locales.tr' => 'Türkçe',
 			'hotkeys.title' => 'Hotkey Settings',
 			'hotkeys.enableGlobal' => 'Enable Global Hotkeys',
 			'hotkeys.enableGlobalTip' => 'Respond to hotkeys even when in background or inactive',
@@ -4463,10 +4467,10 @@ extension on Translations {
 			'chain_proxy.reset_name' => 'Auto-name from hops',
 			'chain_proxy.use_now' => 'Use Now',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Switched "${group}" to "${name}"',
-			'chain_proxy.enable_before_use' => 'Please enable this chain proxy first',
-			'chain_proxy.enable_before_test' => 'Please enable this chain proxy before testing latency',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.enable_before_use' => 'Please enable this chain proxy first',
+			'chain_proxy.enable_before_test' => 'Please enable this chain proxy before testing latency',
 			'chain_proxy.hop_duplicate_warning' => 'Cannot select duplicate nodes in the same chain',
 			'chain_proxy.hop_group_not_exit_warning' => 'Transit and exit hops must be concrete proxy nodes, not policy groups',
 			'chain_proxy.picker_entry_hint' => 'Entry hop supports both proxy nodes and policy groups',

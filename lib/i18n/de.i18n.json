@@ -997,7 +997,9 @@
     "ru": "Русский",
     "fa": "فارسی",
     "es": "Español",
-    "de": "Deutsch"
+    "de": "Deutsch",
+    "fr": "Français",
+    "tr": "Türkçe"
   },
   "hotkeys": {
     "title": "Tastenkürzel",

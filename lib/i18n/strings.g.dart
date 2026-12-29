@@ -3,10 +3,10 @@
 /// Source: lib/i18n
 /// To regenerate, run: `dart run slang`
 ///
-/// Locales: 10
-/// Strings: 10620 (1062 per locale)
+/// Locales: 12
+/// Strings: 12768 (1064 per locale)
 ///
-/// Built on 2026-12-29 at 15:40 UTC
+/// Built on 2026-12-29 at 15:47 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
@@ -22,9 +22,11 @@ import 'strings_ar.g.dart' deferred as l_ar;
 import 'strings_de.g.dart' deferred as l_de;
 import 'strings_es.g.dart' deferred as l_es;
 import 'strings_fa.g.dart' deferred as l_fa;
+import 'strings_fr.g.dart' deferred as l_fr;
 import 'strings_ja.g.dart' deferred as l_ja;
 import 'strings_ko.g.dart' deferred as l_ko;
 import 'strings_ru.g.dart' deferred as l_ru;
+import 'strings_tr.g.dart' deferred as l_tr;
 import 'strings_zh_CN.g.dart' deferred as l_zh_CN;
 import 'strings_zh_TW.g.dart' deferred as l_zh_TW;
 part 'strings_en.g.dart';
@@ -41,9 +43,11 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 	de(languageCode: 'de'),
 	es(languageCode: 'es'),
 	fa(languageCode: 'fa'),
+	fr(languageCode: 'fr'),
 	ja(languageCode: 'ja'),
 	ko(languageCode: 'ko'),
 	ru(languageCode: 'ru'),
+	tr(languageCode: 'tr'),
 	zhCn(languageCode: 'zh', countryCode: 'CN'),
 	zhTw(languageCode: 'zh', countryCode: 'TW');
 
@@ -98,6 +102,13 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.fr:
+				await l_fr.loadLibrary();
+				return l_fr.TranslationsFr(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 			case AppLocale.ja:
 				await l_ja.loadLibrary();
 				return l_ja.TranslationsJa(
@@ -115,6 +126,13 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 			case AppLocale.ru:
 				await l_ru.loadLibrary();
 				return l_ru.TranslationsRu(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.tr:
+				await l_tr.loadLibrary();
+				return l_tr.TranslationsTr(
 					overrides: overrides,
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
@@ -173,6 +191,12 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.fr:
+				return l_fr.TranslationsFr(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 			case AppLocale.ja:
 				return l_ja.TranslationsJa(
 					overrides: overrides,
@@ -187,6 +211,12 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 				);
 			case AppLocale.ru:
 				return l_ru.TranslationsRu(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.tr:
+				return l_tr.TranslationsTr(
 					overrides: overrides,
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,

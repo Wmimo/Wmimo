@@ -68,6 +68,8 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 		'fa': 'فارسی',
 		'es': 'Español',
 		'de': 'Deutsch',
+		'fr': 'Français',
+		'tr': 'Türkçe',
 	};
 	@override late final _Translations$hotkeys$ja hotkeys = _Translations$hotkeys$ja._(_root);
 	@override late final _Translations$chain_proxy$ja chain_proxy = _Translations$chain_proxy$ja._(_root);
@@ -2295,6 +2297,8 @@ extension on TranslationsJa {
 			'locales.fa' => 'فارسی',
 			'locales.es' => 'Español',
 			'locales.de' => 'Deutsch',
+			'locales.fr' => 'Français',
+			'locales.tr' => 'Türkçe',
 			'hotkeys.title' => 'ショートカット設定',
 			'hotkeys.enableGlobal' => 'グローバルショートカットを有効化',
 			'hotkeys.enableGlobalTip' => 'バックグラウンド時でもショートカットに反応します',
@@ -2355,10 +2359,10 @@ extension on TranslationsJa {
 			'chain_proxy.reset_name' => 'ホップ名から自動命名',
 			'chain_proxy.use_now' => '今すぐ使用',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '「${group}」を「${name}」に切り替えました',
-			'chain_proxy.enable_before_use' => '先にこのチェーンプロキシを有効にしてください',
-			'chain_proxy.enable_before_test' => '遅延測定の前にこのチェーンプロキシを有効にしてください',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.enable_before_use' => '先にこのチェーンプロキシを有効にしてください',
+			'chain_proxy.enable_before_test' => '遅延測定の前にこのチェーンプロキシを有効にしてください',
 			'chain_proxy.hop_duplicate_warning' => '同じチェーン内で重複したノードは選択できません',
 			'chain_proxy.hop_group_not_exit_warning' => '中継・出口ホップにはグループではなく具体的なノードを指定してください',
 			'chain_proxy.picker_entry_hint' => '入口ホップは個別ノードとポリシーグループの両方に対応しています',

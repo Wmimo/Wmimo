@@ -38,6 +38,8 @@ abstract class AssetsUtils {
         return 'assets/txts/user_agreement_ar.txt';
       case AppLocale.fa:
         return 'assets/txts/user_agreement_fa.txt';
+      case AppLocale.fr:
+      case AppLocale.tr:
       case AppLocale.en:
         return 'assets/txts/user_agreement_en.txt';
     }
@@ -71,6 +73,8 @@ abstract class AssetsUtils {
         return 'assets/txts/privacy_policy_ar.txt';
       case AppLocale.fa:
         return 'assets/txts/privacy_policy_fa.txt';
+      case AppLocale.fr:
+      case AppLocale.tr:
       case AppLocale.en:
         return 'assets/txts/privacy_policy_en.txt';
     }

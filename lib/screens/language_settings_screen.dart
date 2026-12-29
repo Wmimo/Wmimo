@@ -97,6 +97,18 @@ class _LanguageSettingsScreenState
       flag: '🇩🇪',
     ),
     _LanguageOption(
+      locale: AppLocale.fr,
+      nativeName: 'Français',
+      englishName: 'French',
+      flag: '🇫🇷',
+    ),
+    _LanguageOption(
+      locale: AppLocale.tr,
+      nativeName: 'Türkçe',
+      englishName: 'Turkish',
+      flag: '🇹🇷',
+    ),
+    _LanguageOption(
       locale: AppLocale.fa,
       nativeName: 'فارسی',
       englishName: 'Persian',

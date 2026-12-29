@@ -68,6 +68,8 @@ class TranslationsEs with BaseTranslations<AppLocale, Translations> implements T
 		'fa': 'فارسی',
 		'es': 'Español',
 		'de': 'Deutsch',
+		'fr': 'Français',
+		'tr': 'Türkçe',
 	};
 	@override late final _Translations$hotkeys$es hotkeys = _Translations$hotkeys$es._(_root);
 	@override late final _Translations$chain_proxy$es chain_proxy = _Translations$chain_proxy$es._(_root);
@@ -2295,6 +2297,8 @@ extension on TranslationsEs {
 			'locales.fa' => 'فارسی',
 			'locales.es' => 'Español',
 			'locales.de' => 'Deutsch',
+			'locales.fr' => 'Français',
+			'locales.tr' => 'Türkçe',
 			'hotkeys.title' => 'Ajustes de Atajos',
 			'hotkeys.enableGlobal' => 'Activar Atajos Globales',
 			'hotkeys.enableGlobalTip' => 'Responder a atajos incluso en segundo plano',
@@ -2355,10 +2359,10 @@ extension on TranslationsEs {
 			'chain_proxy.reset_name' => 'Autonombrar según saltos',
 			'chain_proxy.use_now' => 'Usar ahora',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Se cambió "${group}" a "${name}"',
-			'chain_proxy.enable_before_use' => 'Active primero este proxy en cadena',
-			'chain_proxy.enable_before_test' => 'Active primero este proxy en cadena antes de probar latencia',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.enable_before_use' => 'Active primero este proxy en cadena',
+			'chain_proxy.enable_before_test' => 'Active primero este proxy en cadena antes de probar latencia',
 			'chain_proxy.hop_duplicate_warning' => 'No se pueden seleccionar nodos duplicados en la misma cadena',
 			'chain_proxy.hop_group_not_exit_warning' => 'Los saltos intermedios y de salida deben ser nodos concretos, no grupos',
 			'chain_proxy.picker_entry_hint' => 'El salto de entrada admite tanto nodos como grupos de políticas',
