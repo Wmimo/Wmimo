@@ -1,0 +1,4 @@
+- Added French (fr), Turkish (tr), Portuguese (pt), and Hong Kong Traditional Chinese (zh-HK) — now 14 full locales (1,066 keys, zero diffs)
+- Localized all JS scripting UI strings across all 14 languages
+- Fixed sidebar collapse/expand jank for smoother layout transitions
+- Added 4 localized READMEs and aligned all 14 READMEs 1:1
