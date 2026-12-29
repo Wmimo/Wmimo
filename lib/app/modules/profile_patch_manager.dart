@@ -1113,9 +1113,29 @@ rules:
     required String profileName,
     required String label,
   }) async {
+    return _evaluateScriptChain(
+      scripts: [(label: label, content: scriptContent)],
+      coreYamlContent: coreYamlContent,
+      profileName: profileName,
+    );
+  }
+
+  /// Evaluates one or more JS scripts in a single shared [JavascriptRuntime],
+  /// parsing YAML -> JSON once and serializing back to YAML once.
+  /// Each script executes inside its own function scope so helper functions and
+  /// `main(...)` declarations never collide across chained scripts.
+  static Future<String?> _evaluateScriptChain({
+    required List<({String label, String content})> scripts,
+    required String coreYamlContent,
+    required String profileName,
+  }) async {
+    if (scripts.isEmpty) {
+      return null;
+    }
     JavascriptRuntime? flutterJs;
+    String currentLabel = scripts.first.label;
     try {
-      final fileCoreContentArg = await Isolate.run<String?>(() {
+      final initialJson = await Isolate.run<String?>(() {
         final result = EmojiUtils.unemojify(coreYamlContent);
         final doc = loadYaml(result.item1);
         if (doc == null) {
@@ -1127,45 +1147,85 @@ rules:
         }
         return encoded;
       });
-      if (fileCoreContentArg == null) {
-        Log.w("evaluate $label loadYaml failed");
+      if (initialJson == null) {
+        Log.w("evaluate $currentLabel loadYaml failed");
         return null;
       }
 
       flutterJs = getJavascriptRuntime();
-      final profileNameArg = json.encode(profileName);
-      final res = await flutterJs.evaluateAsync('''
-      $scriptContent
-      main($fileCoreContentArg, $profileNameArg)
-    ''');
-      if (res.isError) {
-        throw res.stringResult;
+      final initRes = flutterJs.evaluate('var __wmimo_cfg = $initialJson;');
+      if (initRes.isError) {
+        throw initRes.stringResult;
       }
-      if (res.rawResult == null) {
-        Log.w("evaluate $label rawResult is null");
+
+      final profileNameArg = json.encode(profileName);
+      JsEvalResult? lastRes;
+      for (int i = 0; i < scripts.length; i++) {
+        final script = scripts[i];
+        currentLabel = script.label;
+        final isLast = i == scripts.length - 1;
+        final wrapped = isLast
+            ? '''
+(function(__cfg, __name) {
+${script.content}
+if (typeof main !== 'function') {
+  throw new Error('main(config, profileName) is not defined');
+}
+return main(__cfg, __name);
+})(__wmimo_cfg, $profileNameArg)
+'''
+            : '''
+(function(__cfg, __name) {
+${script.content}
+if (typeof main !== 'function') {
+  throw new Error('main(config, profileName) is not defined');
+}
+var __out = main(__cfg, __name);
+if (__out === null || __out === undefined) {
+  throw new Error('main(config, profileName) returned null/undefined');
+}
+__wmimo_cfg = __out;
+return typeof __out === 'string' ? __out : '';
+})(__wmimo_cfg, $profileNameArg)
+''';
+        final res = await flutterJs.evaluateAsync(wrapped);
+        if (res.isError) {
+          throw res.stringResult;
+        }
+        if (!isLast && res.rawResult is String) {
+          final str = res.rawResult as String;
+          if (str.isNotEmpty) {
+            return str;
+          }
+        }
+        lastRes = res;
+      }
+
+      if (lastRes == null || lastRes.rawResult == null) {
+        Log.w("evaluate $currentLabel rawResult is null");
         return null;
       }
 
-      if (res.rawResult is String) {
-        return res.rawResult;
-      } else if (res.rawResult is Map) {
-        final rawMap = res.rawResult as Map;
+      if (lastRes.rawResult is String) {
+        return lastRes.rawResult;
+      } else if (lastRes.rawResult is Map) {
+        final rawMap = lastRes.rawResult as Map;
         return await Isolate.run(() => _serializeYamlDocument(rawMap));
-      } else if (res.rawResult is ffi.Pointer) {
-        final data = flutterJs.convertValue<Map<String, dynamic>>(res);
+      } else if (lastRes.rawResult is ffi.Pointer) {
+        final data = flutterJs.convertValue<Map<String, dynamic>>(lastRes);
         if (data == null) {
-          Log.w("evaluate $label convertValue returned null");
+          Log.w("evaluate $currentLabel convertValue returned null");
           return null;
         }
         return await Isolate.run(() => _serializeYamlDocument(data));
       } else {
         Log.w(
-          "evaluate $label rawResult type unsupport: ${res.rawResult.runtimeType}",
+          "evaluate $currentLabel rawResult type unsupport: ${lastRes.rawResult.runtimeType}",
         );
         return null;
       }
     } catch (e) {
-      throw 'evaluate $label exception: ${e.toString()}';
+      throw 'evaluate [$currentLabel] exception: ${e.toString()}';
     } finally {
       try {
         flutterJs?.dispose();
@@ -1224,7 +1284,7 @@ rules:
     }
 
     final patchDir = await PathUtils.profilePatchsDir();
-    bool appliedAny = false;
+    final scripts = <({String label, String content})>[];
     for (final patch in chain) {
       final fileScriptPath = path.join(patchDir, patch.id);
       final fileScript = File(fileScriptPath);
@@ -1233,33 +1293,33 @@ rules:
         continue;
       }
       final fileScriptContent = await fileScript.readAsString();
-      if (fileScriptContent.isEmpty) {
+      if (fileScriptContent.trim().isEmpty) {
         Log.w("evaluate ${patch.remark} filecontent($fileScriptPath) is empty");
         continue;
       }
-      final resultYaml = await _evaluateScriptContent(
-        scriptContent: fileScriptContent,
-        coreYamlContent: currentYaml,
-        profileName: profileName,
-        label: patch.remark,
-      );
-      if (resultYaml != null && resultYaml.isNotEmpty) {
-        currentYaml = resultYaml;
-        appliedAny = true;
-      }
+      scripts.add((label: patch.remark, content: fileScriptContent));
     }
 
-    if (!appliedAny) {
+    if (scripts.isEmpty) {
+      return corePath;
+    }
+
+    final resultYaml = await _evaluateScriptChain(
+      scripts: scripts,
+      coreYamlContent: currentYaml,
+      profileName: profileName,
+    );
+    if (resultYaml == null || resultYaml.isEmpty) {
       return corePath;
     }
 
     String newCorePath = await PathUtils.serviceCorePatchPath();
     final tmpPath = "$newCorePath.tmp";
-    await File(tmpPath).writeAsString(currentYaml, flush: true);
+    await File(tmpPath).writeAsString(resultYaml, flush: true);
     try {
       await File(tmpPath).rename(newCorePath);
     } catch (_) {
-      await File(newCorePath).writeAsString(currentYaml, flush: true);
+      await File(newCorePath).writeAsString(resultYaml, flush: true);
       await FileUtils.deletePath(tmpPath);
     }
     return newCorePath;

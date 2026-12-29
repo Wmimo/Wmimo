@@ -1,15 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:after_layout/after_layout.dart';
-import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/profile_patch_manager.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/add_profile_by_scan_qrcode_screen.dart';
 import 'package:wmimo/screens/add_profile_patch_by_import_from_file_screen.dart';
 import 'package:wmimo/screens/add_profile_patch_by_url_screen.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
-import 'package:wmimo/screens/file_view_screen.dart';
 import 'package:wmimo/screens/profiles_patch_board_screen_widgets.dart';
 import 'package:wmimo/screens/widgets/framework.dart';
 import 'package:wmimo/screens/widgets/sheet.dart';
@@ -121,75 +118,8 @@ class _ProfilesPatchBoardScreenState
             return;
           }
           final scriptId = result.data!;
-          final filePath = await ProfilePatchManager.getProfilePatchPath(
-            scriptId,
-          );
-          if (!mounted || filePath.isEmpty) return;
-          final content = await File(filePath).readAsString();
-          if (!mounted) return;
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              settings: FileViewScreen.routSettings(),
-              builder: (context) => FileViewScreen(
-                title: ProfilePatchManager.getProfilePatch(scriptId)
-                    .getShowName(context),
-                content: content,
-                onSave: (BuildContext editContext, String editedContent) async {
-                  final validationErr = ProfilePatchManager.validatePatchContent(
-                    ProfilePatchFileType.js,
-                    editedContent,
-                  );
-                  if (validationErr != null) {
-                    if (!editContext.mounted) return;
-                    await DialogUtils.showAlertDialog(
-                      editContext,
-                      validationErr,
-                      showCopy: true,
-                      showFAQ: false,
-                      withVersion: false,
-                    );
-                    return;
-                  }
-                  final tmpPath = "$filePath.tmp";
-                  await File(tmpPath).writeAsString(editedContent, flush: true);
-                  try {
-                    await File(tmpPath).rename(filePath);
-                  } catch (_) {
-                    await File(filePath)
-                        .writeAsString(editedContent, flush: true);
-                    try {
-                      await File(tmpPath).delete();
-                    } catch (_) {}
-                  }
-                  if (ProfilePatchManager.getCurrent().id == scriptId ||
-                      ProfilePatchManager.isGlobalScriptEnabled(scriptId)) {
-                    try {
-                      if (await VPNService.getStarted()) {
-                        unawaited(
-                          VPNService.reload(
-                            const Duration(seconds: 5),
-                            smooth: true,
-                          ),
-                        );
-                      }
-                    } catch (_) {}
-                  }
-                  if (!editContext.mounted) return;
-                  ScaffoldMessenger.of(editContext).hideCurrentSnackBar();
-                  ScaffoldMessenger.of(editContext).showSnackBar(
-                    SnackBar(
-                      content: Text(tcontext.meta.save),
-                      duration: const Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
-                onTest: runScriptTestDialog,
-                testTooltip: '试运行脚本',
-              ),
-            ),
-          );
+          final setting = ProfilePatchManager.getProfilePatch(scriptId);
+          await openPatchEditor(context, setting);
         },
       ),
       ListTile(

@@ -16,8 +16,89 @@ import 'package:wmimo/screens/profile_patch_settings_edit_screen.dart';
 import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/widgets/sheet.dart';
 
+Future<void> _reloadCoreSafely() async {
+  try {
+    if (await VPNService.getStarted()) {
+      await VPNService.reload(const Duration(seconds: 5), smooth: true);
+    }
+  } catch (_) {}
+}
+
+/// Opens the patch/script viewer & editor with validation, atomic save,
+/// automatic core reload, and dry-run testing for JS scripts.
+Future<void> openPatchEditor(
+  BuildContext context,
+  ProfilePatchSetting setting,
+) async {
+  final tcontext = Translations.of(context);
+  final filePath = await ProfilePatchManager.getProfilePatchPath(setting.id);
+  if (filePath.isEmpty || !await File(filePath).exists()) {
+    return;
+  }
+  final content = await File(filePath).readAsString();
+  if (!context.mounted) return;
+  final isRemote = setting.isRemote();
+  final isJs = setting.type == ProfilePatchFileType.js;
+
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      settings: FileViewScreen.routSettings(),
+      builder: (context) => FileViewScreen(
+        title: setting.getShowName(context),
+        content: content,
+        onSave: isRemote
+            ? null
+            : (BuildContext editContext, String editedContent) async {
+                final validationErr = ProfilePatchManager.validatePatchContent(
+                  setting.type,
+                  editedContent,
+                );
+                if (validationErr != null) {
+                  if (!editContext.mounted) return;
+                  await DialogUtils.showAlertDialog(
+                    editContext,
+                    validationErr,
+                    showCopy: true,
+                    showFAQ: false,
+                    withVersion: false,
+                  );
+                  return;
+                }
+                final tmpPath = "$filePath.tmp";
+                await File(tmpPath).writeAsString(editedContent, flush: true);
+                try {
+                  await File(tmpPath).rename(filePath);
+                } catch (_) {
+                  await File(filePath)
+                      .writeAsString(editedContent, flush: true);
+                  try {
+                    await File(tmpPath).delete();
+                  } catch (_) {}
+                }
+                if (ProfilePatchManager.getCurrent().id == setting.id ||
+                    ProfilePatchManager.isGlobalScriptEnabled(setting.id)) {
+                  unawaited(_reloadCoreSafely());
+                }
+                if (!editContext.mounted) return;
+                ScaffoldMessenger.of(editContext).hideCurrentSnackBar();
+                ScaffoldMessenger.of(editContext).showSnackBar(
+                  SnackBar(
+                    content: Text(tcontext.meta.save),
+                    duration: const Duration(seconds: 2),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+        onTest: isJs ? runScriptTestDialog : null,
+        testTooltip: '试运行脚本',
+      ),
+    ),
+  );
+}
+
 /// Runs a JS script against the active subscription (or sample config) and
-/// presents the output YAML preview or error message in a dialog.
+/// presents the output YAML preview (with elapsed time) or error dialog.
 Future<void> runScriptTestDialog(
   BuildContext context,
   String scriptContent,
@@ -38,15 +119,33 @@ Future<void> runScriptTestDialog(
     }
   } catch (_) {}
 
+  if (!context.mounted) return;
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => const PopScope(
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
+  );
+
+  final sw = Stopwatch()..start();
   final result = await ProfilePatchManager.testScriptContent(
     scriptContent,
     corePath: corePath,
     profileName: profileName,
   );
+  sw.stop();
+
+  if (context.mounted) {
+    Navigator.of(context, rootNavigator: false).pop();
+  }
   if (!context.mounted) return;
 
   final isError = result.error != null;
-  final title = isError ? '脚本试运行失败' : '脚本试运行成功 ($profileName)';
+  final title = isError
+      ? '脚本试运行失败'
+      : '试运行成功 ($profileName · ${sw.elapsedMilliseconds}ms)';
   final bodyText = isError ? result.error!.message : (result.data ?? '');
   final previewText = bodyText.length > 12000
       ? '${bodyText.substring(0, 12000)}\n\n... (已截断，共 ${bodyText.length} 字符)'
@@ -440,6 +539,11 @@ class _ProfilesPatchBoardScreenWidget
                     onReorderItem: (int oldIndex, int newIndex) {
                       ProfilePatchManager.reorder(oldIndex, newIndex);
                       ProfilePatchManager.save();
+                      if (ProfilePatchManager.getEnabledGlobalScriptIds()
+                          .length >
+                          1) {
+                        unawaited(_reloadCoreSafely());
+                      }
                       setState(() {});
                     },
                     itemBuilder: (context, index) {
@@ -495,81 +599,8 @@ class _ProfilesPatchBoardScreenWidget
         ),
         onTap: () async {
           Navigator.of(context).pop();
-          final filePath = await ProfilePatchManager.getProfilePatchPath(
-            setting.id,
-          );
-          if (filePath.isEmpty || !await File(filePath).exists()) {
-            return;
-          }
-          final content = await File(filePath).readAsString();
-          if (!mounted) {
-            return;
-          }
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              settings: FileViewScreen.routSettings(),
-              builder: (context) => FileViewScreen(
-                title: setting.getShowName(context),
-                content: content,
-                onSave: setting.isRemote()
-                    ? null
-                    : (BuildContext editContext, String editedContent) async {
-                        final validationErr =
-                            ProfilePatchManager.validatePatchContent(
-                          setting.type,
-                          editedContent,
-                        );
-                        if (validationErr != null) {
-                          if (!editContext.mounted) return;
-                          await DialogUtils.showAlertDialog(
-                            editContext,
-                            validationErr,
-                            showCopy: true,
-                            showFAQ: false,
-                            withVersion: false,
-                          );
-                          return;
-                        }
-                        final tmpPath = "$filePath.tmp";
-                        await File(tmpPath).writeAsString(
-                          editedContent,
-                          flush: true,
-                        );
-                        try {
-                          await File(tmpPath).rename(filePath);
-                        } catch (_) {
-                          await File(filePath).writeAsString(
-                            editedContent,
-                            flush: true,
-                          );
-                          try {
-                            await File(tmpPath).delete();
-                          } catch (_) {}
-                        }
-                        if (ProfilePatchManager.getCurrent().id == setting.id ||
-                            ProfilePatchManager.isGlobalScriptEnabled(
-                              setting.id,
-                            )) {
-                          unawaited(_reloadCoreIfRunning());
-                        }
-                        if (!editContext.mounted) return;
-                        ScaffoldMessenger.of(editContext).hideCurrentSnackBar();
-                        ScaffoldMessenger.of(editContext).showSnackBar(
-                          SnackBar(
-                            content: Text(tcontext.meta.save),
-                            duration: const Duration(seconds: 2),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      },
-                onTest: setting.type == ProfilePatchFileType.js
-                    ? runScriptTestDialog
-                    : null,
-                testTooltip: '试运行脚本',
-              ),
-            ),
-          );
+          if (!mounted) return;
+          await openPatchEditor(context, setting);
         },
       ),
       if (setting.isRemote())
