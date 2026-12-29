@@ -999,7 +999,9 @@
     "es": "Español",
     "de": "Deutsch",
     "fr": "Français",
-    "tr": "Türkçe"
+    "tr": "Türkçe",
+    "pt": "Português",
+    "zh-HK": "繁體中文（香港）"
   },
   "hotkeys": {
     "title": "Paramètres des raccourcis clavier",

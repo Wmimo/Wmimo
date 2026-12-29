@@ -70,6 +70,8 @@ class TranslationsDe with BaseTranslations<AppLocale, Translations> implements T
 		'de': 'Deutsch',
 		'fr': 'Français',
 		'tr': 'Türkçe',
+		'pt': 'Português',
+		'zh-HK': '繁體中文（香港）',
 	};
 	@override late final _Translations$hotkeys$de hotkeys = _Translations$hotkeys$de._(_root);
 	@override late final _Translations$chain_proxy$de chain_proxy = _Translations$chain_proxy$de._(_root);
@@ -2299,6 +2301,8 @@ extension on TranslationsDe {
 			'locales.de' => 'Deutsch',
 			'locales.fr' => 'Français',
 			'locales.tr' => 'Türkçe',
+			'locales.pt' => 'Português',
+			'locales.zh-HK' => '繁體中文（香港）',
 			'hotkeys.title' => 'Tastenkürzel',
 			'hotkeys.enableGlobal' => 'Globale Tastenkürzel aktivieren',
 			'hotkeys.enableGlobalTip' => 'Auch im Hintergrund oder bei inaktivem Fenster auf Tastenkürzel reagieren',
@@ -2357,10 +2361,10 @@ extension on TranslationsDe {
 			'chain_proxy.swap_hops' => 'Benachbarte Hops tauschen',
 			'chain_proxy.remove_hop' => 'Hop entfernen',
 			'chain_proxy.reset_name' => 'Automatisch aus Hops benennen',
-			'chain_proxy.use_now' => 'Jetzt nutzen',
-			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '„${group}“ zu „${name}“ gewechselt',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.use_now' => 'Jetzt nutzen',
+			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '„${group}“ zu „${name}“ gewechselt',
 			'chain_proxy.enable_before_use' => 'Bitte aktivieren Sie diesen Ketten-Proxy zuerst',
 			'chain_proxy.enable_before_test' => 'Bitte aktivieren Sie diesen Ketten-Proxy vor dem Latenztest',
 			'chain_proxy.hop_duplicate_warning' => 'Doppelte Knoten in derselben Kette sind nicht zulässig',

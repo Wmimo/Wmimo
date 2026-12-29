@@ -70,6 +70,8 @@ class TranslationsZhCn with BaseTranslations<AppLocale, Translations> implements
 		'de': 'Deutsch',
 		'fr': 'Français',
 		'tr': 'Türkçe',
+		'pt': 'Português',
+		'zh-HK': '繁體中文（香港）',
 	};
 	@override late final Translations$hotkeys$zh_CN hotkeys = Translations$hotkeys$zh_CN.internal(_root);
 	@override late final Translations$chain_proxy$zh_CN chain_proxy = Translations$chain_proxy$zh_CN.internal(_root);
@@ -2299,6 +2301,8 @@ extension on TranslationsZhCn {
 			'locales.de' => 'Deutsch',
 			'locales.fr' => 'Français',
 			'locales.tr' => 'Türkçe',
+			'locales.pt' => 'Português',
+			'locales.zh-HK' => '繁體中文（香港）',
 			'hotkeys.title' => '快捷键设置',
 			'hotkeys.enableGlobal' => '启用全局快捷键',
 			'hotkeys.enableGlobalTip' => '在后台或非激活状态下也可响应快捷键',
@@ -2357,10 +2361,10 @@ extension on TranslationsZhCn {
 			'chain_proxy.swap_hops' => '互换相邻节点',
 			'chain_proxy.remove_hop' => '移除此跳',
 			'chain_proxy.reset_name' => '按节点自动命名',
-			'chain_proxy.use_now' => '设为当前',
-			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '已在「${group}」中切换至「${name}」',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.use_now' => '设为当前',
+			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '已在「${group}」中切换至「${name}」',
 			'chain_proxy.enable_before_use' => '请先开启该链式代理后再应用',
 			'chain_proxy.enable_before_test' => '请先开启该链式代理后再测速',
 			'chain_proxy.hop_duplicate_warning' => '同一链式代理中不能重复选择相同节点',

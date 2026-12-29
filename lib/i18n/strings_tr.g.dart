@@ -70,6 +70,8 @@ class TranslationsTr with BaseTranslations<AppLocale, Translations> implements T
 		'de': 'Deutsch',
 		'fr': 'Français',
 		'tr': 'Türkçe',
+		'pt': 'Português',
+		'zh-HK': '繁體中文（香港）',
 	};
 	@override late final _Translations$hotkeys$tr hotkeys = _Translations$hotkeys$tr._(_root);
 	@override late final _Translations$chain_proxy$tr chain_proxy = _Translations$chain_proxy$tr._(_root);
@@ -2299,6 +2301,8 @@ extension on TranslationsTr {
 			'locales.de' => 'Deutsch',
 			'locales.fr' => 'Français',
 			'locales.tr' => 'Türkçe',
+			'locales.pt' => 'Português',
+			'locales.zh-HK' => '繁體中文（香港）',
 			'hotkeys.title' => 'Kısayol Tuşu Ayarları',
 			'hotkeys.enableGlobal' => 'Genel Kısayol Tuşlarını Etkinleştir',
 			'hotkeys.enableGlobalTip' => 'Arka planda veya etkin değilken bile kısayol tuşlarına yanıt ver',
@@ -2357,10 +2361,10 @@ extension on TranslationsTr {
 			'chain_proxy.swap_hops' => 'Bitişik adımları değiştir',
 			'chain_proxy.remove_hop' => 'Adımı kaldır',
 			'chain_proxy.reset_name' => 'Adımlardan otomatik adlandır',
-			'chain_proxy.use_now' => 'Şimdi Kullan',
-			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '"${group}" grubu "${name}" olarak değiştirildi',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.use_now' => 'Şimdi Kullan',
+			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '"${group}" grubu "${name}" olarak değiştirildi',
 			'chain_proxy.enable_before_use' => 'Lütfen önce bu zincir proxy\'yi etkinleştirin',
 			'chain_proxy.enable_before_test' => 'Gecikme testi yapmadan önce lütfen bu zincir proxy\'yi etkinleştirin',
 			'chain_proxy.hop_duplicate_warning' => 'Aynı zincirde yinelenen düğümler seçilemez',

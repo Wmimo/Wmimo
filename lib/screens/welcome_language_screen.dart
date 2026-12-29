@@ -79,6 +79,12 @@ class _WelcomeLanguageScreenState
       flag: '🇹🇼',
     ),
     _LanguageOption(
+      locale: AppLocale.zhHk,
+      nativeName: '繁體中文（香港）',
+      englishName: 'Traditional Chinese (HK)',
+      flag: '🇭🇰',
+    ),
+    _LanguageOption(
       locale: AppLocale.en,
       nativeName: 'English',
       englishName: 'English (US)',
@@ -125,6 +131,12 @@ class _WelcomeLanguageScreenState
       nativeName: 'Türkçe',
       englishName: 'Turkish',
       flag: '🇹🇷',
+    ),
+    _LanguageOption(
+      locale: AppLocale.pt,
+      nativeName: 'Português',
+      englishName: 'Portuguese',
+      flag: '🇵🇹',
     ),
     _LanguageOption(
       locale: AppLocale.fa,

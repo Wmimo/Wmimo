@@ -70,6 +70,8 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 		'de': 'Deutsch',
 		'fr': 'Français',
 		'tr': 'Türkçe',
+		'pt': 'Português',
+		'zh-HK': '繁體中文（香港）',
 	};
 	@override late final _Translations$hotkeys$ar hotkeys = _Translations$hotkeys$ar._(_root);
 	@override late final _Translations$chain_proxy$ar chain_proxy = _Translations$chain_proxy$ar._(_root);
@@ -2299,6 +2301,8 @@ extension on TranslationsAr {
 			'locales.de' => 'Deutsch',
 			'locales.fr' => 'Français',
 			'locales.tr' => 'Türkçe',
+			'locales.pt' => 'Português',
+			'locales.zh-HK' => '繁體中文（香港）',
 			'hotkeys.title' => 'إعدادات مفاتيح الاختصار',
 			'hotkeys.enableGlobal' => 'تمكين الاختصارات العامة',
 			'hotkeys.enableGlobalTip' => 'الاستجابة للاختصارات حتى أثناء العمل في الخلفية',
@@ -2357,10 +2361,10 @@ extension on TranslationsAr {
 			'chain_proxy.swap_hops' => 'تبديل القفزات المتجاورة',
 			'chain_proxy.remove_hop' => 'إزالة قفزة',
 			'chain_proxy.reset_name' => 'تسمية تلقائية حسب القفزات',
-			'chain_proxy.use_now' => 'استخدام الآن',
-			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'تم تبديل "${group}" إلى "${name}"',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.use_now' => 'استخدام الآن',
+			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'تم تبديل "${group}" إلى "${name}"',
 			'chain_proxy.enable_before_use' => 'يرجى تفعيل هذا الوكيل المتسلسل أولاً',
 			'chain_proxy.enable_before_test' => 'يرجى تفعيل هذا الوكيل المتسلسل قبل اختبار زمن الوصول',
 			'chain_proxy.hop_duplicate_warning' => 'لا يمكن اختيار عقد مكررة في نفس السلسلة',

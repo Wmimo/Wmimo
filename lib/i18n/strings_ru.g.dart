@@ -70,6 +70,8 @@ class TranslationsRu with BaseTranslations<AppLocale, Translations> implements T
 		'de': 'Deutsch',
 		'fr': 'Français',
 		'tr': 'Türkçe',
+		'pt': 'Português',
+		'zh-HK': '繁體中文（香港）',
 	};
 	@override late final _Translations$hotkeys$ru hotkeys = _Translations$hotkeys$ru._(_root);
 	@override late final _Translations$chain_proxy$ru chain_proxy = _Translations$chain_proxy$ru._(_root);
@@ -2299,6 +2301,8 @@ extension on TranslationsRu {
 			'locales.de' => 'Deutsch',
 			'locales.fr' => 'Français',
 			'locales.tr' => 'Türkçe',
+			'locales.pt' => 'Português',
+			'locales.zh-HK' => '繁體中文（香港）',
 			'hotkeys.title' => 'Настройки горячих клавиш',
 			'hotkeys.enableGlobal' => 'Включить глобальные клавиши',
 			'hotkeys.enableGlobalTip' => 'Реагировать на клавиши даже в фоновом режиме',
@@ -2357,10 +2361,10 @@ extension on TranslationsRu {
 			'chain_proxy.swap_hops' => 'Поменять соседние узлы местами',
 			'chain_proxy.remove_hop' => 'Удалить узел',
 			'chain_proxy.reset_name' => 'Назвать по цепочке узлов',
-			'chain_proxy.use_now' => 'Применить сейчас',
-			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» переключена на «${name}»',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.use_now' => 'Применить сейчас',
+			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» переключена на «${name}»',
 			'chain_proxy.enable_before_use' => 'Сначала включите эту цепочку прокси',
 			'chain_proxy.enable_before_test' => 'Сначала включите эту цепочку прокси для замера задержки',
 			'chain_proxy.hop_duplicate_warning' => 'Нельзя выбирать одинаковые узлы в одной цепочке',

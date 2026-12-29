@@ -70,6 +70,8 @@ class TranslationsEs with BaseTranslations<AppLocale, Translations> implements T
 		'de': 'Deutsch',
 		'fr': 'Français',
 		'tr': 'Türkçe',
+		'pt': 'Português',
+		'zh-HK': '繁體中文（香港）',
 	};
 	@override late final _Translations$hotkeys$es hotkeys = _Translations$hotkeys$es._(_root);
 	@override late final _Translations$chain_proxy$es chain_proxy = _Translations$chain_proxy$es._(_root);
@@ -2299,6 +2301,8 @@ extension on TranslationsEs {
 			'locales.de' => 'Deutsch',
 			'locales.fr' => 'Français',
 			'locales.tr' => 'Türkçe',
+			'locales.pt' => 'Português',
+			'locales.zh-HK' => '繁體中文（香港）',
 			'hotkeys.title' => 'Ajustes de Atajos',
 			'hotkeys.enableGlobal' => 'Activar Atajos Globales',
 			'hotkeys.enableGlobalTip' => 'Responder a atajos incluso en segundo plano',
@@ -2357,10 +2361,10 @@ extension on TranslationsEs {
 			'chain_proxy.swap_hops' => 'Intercambiar saltos adyacentes',
 			'chain_proxy.remove_hop' => 'Eliminar salto',
 			'chain_proxy.reset_name' => 'Autonombrar según saltos',
-			'chain_proxy.use_now' => 'Usar ahora',
-			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Se cambió "${group}" a "${name}"',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.use_now' => 'Usar ahora',
+			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Se cambió "${group}" a "${name}"',
 			'chain_proxy.enable_before_use' => 'Active primero este proxy en cadena',
 			'chain_proxy.enable_before_test' => 'Active primero este proxy en cadena antes de probar latencia',
 			'chain_proxy.hop_duplicate_warning' => 'No se pueden seleccionar nodos duplicados en la misma cadena',

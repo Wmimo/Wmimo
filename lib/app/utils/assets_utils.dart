@@ -23,6 +23,7 @@ abstract class AssetsUtils {
       case AppLocale.zhCn:
         return 'assets/txts/user_agreement_cn.txt';
       case AppLocale.zhTw:
+      case AppLocale.zhHk:
         return 'assets/txts/user_agreement_zh_tw.txt';
       case AppLocale.ja:
         return 'assets/txts/user_agreement_ja.txt';
@@ -40,6 +41,7 @@ abstract class AssetsUtils {
         return 'assets/txts/user_agreement_fa.txt';
       case AppLocale.fr:
       case AppLocale.tr:
+      case AppLocale.pt:
       case AppLocale.en:
         return 'assets/txts/user_agreement_en.txt';
     }
@@ -58,6 +60,7 @@ abstract class AssetsUtils {
       case AppLocale.zhCn:
         return 'assets/txts/privacy_policy_cn.txt';
       case AppLocale.zhTw:
+      case AppLocale.zhHk:
         return 'assets/txts/privacy_policy_zh_tw.txt';
       case AppLocale.ja:
         return 'assets/txts/privacy_policy_ja.txt';
@@ -75,6 +78,7 @@ abstract class AssetsUtils {
         return 'assets/txts/privacy_policy_fa.txt';
       case AppLocale.fr:
       case AppLocale.tr:
+      case AppLocale.pt:
       case AppLocale.en:
         return 'assets/txts/privacy_policy_en.txt';
     }
