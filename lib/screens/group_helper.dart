@@ -1291,13 +1291,10 @@ class GroupHelper {
       );
 
       final ipv6Tuple = BoolToTuple.toTupleList(context);
-      final ipv6Selected = BoolToTuple.getSelectedString(context, setting.IPv6);
+      final ipv6Selected = setting.IPv6?.toString();
 
       final tcpConcurrentTuple = BoolToTuple.toTupleList(context);
-      final tcpConcurrentSelected = BoolToTuple.getSelectedString(
-        context,
-        setting.TCPConcurrent,
-      );
+      final tcpConcurrentSelected = setting.TCPConcurrent?.toString();
 
       final started = await VPNService.getStarted();
 
@@ -1740,7 +1737,10 @@ class GroupHelper {
           textFormFieldOptions: GroupItemTextFieldOptions(
             name: tcontext.meta.authentication,
             tips: "authentication",
-            text: setting.Authentication?.first,
+            text: (setting.Authentication != null &&
+                    setting.Authentication!.isNotEmpty)
+                ? setting.Authentication!.first
+                : null,
             hint: "username:password",
             readOnly: setting.AllowLan != true,
             textWidthPercent: 0.5,

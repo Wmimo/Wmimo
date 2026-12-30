@@ -374,7 +374,10 @@ class ClashSettingManager {
   static RawConfig defaultConfigNoOverwrite() {
     return RawConfig.by(
       Mode: _setting.Mode,
+      Port: _setting.Port,
+      SocksPort: _setting.SocksPort,
       MixedPort: _setting.MixedPort,
+      BindAddress: _setting.BindAddress,
       LogLevel: _setting.LogLevel,
       ExternalController: _setting.ExternalController,
       Secret: _setting.Secret,
