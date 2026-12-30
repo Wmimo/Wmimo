@@ -710,6 +710,65 @@ class GroupHelper {
           ),
         ),
         GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: tcontext.uiCustom.amoledDark,
+            tips: tcontext.uiCustom.amoledDarkTips,
+            switchValue: setting.ui.amoledDark,
+            onSwitch: setting.ui.theme == ThemeDefine.kThemeLight
+                ? null
+                : (bool value) async {
+                    setting.ui.amoledDark = value;
+                    ThemeDefine.amoledDark = value;
+                    Provider.of<Themes>(context, listen: false).refresh();
+                    await SettingManager.save();
+                    setstate?.call();
+                  },
+          ),
+        ),
+        if (Platform.isAndroid) ...[
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: tcontext.meta.tvMode,
+              tips: tcontext.meta.tvModeTips,
+              switchValue: setting.ui.tvMode,
+              onSwitch: (bool value) async {
+                setting.ui.tvMode = value;
+                setting.ui.hasExplicitTvMode = true;
+                await SettingManager.save();
+                SettingManager.notifyTvModeChanged();
+                setstate?.call();
+              },
+            ),
+          ),
+        ],
+        if (!disableOrientation) ...[
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: tcontext.meta.autoOrientation,
+              switchValue: setting.ui.autoOrientation,
+              onSwitch: (bool value) async {
+                setting.ui.autoOrientation = value;
+                if (value) {
+                  SystemChrome.setPreferredOrientations([
+                    DeviceOrientation.portraitUp,
+                    DeviceOrientation.landscapeLeft,
+                    DeviceOrientation.portraitDown,
+                    DeviceOrientation.landscapeRight,
+                  ]);
+                } else {
+                  SystemChrome.setPreferredOrientations([
+                    DeviceOrientation.portraitUp,
+                  ]);
+                }
+                await SettingManager.save();
+              },
+            ),
+          ),
+        ],
+      ];
+
+      List<GroupItemOptions> uiSizingOptions = [
+        GroupItemOptions(
           stringPickerOptions: GroupItemStringPickerOptions(
             name: tcontext.uiCustom.density,
             selected: switch (setting.ui.uiDensity) {
@@ -743,7 +802,17 @@ class GroupHelper {
           stringPickerOptions: GroupItemStringPickerOptions(
             name: tcontext.uiCustom.fontScale,
             selected: "${(setting.ui.uiFontScale * 100).round()}%",
-            strings: const ["85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%"],
+            strings: const [
+              "85%",
+              "90%",
+              "95%",
+              "100%",
+              "105%",
+              "110%",
+              "115%",
+              "120%",
+              "125%",
+            ],
             textWidthPercent: 0.42,
             onPicker: (String? selected) async {
               if (selected == null) return;
@@ -815,20 +884,6 @@ class GroupHelper {
                   : ThemeDefine.kCardStyleOutlined;
               setting.ui.uiCardStyle = s;
               ThemeDefine.uiCardStyle = s;
-              Provider.of<Themes>(context, listen: false).refresh();
-              await SettingManager.save();
-              setstate?.call();
-            },
-          ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: tcontext.uiCustom.amoledDark,
-            tips: tcontext.uiCustom.amoledDarkTips,
-            switchValue: setting.ui.amoledDark,
-            onSwitch: (bool value) async {
-              setting.ui.amoledDark = value;
-              ThemeDefine.amoledDark = value;
               Provider.of<Themes>(context, listen: false).refresh();
               await SettingManager.save();
               setstate?.call();
@@ -914,51 +969,25 @@ class GroupHelper {
             switchValue: setting.ui.disableFontScaler,
             onSwitch: (bool value) async {
               setting.ui.disableFontScaler = value;
+              Provider.of<Themes>(context, listen: false).refresh();
               await SettingManager.save();
               setstate?.call();
             },
           ),
         ),
-        if (Platform.isAndroid) ...[
-          GroupItemOptions(
-            switchOptions: GroupItemSwitchOptions(
-              name: tcontext.meta.tvMode,
-              tips: tcontext.meta.tvModeTips,
-              switchValue: setting.ui.tvMode,
-              onSwitch: (bool value) async {
-                setting.ui.tvMode = value;
-                setting.ui.hasExplicitTvMode = true;
-                await SettingManager.save();
-                SettingManager.notifyTvModeChanged();
-                setstate?.call();
-              },
-            ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: tcontext.meta.reset,
+            icon: Icons.restart_alt_rounded,
+            onPush: () async {
+              setting.ui.resetUiAppearanceDefaults();
+              Provider.of<Themes>(context, listen: false).refresh();
+              SettingManager.notifyHomeCardsChanged();
+              await SettingManager.save();
+              setstate?.call();
+            },
           ),
-        ],
-        if (!disableOrientation) ...[
-          GroupItemOptions(
-            switchOptions: GroupItemSwitchOptions(
-              name: tcontext.meta.autoOrientation,
-              switchValue: setting.ui.autoOrientation,
-              onSwitch: (bool value) async {
-                setting.ui.autoOrientation = value;
-                if (value) {
-                  SystemChrome.setPreferredOrientations([
-                    DeviceOrientation.portraitUp,
-                    DeviceOrientation.landscapeLeft,
-                    DeviceOrientation.portraitDown,
-                    DeviceOrientation.landscapeRight,
-                  ]);
-                } else {
-                  SystemChrome.setPreferredOrientations([
-                    DeviceOrientation.portraitUp,
-                  ]);
-                }
-                await SettingManager.save();
-              },
-            ),
-          ),
-        ],
+        ),
       ];
 
       List<GroupItemOptions> updateOptions = [
@@ -1424,6 +1453,10 @@ class GroupHelper {
         GroupItem(
           name: tcontext.meta.sectionAppearance,
           options: appearanceOptions,
+        ),
+        GroupItem(
+          name: tcontext.uiCustom.sectionGlobal,
+          options: uiSizingOptions,
         ),
         GroupItem(
           name: tcontext.meta.sectionLaunchConnect,

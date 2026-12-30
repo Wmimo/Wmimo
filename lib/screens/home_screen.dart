@@ -66,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen>
   String _initUrl = "";
   int _currentNavIndex = 0;
   bool? _sidebarCollapsedOverride;
+  bool? _lastSidebarDefaultCollapsed;
   FlutterVpnServiceState _vpnState = FlutterVpnServiceState.disconnected;
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
     5,
@@ -910,6 +911,12 @@ class _HomeScreenState extends State<HomeScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = themes.resolveIsDesktop(context);
     final ui = SettingManager.getConfig().ui;
+    if (_lastSidebarDefaultCollapsed != ui.sidebarDefaultCollapsed) {
+      if (_lastSidebarDefaultCollapsed != null) {
+        _sidebarCollapsedOverride = null;
+      }
+      _lastSidebarDefaultCollapsed = ui.sidebarDefaultCollapsed;
+    }
     final isCompactSidebar = _sidebarCollapsedOverride ??
         (ui.sidebarDefaultCollapsed ||
             MediaQuery.of(context).size.width < 640);

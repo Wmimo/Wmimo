@@ -72,6 +72,31 @@ class SettingConfigItemUI {
     'quick_tools',
   ];
   List<String> homeCardsOrder = List<String>.from(kDefaultHomeCardsOrder);
+
+  void resetUiAppearanceDefaults() {
+    uiDensity = ThemeDefine.kDensityStandard;
+    uiFontScale = ThemeDefine.kDefaultFontScale;
+    uiCardRadius = ThemeDefine.kDefaultCardRadius;
+    uiCardStyle = ThemeDefine.kCardStyleOutlined;
+    amoledDark = false;
+    sidebarDefaultCollapsed = false;
+    sidebarWidthMode = ThemeDefine.kDensityStandard;
+    listRowDensity = ThemeDefine.kDensityStandard;
+    homeTopDensity = ThemeDefine.kDensityStandard;
+    homeConnectStyle = ThemeDefine.kConnectStyleButton;
+    homeTopLayout = ThemeDefine.kTopLayoutAuto;
+    homeCardSpacing = ThemeDefine.kDefaultHomeCardSpacing;
+    homeSplitRatio = ThemeDefine.kSplitRatioLeftNarrow;
+    disableFontScaler = false;
+    ThemeDefine.uiDensity = uiDensity;
+    ThemeDefine.uiFontScale = uiFontScale;
+    ThemeDefine.uiCardRadius = uiCardRadius;
+    ThemeDefine.uiCardStyle = uiCardStyle;
+    ThemeDefine.amoledDark = amoledDark;
+    ThemeDefine.sidebarDefaultCollapsed = sidebarDefaultCollapsed;
+    ThemeDefine.sidebarWidthMode = sidebarWidthMode;
+    ThemeDefine.listRowDensity = listRowDensity;
+  }
   Map<String, dynamic> toJson() => {
     'theme': theme,
     'layout_mode': layoutMode,
