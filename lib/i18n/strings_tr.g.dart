@@ -77,6 +77,7 @@ class TranslationsTr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$chain_proxy$tr chain_proxy = _Translations$chain_proxy$tr._(_root);
 	@override late final _Translations$widget$tr widget = _Translations$widget$tr._(_root);
 	@override late final _Translations$script$tr script = _Translations$script$tr._(_root);
+	@override late final _Translations$settingTips$tr settingTips = _Translations$settingTips$tr._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class _Translations$script$tr implements Translations$script$en {
 	@override String get bannerTip => 'YAML geçersiz kılmalarını ve JS betiklerini (main(config, profileName)) destekler. Birden çok JS betiğini liste sırasına göre genel olarak çalıştırmak için "Kaplama" seçeneğini açın.';
 }
 
+// Path: settingTips
+class _Translations$settingTips$tr implements Translations$settingTips$en {
+	_Translations$settingTips$tr._(this._root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nLinux iptables/nftables REDIRECT şeffaf proxy portu (boş = kapalı).';
+	@override String get tproxyPort => 'tproxy-port\nLinux TPROXY TCP/UDP şeffaf proxy portu (boş = kapalı).';
+	@override String get globalUa => 'global-ua\nAbonelik ve kural sağlayıcılar için genel HTTP User-Agent.';
+	@override String get etagSupport => 'etag-support\nDeğişmeyen uzak kaynakları tekrar indirmemek için ETag önbelleğini aç.';
+	@override String get inboundTfo => 'inbound-tfo\nGelen TCP Fast Open özelliğini aç (çekirdek desteği gerekir).';
+	@override String get inboundMptcp => 'inbound-mptcp\nGelen MultiPath TCP özelliğini aç (çekirdek desteği gerekir).';
+	@override String get interfaceName => 'interface-name\nVarsayılan çıkış arayüzünü bağla (örn. eth0, en0).';
+	@override String get routingMark => 'routing-mark\nLinux politika yönlendirmesi fwmark etiketi.';
+	@override String get geodataLoader => 'geodata-loader\nGeo yükleyici:\n• memconservative: düşük bellek\n• standard: daha hızlı arama';
+	@override String get geositeMatcher => 'geosite-matcher\nGeoSite eşleyici:\n• succinct: kompakt (varsayılan)\n• mph: büyük listelerde daha hızlı';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\nLAN kimlik doğrulamasını atlayacak IP CIDR aralıkları.';
+	@override String get lanAllowedIps => 'lan-allowed-ips\nLAN proxy için izin verilen IP CIDR listesi (boş = tümü).';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\nLAN proxy için engellenen IP CIDR listesi.';
+	@override String get gso => 'gso\nYüksek TUN performansı için Linux GSO aç.';
+	@override String get gsoMaxSize => 'gso-max-size\nMaksimum GSO paket boyutu (bayt, varsayılan 65536).';
+	@override String get routeAddress => 'route-address\nTUN içine yönlendirilecek IP CIDR aralıkları.';
+	@override String get routeExcludeAddress => 'route-exclude-address\nTUN dışında bırakılacak IP CIDR aralıkları.';
+	@override String get includeInterface => 'include-interface\nYalnızca belirtilen arayüzleri yakala.';
+	@override String get excludeInterface => 'exclude-interface\nBelirtilen arayüzleri TUN dışında bırak.';
+	@override String get includeUid => 'include-uid\nYalnızca belirtilen UID’leri proxy’le (virgülle ayırın).';
+	@override String get excludeUid => 'exclude-uid\nBelirtilen UID’leri proxy dışında bırak.';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\nTüm trafiği NetworkExtension tüneline zorla.';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nYerel ağ (AirPlay, AirDrop) trafiğini doğrudan tut.';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\nHücresel servisleri (VoWiFi, SMS) VPN’den hariç tut.';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\nBildirimler için Apple Push (APNs) servisini hariç tut.';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\nCihazlar arası P2P iletişimi hariç tut.';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\nSızıntıları önlemek için tünel rotalarını zorla.';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n0.0.0.0/0 yerine bölünmüş alt ağ rotaları kullan.';
+	@override String get ntpDialerProxy => 'dialer-proxy\nNTP senkronizasyonu için proxy/grup (boş = doğrudan).';
+	@override String get snifferForceDomain => 'force-domain\nHer zaman analiz edilecek alan adları.';
+	@override String get snifferSkipDomain => 'skip-domain\nAnalizden hariç tutulacak alan adları.';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\nHariç tutulan kaynak IP CIDR aralıkları.';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\nHariç tutulan hedef IP CIDR aralıkları.';
+	@override String get snifferPortWhitelist => 'port-whitelist\nAnaliz edilecek port/aralıklar (örn. 80, 443).';
+}
+
 // Path: main.tray
 class _Translations$main$tray$tr implements Translations$main$tray$en {
 	_Translations$main$tray$tr._(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsTr {
 			'script.overlayOnTip' => 'Genel kaplama etkin (devre dışı bırakmak için dokunun)',
 			'script.overlayOffTip' => 'Genel betik kaplamasını etkinleştir (birden çok betiği sırayla çalıştır)',
 			'script.bannerTip' => 'YAML geçersiz kılmalarını ve JS betiklerini (main(config, profileName)) destekler. Birden çok JS betiğini liste sırasına göre genel olarak çalıştırmak için "Kaplama" seçeneğini açın.',
+			'settingTips.redirPort' => 'redir-port\nLinux iptables/nftables REDIRECT şeffaf proxy portu (boş = kapalı).',
+			'settingTips.tproxyPort' => 'tproxy-port\nLinux TPROXY TCP/UDP şeffaf proxy portu (boş = kapalı).',
+			'settingTips.globalUa' => 'global-ua\nAbonelik ve kural sağlayıcılar için genel HTTP User-Agent.',
+			'settingTips.etagSupport' => 'etag-support\nDeğişmeyen uzak kaynakları tekrar indirmemek için ETag önbelleğini aç.',
+			'settingTips.inboundTfo' => 'inbound-tfo\nGelen TCP Fast Open özelliğini aç (çekirdek desteği gerekir).',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\nGelen MultiPath TCP özelliğini aç (çekirdek desteği gerekir).',
+			'settingTips.interfaceName' => 'interface-name\nVarsayılan çıkış arayüzünü bağla (örn. eth0, en0).',
+			'settingTips.routingMark' => 'routing-mark\nLinux politika yönlendirmesi fwmark etiketi.',
+			'settingTips.geodataLoader' => 'geodata-loader\nGeo yükleyici:\n• memconservative: düşük bellek\n• standard: daha hızlı arama',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nGeoSite eşleyici:\n• succinct: kompakt (varsayılan)\n• mph: büyük listelerde daha hızlı',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nLAN kimlik doğrulamasını atlayacak IP CIDR aralıkları.',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nLAN proxy için izin verilen IP CIDR listesi (boş = tümü).',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nLAN proxy için engellenen IP CIDR listesi.',
+			'settingTips.gso' => 'gso\nYüksek TUN performansı için Linux GSO aç.',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nMaksimum GSO paket boyutu (bayt, varsayılan 65536).',
+			'settingTips.routeAddress' => 'route-address\nTUN içine yönlendirilecek IP CIDR aralıkları.',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nTUN dışında bırakılacak IP CIDR aralıkları.',
+			'settingTips.includeInterface' => 'include-interface\nYalnızca belirtilen arayüzleri yakala.',
+			'settingTips.excludeInterface' => 'exclude-interface\nBelirtilen arayüzleri TUN dışında bırak.',
+			'settingTips.includeUid' => 'include-uid\nYalnızca belirtilen UID’leri proxy’le (virgülle ayırın).',
+			'settingTips.excludeUid' => 'exclude-uid\nBelirtilen UID’leri proxy dışında bırak.',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\nTüm trafiği NetworkExtension tüneline zorla.',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nYerel ağ (AirPlay, AirDrop) trafiğini doğrudan tut.',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\nHücresel servisleri (VoWiFi, SMS) VPN’den hariç tut.',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nBildirimler için Apple Push (APNs) servisini hariç tut.',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\nCihazlar arası P2P iletişimi hariç tut.',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\nSızıntıları önlemek için tünel rotalarını zorla.',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n0.0.0.0/0 yerine bölünmüş alt ağ rotaları kullan.',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nNTP senkronizasyonu için proxy/grup (boş = doğrudan).',
+			'settingTips.snifferForceDomain' => 'force-domain\nHer zaman analiz edilecek alan adları.',
+			'settingTips.snifferSkipDomain' => 'skip-domain\nAnalizden hariç tutulacak alan adları.',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nHariç tutulan kaynak IP CIDR aralıkları.',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nHariç tutulan hedef IP CIDR aralıkları.',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\nAnaliz edilecek port/aralıklar (örn. 80, 443).',
 			_ => null,
 		};
 	}

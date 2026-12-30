@@ -77,6 +77,7 @@ class TranslationsZhCn with BaseTranslations<AppLocale, Translations> implements
 	@override late final Translations$chain_proxy$zh_CN chain_proxy = Translations$chain_proxy$zh_CN.internal(_root);
 	@override late final Translations$widget$zh_CN widget = Translations$widget$zh_CN.internal(_root);
 	@override late final Translations$script$zh_CN script = Translations$script$zh_CN.internal(_root);
+	@override late final Translations$settingTips$zh_CN settingTips = Translations$settingTips$zh_CN.internal(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class Translations$script$zh_CN implements Translations$script$en {
 	@override String get bannerTip => '支持 YAML 覆写与 JS 脚本（main(config, profileName)）。开启“叠加”可让多个 JS 脚本按列表顺序全局生效。';
 }
 
+// Path: settingTips
+class Translations$settingTips$zh_CN implements Translations$settingTips$en {
+	Translations$settingTips$zh_CN.internal(this._root);
+
+	final TranslationsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nLinux iptables/nftables REDIRECT 透明代理监听端口（留空禁用）。';
+	@override String get tproxyPort => 'tproxy-port\nLinux TPROXY 透明代理监听端口，支持 TCP/UDP（留空禁用）。';
+	@override String get globalUa => 'global-ua\n全局默认 HTTP User-Agent，用于拉取订阅与远程规则集。';
+	@override String get etagSupport => 'etag-support\n启用 HTTP ETag 协商缓存，远程资源未变更时跳过重复下载。';
+	@override String get inboundTfo => 'inbound-tfo\n启用入站 TCP Fast Open，可减少握手延迟（需系统内核支持）。';
+	@override String get inboundMptcp => 'inbound-mptcp\n启用入站 MultiPath TCP（多路径传输，需系统内核支持）。';
+	@override String get interfaceName => 'interface-name\n绑定默认出站物理网卡名称（如 eth0、en0、wlan0）。';
+	@override String get routingMark => 'routing-mark\n为出站流量打上 Linux fwmark 策略路由标记。';
+	@override String get geodataLoader => 'geodata-loader\nGeoIP/GeoSite 加载模式：\n• memconservative：省内存模式（推荐移动端）\n• standard：全内存加载，查询更快';
+	@override String get geositeMatcher => 'geosite-matcher\nGeoSite 匹配算法：\n• succinct：紧凑省内存（默认）\n• mph：最小完美哈希，规则极多时更快';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\n跳过局域网代理鉴权的 IP CIDR 网段（如 127.0.0.1/32）。';
+	@override String get lanAllowedIps => 'lan-allowed-ips\n允许连接局域网代理端口的 IP CIDR 白名单（留空允许全部）。';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\n禁止连接局域网代理端口的 IP CIDR 黑名单。';
+	@override String get gso => 'gso\n启用 Linux 通用分段卸载（GSO），可提升高吞吐 TUN 性能。';
+	@override String get gsoMaxSize => 'gso-max-size\nGSO 最大数据包字节数（默认 65536）。';
+	@override String get routeAddress => 'route-address\n自定义导入 TUN 的 IP CIDR 网段（如 0.0.0.0/0、::/0），留空使用默认。';
+	@override String get routeExcludeAddress => 'route-exclude-address\n排除不走 TUN 的 IP CIDR 网段（如 192.168.0.0/16）。';
+	@override String get includeInterface => 'include-interface\n仅接管指定网卡名称的流量（如 eth0、wlan0）。';
+	@override String get excludeInterface => 'exclude-interface\n排除指定网卡名称，不将其流量导入 TUN。';
+	@override String get includeUid => 'include-uid\n仅代理指定系统 UID 的流量（多个用英文逗号分隔，如 1000,1001）。';
+	@override String get excludeUid => 'exclude-uid\n排除指定系统 UID 不走代理（多个用英文逗号分隔）。';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\n将所有网络流量强制路由进 NetworkExtension 隧道。';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\n排除局域网流量（AirPlay、隔空投送、本地打印等），保持直连。';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\n排除运营商蜂窝服务（VoWiFi、短信等）不经 VPN。';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\n排除 Apple 推送服务（APNs），确保推送及时到达。';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\n排除设备间点对点通信流量（隔空投送、通用控制）。';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\n强制优先使用隧道路由表，防止流量泄漏。';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n使用细分子网段路由替代 0.0.0.0/0，提高系统兼容性。';
+	@override String get ntpDialerProxy => 'dialer-proxy\n指定用于发起 NTP 对时请求的出站代理/策略组名称（留空直连）。';
+	@override String get snifferForceDomain => 'force-domain\n强制执行域名嗅探的域名列表。';
+	@override String get snifferSkipDomain => 'skip-domain\n跳过嗅探的域名列表（如米家、Apple 推送）。';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\n跳过嗅探的源 IP CIDR 网段列表。';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\n跳过嗅探的目标 IP CIDR 网段列表。';
+	@override String get snifferPortWhitelist => 'port-whitelist\n仅对指定端口或范围启用嗅探（如 80、443、8080-8880）。';
+}
+
 // Path: main.tray
 class Translations$main$tray$zh_CN implements Translations$main$tray$en {
 	Translations$main$tray$zh_CN.internal(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsZhCn {
 			'script.overlayOnTip' => '已开启全局叠加（点击关闭）',
 			'script.overlayOffTip' => '开启全局脚本叠加（可多脚本按顺序执行）',
 			'script.bannerTip' => '支持 YAML 覆写与 JS 脚本（main(config, profileName)）。开启“叠加”可让多个 JS 脚本按列表顺序全局生效。',
+			'settingTips.redirPort' => 'redir-port\nLinux iptables/nftables REDIRECT 透明代理监听端口（留空禁用）。',
+			'settingTips.tproxyPort' => 'tproxy-port\nLinux TPROXY 透明代理监听端口，支持 TCP/UDP（留空禁用）。',
+			'settingTips.globalUa' => 'global-ua\n全局默认 HTTP User-Agent，用于拉取订阅与远程规则集。',
+			'settingTips.etagSupport' => 'etag-support\n启用 HTTP ETag 协商缓存，远程资源未变更时跳过重复下载。',
+			'settingTips.inboundTfo' => 'inbound-tfo\n启用入站 TCP Fast Open，可减少握手延迟（需系统内核支持）。',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\n启用入站 MultiPath TCP（多路径传输，需系统内核支持）。',
+			'settingTips.interfaceName' => 'interface-name\n绑定默认出站物理网卡名称（如 eth0、en0、wlan0）。',
+			'settingTips.routingMark' => 'routing-mark\n为出站流量打上 Linux fwmark 策略路由标记。',
+			'settingTips.geodataLoader' => 'geodata-loader\nGeoIP/GeoSite 加载模式：\n• memconservative：省内存模式（推荐移动端）\n• standard：全内存加载，查询更快',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nGeoSite 匹配算法：\n• succinct：紧凑省内存（默认）\n• mph：最小完美哈希，规则极多时更快',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\n跳过局域网代理鉴权的 IP CIDR 网段（如 127.0.0.1/32）。',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\n允许连接局域网代理端口的 IP CIDR 白名单（留空允许全部）。',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\n禁止连接局域网代理端口的 IP CIDR 黑名单。',
+			'settingTips.gso' => 'gso\n启用 Linux 通用分段卸载（GSO），可提升高吞吐 TUN 性能。',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nGSO 最大数据包字节数（默认 65536）。',
+			'settingTips.routeAddress' => 'route-address\n自定义导入 TUN 的 IP CIDR 网段（如 0.0.0.0/0、::/0），留空使用默认。',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\n排除不走 TUN 的 IP CIDR 网段（如 192.168.0.0/16）。',
+			'settingTips.includeInterface' => 'include-interface\n仅接管指定网卡名称的流量（如 eth0、wlan0）。',
+			'settingTips.excludeInterface' => 'exclude-interface\n排除指定网卡名称，不将其流量导入 TUN。',
+			'settingTips.includeUid' => 'include-uid\n仅代理指定系统 UID 的流量（多个用英文逗号分隔，如 1000,1001）。',
+			'settingTips.excludeUid' => 'exclude-uid\n排除指定系统 UID 不走代理（多个用英文逗号分隔）。',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\n将所有网络流量强制路由进 NetworkExtension 隧道。',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\n排除局域网流量（AirPlay、隔空投送、本地打印等），保持直连。',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\n排除运营商蜂窝服务（VoWiFi、短信等）不经 VPN。',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\n排除 Apple 推送服务（APNs），确保推送及时到达。',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\n排除设备间点对点通信流量（隔空投送、通用控制）。',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\n强制优先使用隧道路由表，防止流量泄漏。',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n使用细分子网段路由替代 0.0.0.0/0，提高系统兼容性。',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\n指定用于发起 NTP 对时请求的出站代理/策略组名称（留空直连）。',
+			'settingTips.snifferForceDomain' => 'force-domain\n强制执行域名嗅探的域名列表。',
+			'settingTips.snifferSkipDomain' => 'skip-domain\n跳过嗅探的域名列表（如米家、Apple 推送）。',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\n跳过嗅探的源 IP CIDR 网段列表。',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\n跳过嗅探的目标 IP CIDR 网段列表。',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\n仅对指定端口或范围启用嗅探（如 80、443、8080-8880）。',
 			_ => null,
 		};
 	}

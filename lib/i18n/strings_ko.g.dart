@@ -77,6 +77,7 @@ class TranslationsKo with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$chain_proxy$ko chain_proxy = _Translations$chain_proxy$ko._(_root);
 	@override late final _Translations$widget$ko widget = _Translations$widget$ko._(_root);
 	@override late final _Translations$script$ko script = _Translations$script$ko._(_root);
+	@override late final _Translations$settingTips$ko settingTips = _Translations$settingTips$ko._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class _Translations$script$ko implements Translations$script$en {
 	@override String get bannerTip => 'YAML 덮어쓰기 및 JS 스크립트(main(config, profileName))를 지원합니다. \'중첩\'을 켜면 여러 JS 스크립트가 목록 순서대로 전역 적용됩니다.';
 }
 
+// Path: settingTips
+class _Translations$settingTips$ko implements Translations$settingTips$en {
+	_Translations$settingTips$ko._(this._root);
+
+	final TranslationsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nLinux iptables/nftables REDIRECT 투명 프록시 포트 (비우면 비활성화).';
+	@override String get tproxyPort => 'tproxy-port\nLinux TPROXY 투명 프록시 포트, TCP/UDP 지원 (비우면 비활성화).';
+	@override String get globalUa => 'global-ua\n구독 및 규칙 세트 요청용 전역 기본 HTTP User-Agent.';
+	@override String get etagSupport => 'etag-support\nHTTP ETag 캐시를 활성화해 변경되지 않은 리소스 재다운로드 방지.';
+	@override String get inboundTfo => 'inbound-tfo\n인바운드 TCP Fast Open 활성화 (OS 커널 지원 필요).';
+	@override String get inboundMptcp => 'inbound-mptcp\n인바운드 MultiPath TCP 활성화 (OS 커널 지원 필요).';
+	@override String get interfaceName => 'interface-name\n기본 아웃바운드 물리 인터페이스 지정 (예: eth0, en0).';
+	@override String get routingMark => 'routing-mark\nLinux 정책 라우팅용 fwmark 태그.';
+	@override String get geodataLoader => 'geodata-loader\nGeo 데이터 로더:\n• memconservative: 저메모리 (모바일 권장)\n• standard: 빠른 조회 (메모리 사용 증가)';
+	@override String get geositeMatcher => 'geosite-matcher\nGeoSite 매처:\n• succinct: 저메모리 (기본)\n• mph: 대규모 규칙용 고속 해시';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\nLAN 프록시 인증을 건너뛸 IP CIDR (예: 127.0.0.1/32).';
+	@override String get lanAllowedIps => 'lan-allowed-ips\nLAN 프록시 접속 허용 IP CIDR (비우면 모두 허용).';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\nLAN 프록시 접속 차단 IP CIDR.';
+	@override String get gso => 'gso\nLinux Generic Segmentation Offload 활성화 (고속 TUN 성능 향상).';
+	@override String get gsoMaxSize => 'gso-max-size\nGSO 최대 패킷 크기 (바이트, 기본 65536).';
+	@override String get routeAddress => 'route-address\nTUN으로 보낼 IP CIDR (예: 0.0.0.0/0, ::/0). 비우면 기본값.';
+	@override String get routeExcludeAddress => 'route-exclude-address\nTUN에서 제외할 IP CIDR (예: 192.168.0.0/16).';
+	@override String get includeInterface => 'include-interface\nTUN에 포함할 네트워크 인터페이스.';
+	@override String get excludeInterface => 'exclude-interface\nTUN에서 제외할 네트워크 인터페이스.';
+	@override String get includeUid => 'include-uid\n프록시할 시스템 UID (쉼표로 구분).';
+	@override String get excludeUid => 'exclude-uid\n프록시에서 제외할 시스템 UID (쉼표로 구분).';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\n모든 네트워크 트래픽을 NetworkExtension 터널로 강제 라우팅.';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nLAN 트래픽(AirPlay, AirDrop 등) 직접 연결 유지.';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\n통신사 셀룰러 서비스(VoWiFi, SMS 등) VPN 제외.';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\nApple 푸시 알림(APNs)을 제외해 수신 안정성 보장.';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\n기기 간 P2P 통신(AirDrop, 유니버설 컨트롤) 제외.';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\n터널 경로를 엄격히 우선하여 누수 방지.';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n0.0.0.0/0 대신 분할 서브넷 경로 사용.';
+	@override String get ntpDialerProxy => 'dialer-proxy\nNTP 시간 동기화에 사용할 프록시/그룹 (비우면 직접 연결).';
+	@override String get snifferForceDomain => 'force-domain\n항상 스니핑할 도메인 목록.';
+	@override String get snifferSkipDomain => 'skip-domain\n스니핑에서 제외할 도메인 목록.';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\n스니핑에서 제외할 출발지 IP CIDR.';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\n스니핑에서 제외할 목적지 IP CIDR.';
+	@override String get snifferPortWhitelist => 'port-whitelist\n스니핑 대상 포트/범위 (예: 80, 443, 8080-8880).';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ko implements Translations$main$tray$en {
 	_Translations$main$tray$ko._(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsKo {
 			'script.overlayOnTip' => '전역 중첩 활성화됨 (탭하여 끄기)',
 			'script.overlayOffTip' => '전역 스크립트 중첩 활성화 (여러 스크립트를 순서대로 실행)',
 			'script.bannerTip' => 'YAML 덮어쓰기 및 JS 스크립트(main(config, profileName))를 지원합니다. \'중첩\'을 켜면 여러 JS 스크립트가 목록 순서대로 전역 적용됩니다.',
+			'settingTips.redirPort' => 'redir-port\nLinux iptables/nftables REDIRECT 투명 프록시 포트 (비우면 비활성화).',
+			'settingTips.tproxyPort' => 'tproxy-port\nLinux TPROXY 투명 프록시 포트, TCP/UDP 지원 (비우면 비활성화).',
+			'settingTips.globalUa' => 'global-ua\n구독 및 규칙 세트 요청용 전역 기본 HTTP User-Agent.',
+			'settingTips.etagSupport' => 'etag-support\nHTTP ETag 캐시를 활성화해 변경되지 않은 리소스 재다운로드 방지.',
+			'settingTips.inboundTfo' => 'inbound-tfo\n인바운드 TCP Fast Open 활성화 (OS 커널 지원 필요).',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\n인바운드 MultiPath TCP 활성화 (OS 커널 지원 필요).',
+			'settingTips.interfaceName' => 'interface-name\n기본 아웃바운드 물리 인터페이스 지정 (예: eth0, en0).',
+			'settingTips.routingMark' => 'routing-mark\nLinux 정책 라우팅용 fwmark 태그.',
+			'settingTips.geodataLoader' => 'geodata-loader\nGeo 데이터 로더:\n• memconservative: 저메모리 (모바일 권장)\n• standard: 빠른 조회 (메모리 사용 증가)',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nGeoSite 매처:\n• succinct: 저메모리 (기본)\n• mph: 대규모 규칙용 고속 해시',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nLAN 프록시 인증을 건너뛸 IP CIDR (예: 127.0.0.1/32).',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nLAN 프록시 접속 허용 IP CIDR (비우면 모두 허용).',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nLAN 프록시 접속 차단 IP CIDR.',
+			'settingTips.gso' => 'gso\nLinux Generic Segmentation Offload 활성화 (고속 TUN 성능 향상).',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nGSO 최대 패킷 크기 (바이트, 기본 65536).',
+			'settingTips.routeAddress' => 'route-address\nTUN으로 보낼 IP CIDR (예: 0.0.0.0/0, ::/0). 비우면 기본값.',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nTUN에서 제외할 IP CIDR (예: 192.168.0.0/16).',
+			'settingTips.includeInterface' => 'include-interface\nTUN에 포함할 네트워크 인터페이스.',
+			'settingTips.excludeInterface' => 'exclude-interface\nTUN에서 제외할 네트워크 인터페이스.',
+			'settingTips.includeUid' => 'include-uid\n프록시할 시스템 UID (쉼표로 구분).',
+			'settingTips.excludeUid' => 'exclude-uid\n프록시에서 제외할 시스템 UID (쉼표로 구분).',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\n모든 네트워크 트래픽을 NetworkExtension 터널로 강제 라우팅.',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nLAN 트래픽(AirPlay, AirDrop 등) 직접 연결 유지.',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\n통신사 셀룰러 서비스(VoWiFi, SMS 등) VPN 제외.',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nApple 푸시 알림(APNs)을 제외해 수신 안정성 보장.',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\n기기 간 P2P 통신(AirDrop, 유니버설 컨트롤) 제외.',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\n터널 경로를 엄격히 우선하여 누수 방지.',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n0.0.0.0/0 대신 분할 서브넷 경로 사용.',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nNTP 시간 동기화에 사용할 프록시/그룹 (비우면 직접 연결).',
+			'settingTips.snifferForceDomain' => 'force-domain\n항상 스니핑할 도메인 목록.',
+			'settingTips.snifferSkipDomain' => 'skip-domain\n스니핑에서 제외할 도메인 목록.',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\n스니핑에서 제외할 출발지 IP CIDR.',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\n스니핑에서 제외할 목적지 IP CIDR.',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\n스니핑 대상 포트/범위 (예: 80, 443, 8080-8880).',
 			_ => null,
 		};
 	}

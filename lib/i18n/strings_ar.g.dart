@@ -77,6 +77,7 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$chain_proxy$ar chain_proxy = _Translations$chain_proxy$ar._(_root);
 	@override late final _Translations$widget$ar widget = _Translations$widget$ar._(_root);
 	@override late final _Translations$script$ar script = _Translations$script$ar._(_root);
+	@override late final _Translations$settingTips$ar settingTips = _Translations$settingTips$ar._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class _Translations$script$ar implements Translations$script$en {
 	@override String get bannerTip => 'يدعم تعديلات YAML وسكربتات JS (main(config, profileName)). فعّل «تراكب» لتشغيل عدة سكربتات JS عالميًا حسب ترتيب القائمة.';
 }
 
+// Path: settingTips
+class _Translations$settingTips$ar implements Translations$settingTips$en {
+	_Translations$settingTips$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nمنفذ البروكسي الشفاف Linux REDIRECT (فارغ = معطل).';
+	@override String get tproxyPort => 'tproxy-port\nمنفذ Linux TPROXY لـ TCP/UDP (فارغ = معطل).';
+	@override String get globalUa => 'global-ua\nوكيل المستخدم HTTP الافتراضي العام لجلب الاشتراكات والقواعد.';
+	@override String get etagSupport => 'etag-support\nتفعيل ذاكرة ETag لتجنب إعادة تحميل الملفات غير المتغيرة.';
+	@override String get inboundTfo => 'inbound-tfo\nتفعيل TCP Fast Open للاتصالات الواردة (يتطلب دعم النواة).';
+	@override String get inboundMptcp => 'inbound-mptcp\nتفعيل MultiPath TCP للاتصالات الواردة (يتطلب دعم النواة).';
+	@override String get interfaceName => 'interface-name\nربط واجهة الشبكة الفيزيائية للخروج (مثل eth0، en0).';
+	@override String get routingMark => 'routing-mark\nوسم fwmark لتوجيه السياسات في Linux.';
+	@override String get geodataLoader => 'geodata-loader\nمحمل Geo:\n• memconservative: استهلاك منخفض للذاكرة\n• standard: بحث أسرع';
+	@override String get geositeMatcher => 'geosite-matcher\nمطابق GeoSite:\n• succinct: مضغوط\n• mph: أسرع للقوائم الكبيرة';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\nنطاقات IP CIDR المعفاة من مصادقة LAN.';
+	@override String get lanAllowedIps => 'lan-allowed-ips\nقائمة السماح IP CIDR لبروكسي LAN.';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\nقائمة الحظر IP CIDR لبروكسي LAN.';
+	@override String get gso => 'gso\nتفعيل Linux GSO لتحسين أداء TUN.';
+	@override String get gsoMaxSize => 'gso-max-size\nالحد الأقصى لحجم حزمة GSO بالبايت (الافتراضي 65536).';
+	@override String get routeAddress => 'route-address\nنطاقات IP CIDR الموجهة عبر TUN.';
+	@override String get routeExcludeAddress => 'route-exclude-address\nنطاقات IP CIDR المستثناة من TUN.';
+	@override String get includeInterface => 'include-interface\nالتقاط الواجهات المحددة فقط.';
+	@override String get excludeInterface => 'exclude-interface\nاستثناء الواجهات المحددة من TUN.';
+	@override String get includeUid => 'include-uid\nتمرير UIDs المحددة فقط (مفصولة بفاصلة).';
+	@override String get excludeUid => 'exclude-uid\nاستثناء UIDs المحددة من البروكسي.';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\nإجبار كل حركة المرور عبر نفق NetworkExtension.';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nإبقاء حركة الشبكة المحلية (AirPlay/AirDrop) مباشرة.';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\nاستثناء خدمات الشبكة الخلوية من VPN.';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\nاستثناء إشعارات Apple Push لضمان وصولها.';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\nاستثناء الاتصال المباشر بين الأجهزة.';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\nتفضيل مسارات النفق بصرامة لمنع التسرب.';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nاستخدام نطاقات فرعية مقسمة بدلاً من 0.0.0.0/0.';
+	@override String get ntpDialerProxy => 'dialer-proxy\nالبروكسي/المجموعة المستخدمة لمزامنة NTP (فارغ = مباشر).';
+	@override String get snifferForceDomain => 'force-domain\nالنطاقات التي يُفرض تحليلها دائمًا.';
+	@override String get snifferSkipDomain => 'skip-domain\nالنطاقات المستثناة من التحليل.';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\nنطاقات IP المصدر المستثناة.';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\nنطاقات IP الوجهة المستثناة.';
+	@override String get snifferPortWhitelist => 'port-whitelist\nتحليل هذه المنافذ/النطاقات فقط (مثل 80، 443).';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ar implements Translations$main$tray$en {
 	_Translations$main$tray$ar._(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsAr {
 			'script.overlayOnTip' => 'التراكب العام مفعّل (اضغط للإيقاف)',
 			'script.overlayOffTip' => 'تفعيل التراكب العام للسكربتات (تشغيل عدة سكربتات بالترتيب)',
 			'script.bannerTip' => 'يدعم تعديلات YAML وسكربتات JS (main(config, profileName)). فعّل «تراكب» لتشغيل عدة سكربتات JS عالميًا حسب ترتيب القائمة.',
+			'settingTips.redirPort' => 'redir-port\nمنفذ البروكسي الشفاف Linux REDIRECT (فارغ = معطل).',
+			'settingTips.tproxyPort' => 'tproxy-port\nمنفذ Linux TPROXY لـ TCP/UDP (فارغ = معطل).',
+			'settingTips.globalUa' => 'global-ua\nوكيل المستخدم HTTP الافتراضي العام لجلب الاشتراكات والقواعد.',
+			'settingTips.etagSupport' => 'etag-support\nتفعيل ذاكرة ETag لتجنب إعادة تحميل الملفات غير المتغيرة.',
+			'settingTips.inboundTfo' => 'inbound-tfo\nتفعيل TCP Fast Open للاتصالات الواردة (يتطلب دعم النواة).',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\nتفعيل MultiPath TCP للاتصالات الواردة (يتطلب دعم النواة).',
+			'settingTips.interfaceName' => 'interface-name\nربط واجهة الشبكة الفيزيائية للخروج (مثل eth0، en0).',
+			'settingTips.routingMark' => 'routing-mark\nوسم fwmark لتوجيه السياسات في Linux.',
+			'settingTips.geodataLoader' => 'geodata-loader\nمحمل Geo:\n• memconservative: استهلاك منخفض للذاكرة\n• standard: بحث أسرع',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nمطابق GeoSite:\n• succinct: مضغوط\n• mph: أسرع للقوائم الكبيرة',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nنطاقات IP CIDR المعفاة من مصادقة LAN.',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nقائمة السماح IP CIDR لبروكسي LAN.',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nقائمة الحظر IP CIDR لبروكسي LAN.',
+			'settingTips.gso' => 'gso\nتفعيل Linux GSO لتحسين أداء TUN.',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nالحد الأقصى لحجم حزمة GSO بالبايت (الافتراضي 65536).',
+			'settingTips.routeAddress' => 'route-address\nنطاقات IP CIDR الموجهة عبر TUN.',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nنطاقات IP CIDR المستثناة من TUN.',
+			'settingTips.includeInterface' => 'include-interface\nالتقاط الواجهات المحددة فقط.',
+			'settingTips.excludeInterface' => 'exclude-interface\nاستثناء الواجهات المحددة من TUN.',
+			'settingTips.includeUid' => 'include-uid\nتمرير UIDs المحددة فقط (مفصولة بفاصلة).',
+			'settingTips.excludeUid' => 'exclude-uid\nاستثناء UIDs المحددة من البروكسي.',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\nإجبار كل حركة المرور عبر نفق NetworkExtension.',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nإبقاء حركة الشبكة المحلية (AirPlay/AirDrop) مباشرة.',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\nاستثناء خدمات الشبكة الخلوية من VPN.',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nاستثناء إشعارات Apple Push لضمان وصولها.',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\nاستثناء الاتصال المباشر بين الأجهزة.',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\nتفضيل مسارات النفق بصرامة لمنع التسرب.',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nاستخدام نطاقات فرعية مقسمة بدلاً من 0.0.0.0/0.',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nالبروكسي/المجموعة المستخدمة لمزامنة NTP (فارغ = مباشر).',
+			'settingTips.snifferForceDomain' => 'force-domain\nالنطاقات التي يُفرض تحليلها دائمًا.',
+			'settingTips.snifferSkipDomain' => 'skip-domain\nالنطاقات المستثناة من التحليل.',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nنطاقات IP المصدر المستثناة.',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nنطاقات IP الوجهة المستثناة.',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\nتحليل هذه المنافذ/النطاقات فقط (مثل 80، 443).',
 			_ => null,
 		};
 	}

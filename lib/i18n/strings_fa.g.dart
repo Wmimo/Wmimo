@@ -77,6 +77,7 @@ class TranslationsFa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$chain_proxy$fa chain_proxy = _Translations$chain_proxy$fa._(_root);
 	@override late final _Translations$widget$fa widget = _Translations$widget$fa._(_root);
 	@override late final _Translations$script$fa script = _Translations$script$fa._(_root);
+	@override late final _Translations$settingTips$fa settingTips = _Translations$settingTips$fa._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class _Translations$script$fa implements Translations$script$en {
 	@override String get bannerTip => 'از بازنویسی‌های YAML و اسکریپت‌های JS (main(config, profileName)) پشتیبانی می‌کند. برای اجرای ترتیبی چند اسکریپت، «هم‌پوشانی» را فعال کنید.';
 }
 
+// Path: settingTips
+class _Translations$settingTips$fa implements Translations$settingTips$en {
+	_Translations$settingTips$fa._(this._root);
+
+	final TranslationsFa _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nپورت پراکسی شفاف Linux REDIRECT (خالی = غیرفعال).';
+	@override String get tproxyPort => 'tproxy-port\nپورت Linux TPROXY برای TCP/UDP (خالی = غیرفعال).';
+	@override String get globalUa => 'global-ua\nUser-Agent پیش‌فرض عمومی برای دریافت اشتراک و قوانین.';
+	@override String get etagSupport => 'etag-support\nفعال‌سازی کش ETag برای جلوگیری از دانلود تکراری.';
+	@override String get inboundTfo => 'inbound-tfo\nفعال‌سازی TCP Fast Open ورودی (نیاز به پشتیبانی کرنل).';
+	@override String get inboundMptcp => 'inbound-mptcp\nفعال‌سازی MultiPath TCP ورودی (نیاز به پشتیبانی کرنل).';
+	@override String get interfaceName => 'interface-name\nاتصال به اینترفیس خروجی مشخص (مانند eth0، en0).';
+	@override String get routingMark => 'routing-mark\nبرچسب fwmark برای مسیریابی Linux.';
+	@override String get geodataLoader => 'geodata-loader\nبارگذار Geo:\n• memconservative: مصرف رم کم\n• standard: جستجوی سریع‌تر';
+	@override String get geositeMatcher => 'geosite-matcher\nموتور GeoSite:\n• succinct: کم‌حجم\n• mph: سریع‌تر در لیست‌های بزرگ';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\nرنج‌های IP CIDR معاف از احراز هویت LAN.';
+	@override String get lanAllowedIps => 'lan-allowed-ips\nلیست مجاز IP CIDR برای پراکسی LAN.';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\nلیست مسدود IP CIDR برای پراکسی LAN.';
+	@override String get gso => 'gso\nفعال‌سازی Linux GSO برای افزایش کارایی TUN.';
+	@override String get gsoMaxSize => 'gso-max-size\nحداکثر اندازه بسته GSO به بایت (پیش‌فرض 65536).';
+	@override String get routeAddress => 'route-address\nرنج‌های IP CIDR هدایت‌شده به TUN.';
+	@override String get routeExcludeAddress => 'route-exclude-address\nرنج‌های IP CIDR مستثنا از TUN.';
+	@override String get includeInterface => 'include-interface\nفقط ترافیک اینترفیس‌های مشخص‌شده را بگیر.';
+	@override String get excludeInterface => 'exclude-interface\nاینترفیس‌های مشخص‌شده را از TUN مستثنا کن.';
+	@override String get includeUid => 'include-uid\nفقط UIDهای مشخص‌شده را پراکسی کن (با کاما جدا شود).';
+	@override String get excludeUid => 'exclude-uid\nUIDهای مشخص‌شده را از پراکسی مستثنا کن.';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\nتمام ترافیک شبکه را وارد تونل NetworkExtension کن.';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nترافیک شبکه محلی (AirPlay/AirDrop) را مستقیم نگه دار.';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\nسرویس‌های اپراتور (VoWiFi، پیامک) را مستثنا کن.';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\nسرویس اعلان Apple Push (APNs) را مستثنا کن.';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\nارتباط مستقیم بین دستگاه‌ها را مستثنا کن.';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\nاولویت قطعی با مسیرهای تونل برای جلوگیری از نشت.';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nاستفاده از زیرشبکه‌های تقسیم‌شده به‌جای 0.0.0.0/0.';
+	@override String get ntpDialerProxy => 'dialer-proxy\nپراکسی/گروه برای همگام‌سازی NTP (خالی = مستقیم).';
+	@override String get snifferForceDomain => 'force-domain\nدامنه‌هایی که همیشه بررسی می‌شوند.';
+	@override String get snifferSkipDomain => 'skip-domain\nدامنه‌های مستثنا از بررسی.';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\nرنج‌های IP مبدأ مستثنا.';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\nرنج‌های IP مقصد مستثنا.';
+	@override String get snifferPortWhitelist => 'port-whitelist\nپورت‌ها/رنج‌های مجاز برای بررسی (مانند 80، 443).';
+}
+
 // Path: main.tray
 class _Translations$main$tray$fa implements Translations$main$tray$en {
 	_Translations$main$tray$fa._(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsFa {
 			'script.overlayOnTip' => 'هم‌پوشانی سراسری فعال است (برای غیرفعال کردن بزنید)',
 			'script.overlayOffTip' => 'فعال‌سازی هم‌پوشانی سراسری (اجرای چند اسکریپت به ترتیب)',
 			'script.bannerTip' => 'از بازنویسی‌های YAML و اسکریپت‌های JS (main(config, profileName)) پشتیبانی می‌کند. برای اجرای ترتیبی چند اسکریپت، «هم‌پوشانی» را فعال کنید.',
+			'settingTips.redirPort' => 'redir-port\nپورت پراکسی شفاف Linux REDIRECT (خالی = غیرفعال).',
+			'settingTips.tproxyPort' => 'tproxy-port\nپورت Linux TPROXY برای TCP/UDP (خالی = غیرفعال).',
+			'settingTips.globalUa' => 'global-ua\nUser-Agent پیش‌فرض عمومی برای دریافت اشتراک و قوانین.',
+			'settingTips.etagSupport' => 'etag-support\nفعال‌سازی کش ETag برای جلوگیری از دانلود تکراری.',
+			'settingTips.inboundTfo' => 'inbound-tfo\nفعال‌سازی TCP Fast Open ورودی (نیاز به پشتیبانی کرنل).',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\nفعال‌سازی MultiPath TCP ورودی (نیاز به پشتیبانی کرنل).',
+			'settingTips.interfaceName' => 'interface-name\nاتصال به اینترفیس خروجی مشخص (مانند eth0، en0).',
+			'settingTips.routingMark' => 'routing-mark\nبرچسب fwmark برای مسیریابی Linux.',
+			'settingTips.geodataLoader' => 'geodata-loader\nبارگذار Geo:\n• memconservative: مصرف رم کم\n• standard: جستجوی سریع‌تر',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nموتور GeoSite:\n• succinct: کم‌حجم\n• mph: سریع‌تر در لیست‌های بزرگ',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nرنج‌های IP CIDR معاف از احراز هویت LAN.',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nلیست مجاز IP CIDR برای پراکسی LAN.',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nلیست مسدود IP CIDR برای پراکسی LAN.',
+			'settingTips.gso' => 'gso\nفعال‌سازی Linux GSO برای افزایش کارایی TUN.',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nحداکثر اندازه بسته GSO به بایت (پیش‌فرض 65536).',
+			'settingTips.routeAddress' => 'route-address\nرنج‌های IP CIDR هدایت‌شده به TUN.',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nرنج‌های IP CIDR مستثنا از TUN.',
+			'settingTips.includeInterface' => 'include-interface\nفقط ترافیک اینترفیس‌های مشخص‌شده را بگیر.',
+			'settingTips.excludeInterface' => 'exclude-interface\nاینترفیس‌های مشخص‌شده را از TUN مستثنا کن.',
+			'settingTips.includeUid' => 'include-uid\nفقط UIDهای مشخص‌شده را پراکسی کن (با کاما جدا شود).',
+			'settingTips.excludeUid' => 'exclude-uid\nUIDهای مشخص‌شده را از پراکسی مستثنا کن.',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\nتمام ترافیک شبکه را وارد تونل NetworkExtension کن.',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nترافیک شبکه محلی (AirPlay/AirDrop) را مستقیم نگه دار.',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\nسرویس‌های اپراتور (VoWiFi، پیامک) را مستثنا کن.',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nسرویس اعلان Apple Push (APNs) را مستثنا کن.',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\nارتباط مستقیم بین دستگاه‌ها را مستثنا کن.',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\nاولویت قطعی با مسیرهای تونل برای جلوگیری از نشت.',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nاستفاده از زیرشبکه‌های تقسیم‌شده به‌جای 0.0.0.0/0.',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nپراکسی/گروه برای همگام‌سازی NTP (خالی = مستقیم).',
+			'settingTips.snifferForceDomain' => 'force-domain\nدامنه‌هایی که همیشه بررسی می‌شوند.',
+			'settingTips.snifferSkipDomain' => 'skip-domain\nدامنه‌های مستثنا از بررسی.',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nرنج‌های IP مبدأ مستثنا.',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nرنج‌های IP مقصد مستثنا.',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\nپورت‌ها/رنج‌های مجاز برای بررسی (مانند 80، 443).',
 			_ => null,
 		};
 	}

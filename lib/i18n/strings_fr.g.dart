@@ -77,6 +77,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$chain_proxy$fr chain_proxy = _Translations$chain_proxy$fr._(_root);
 	@override late final _Translations$widget$fr widget = _Translations$widget$fr._(_root);
 	@override late final _Translations$script$fr script = _Translations$script$fr._(_root);
+	@override late final _Translations$settingTips$fr settingTips = _Translations$settingTips$fr._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class _Translations$script$fr implements Translations$script$en {
 	@override String get bannerTip => 'Prend en charge les surcharges YAML et les scripts JS (main(config, profileName)). Activez « Superposition » pour exécuter plusieurs scripts JS globalement dans l\'ordre de la liste.';
 }
 
+// Path: settingTips
+class _Translations$settingTips$fr implements Translations$settingTips$en {
+	_Translations$settingTips$fr._(this._root);
+
+	final TranslationsFr _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nPort proxy transparent Linux REDIRECT (vide = désactivé).';
+	@override String get tproxyPort => 'tproxy-port\nPort proxy transparent Linux TPROXY TCP/UDP (vide = désactivé).';
+	@override String get globalUa => 'global-ua\nUser-Agent HTTP global pour les abonnements et règles.';
+	@override String get etagSupport => 'etag-support\nActiver le cache HTTP ETag pour éviter les retéléchargements.';
+	@override String get inboundTfo => 'inbound-tfo\nActiver TCP Fast Open entrant (support noyau requis).';
+	@override String get inboundMptcp => 'inbound-mptcp\nActiver MultiPath TCP entrant (support noyau requis).';
+	@override String get interfaceName => 'interface-name\nInterface physique de sortie (ex. eth0, en0).';
+	@override String get routingMark => 'routing-mark\nMarque fwmark pour le routage Linux.';
+	@override String get geodataLoader => 'geodata-loader\nChargeur Geo :\n• memconservative : faible mémoire\n• standard : plus rapide';
+	@override String get geositeMatcher => 'geosite-matcher\nMoteur GeoSite :\n• succinct : compact\n• mph : plus rapide sur grandes listes';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\nPlages IP CIDR exemptées d’authentification LAN.';
+	@override String get lanAllowedIps => 'lan-allowed-ips\nListe blanche IP CIDR pour le proxy LAN.';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\nListe noire IP CIDR pour le proxy LAN.';
+	@override String get gso => 'gso\nActiver Linux GSO pour améliorer le débit TUN.';
+	@override String get gsoMaxSize => 'gso-max-size\nTaille maximale GSO en octets (défaut 65536).';
+	@override String get routeAddress => 'route-address\nPlages IP CIDR routées vers TUN.';
+	@override String get routeExcludeAddress => 'route-exclude-address\nPlages IP CIDR exclues de TUN.';
+	@override String get includeInterface => 'include-interface\nCapturer uniquement ces interfaces.';
+	@override String get excludeInterface => 'exclude-interface\nExclure ces interfaces de TUN.';
+	@override String get includeUid => 'include-uid\nRouter uniquement ces UID (séparés par des virgules).';
+	@override String get excludeUid => 'exclude-uid\nExclure ces UID (séparés par des virgules).';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\nForcer tout le trafic dans le tunnel NetworkExtension.';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nGarder le trafic LAN (AirPlay, AirDrop) direct.';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\nExclure les services cellulaires du VPN.';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\nExclure Apple Push (APNs) pour les notifications.';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\nExclure la communication P2P entre appareils.';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\nAppliquer strictement les routes du tunnel.';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nUtiliser des sous-réseaux découpés au lieu de 0.0.0.0/0.';
+	@override String get ntpDialerProxy => 'dialer-proxy\nProxy/groupe pour NTP (vide = direct).';
+	@override String get snifferForceDomain => 'force-domain\nDomaines à analyser systématiquement.';
+	@override String get snifferSkipDomain => 'skip-domain\nDomaines exclus du sniffing.';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\nPlages IP CIDR source exclues.';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\nPlages IP CIDR destination exclues.';
+	@override String get snifferPortWhitelist => 'port-whitelist\nPorts/plages à analyser (ex. 80, 443, 8080-8880).';
+}
+
 // Path: main.tray
 class _Translations$main$tray$fr implements Translations$main$tray$en {
 	_Translations$main$tray$fr._(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsFr {
 			'script.overlayOnTip' => 'Superposition globale activée (appuyer pour désactiver)',
 			'script.overlayOffTip' => 'Activer la superposition globale (exécuter plusieurs scripts dans l\'ordre)',
 			'script.bannerTip' => 'Prend en charge les surcharges YAML et les scripts JS (main(config, profileName)). Activez « Superposition » pour exécuter plusieurs scripts JS globalement dans l\'ordre de la liste.',
+			'settingTips.redirPort' => 'redir-port\nPort proxy transparent Linux REDIRECT (vide = désactivé).',
+			'settingTips.tproxyPort' => 'tproxy-port\nPort proxy transparent Linux TPROXY TCP/UDP (vide = désactivé).',
+			'settingTips.globalUa' => 'global-ua\nUser-Agent HTTP global pour les abonnements et règles.',
+			'settingTips.etagSupport' => 'etag-support\nActiver le cache HTTP ETag pour éviter les retéléchargements.',
+			'settingTips.inboundTfo' => 'inbound-tfo\nActiver TCP Fast Open entrant (support noyau requis).',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\nActiver MultiPath TCP entrant (support noyau requis).',
+			'settingTips.interfaceName' => 'interface-name\nInterface physique de sortie (ex. eth0, en0).',
+			'settingTips.routingMark' => 'routing-mark\nMarque fwmark pour le routage Linux.',
+			'settingTips.geodataLoader' => 'geodata-loader\nChargeur Geo :\n• memconservative : faible mémoire\n• standard : plus rapide',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nMoteur GeoSite :\n• succinct : compact\n• mph : plus rapide sur grandes listes',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nPlages IP CIDR exemptées d’authentification LAN.',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nListe blanche IP CIDR pour le proxy LAN.',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nListe noire IP CIDR pour le proxy LAN.',
+			'settingTips.gso' => 'gso\nActiver Linux GSO pour améliorer le débit TUN.',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nTaille maximale GSO en octets (défaut 65536).',
+			'settingTips.routeAddress' => 'route-address\nPlages IP CIDR routées vers TUN.',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nPlages IP CIDR exclues de TUN.',
+			'settingTips.includeInterface' => 'include-interface\nCapturer uniquement ces interfaces.',
+			'settingTips.excludeInterface' => 'exclude-interface\nExclure ces interfaces de TUN.',
+			'settingTips.includeUid' => 'include-uid\nRouter uniquement ces UID (séparés par des virgules).',
+			'settingTips.excludeUid' => 'exclude-uid\nExclure ces UID (séparés par des virgules).',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\nForcer tout le trafic dans le tunnel NetworkExtension.',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nGarder le trafic LAN (AirPlay, AirDrop) direct.',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\nExclure les services cellulaires du VPN.',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nExclure Apple Push (APNs) pour les notifications.',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\nExclure la communication P2P entre appareils.',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\nAppliquer strictement les routes du tunnel.',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nUtiliser des sous-réseaux découpés au lieu de 0.0.0.0/0.',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nProxy/groupe pour NTP (vide = direct).',
+			'settingTips.snifferForceDomain' => 'force-domain\nDomaines à analyser systématiquement.',
+			'settingTips.snifferSkipDomain' => 'skip-domain\nDomaines exclus du sniffing.',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nPlages IP CIDR source exclues.',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nPlages IP CIDR destination exclues.',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\nPorts/plages à analyser (ex. 80, 443, 8080-8880).',
 			_ => null,
 		};
 	}

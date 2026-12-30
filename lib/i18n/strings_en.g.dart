@@ -87,6 +87,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$chain_proxy$en chain_proxy = Translations$chain_proxy$en._(_root);
 	late final Translations$widget$en widget = Translations$widget$en._(_root);
 	late final Translations$script$en script = Translations$script$en._(_root);
+	late final Translations$settingTips$en settingTips = Translations$settingTips$en._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -3363,6 +3364,117 @@ class Translations$script$en {
 	String get bannerTip => 'Supports YAML overwrites & JS scripts (main(config, profileName)). Toggle "Overlay" to run multiple JS scripts globally in list order.';
 }
 
+// Path: settingTips
+class Translations$settingTips$en {
+	Translations$settingTips$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'redir-port Linux iptables/nftables REDIRECT transparent proxy port (leave blank to disable).'
+	String get redirPort => 'redir-port\nLinux iptables/nftables REDIRECT transparent proxy port (leave blank to disable).';
+
+	/// en: 'tproxy-port Linux TPROXY transparent proxy port supporting TCP/UDP (leave blank to disable).'
+	String get tproxyPort => 'tproxy-port\nLinux TPROXY transparent proxy port supporting TCP/UDP (leave blank to disable).';
+
+	/// en: 'global-ua Global default HTTP User-Agent for fetching subscriptions and rule providers.'
+	String get globalUa => 'global-ua\nGlobal default HTTP User-Agent for fetching subscriptions and rule providers.';
+
+	/// en: 'etag-support Enable HTTP ETag caching to skip re-downloading unchanged remote resources.'
+	String get etagSupport => 'etag-support\nEnable HTTP ETag caching to skip re-downloading unchanged remote resources.';
+
+	/// en: 'inbound-tfo Enable inbound TCP Fast Open to reduce handshake latency (requires OS kernel support).'
+	String get inboundTfo => 'inbound-tfo\nEnable inbound TCP Fast Open to reduce handshake latency (requires OS kernel support).';
+
+	/// en: 'inbound-mptcp Enable inbound MultiPath TCP (requires OS kernel support).'
+	String get inboundMptcp => 'inbound-mptcp\nEnable inbound MultiPath TCP (requires OS kernel support).';
+
+	/// en: 'interface-name Bind default outbound physical interface (e.g. eth0, en0, wlan0).'
+	String get interfaceName => 'interface-name\nBind default outbound physical interface (e.g. eth0, en0, wlan0).';
+
+	/// en: 'routing-mark Linux policy routing fwmark tag for outbound traffic.'
+	String get routingMark => 'routing-mark\nLinux policy routing fwmark tag for outbound traffic.';
+
+	/// en: 'geodata-loader GeoIP/GeoSite loader: • memconservative: low memory (recommended for mobile) • standard: full in-memory, faster lookup'
+	String get geodataLoader => 'geodata-loader\nGeoIP/GeoSite loader:\n• memconservative: low memory (recommended for mobile)\n• standard: full in-memory, faster lookup';
+
+	/// en: 'geosite-matcher GeoSite matcher: • succinct: compact memory usage (default) • mph: minimal perfect hash, faster with huge rulesets'
+	String get geositeMatcher => 'geosite-matcher\nGeoSite matcher:\n• succinct: compact memory usage (default)\n• mph: minimal perfect hash, faster with huge rulesets';
+
+	/// en: 'skip-auth-prefixes IP CIDR ranges that bypass LAN proxy authentication (e.g. 127.0.0.1/32).'
+	String get skipAuthPrefixes => 'skip-auth-prefixes\nIP CIDR ranges that bypass LAN proxy authentication (e.g. 127.0.0.1/32).';
+
+	/// en: 'lan-allowed-ips Allowed IP CIDR whitelist for LAN proxy ports (blank allows all).'
+	String get lanAllowedIps => 'lan-allowed-ips\nAllowed IP CIDR whitelist for LAN proxy ports (blank allows all).';
+
+	/// en: 'lan-disallowed-ips Blocked IP CIDR blacklist for LAN proxy ports.'
+	String get lanDisallowedIps => 'lan-disallowed-ips\nBlocked IP CIDR blacklist for LAN proxy ports.';
+
+	/// en: 'gso Enable Linux Generic Segmentation Offload to improve high-throughput TUN performance.'
+	String get gso => 'gso\nEnable Linux Generic Segmentation Offload to improve high-throughput TUN performance.';
+
+	/// en: 'gso-max-size Maximum GSO packet size in bytes (default 65536).'
+	String get gsoMaxSize => 'gso-max-size\nMaximum GSO packet size in bytes (default 65536).';
+
+	/// en: 'route-address Custom IP CIDR ranges routed into TUN (e.g. 0.0.0.0/0, ::/0). Blank uses defaults.'
+	String get routeAddress => 'route-address\nCustom IP CIDR ranges routed into TUN (e.g. 0.0.0.0/0, ::/0). Blank uses defaults.';
+
+	/// en: 'route-exclude-address IP CIDR ranges excluded from TUN (e.g. 192.168.0.0/16).'
+	String get routeExcludeAddress => 'route-exclude-address\nIP CIDR ranges excluded from TUN (e.g. 192.168.0.0/16).';
+
+	/// en: 'include-interface Only capture traffic from specified interfaces (e.g. eth0, wlan0).'
+	String get includeInterface => 'include-interface\nOnly capture traffic from specified interfaces (e.g. eth0, wlan0).';
+
+	/// en: 'exclude-interface Exclude specified interfaces from TUN capture.'
+	String get excludeInterface => 'exclude-interface\nExclude specified interfaces from TUN capture.';
+
+	/// en: 'include-uid Proxy only specified system UIDs (comma-separated, e.g. 1000,1001).'
+	String get includeUid => 'include-uid\nProxy only specified system UIDs (comma-separated, e.g. 1000,1001).';
+
+	/// en: 'exclude-uid Exclude specified system UIDs from proxying (comma-separated).'
+	String get excludeUid => 'exclude-uid\nExclude specified system UIDs from proxying (comma-separated).';
+
+	/// en: 'includeAllNetworks (iOS / macOS) Force all network traffic into the NetworkExtension tunnel.'
+	String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\nForce all network traffic into the NetworkExtension tunnel.';
+
+	/// en: 'excludeLocalNetworks (iOS / macOS) Keep LAN traffic (AirPlay, AirDrop, printing) direct.'
+	String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nKeep LAN traffic (AirPlay, AirDrop, printing) direct.';
+
+	/// en: 'excludeCellularServices (iOS / macOS) Exclude carrier cellular services (VoWiFi, SMS) from VPN.'
+	String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\nExclude carrier cellular services (VoWiFi, SMS) from VPN.';
+
+	/// en: 'excludeApns (iOS / macOS) Exclude Apple Push Notification service (APNs) so pushes arrive reliably.'
+	String get excludeApns => 'excludeApns (iOS / macOS)\nExclude Apple Push Notification service (APNs) so pushes arrive reliably.';
+
+	/// en: 'excludeDeviceCommunication (iOS / macOS) Exclude peer-to-peer device communication (AirDrop, Universal Control).'
+	String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\nExclude peer-to-peer device communication (AirDrop, Universal Control).';
+
+	/// en: 'enforceRoutes (iOS / macOS) Prefer tunnel routes strictly to prevent leaks to other interfaces.'
+	String get enforceRoutes => 'enforceRoutes (iOS / macOS)\nPrefer tunnel routes strictly to prevent leaks to other interfaces.';
+
+	/// en: 'autoRouteUseSubRangesByDefault (iOS / macOS) Use split subnet routes instead of 0.0.0.0/0 for better system compatibility.'
+	String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nUse split subnet routes instead of 0.0.0.0/0 for better system compatibility.';
+
+	/// en: 'dialer-proxy Proxy or group used for NTP time sync requests (blank connects directly).'
+	String get ntpDialerProxy => 'dialer-proxy\nProxy or group used for NTP time sync requests (blank connects directly).';
+
+	/// en: 'force-domain Domains that always undergo sniffing even when already mapped.'
+	String get snifferForceDomain => 'force-domain\nDomains that always undergo sniffing even when already mapped.';
+
+	/// en: 'skip-domain Domains excluded from sniffing (e.g. IoT, Apple push).'
+	String get snifferSkipDomain => 'skip-domain\nDomains excluded from sniffing (e.g. IoT, Apple push).';
+
+	/// en: 'skip-src-address Source IP CIDR ranges excluded from sniffing.'
+	String get snifferSkipSrcAddress => 'skip-src-address\nSource IP CIDR ranges excluded from sniffing.';
+
+	/// en: 'skip-dst-address Destination IP CIDR ranges excluded from sniffing.'
+	String get snifferSkipDstAddress => 'skip-dst-address\nDestination IP CIDR ranges excluded from sniffing.';
+
+	/// en: 'port-whitelist Only sniff traffic on these ports or ranges (e.g. 80, 443, 8080-8880).'
+	String get snifferPortWhitelist => 'port-whitelist\nOnly sniff traffic on these ports or ranges (e.g. 80, 443, 8080-8880).';
+}
+
 // Path: main.tray
 class Translations$main$tray$en {
 	Translations$main$tray$en._(this._root);
@@ -4525,6 +4637,40 @@ extension on Translations {
 			'script.overlayOnTip' => 'Global overlay enabled (tap to disable)',
 			'script.overlayOffTip' => 'Enable global script overlay (run multiple scripts in order)',
 			'script.bannerTip' => 'Supports YAML overwrites & JS scripts (main(config, profileName)). Toggle "Overlay" to run multiple JS scripts globally in list order.',
+			'settingTips.redirPort' => 'redir-port\nLinux iptables/nftables REDIRECT transparent proxy port (leave blank to disable).',
+			'settingTips.tproxyPort' => 'tproxy-port\nLinux TPROXY transparent proxy port supporting TCP/UDP (leave blank to disable).',
+			'settingTips.globalUa' => 'global-ua\nGlobal default HTTP User-Agent for fetching subscriptions and rule providers.',
+			'settingTips.etagSupport' => 'etag-support\nEnable HTTP ETag caching to skip re-downloading unchanged remote resources.',
+			'settingTips.inboundTfo' => 'inbound-tfo\nEnable inbound TCP Fast Open to reduce handshake latency (requires OS kernel support).',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\nEnable inbound MultiPath TCP (requires OS kernel support).',
+			'settingTips.interfaceName' => 'interface-name\nBind default outbound physical interface (e.g. eth0, en0, wlan0).',
+			'settingTips.routingMark' => 'routing-mark\nLinux policy routing fwmark tag for outbound traffic.',
+			'settingTips.geodataLoader' => 'geodata-loader\nGeoIP/GeoSite loader:\n• memconservative: low memory (recommended for mobile)\n• standard: full in-memory, faster lookup',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nGeoSite matcher:\n• succinct: compact memory usage (default)\n• mph: minimal perfect hash, faster with huge rulesets',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nIP CIDR ranges that bypass LAN proxy authentication (e.g. 127.0.0.1/32).',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nAllowed IP CIDR whitelist for LAN proxy ports (blank allows all).',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nBlocked IP CIDR blacklist for LAN proxy ports.',
+			'settingTips.gso' => 'gso\nEnable Linux Generic Segmentation Offload to improve high-throughput TUN performance.',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nMaximum GSO packet size in bytes (default 65536).',
+			'settingTips.routeAddress' => 'route-address\nCustom IP CIDR ranges routed into TUN (e.g. 0.0.0.0/0, ::/0). Blank uses defaults.',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nIP CIDR ranges excluded from TUN (e.g. 192.168.0.0/16).',
+			'settingTips.includeInterface' => 'include-interface\nOnly capture traffic from specified interfaces (e.g. eth0, wlan0).',
+			'settingTips.excludeInterface' => 'exclude-interface\nExclude specified interfaces from TUN capture.',
+			'settingTips.includeUid' => 'include-uid\nProxy only specified system UIDs (comma-separated, e.g. 1000,1001).',
+			'settingTips.excludeUid' => 'exclude-uid\nExclude specified system UIDs from proxying (comma-separated).',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\nForce all network traffic into the NetworkExtension tunnel.',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nKeep LAN traffic (AirPlay, AirDrop, printing) direct.',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\nExclude carrier cellular services (VoWiFi, SMS) from VPN.',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nExclude Apple Push Notification service (APNs) so pushes arrive reliably.',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\nExclude peer-to-peer device communication (AirDrop, Universal Control).',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\nPrefer tunnel routes strictly to prevent leaks to other interfaces.',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nUse split subnet routes instead of 0.0.0.0/0 for better system compatibility.',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nProxy or group used for NTP time sync requests (blank connects directly).',
+			'settingTips.snifferForceDomain' => 'force-domain\nDomains that always undergo sniffing even when already mapped.',
+			'settingTips.snifferSkipDomain' => 'skip-domain\nDomains excluded from sniffing (e.g. IoT, Apple push).',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nSource IP CIDR ranges excluded from sniffing.',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nDestination IP CIDR ranges excluded from sniffing.',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\nOnly sniff traffic on these ports or ranges (e.g. 80, 443, 8080-8880).',
 			_ => null,
 		};
 	}

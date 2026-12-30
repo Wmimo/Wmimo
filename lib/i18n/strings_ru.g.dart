@@ -77,6 +77,7 @@ class TranslationsRu with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$chain_proxy$ru chain_proxy = _Translations$chain_proxy$ru._(_root);
 	@override late final _Translations$widget$ru widget = _Translations$widget$ru._(_root);
 	@override late final _Translations$script$ru script = _Translations$script$ru._(_root);
+	@override late final _Translations$settingTips$ru settingTips = _Translations$settingTips$ru._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class _Translations$script$ru implements Translations$script$en {
 	@override String get bannerTip => 'Поддерживаются YAML-патчи и JS-скрипты (main(config, profileName)). Включите «Стек», чтобы применять несколько JS-скриптов по порядку.';
 }
 
+// Path: settingTips
+class _Translations$settingTips$ru implements Translations$settingTips$en {
+	_Translations$settingTips$ru._(this._root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nПорт прозрачного прокси Linux iptables/nftables REDIRECT (пусто — выкл.).';
+	@override String get tproxyPort => 'tproxy-port\nПорт прозрачного прокси Linux TPROXY для TCP/UDP (пусто — выкл.).';
+	@override String get globalUa => 'global-ua\nГлобальный User-Agent по умолчанию для загрузки подписок и правил.';
+	@override String get etagSupport => 'etag-support\nКэширование HTTP ETag для пропуска повторной загрузки.';
+	@override String get inboundTfo => 'inbound-tfo\nВходящий TCP Fast Open (требуется поддержка ядра ОС).';
+	@override String get inboundMptcp => 'inbound-mptcp\nВходящий MultiPath TCP (требуется поддержка ядра ОС).';
+	@override String get interfaceName => 'interface-name\nПривязать исходящий физический интерфейс (напр. eth0, en0).';
+	@override String get routingMark => 'routing-mark\nМетка fwmark для политической маршрутизации Linux.';
+	@override String get geodataLoader => 'geodata-loader\nЗагрузчик Geo:\n• memconservative: мало памяти (рекомендуется)\n• standard: быстрее поиск';
+	@override String get geositeMatcher => 'geosite-matcher\nПоиск GeoSite:\n• succinct: компактный (по умолч.)\n• mph: быстрее на больших списках';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\nIP CIDR без авторизации LAN-прокси (напр. 127.0.0.1/32).';
+	@override String get lanAllowedIps => 'lan-allowed-ips\nБелый список IP CIDR для LAN-прокси (пусто — все).';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\nЧёрный список IP CIDR для LAN-прокси.';
+	@override String get gso => 'gso\nВключить Linux GSO для высокой пропускной способности TUN.';
+	@override String get gsoMaxSize => 'gso-max-size\nМакс. размер пакета GSO в байтах (по умолч. 65536).';
+	@override String get routeAddress => 'route-address\nПодсети IP CIDR, направляемые в TUN (пусто — по умолч.).';
+	@override String get routeExcludeAddress => 'route-exclude-address\nПодсети IP CIDR, исключённые из TUN.';
+	@override String get includeInterface => 'include-interface\nПерехватывать только указанные интерфейсы.';
+	@override String get excludeInterface => 'exclude-interface\nИсключить указанные интерфейсы из TUN.';
+	@override String get includeUid => 'include-uid\nПроксировать только указанные UID (через запятую).';
+	@override String get excludeUid => 'exclude-uid\nИсключить указанные UID из прокси (через запятую).';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\nНаправлять весь трафик в туннель NetworkExtension.';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nОставить локальную сеть (AirPlay, AirDrop) напрямую.';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\nИсключить сотовые сервисы оператора из VPN.';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\nИсключить Apple Push (APNs) для стабильной доставки уведомлений.';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\nИсключить P2P-связь между устройствами.';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\nСтрогий приоритет маршрутов туннеля для защиты от утечек.';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nИспользовать дробные подсети вместо 0.0.0.0/0.';
+	@override String get ntpDialerProxy => 'dialer-proxy\nПрокси/группа для синхронизации времени NTP (пусто — напрямую).';
+	@override String get snifferForceDomain => 'force-domain\nДомены для принудительного сниффинга.';
+	@override String get snifferSkipDomain => 'skip-domain\nДомены, исключённые из сниффинга.';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\nИсходные IP CIDR, исключённые из сниффинга.';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\nЦелевые IP CIDR, исключённые из сниффинга.';
+	@override String get snifferPortWhitelist => 'port-whitelist\nПорты/диапазоны для сниффинга (напр. 80, 443, 8080-8880).';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ru implements Translations$main$tray$en {
 	_Translations$main$tray$ru._(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsRu {
 			'script.overlayOnTip' => 'Глобальное наложение включено (нажмите для отключения)',
 			'script.overlayOffTip' => 'Включить глобальное наложение (последовательный запуск скриптов)',
 			'script.bannerTip' => 'Поддерживаются YAML-патчи и JS-скрипты (main(config, profileName)). Включите «Стек», чтобы применять несколько JS-скриптов по порядку.',
+			'settingTips.redirPort' => 'redir-port\nПорт прозрачного прокси Linux iptables/nftables REDIRECT (пусто — выкл.).',
+			'settingTips.tproxyPort' => 'tproxy-port\nПорт прозрачного прокси Linux TPROXY для TCP/UDP (пусто — выкл.).',
+			'settingTips.globalUa' => 'global-ua\nГлобальный User-Agent по умолчанию для загрузки подписок и правил.',
+			'settingTips.etagSupport' => 'etag-support\nКэширование HTTP ETag для пропуска повторной загрузки.',
+			'settingTips.inboundTfo' => 'inbound-tfo\nВходящий TCP Fast Open (требуется поддержка ядра ОС).',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\nВходящий MultiPath TCP (требуется поддержка ядра ОС).',
+			'settingTips.interfaceName' => 'interface-name\nПривязать исходящий физический интерфейс (напр. eth0, en0).',
+			'settingTips.routingMark' => 'routing-mark\nМетка fwmark для политической маршрутизации Linux.',
+			'settingTips.geodataLoader' => 'geodata-loader\nЗагрузчик Geo:\n• memconservative: мало памяти (рекомендуется)\n• standard: быстрее поиск',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nПоиск GeoSite:\n• succinct: компактный (по умолч.)\n• mph: быстрее на больших списках',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nIP CIDR без авторизации LAN-прокси (напр. 127.0.0.1/32).',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nБелый список IP CIDR для LAN-прокси (пусто — все).',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nЧёрный список IP CIDR для LAN-прокси.',
+			'settingTips.gso' => 'gso\nВключить Linux GSO для высокой пропускной способности TUN.',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nМакс. размер пакета GSO в байтах (по умолч. 65536).',
+			'settingTips.routeAddress' => 'route-address\nПодсети IP CIDR, направляемые в TUN (пусто — по умолч.).',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nПодсети IP CIDR, исключённые из TUN.',
+			'settingTips.includeInterface' => 'include-interface\nПерехватывать только указанные интерфейсы.',
+			'settingTips.excludeInterface' => 'exclude-interface\nИсключить указанные интерфейсы из TUN.',
+			'settingTips.includeUid' => 'include-uid\nПроксировать только указанные UID (через запятую).',
+			'settingTips.excludeUid' => 'exclude-uid\nИсключить указанные UID из прокси (через запятую).',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\nНаправлять весь трафик в туннель NetworkExtension.',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nОставить локальную сеть (AirPlay, AirDrop) напрямую.',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\nИсключить сотовые сервисы оператора из VPN.',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nИсключить Apple Push (APNs) для стабильной доставки уведомлений.',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\nИсключить P2P-связь между устройствами.',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\nСтрогий приоритет маршрутов туннеля для защиты от утечек.',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\nИспользовать дробные подсети вместо 0.0.0.0/0.',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nПрокси/группа для синхронизации времени NTP (пусто — напрямую).',
+			'settingTips.snifferForceDomain' => 'force-domain\nДомены для принудительного сниффинга.',
+			'settingTips.snifferSkipDomain' => 'skip-domain\nДомены, исключённые из сниффинга.',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nИсходные IP CIDR, исключённые из сниффинга.',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nЦелевые IP CIDR, исключённые из сниффинга.',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\nПорты/диапазоны для сниффинга (напр. 80, 443, 8080-8880).',
 			_ => null,
 		};
 	}

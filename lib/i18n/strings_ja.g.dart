@@ -77,6 +77,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$chain_proxy$ja chain_proxy = _Translations$chain_proxy$ja._(_root);
 	@override late final _Translations$widget$ja widget = _Translations$widget$ja._(_root);
 	@override late final _Translations$script$ja script = _Translations$script$ja._(_root);
+	@override late final _Translations$settingTips$ja settingTips = _Translations$settingTips$ja._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1297,6 +1298,49 @@ class _Translations$script$ja implements Translations$script$en {
 	@override String get bannerTip => 'YAML 上書きと JS スクリプト（main(config, profileName)）に対応。「重ねる」を有効にすると複数の JS スクリプトを一覧順で全体に適用できます。';
 }
 
+// Path: settingTips
+class _Translations$settingTips$ja implements Translations$settingTips$en {
+	_Translations$settingTips$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get redirPort => 'redir-port\nLinux iptables/nftables REDIRECT 透過プロキシポート（空欄で無効）。';
+	@override String get tproxyPort => 'tproxy-port\nLinux TPROXY 透過プロキシポート（TCP/UDP対応、空欄で無効）。';
+	@override String get globalUa => 'global-ua\nサブスクリプションやルール取得時の既定 HTTP User-Agent。';
+	@override String get etagSupport => 'etag-support\nHTTP ETag キャッシュを有効化し、未変更時の再ダウンロードを回避。';
+	@override String get inboundTfo => 'inbound-tfo\n受信 TCP Fast Open を有効化（OSカーネル対応が必要）。';
+	@override String get inboundMptcp => 'inbound-mptcp\n受信 MultiPath TCP を有効化（OSカーネル対応が必要）。';
+	@override String get interfaceName => 'interface-name\n既定の送信物理インターフェースを指定（例: eth0, en0）。';
+	@override String get routingMark => 'routing-mark\nLinux ポリシールーティング用 fwmark 値。';
+	@override String get geodataLoader => 'geodata-loader\nGeoデータ読込モード：\n• memconservative：省メモリ（モバイル推奨）\n• standard：高速検索（メモリ使用増）';
+	@override String get geositeMatcher => 'geosite-matcher\nGeoSite マッチャー：\n• succinct：省メモリ（既定）\n• mph：大規模ルール向け高速方式';
+	@override String get skipAuthPrefixes => 'skip-auth-prefixes\nLANプロキシ認証をスキップする IP CIDR（例: 127.0.0.1/32）。';
+	@override String get lanAllowedIps => 'lan-allowed-ips\nLANプロキシ接続を許可する IP CIDR（空欄で全許可）。';
+	@override String get lanDisallowedIps => 'lan-disallowed-ips\nLANプロキシ接続を拒否する IP CIDR。';
+	@override String get gso => 'gso\nLinux Generic Segmentation Offload を有効化し高スループット化。';
+	@override String get gsoMaxSize => 'gso-max-size\nGSO 最大パケットサイズ（バイト、既定 65536）。';
+	@override String get routeAddress => 'route-address\nTUN に流す IP CIDR（例: 0.0.0.0/0, ::/0）。空欄で既定。';
+	@override String get routeExcludeAddress => 'route-exclude-address\nTUN から除外する IP CIDR（例: 192.168.0.0/16）。';
+	@override String get includeInterface => 'include-interface\nTUN に含めるインターフェース名。';
+	@override String get excludeInterface => 'exclude-interface\nTUN から除外するインターフェース名。';
+	@override String get includeUid => 'include-uid\nプロキシ対象のシステム UID（カンマ区切り）。';
+	@override String get excludeUid => 'exclude-uid\nプロキシから除外するシステム UID（カンマ区切り）。';
+	@override String get includeAllNetworks => 'includeAllNetworks (iOS / macOS)\n全ネットワーク通信を NetworkExtension トンネルへ強制ルーティング。';
+	@override String get excludeLocalNetworks => 'excludeLocalNetworks (iOS / macOS)\nLAN 通信（AirPlay・AirDrop 等）を直接接続に維持。';
+	@override String get excludeCellularServices => 'excludeCellularServices (iOS / macOS)\nキャリアサービス（VoWiFi・SMS 等）を VPN から除外。';
+	@override String get excludeApns => 'excludeApns (iOS / macOS)\nApple Push 通知（APNs）を除外し通知遅延を防止。';
+	@override String get excludeDeviceCommunication => 'excludeDeviceCommunication (iOS / macOS)\n機器間 P2P 通信（AirDrop・ユニバーサルコントロール）を除外。';
+	@override String get enforceRoutes => 'enforceRoutes (iOS / macOS)\nトンネル経路を厳密に優先し通信漏れを防止。';
+	@override String get autoRouteUseSubRangesByDefault => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n0.0.0.0/0 の代わりに分割サブネット経路を使用。';
+	@override String get ntpDialerProxy => 'dialer-proxy\nNTP 時刻同期に使うプロキシ/グループ（空欄で直接接続）。';
+	@override String get snifferForceDomain => 'force-domain\n常にスニッフィングを行うドメイン一覧。';
+	@override String get snifferSkipDomain => 'skip-domain\nスニッフィングをスキップするドメイン一覧。';
+	@override String get snifferSkipSrcAddress => 'skip-src-address\nスニッフィングをスキップする送信元 IP CIDR。';
+	@override String get snifferSkipDstAddress => 'skip-dst-address\nスニッフィングをスキップする宛先 IP CIDR。';
+	@override String get snifferPortWhitelist => 'port-whitelist\nスニッフィング対象ポート/範囲（例: 80, 443, 8080-8880）。';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ja implements Translations$main$tray$en {
 	_Translations$main$tray$ja._(this._root);
@@ -2411,6 +2455,40 @@ extension on TranslationsJa {
 			'script.overlayOnTip' => 'グローバルオーバーレイ有効（タップで無効化）',
 			'script.overlayOffTip' => 'グローバルスクリプトオーバーレイを有効化（複数スクリプトを順に実行）',
 			'script.bannerTip' => 'YAML 上書きと JS スクリプト（main(config, profileName)）に対応。「重ねる」を有効にすると複数の JS スクリプトを一覧順で全体に適用できます。',
+			'settingTips.redirPort' => 'redir-port\nLinux iptables/nftables REDIRECT 透過プロキシポート（空欄で無効）。',
+			'settingTips.tproxyPort' => 'tproxy-port\nLinux TPROXY 透過プロキシポート（TCP/UDP対応、空欄で無効）。',
+			'settingTips.globalUa' => 'global-ua\nサブスクリプションやルール取得時の既定 HTTP User-Agent。',
+			'settingTips.etagSupport' => 'etag-support\nHTTP ETag キャッシュを有効化し、未変更時の再ダウンロードを回避。',
+			'settingTips.inboundTfo' => 'inbound-tfo\n受信 TCP Fast Open を有効化（OSカーネル対応が必要）。',
+			'settingTips.inboundMptcp' => 'inbound-mptcp\n受信 MultiPath TCP を有効化（OSカーネル対応が必要）。',
+			'settingTips.interfaceName' => 'interface-name\n既定の送信物理インターフェースを指定（例: eth0, en0）。',
+			'settingTips.routingMark' => 'routing-mark\nLinux ポリシールーティング用 fwmark 値。',
+			'settingTips.geodataLoader' => 'geodata-loader\nGeoデータ読込モード：\n• memconservative：省メモリ（モバイル推奨）\n• standard：高速検索（メモリ使用増）',
+			'settingTips.geositeMatcher' => 'geosite-matcher\nGeoSite マッチャー：\n• succinct：省メモリ（既定）\n• mph：大規模ルール向け高速方式',
+			'settingTips.skipAuthPrefixes' => 'skip-auth-prefixes\nLANプロキシ認証をスキップする IP CIDR（例: 127.0.0.1/32）。',
+			'settingTips.lanAllowedIps' => 'lan-allowed-ips\nLANプロキシ接続を許可する IP CIDR（空欄で全許可）。',
+			'settingTips.lanDisallowedIps' => 'lan-disallowed-ips\nLANプロキシ接続を拒否する IP CIDR。',
+			'settingTips.gso' => 'gso\nLinux Generic Segmentation Offload を有効化し高スループット化。',
+			'settingTips.gsoMaxSize' => 'gso-max-size\nGSO 最大パケットサイズ（バイト、既定 65536）。',
+			'settingTips.routeAddress' => 'route-address\nTUN に流す IP CIDR（例: 0.0.0.0/0, ::/0）。空欄で既定。',
+			'settingTips.routeExcludeAddress' => 'route-exclude-address\nTUN から除外する IP CIDR（例: 192.168.0.0/16）。',
+			'settingTips.includeInterface' => 'include-interface\nTUN に含めるインターフェース名。',
+			'settingTips.excludeInterface' => 'exclude-interface\nTUN から除外するインターフェース名。',
+			'settingTips.includeUid' => 'include-uid\nプロキシ対象のシステム UID（カンマ区切り）。',
+			'settingTips.excludeUid' => 'exclude-uid\nプロキシから除外するシステム UID（カンマ区切り）。',
+			'settingTips.includeAllNetworks' => 'includeAllNetworks (iOS / macOS)\n全ネットワーク通信を NetworkExtension トンネルへ強制ルーティング。',
+			'settingTips.excludeLocalNetworks' => 'excludeLocalNetworks (iOS / macOS)\nLAN 通信（AirPlay・AirDrop 等）を直接接続に維持。',
+			'settingTips.excludeCellularServices' => 'excludeCellularServices (iOS / macOS)\nキャリアサービス（VoWiFi・SMS 等）を VPN から除外。',
+			'settingTips.excludeApns' => 'excludeApns (iOS / macOS)\nApple Push 通知（APNs）を除外し通知遅延を防止。',
+			'settingTips.excludeDeviceCommunication' => 'excludeDeviceCommunication (iOS / macOS)\n機器間 P2P 通信（AirDrop・ユニバーサルコントロール）を除外。',
+			'settingTips.enforceRoutes' => 'enforceRoutes (iOS / macOS)\nトンネル経路を厳密に優先し通信漏れを防止。',
+			'settingTips.autoRouteUseSubRangesByDefault' => 'autoRouteUseSubRangesByDefault (iOS / macOS)\n0.0.0.0/0 の代わりに分割サブネット経路を使用。',
+			'settingTips.ntpDialerProxy' => 'dialer-proxy\nNTP 時刻同期に使うプロキシ/グループ（空欄で直接接続）。',
+			'settingTips.snifferForceDomain' => 'force-domain\n常にスニッフィングを行うドメイン一覧。',
+			'settingTips.snifferSkipDomain' => 'skip-domain\nスニッフィングをスキップするドメイン一覧。',
+			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nスニッフィングをスキップする送信元 IP CIDR。',
+			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nスニッフィングをスキップする宛先 IP CIDR。',
+			'settingTips.snifferPortWhitelist' => 'port-whitelist\nスニッフィング対象ポート/範囲（例: 80, 443, 8080-8880）。',
 			_ => null,
 		};
 	}
