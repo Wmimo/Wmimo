@@ -692,6 +692,34 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(true)
                 }
+                "updateWakeLock" -> {
+                    val wakeLock = call.argument<Boolean>("wakeLock") ?: false
+                    WmimoWidgetUpdater.saveWakeLock(this, wakeLock)
+                    if (WmimoVpnService.isServiceRunning) {
+                        val intent = Intent(this, WmimoVpnService::class.java).apply {
+                            action = WmimoVpnService.ACTION_UPDATE
+                            putExtra("wakeLock", wakeLock)
+                        }
+                        startService(intent)
+                    }
+                    result.success(true)
+                }
+                "updateAutoConnectAtBoot" -> {
+                    val enable = call.argument<Boolean>("autoConnectAtBoot") ?: false
+                    WmimoWidgetUpdater.saveAutoConnectAtBoot(this, enable)
+                    result.success(true)
+                }
+                "openVpnSettings" -> {
+                    try {
+                        val intent = Intent(android.provider.Settings.ACTION_VPN_SETTINGS).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (_: Throwable) {
+                        result.success(false)
+                    }
+                }
                 "setAppLocale" -> {
                     val tag = call.argument<String>("languageTag") ?: "zh-CN"
                     try {

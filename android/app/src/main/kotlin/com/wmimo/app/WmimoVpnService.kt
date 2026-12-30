@@ -315,6 +315,11 @@ class WmimoVpnService : VpnService() {
                     keepVpnOnTaskRemoved = intent.getBooleanExtra("keepVpnOnTaskRemoved", true)
                     WmimoWidgetUpdater.saveVpnKeepAlive(this, keepVpnOnTaskRemoved)
                 }
+                if (intent?.hasExtra("wakeLock") == true) {
+                    wakeLockEnabled = intent.getBooleanExtra("wakeLock", false)
+                    WmimoWidgetUpdater.saveWakeLock(this, wakeLockEnabled)
+                    acquireWakeLockIfNeeded()
+                }
                 updateNotification(force = true)
             }
         }

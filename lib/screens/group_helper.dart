@@ -958,6 +958,11 @@ class GroupHelper {
               onSwitch: (bool value) async {
                 setting.alwayOn = value;
                 await SettingManager.save();
+                if (Platform.isIOS || Platform.isMacOS) {
+                  await FlutterVpnService.setAlwaysOn(value);
+                } else if (Platform.isAndroid && value && context.mounted) {
+                  await FlutterVpnService.openAndroidVpnSettings();
+                }
                 setstate?.call();
               },
             ),
@@ -971,6 +976,7 @@ class GroupHelper {
               onSwitch: (bool value) async {
                 setting.autoConnectAtBoot = value;
                 await SettingManager.save();
+                await FlutterVpnService.updateAutoConnectAtBoot(value);
                 setstate?.call();
               },
             ),
@@ -982,6 +988,7 @@ class GroupHelper {
               onSwitch: (bool value) async {
                 setting.wakeLock = value;
                 await SettingManager.save();
+                await FlutterVpnService.updateWakeLock(value);
                 setstate?.call();
               },
             ),
@@ -993,6 +1000,7 @@ class GroupHelper {
               onSwitch: (bool value) async {
                 setting.excludeFromRecent = value;
                 await SettingManager.save();
+                await FlutterVpnService.setExcludeFromRecents(value);
                 setstate?.call();
               },
             ),

@@ -2571,6 +2571,47 @@ rules:
       } catch (_) {}
     }
   }
+
+  /// Updates Android wake lock preference live without restarting the VPN.
+  static Future<bool> updateWakeLock(bool enable) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      const platform = MethodChannel('com.wmimo.app/native_helper');
+      final ok = await platform.invokeMethod<bool>('updateWakeLock', {
+        'wakeLock': enable,
+      });
+      return ok ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Updates Android auto-connect-at-boot preference immediately in SharedPreferences.
+  static Future<bool> updateAutoConnectAtBoot(bool enable) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      const platform = MethodChannel('com.wmimo.app/native_helper');
+      final ok = await platform.invokeMethod<bool>('updateAutoConnectAtBoot', {
+        'autoConnectAtBoot': enable,
+      });
+      return ok ?? true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens Android system VPN settings so the user can configure OS Always-on VPN.
+  static Future<bool> openAndroidVpnSettings() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      const platform = MethodChannel('com.wmimo.app/native_helper');
+      final ok = await platform.invokeMethod<bool>('openVpnSettings');
+      return ok ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<String?> setExcludeFromRecents(bool enable) async {
     if (!Platform.isAndroid) return null;
     try {

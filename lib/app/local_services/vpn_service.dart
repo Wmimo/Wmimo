@@ -495,9 +495,7 @@ class VPNService {
         return ReturnResultError(content);
       }
       if (Platform.isIOS || Platform.isMacOS) {
-        if (setting.alwayOn) {
-          await FlutterVpnService.setAlwaysOn(setting.alwayOn);
-        }
+        await FlutterVpnService.setAlwaysOn(setting.alwayOn);
       }
 
       if (enable) {
@@ -592,9 +590,7 @@ class VPNService {
         return ReturnResultError(content);
       }
       if (Platform.isIOS || Platform.isMacOS) {
-        if (setting.alwayOn) {
-          await FlutterVpnService.setAlwaysOn(setting.alwayOn);
-        }
+        await FlutterVpnService.setAlwaysOn(setting.alwayOn);
       }
 
       if (SettingManager.getConfig().autoSetSystemProxy) {

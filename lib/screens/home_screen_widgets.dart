@@ -173,10 +173,10 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
   Future<void> _onInitAllFinishEvent() async {
     if (Platform.isAndroid) {
       final appSetting = SettingManager.getConfig();
-      if (appSetting.excludeFromRecent) {
-        FlutterVpnService.setExcludeFromRecents(true);
-      }
+      FlutterVpnService.setExcludeFromRecents(appSetting.excludeFromRecent);
       FlutterVpnService.updateVpnKeepAlive(appSetting.keepVpnOnTaskRemoved);
+      FlutterVpnService.updateWakeLock(appSetting.wakeLock);
+      FlutterVpnService.updateAutoConnectAtBoot(appSetting.autoConnectAtBoot);
     }
     await _onInitAllFinish();
   }
