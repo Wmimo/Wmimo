@@ -610,7 +610,7 @@ jobs:
           path: dist/*
 
   build-android:
-    name: Build Android Release (Split ABIs & Universal)
+    name: Build Android Release (Split ABIs, Universal & AAB)
     runs-on: ubuntu-latest
 
     steps:
@@ -715,7 +715,7 @@ jobs:
           EOF
           fi
 
-      - name: Build Android APK
+      - name: Build Android APK & AAB
         env:
           WMIMO_KEYSTORE_PASSWORD: ${{ secrets.WMIMO_KEYSTORE_PASSWORD || 'wmimo' }}
           WMIMO_KEY_PASSWORD: ${{ secrets.WMIMO_KEY_PASSWORD || 'wmimo' }}
@@ -726,6 +726,7 @@ jobs:
           [ -z "$PUBSPEC_BUILD" ] && PUBSPEC_BUILD="1"
           flutter build apk --release --flavor standard --split-per-abi --android-skip-build-dependency-validation --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
           flutter build apk --release --flavor standard --android-skip-build-dependency-validation --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
+          flutter build appbundle --release --flavor standard --android-skip-build-dependency-validation --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
 
       - name: Package Android Artifacts
         run: |
@@ -790,6 +791,10 @@ jobs:
             "build/app/outputs/flutter-apk/app-standard-release.apk" \
             "build/app/outputs/apk/standard/release/app-standard-universal-release.apk" \
             "build/app/outputs/flutter-apk/app-release.apk"
+
+          copy_first_existing "dist/Wmimo-Android-universal-$TAG.aab" \
+            "build/app/outputs/bundle/standardRelease/app-standard-release.aab" \
+            "build/app/outputs/bundle/release/app-release.aab"
 
           ls -la dist/
 
@@ -893,7 +898,7 @@ jobs:
   build-ios:
     name: Build iOS Release (TrollStore & Sideload IPA)
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout Code
