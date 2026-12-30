@@ -1,0 +1,5 @@
+- Redesigned home control card with responsive two-column hero layout and larger touch targets
+- Localized launcher quick actions (14 locales) and added Proxies & Profiles shortcuts
+- Gated platform-only TUN/Core options and added descriptions to all new settings tooltips
+- Displayed localized Light/Dark/System labels in the theme picker
+- Added Android App Bundle (.aab) release build and raised iOS CI timeout to 60m
