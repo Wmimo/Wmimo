@@ -1371,6 +1371,9 @@ class Translations$uiCustom$zh_TW implements Translations$uiCustom$en {
 	@override String get cardStyleFlat => '扁平';
 	@override String get amoledDark => '純黑模式 (AMOLED)';
 	@override String get amoledDarkTips => '深色主題下使用純黑背景';
+	@override String get sidebarDefaultCollapsed => '側邊欄預設收合';
+	@override String get sidebarWidth => '側邊欄寬度';
+	@override String get listRowDensity => '清單列高密度';
 	@override String get homeTopDensity => '頂部控制卡尺寸';
 	@override String get homeConnectStyle => '連線控制項樣式';
 	@override String get connectStyleButton => '按鈕';
@@ -2556,6 +2559,9 @@ extension on TranslationsZhTw {
 			'uiCustom.cardStyleFlat' => '扁平',
 			'uiCustom.amoledDark' => '純黑模式 (AMOLED)',
 			'uiCustom.amoledDarkTips' => '深色主題下使用純黑背景',
+			'uiCustom.sidebarDefaultCollapsed' => '側邊欄預設收合',
+			'uiCustom.sidebarWidth' => '側邊欄寬度',
+			'uiCustom.listRowDensity' => '清單列高密度',
 			'uiCustom.homeTopDensity' => '頂部控制卡尺寸',
 			'uiCustom.homeConnectStyle' => '連線控制項樣式',
 			'uiCustom.connectStyleButton' => '按鈕',

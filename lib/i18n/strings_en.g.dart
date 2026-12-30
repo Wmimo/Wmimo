@@ -3550,6 +3550,15 @@ class Translations$uiCustom$en {
 	/// en: 'Use pure black background in dark mode'
 	String get amoledDarkTips => 'Use pure black background in dark mode';
 
+	/// en: 'Collapse Sidebar by Default'
+	String get sidebarDefaultCollapsed => 'Collapse Sidebar by Default';
+
+	/// en: 'Sidebar Width'
+	String get sidebarWidth => 'Sidebar Width';
+
+	/// en: 'List Row Density'
+	String get listRowDensity => 'List Row Density';
+
 	/// en: 'Top Card Size'
 	String get homeTopDensity => 'Top Card Size';
 
@@ -4808,6 +4817,9 @@ extension on Translations {
 			'uiCustom.cardStyleFlat' => 'Flat',
 			'uiCustom.amoledDark' => 'Pure Black (AMOLED)',
 			'uiCustom.amoledDarkTips' => 'Use pure black background in dark mode',
+			'uiCustom.sidebarDefaultCollapsed' => 'Collapse Sidebar by Default',
+			'uiCustom.sidebarWidth' => 'Sidebar Width',
+			'uiCustom.listRowDensity' => 'List Row Density',
 			'uiCustom.homeTopDensity' => 'Top Card Size',
 			'uiCustom.homeConnectStyle' => 'Connect Control',
 			'uiCustom.connectStyleButton' => 'Button',

@@ -45,6 +45,9 @@ class SettingConfigItemUI {
   double uiCardRadius = ThemeDefine.kDefaultCardRadius;
   String uiCardStyle = ThemeDefine.kCardStyleOutlined;
   bool amoledDark = false;
+  bool sidebarDefaultCollapsed = false;
+  String sidebarWidthMode = ThemeDefine.kDensityStandard;
+  String listRowDensity = ThemeDefine.kDensityStandard;
   String homeTopDensity = ThemeDefine.kDensityStandard;
   String homeConnectStyle = ThemeDefine.kConnectStyleButton;
   String homeTopLayout = ThemeDefine.kTopLayoutAuto;
@@ -85,6 +88,9 @@ class SettingConfigItemUI {
     'ui_card_radius': uiCardRadius,
     'ui_card_style': uiCardStyle,
     'amoled_dark': amoledDark,
+    'sidebar_default_collapsed': sidebarDefaultCollapsed,
+    'sidebar_width_mode': sidebarWidthMode,
+    'list_row_density': listRowDensity,
     'home_top_density': homeTopDensity,
     'home_connect_style': homeConnectStyle,
     'home_top_layout': homeTopLayout,
@@ -153,11 +159,27 @@ class SettingConfigItemUI {
         ? rawCardStyle!
         : ThemeDefine.kCardStyleOutlined;
     amoledDark = map["amoled_dark"] ?? false;
+    sidebarDefaultCollapsed = map["sidebar_default_collapsed"] ?? false;
+    final rawSidebarW =
+        (map["sidebar_width_mode"] as String?)?.trim().toLowerCase();
+    sidebarWidthMode = (rawSidebarW == ThemeDefine.kDensityCompact ||
+            rawSidebarW == ThemeDefine.kDensityComfortable)
+        ? rawSidebarW!
+        : ThemeDefine.kDensityStandard;
+    final rawRowDensity =
+        (map["list_row_density"] as String?)?.trim().toLowerCase();
+    listRowDensity = (rawRowDensity == ThemeDefine.kDensityCompact ||
+            rawRowDensity == ThemeDefine.kDensityComfortable)
+        ? rawRowDensity!
+        : ThemeDefine.kDensityStandard;
     ThemeDefine.uiDensity = uiDensity;
     ThemeDefine.uiFontScale = uiFontScale;
     ThemeDefine.uiCardRadius = uiCardRadius;
     ThemeDefine.uiCardStyle = uiCardStyle;
     ThemeDefine.amoledDark = amoledDark;
+    ThemeDefine.sidebarDefaultCollapsed = sidebarDefaultCollapsed;
+    ThemeDefine.sidebarWidthMode = sidebarWidthMode;
+    ThemeDefine.listRowDensity = listRowDensity;
     final rawHomeTopDensity =
         (map["home_top_density"] as String?)?.trim().toLowerCase();
     homeTopDensity = (rawHomeTopDensity == ThemeDefine.kDensityCompact ||

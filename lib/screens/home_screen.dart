@@ -909,8 +909,15 @@ class _HomeScreenState extends State<HomeScreen>
     final tcontext = Translations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = themes.resolveIsDesktop(context);
+    final ui = SettingManager.getConfig().ui;
     final isCompactSidebar = _sidebarCollapsedOverride ??
-        (MediaQuery.of(context).size.width < 640);
+        (ui.sidebarDefaultCollapsed ||
+            MediaQuery.of(context).size.width < 640);
+    final double expandedSidebarWidth = switch (ui.sidebarWidthMode) {
+      ThemeDefine.kDensityCompact => 156.0,
+      ThemeDefine.kDensityComfortable => 216.0,
+      _ => 180.0,
+    };
 
     return Scaffold(
       appBar: PreferredSize(
@@ -951,7 +958,7 @@ class _HomeScreenState extends State<HomeScreen>
                     // Left Sidebar Navigation (Clash Verge Style, collapsible)
                     RepaintBoundary(
                       child: Container(
-                        width: isCompactSidebar ? 64 : 180,
+                        width: isCompactSidebar ? 64 : expandedSidebarWidth,
                         decoration: BoxDecoration(
                           color: isDark
                               ? ThemeDefine.kColorDarkSidebar

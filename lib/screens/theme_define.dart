@@ -143,6 +143,21 @@ class ThemeDefine {
   static double uiCardRadius = kDefaultCardRadius;
   static String uiCardStyle = kCardStyleOutlined;
   static bool amoledDark = false;
+  static bool sidebarDefaultCollapsed = false;
+  static String sidebarWidthMode = kDensityStandard;
+  static String listRowDensity = kDensityStandard;
+
+  static VisualDensity get listTileVisualDensity => switch (listRowDensity) {
+        kDensityCompact => VisualDensity.compact,
+        kDensityComfortable => VisualDensity.comfortable,
+        _ => VisualDensity.standard,
+      };
+
+  static double get listTileMinVerticalPadding => switch (listRowDensity) {
+        kDensityCompact => 2.0,
+        kDensityComfortable => 8.0,
+        _ => 4.0,
+      };
 
   static VisualDensity get visualDensity => switch (uiDensity) {
         kDensityCompact => VisualDensity.compact,

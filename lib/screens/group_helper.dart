@@ -837,6 +837,79 @@ class GroupHelper {
         ),
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
+            name: tcontext.uiCustom.sidebarDefaultCollapsed,
+            switchValue: setting.ui.sidebarDefaultCollapsed,
+            onSwitch: (bool value) async {
+              setting.ui.sidebarDefaultCollapsed = value;
+              ThemeDefine.sidebarDefaultCollapsed = value;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: tcontext.uiCustom.sidebarWidth,
+            selected: switch (setting.ui.sidebarWidthMode) {
+              ThemeDefine.kDensityCompact => tcontext.uiCustom.densityCompact,
+              ThemeDefine.kDensityComfortable =>
+                tcontext.uiCustom.densityComfortable,
+              _ => tcontext.uiCustom.densityStandard,
+            },
+            strings: [
+              tcontext.uiCustom.densityCompact,
+              tcontext.uiCustom.densityStandard,
+              tcontext.uiCustom.densityComfortable,
+            ],
+            textWidthPercent: 0.42,
+            onPicker: (String? selected) async {
+              if (selected == null) return;
+              final v = selected == tcontext.uiCustom.densityCompact
+                  ? ThemeDefine.kDensityCompact
+                  : selected == tcontext.uiCustom.densityComfortable
+                  ? ThemeDefine.kDensityComfortable
+                  : ThemeDefine.kDensityStandard;
+              setting.ui.sidebarWidthMode = v;
+              ThemeDefine.sidebarWidthMode = v;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: tcontext.uiCustom.listRowDensity,
+            selected: switch (setting.ui.listRowDensity) {
+              ThemeDefine.kDensityCompact => tcontext.uiCustom.densityCompact,
+              ThemeDefine.kDensityComfortable =>
+                tcontext.uiCustom.densityComfortable,
+              _ => tcontext.uiCustom.densityStandard,
+            },
+            strings: [
+              tcontext.uiCustom.densityCompact,
+              tcontext.uiCustom.densityStandard,
+              tcontext.uiCustom.densityComfortable,
+            ],
+            textWidthPercent: 0.42,
+            onPicker: (String? selected) async {
+              if (selected == null) return;
+              final v = selected == tcontext.uiCustom.densityCompact
+                  ? ThemeDefine.kDensityCompact
+                  : selected == tcontext.uiCustom.densityComfortable
+                  ? ThemeDefine.kDensityComfortable
+                  : ThemeDefine.kDensityStandard;
+              setting.ui.listRowDensity = v;
+              ThemeDefine.listRowDensity = v;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
             name: tcontext.meta.disableFontScaler,
             switchValue: setting.ui.disableFontScaler,
             onSwitch: (bool value) async {

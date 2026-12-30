@@ -66,9 +66,11 @@ class ThemeDataLight {
           borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
       ),
-      listTileTheme: const ListTileThemeData(
-        dense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 4),
+      listTileTheme: ListTileThemeData(
+        dense: ThemeDefine.listRowDensity == ThemeDefine.kDensityCompact,
+        visualDensity: ThemeDefine.listTileVisualDensity,
+        minVerticalPadding: ThemeDefine.listTileMinVerticalPadding,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(

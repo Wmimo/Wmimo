@@ -1371,6 +1371,9 @@ class Translations$uiCustom$zh_CN implements Translations$uiCustom$en {
 	@override String get cardStyleFlat => '扁平';
 	@override String get amoledDark => '纯黑模式 (AMOLED)';
 	@override String get amoledDarkTips => '深色主题下使用纯黑背景';
+	@override String get sidebarDefaultCollapsed => '侧边栏默认收起';
+	@override String get sidebarWidth => '侧边栏宽度';
+	@override String get listRowDensity => '列表行高密度';
 	@override String get homeTopDensity => '顶部控制卡尺寸';
 	@override String get homeConnectStyle => '连接控件样式';
 	@override String get connectStyleButton => '按钮';
@@ -2556,6 +2559,9 @@ extension on TranslationsZhCn {
 			'uiCustom.cardStyleFlat' => '扁平',
 			'uiCustom.amoledDark' => '纯黑模式 (AMOLED)',
 			'uiCustom.amoledDarkTips' => '深色主题下使用纯黑背景',
+			'uiCustom.sidebarDefaultCollapsed' => '侧边栏默认收起',
+			'uiCustom.sidebarWidth' => '侧边栏宽度',
+			'uiCustom.listRowDensity' => '列表行高密度',
 			'uiCustom.homeTopDensity' => '顶部控制卡尺寸',
 			'uiCustom.homeConnectStyle' => '连接控件样式',
 			'uiCustom.connectStyleButton' => '按钮',
