@@ -92,22 +92,23 @@ class _ProxyGroupsScreenState
   }
 
   Widget _loadListView() {
-    Size windowSize = MediaQuery.of(context).size;
+    final tcontext = Translations.of(context);
     final proxyGroups = DiversionTemplateManager.getProxyGroupTemplates();
-
-    List<Widget> widgets = [];
-    for (int i = 0; i < proxyGroups.length; ++i) {
-      widgets.add(
-        SizedBox(
-          key: Key(i.toString()),
-          child: createWidget(i, proxyGroups[i], windowSize),
+    if (proxyGroups.isEmpty) {
+      return Center(
+        child: Text(
+          tcontext.meta.none,
+          style: TextStyle(
+            fontSize: ThemeConfig.kFontSizeGroupItem,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     }
 
     return Scrollbar(
-      child: ReorderableListView(
-        children: widgets,
+      child: ReorderableListView.builder(
+        itemCount: proxyGroups.length,
         onReorderItem: (int oldIndex, int newIndex) {
           DiversionTemplateManager.reorderProxyGroupTemplates(
             oldIndex,
@@ -116,76 +117,64 @@ class _ProxyGroupsScreenState
           DiversionTemplateManager.save();
           setState(() {});
         },
+        itemBuilder: (context, i) => createWidget(i, proxyGroups[i]),
       ),
     );
   }
 
-  Widget createWidget(int index, ProxyGroupTemplate current, Size windowSize) {
-    const double rightWidth = 30.0;
-    double centerWidth = windowSize.width - rightWidth - 20 - 20 * 2;
-
+  Widget createWidget(int index, ProxyGroupTemplate current) {
+    final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 2),
+      key: ValueKey(current.name),
+      margin: const EdgeInsets.only(bottom: 6),
       child: Material(
         borderRadius: ThemeDefine.kBorderRadius,
         child: InkWell(
+          borderRadius: ThemeDefine.kBorderRadius,
           onTap: () {
             onTapEdit(current.name);
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             width: double.infinity,
-            height: ThemeConfig.kListItemHeight2 - 2,
+            constraints: const BoxConstraints(
+              minHeight: ThemeConfig.kListItemHeight2,
+            ),
             child: Row(
               children: [
-                Row(
-                  children: [
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            SizedBox(
-                              width: centerWidth,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    current.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: ThemeConfig.kFontSizeGroupItem,
-                                    ),
-                                  ),
-                                  Text(
-                                    ProxyGroupTemplate.toClashProtocolTypeString(
-                                      current.type,
-                                    ),
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              width: rightWidth,
-                              child: InkWell(
-                                onTap: () async {
-                                  onTapDelete(current.name);
-                                },
-                                child: const Icon(
-                                  Icons.remove_circle_outlined,
-                                  size: 26,
-                                  color: Colors.red,
-                                ),
-                              ),
-                            ),
-                          ],
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        current.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: ThemeConfig.kFontSizeGroupItem,
+                          fontWeight: FontWeight.w500,
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      Text(
+                        ProxyGroupTemplate.toClashProtocolTypeString(
+                          current.type,
+                        ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: Translations.of(context).meta.remove,
+                  onPressed: () => onTapDelete(current.name),
+                  icon: const Icon(
+                    Icons.remove_circle_outline_rounded,
+                    size: 22,
+                    color: Colors.red,
+                  ),
                 ),
               ],
             ),
