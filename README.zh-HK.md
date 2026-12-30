@@ -20,6 +20,7 @@
   <a href="https://github.com/MetaCubeX/mihomo"><img src="https://img.shields.io/badge/Mihomo-v1.19.36-FF6B6B?style=flat-square" alt="Mihomo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" /></a>
   <a href="https://t.me/wmimoapp"><img src="https://img.shields.io/badge/Telegram-%40wmimoapp-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram" /></a>
+  <a href="https://t.me/WmimoReleases"><img src="https://img.shields.io/badge/Releases-%40WmimoReleases-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Releases" /></a>
 </p>
 
 <p>
@@ -131,7 +132,7 @@ flutter build apk --flavor fdroid --dart-define=FDROID=true --release
 
 <div align="center">
 
-[官方網站](https://wmimo.buzz) · [Telegram 官方頻道](https://t.me/wmimoapp) · [GitHub Issues](https://github.com/Wmimo/Wmimo/issues) · [aisaniya@proton.me](mailto:aisaniya@proton.me)
+[官方網站](https://wmimo.buzz) · [Telegram 官方頻道](https://t.me/wmimoapp) · [版本發佈頻道](https://t.me/WmimoReleases) · [GitHub Issues](https://github.com/Wmimo/Wmimo/issues) · [aisaniya@proton.me](mailto:aisaniya@proton.me)
 
 <br />
 
