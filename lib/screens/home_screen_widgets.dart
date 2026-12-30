@@ -307,451 +307,539 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     if (currentProfile != null && currentProfile.isRemote() && currentProfile.expire.isNotEmpty) {
       tranfficExpire = currentProfile.getExpireTime(settings.languageTag);
     }
+    final Widget statusAndNodeInfo = Row(
+      children: [
+        AnimatedContainer(
+          duration: ThemeDefine.duration(const Duration(milliseconds: 240)),
+          curve: ThemeDefine.kCurveStandard,
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: connected
+                ? ThemeDefine.kColorGreenBright
+                : (isTransitioning
+                    ? ThemeDefine.kColorBlue
+                    : const Color(0xFF94A3B8)),
+            shape: BoxShape.circle,
+            boxShadow: connected
+                ? [
+                    BoxShadow(
+                      color: ThemeDefine.kColorGreenBright.withValues(alpha: 0.45),
+                      blurRadius: 8,
+                      spreadRadius: 1.5,
+                    ),
+                  ]
+                : const [],
+          ),
+        ),
+        const SizedBox(width: 8),
+        AnimatedSwitcher(
+          duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
+          switchInCurve: ThemeDefine.kCurveStandard,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.25),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: Text(
+            isTransitioning
+                ? tcontext.meta.connecting
+                : (connected
+                    ? tcontext.meta.connected
+                    : tcontext.meta.disconnected),
+            key: ValueKey<String>(
+              isTransitioning
+                  ? 'connecting'
+                  : (connected ? 'connected' : 'disconnected'),
+            ),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+        if (isTransitioning) ...[
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: ThemeDefine.kColorBlue,
+            ),
+          ),
+        ] else if (connected) ...[
+          ValueListenableBuilder<String>(
+            valueListenable: _connectedDuration,
+            builder: (context, uptime, _) {
+              if (uptime.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Text(
+                  '· $uptime',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.6),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+        const SizedBox(width: 8),
+        Flexible(
+          child: ValueListenableBuilder<String>(
+            valueListenable: _proxyNow,
+            builder: (context, proxyName, _) {
+              if (proxyName.trim().isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () async {
+                  if (widget.onNavigateToTab != null) {
+                    widget.onNavigateToTab!(1);
+                    return;
+                  }
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      settings: ProxyBoardScreen.routSettings(),
+                      builder: (context) => ProxyBoardScreen(),
+                    ),
+                  );
+                  _updateProxyNow();
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Colors.black)
+                        .withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
+                    switchInCurve: ThemeDefine.kCurveStandard,
+                    transitionBuilder: (child, animation) =>
+                        FadeTransition(opacity: animation, child: child),
+                    child: Row(
+                      key: ValueKey<String>(proxyName),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            proxyName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: 0.88),
+                              fontFamilyFallback:
+                                  Platform.isWindows ? const ['Emoji'] : null,
+                            ),
+                          ),
+                        ),
+                        if (connected)
+                          ValueListenableBuilder<int?>(
+                            valueListenable: _proxyNowDelay,
+                            builder: (context, delay, _) {
+                              return InkWell(
+                                borderRadius: BorderRadius.circular(4),
+                                onTap: _testingCurrentNode
+                                    ? null
+                                    : _testCurrentNodeDelay,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 5),
+                                  child: AnimatedSwitcher(
+                                    duration: ThemeDefine.durationMicro,
+                                    transitionBuilder: (child, animation) =>
+                                        ScaleTransition(
+                                      scale: animation,
+                                      child: FadeTransition(
+                                        opacity: animation,
+                                        child: child,
+                                      ),
+                                    ),
+                                    child: _testingCurrentNode
+                                        ? SizedBox(
+                                            key: const ValueKey('testing'),
+                                            width: 11,
+                                            height: 11,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 1.6,
+                                              color: ThemeDefine.kColorBlue,
+                                            ),
+                                          )
+                                        : (delay != null && delay > 0)
+                                            ? Text(
+                                                '${delay}ms',
+                                                key: ValueKey<String>('delay_$delay'),
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: delay < 300
+                                                      ? ThemeDefine.kColorGreenBright
+                                                      : (delay < 800
+                                                          ? ThemeDefine.kColorAmber
+                                                          : ThemeDefine.kColorRed),
+                                                ),
+                                              )
+                                            : Icon(
+                                                Icons.bolt_rounded,
+                                                key: const ValueKey('bolt'),
+                                                size: 14,
+                                                color: ThemeDefine.kColorBlue
+                                                    .withValues(alpha: 0.85),
+                                              ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+
+    final Widget heroConnectButton = SizedBox(
+      height: 44,
+      child: FilledButton.icon(
+        focusNode: _focusNodeConnect,
+        style: FilledButton.styleFrom(
+          backgroundColor: connected
+              ? ThemeDefine.kColorBlue
+              : (Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : ThemeDefine.kColorBlue.withValues(alpha: 0.12)),
+          foregroundColor: connected
+              ? Colors.white
+              : Theme.of(context).colorScheme.onSurface,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 0,
+        ),
+        icon: isTransitioning
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: connected
+                      ? Colors.white
+                      : Theme.of(context).colorScheme.onSurface,
+                ),
+              )
+            : Icon(
+                connected
+                    ? Icons.power_settings_new_rounded
+                    : Icons.play_arrow_rounded,
+                size: 20,
+              ),
+        label: Text(
+          isTransitioning
+              ? tcontext.meta.connecting
+              : (connected
+                  ? tcontext.meta.disconnect
+                  : tcontext.meta.connect),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          _requestToggle(!connected, from: "switch");
+        },
+      ),
+    );
+
+    final Widget tuneCardsButton = Tooltip(
+      message: tcontext.meta.homeCardsManage,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () async {
+          await HomeCardsManagerSheet.show(context);
+          if (mounted) setState(() {});
+        },
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: (Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white
+                    : Colors.black)
+                .withValues(alpha: 0.06),
+            border: Border.all(
+              color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
+              width: 0.8,
+            ),
+          ),
+          child: Icon(
+            Icons.tune_rounded,
+            size: 20,
+            color: Theme.of(context)
+                .colorScheme
+                .onSurface
+                .withValues(alpha: 0.78),
+          ),
+        ),
+      ),
+    );
+
+    final Widget modeSegmentedBar = SizedBox(
+      height: 44,
+      child: SegmentedElevatedButton(
+        segments: [
+          SegemntedElevatedButtonItem(
+            value: ClashConfigsMode.rule.index,
+            text: tcontext.meta.rule,
+          ),
+          SegemntedElevatedButtonItem(
+            value: ClashConfigsMode.global.index,
+            text: tcontext.meta.global,
+          ),
+          SegemntedElevatedButtonItem(
+            value: ClashConfigsMode.direct.index,
+            text: tcontext.meta.direct,
+          ),
+        ],
+        selected: ClashSettingManager.getConfigsMode().index,
+        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 5),
+        onPressed: (int value) async {
+          HapticFeedback.selectionClick();
+          ClashConfigsMode type = ClashConfigsMode.values[value];
+          var error = await ClashSettingManager.setConfigsMode(type);
+          if (!context.mounted) {
+            return;
+          }
+          if (error != null) {
+            DialogUtils.showAlertDialog(
+              context,
+              error.message,
+              withVersion: true,
+            );
+            return;
+          }
+          _updateProxyNow();
+        },
+      ),
+    );
+
+    final Widget quickModeToggles = Row(
+      children: [
+        if (Platform.isAndroid) ...[
+          Expanded(
+            child: Builder(
+              builder: (context) {
+                final perapp = ClashSettingManager.getConfig().Extension?.Tun.perApp;
+                final enabled = perapp?.Enable == true;
+                final isWhitelist = perapp?.WhiteList ?? false;
+                final count = perapp?.PackageIds?.length ?? 0;
+                final modeText = isWhitelist
+                    ? tcontext.meta.proxySelectedMode
+                    : tcontext.meta.bypassSelectedMode;
+                return _buildClashVergeModeSwitch(
+                  context: context,
+                  icon: Icons.apps_rounded,
+                  iconColor: ThemeDefine.kColorBlue,
+                  title: tcontext.PerAppAndroidScreen.title,
+                  isActive: enabled,
+                  subtitle: enabled
+                      ? "$modeText · $count"
+                      : tcontext.meta.disable,
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: PerAppAndroidScreen.routSettings(),
+                        builder: (context) => const PerAppAndroidScreen(),
+                      ),
+                    );
+                    if (!mounted) return;
+                    setState(() {});
+                  },
+                  onSettingsTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: PerAppAndroidScreen.routSettings(),
+                        builder: (context) => const PerAppAndroidScreen(),
+                      ),
+                    );
+                    if (!mounted) return;
+                    setState(() {});
+                  },
+                  onChanged: (bool value) async {
+                    if (perapp != null) {
+                      perapp.Enable = value;
+                      await ClashSettingManager.save();
+                      if (!mounted) return;
+                      setState(() {});
+                      if (_state == FlutterVpnServiceState.connected) {
+                        final applied = await VPNService.updateAndroidPerApp();
+                        if (!applied) {
+                          VpnActionHandler.vpnReconnect?.call("perapp", false);
+                        }
+                      }
+                    }
+                  },
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 10),
+        ] else if (PlatformUtils.isPC()) ...[
+          Expanded(
+            child: _buildClashVergeModeSwitch(
+              context: context,
+              icon: Icons.laptop_windows_rounded,
+              iconColor: ThemeDefine.kColorBlue,
+              title: tcontext.meta.systemProxy,
+              isActive: SettingManager.getConfig().autoSetSystemProxy,
+              onChanged: (bool value) async {
+                SettingManager.getConfig().autoSetSystemProxy = value;
+                SettingManager.save();
+                if (_state == FlutterVpnServiceState.connected) {
+                  await VPNService.setSystemProxy(value);
+                }
+                if (!mounted) return;
+                setState(() {});
+              },
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: _buildClashVergeModeSwitch(
+            context: context,
+            icon: Icons.shield_outlined,
+            iconColor: ThemeDefine.kColorBlue,
+            title: tcontext.meta.tunMode,
+            isActive: (ClashSettingManager.getConfig().Tun?.OverWrite == true &&
+                ClashSettingManager.getConfig().Tun?.Enable == true),
+            onSettingsTap: () async {
+              await GroupHelper.showClashSettingsTUN(context);
+              if (!mounted) return;
+              setState(() {});
+            },
+            onChanged: (bool value) async {
+              var tun = ClashSettingManager.getConfig().Tun;
+              if (tun != null) {
+                tun.OverWrite = true;
+                tun.Enable = value;
+                await ClashSettingManager.save();
+                if (!mounted) return;
+                setState(() {});
+                if (_state == FlutterVpnServiceState.connected) {
+                  VpnActionHandler.vpnReconnect?.call("tun", false);
+                }
+              }
+            },
+          ),
+        ),
+      ],
+    );
+
     return Column(
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          AnimatedContainer(
-                            duration: ThemeDefine.duration(const Duration(milliseconds: 240)),
-                            curve: ThemeDefine.kCurveStandard,
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: connected
-                                  ? ThemeDefine.kColorGreenBright
-                                  : (isTransitioning
-                                      ? ThemeDefine.kColorBlue
-                                      : const Color(0xFF94A3B8)),
-                              shape: BoxShape.circle,
-                              boxShadow: connected
-                                  ? [
-                                      BoxShadow(
-                                        color: ThemeDefine.kColorGreenBright
-                                            .withValues(alpha: 0.4),
-                                        blurRadius: 6,
-                                        spreadRadius: 1.5,
-                                      ),
-                                    ]
-                                  : const [],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          AnimatedSwitcher(
-                            duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
-                            switchInCurve: ThemeDefine.kCurveStandard,
-                            switchOutCurve: Curves.easeInCubic,
-                            transitionBuilder: (child, animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 0.25),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: Text(
-                              isTransitioning
-                                  ? tcontext.meta.connecting
-                                  : (connected
-                                      ? tcontext.meta.connected
-                                      : tcontext.meta.disconnected),
-                              key: ValueKey<String>(
-                                isTransitioning
-                                    ? 'connecting'
-                                    : (connected ? 'connected' : 'disconnected'),
-                              ),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                          ),
-                          if (isTransitioning) ...[
-                            const SizedBox(width: 6),
-                            SizedBox(
-                              width: 12,
-                              height: 12,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.8,
-                                color: ThemeDefine.kColorBlue,
-                              ),
-                            ),
-                          ] else if (connected) ...[
-                            ValueListenableBuilder<String>(
-                              valueListenable: _connectedDuration,
-                              builder: (context, uptime, _) {
-                                if (uptime.isEmpty) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(left: 5),
-                                  child: Text(
-                                    '· $uptime',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.55),
-                                    ),
-                                  ),
-                                );
-                              },
+            padding: const EdgeInsets.all(14),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 720;
+                if (isWide) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        flex: 42,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            statusAndNodeInfo,
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(child: heroConnectButton),
+                                const SizedBox(width: 10),
+                                tuneCardsButton,
+                              ],
                             ),
                           ],
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: ValueListenableBuilder<String>(
-                              valueListenable: _proxyNow,
-                              builder: (context, proxyName, _) {
-                                if (proxyName.trim().isEmpty) {
-                                  return const SizedBox.shrink();
-                                }
-                                return InkWell(
-                                  borderRadius: BorderRadius.circular(8),
-                                  onTap: () async {
-                                    if (widget.onNavigateToTab != null) {
-                                      widget.onNavigateToTab!(1);
-                                      return;
-                                    }
-                                    await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        settings: ProxyBoardScreen.routSettings(),
-                                        builder: (context) => ProxyBoardScreen(),
-                                      ),
-                                    );
-                                    _updateProxyNow();
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: (Theme.of(context).brightness == Brightness.dark
-                                              ? Colors.white
-                                              : Colors.black)
-                                          .withValues(alpha: 0.05),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: AnimatedSwitcher(
-                                      duration: ThemeDefine.duration(const Duration(milliseconds: 180)),
-                                      switchInCurve: ThemeDefine.kCurveStandard,
-                                      transitionBuilder: (child, animation) {
-                                        return FadeTransition(
-                                          opacity: animation,
-                                          child: child,
-                                        );
-                                      },
-                                      child: Row(
-                                        key: ValueKey<String>(proxyName),
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              proxyName,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w600,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface
-                                                    .withValues(alpha: 0.85),
-                                                fontFamilyFallback: Platform.isWindows
-                                                    ? const ['Emoji']
-                                                    : null,
-                                              ),
-                                            ),
-                                          ),
-                                          if (connected)
-                                            ValueListenableBuilder<int?>(
-                                              valueListenable: _proxyNowDelay,
-                                              builder: (context, delay, _) {
-                                                return InkWell(
-                                                  borderRadius: BorderRadius.circular(4),
-                                                  onTap: _testingCurrentNode
-                                                      ? null
-                                                      : _testCurrentNodeDelay,
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.only(left: 5),
-                                                    child: AnimatedSwitcher(
-                                                      duration: ThemeDefine.durationMicro,
-                                                      transitionBuilder: (child, animation) => ScaleTransition(
-                                                        scale: animation,
-                                                        child: FadeTransition(
-                                                          opacity: animation,
-                                                          child: child,
-                                                        ),
-                                                      ),
-                                                      child: _testingCurrentNode
-                                                          ? SizedBox(
-                                                              key: const ValueKey('testing'),
-                                                              width: 10,
-                                                              height: 10,
-                                                              child: CircularProgressIndicator(
-                                                                strokeWidth: 1.5,
-                                                                color: ThemeDefine.kColorBlue,
-                                                              ),
-                                                            )
-                                                          : (delay != null && delay > 0)
-                                                              ? Text(
-                                                                  '${delay}ms',
-                                                                  key: ValueKey<String>('delay_$delay'),
-                                                                  style: TextStyle(
-                                                                    fontSize: 10.5,
-                                                                    fontWeight: FontWeight.w700,
-                                                                    color: delay < 300
-                                                                        ? ThemeDefine.kColorGreenBright
-                                                                        : (delay < 800
-                                                                            ? ThemeDefine.kColorAmber
-                                                                            : ThemeDefine.kColorRed),
-                                                                  ),
-                                                                )
-                                                              : Icon(
-                                                                  Icons.bolt_rounded,
-                                                                  key: const ValueKey('bolt'),
-                                                                  size: 13,
-                                                                  color: ThemeDefine.kColorBlue
-                                                                      .withValues(alpha: 0.8),
-                                                                ),
-                                                    ),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Transform.scale(
-                      scale: 0.88,
-                      child: Switch.adaptive(
-                        value: connected,
-                        activeThumbColor: Colors.white,
-                        activeTrackColor: ThemeDefine.kColorBlue,
-                        focusNode: _focusNodeConnect,
-                        onChanged: (bool value) {
-                          HapticFeedback.lightImpact();
-                          _requestToggle(value, from: "switch");
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Tooltip(
-                      message: tcontext.meta.homeCardsManage,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () async {
-                          await HomeCardsManagerSheet.show(context);
-                          if (mounted) setState(() {});
-                        },
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: (Theme.of(context).brightness == Brightness.dark
-                                    ? Colors.white
-                                    : Colors.black)
-                                .withValues(alpha: 0.05),
-                          ),
-                          child: Icon(
-                            Icons.tune_rounded,
-                            size: 16,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.65),
-                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 40,
-                  child: SegmentedElevatedButton(
-                    segments: [
-                      SegemntedElevatedButtonItem(
-                        value: ClashConfigsMode.rule.index,
-                        text: tcontext.meta.rule,
-                      ),
-                      SegemntedElevatedButtonItem(
-                        value: ClashConfigsMode.global.index,
-                        text: tcontext.meta.global,
-                      ),
-                      SegemntedElevatedButtonItem(
-                        value: ClashConfigsMode.direct.index,
-                        text: tcontext.meta.direct,
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 58,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            modeSegmentedBar,
+                            const SizedBox(height: 10),
+                            quickModeToggles,
+                          ],
+                        ),
                       ),
                     ],
-                    selected: ClashSettingManager.getConfigsMode().index,
-                    padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-                    onPressed: (int value) async {
-                      HapticFeedback.selectionClick();
-                      ClashConfigsMode type = ClashConfigsMode.values[value];
-                      var error = await ClashSettingManager.setConfigsMode(type);
-                      if (!context.mounted) {
-                        return;
-                      }
-                      if (error != null) {
-                        DialogUtils.showAlertDialog(
-                          context,
-                          error.message,
-                          withVersion: true,
-                        );
-                        return;
-                      }
-                      _updateProxyNow();
-                    },
-                  ),
-                ),
-                const SizedBox(height: 8),
-                // Clash Verge 风格开关: 系统代理 (PC) / 分应用代理 (Android) & TUN 模式
-                Row(
+                  );
+                }
+                return Column(
                   children: [
-                    // 系统代理 (仅 PC 端) 或 分应用代理 (Android 端)
-                    if (Platform.isAndroid) ...[
-                      Expanded(
-                        child: Builder(
-                          builder: (context) {
-                            final perapp = ClashSettingManager.getConfig().Extension?.Tun.perApp;
-                            final enabled = perapp?.Enable == true;
-                            final isWhitelist = perapp?.WhiteList ?? false;
-                            final count = perapp?.PackageIds?.length ?? 0;
-                            final modeText = isWhitelist
-                                ? tcontext.meta.proxySelectedMode
-                                : tcontext.meta.bypassSelectedMode;
-                            return _buildClashVergeModeSwitch(
-                              context: context,
-                              icon: Icons.apps_rounded,
-                              iconColor: ThemeDefine.kColorBlue,
-                              title: tcontext.PerAppAndroidScreen.title,
-                              isActive: enabled,
-                              subtitle: enabled
-                                  ? "$modeText · $count"
-                                  : tcontext.meta.disable,
-                              onTap: () async {
-                                await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    settings: PerAppAndroidScreen.routSettings(),
-                                    builder: (context) => const PerAppAndroidScreen(),
-                                  ),
-                                );
-                                if (!mounted) return;
-                                setState(() {});
-                              },
-                              onSettingsTap: () async {
-                                await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    settings: PerAppAndroidScreen.routSettings(),
-                                    builder: (context) => const PerAppAndroidScreen(),
-                                  ),
-                                );
-                                if (!mounted) return;
-                                setState(() {});
-                              },
-                              onChanged: (bool value) async {
-                                if (perapp != null) {
-                                  perapp.Enable = value;
-                                  await ClashSettingManager.save();
-                                  if (!mounted) return;
-                                  setState(() {});
-                                  if (_state == FlutterVpnServiceState.connected) {
-                                    final applied = await VPNService.updateAndroidPerApp();
-                                    if (!applied) {
-                                      VpnActionHandler.vpnReconnect?.call("perapp", false);
-                                    }
-                                  }
-                                }
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ] else if (PlatformUtils.isPC()) ...[
-                      Expanded(
-                        child: _buildClashVergeModeSwitch(
-                          context: context,
-                          icon: Icons.laptop_windows_rounded,
-                          iconColor: ThemeDefine.kColorBlue,
-                          title: tcontext.meta.systemProxy,
-                          isActive: SettingManager.getConfig().autoSetSystemProxy,
-                          onChanged: (bool value) async {
-                            SettingManager.getConfig().autoSetSystemProxy = value;
-                            SettingManager.save();
-                            if (_state == FlutterVpnServiceState.connected) {
-                              await VPNService.setSystemProxy(value);
-                            }
-                            if (!mounted) return;
-                            setState(() {});
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    // TUN 模式
-                    Expanded(
-                      child: _buildClashVergeModeSwitch(
-                        context: context,
-                        icon: Icons.shield_outlined,
-                        iconColor: ThemeDefine.kColorBlue,
-                        title: tcontext.meta.tunMode,
-                        isActive: (ClashSettingManager.getConfig().Tun?.OverWrite == true &&
-                            ClashSettingManager.getConfig().Tun?.Enable == true),
-                        onSettingsTap: () async {
-                          await GroupHelper.showClashSettingsTUN(context);
-                          if (!mounted) return;
-                          setState(() {});
-                        },
-                        onChanged: (bool value) async {
-                          var tun = ClashSettingManager.getConfig().Tun;
-                          if (tun != null) {
-                            tun.OverWrite = true;
-                            tun.Enable = value;
-                            await ClashSettingManager.save();
-                            if (!mounted) return;
-                            setState(() {});
-                            if (_state == FlutterVpnServiceState.connected) {
-                              VpnActionHandler.vpnReconnect?.call("tun", false);
-                            }
-                          }
-                        },
-                      ),
+                    Row(
+                      children: [
+                        Expanded(child: statusAndNodeInfo),
+                        const SizedBox(width: 8),
+                        tuneCardsButton,
+                      ],
                     ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: heroConnectButton,
+                    ),
+                    const SizedBox(height: 10),
+                    modeSegmentedBar,
+                    const SizedBox(height: 10),
+                    quickModeToggles,
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
         ),
@@ -930,11 +1018,16 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
+        onTap: onTap ??
+            () {
+              HapticFeedback.selectionClick();
+              onChanged(!isActive);
+            },
         child: AnimatedContainer(
           duration: ThemeDefine.durationState,
           curve: ThemeDefine.kCurveStandard,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: isDark
                 ? ThemeDefine.kColorDarkInner
@@ -942,9 +1035,9 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isActive
-                  ? iconColor.withValues(alpha: 0.45)
+                  ? iconColor.withValues(alpha: 0.5)
                   : theme.dividerColor.withValues(alpha: 0.35),
-              width: isActive ? 1.0 : 0.8,
+              width: isActive ? 1.2 : 0.8,
             ),
           ),
           child: Row(
@@ -952,19 +1045,21 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
               AnimatedContainer(
                 duration: ThemeDefine.durationState,
                 curve: ThemeDefine.kCurveStandard,
-                padding: const EdgeInsets.all(4),
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: (isActive ? iconColor : const Color(0xFF94A3B8))
-                      .withValues(alpha: isDark ? 0.2 : 0.12),
-                  borderRadius: BorderRadius.circular(6),
+                      .withValues(alpha: isDark ? 0.22 : 0.14),
+                  borderRadius: BorderRadius.circular(9),
                 ),
                 child: Icon(
                   icon,
-                  size: 15,
+                  size: 18,
                   color: isActive ? iconColor : const Color(0xFF94A3B8),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -973,23 +1068,24 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: isActive
                             ? theme.colorScheme.onSurface
-                            : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            : theme.colorScheme.onSurface.withValues(alpha: 0.78),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 1),
                     Text(
                       subtitle ?? (isActive ? tcontext.meta.enable : tcontext.meta.disable),
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                         color: isActive
                             ? iconColor
-                            : theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                            : theme.colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -997,43 +1093,37 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                   ],
                 ),
               ),
-          if (onSettingsTap != null) ...[
-            InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: onSettingsTap,
-              child: Padding(
-                padding: const EdgeInsets.all(2),
-                child: Icon(
-                  Icons.settings_outlined,
-                  size: 14,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+              if (onSettingsTap != null) ...[
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: onSettingsTap,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Icon(
+                      Icons.settings_outlined,
+                      size: 18,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 2),
-          ],
-          SizedBox(
-            width: 34,
-            height: 20,
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Switch(
+                const SizedBox(width: 2),
+              ],
+              Switch.adaptive(
                 value: isActive,
-                activeThumbColor: iconColor,
-                activeTrackColor: iconColor.withValues(alpha: 0.4),
+                activeThumbColor: Colors.white,
+                activeTrackColor: iconColor,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 onChanged: (val) {
                   HapticFeedback.selectionClick();
                   onChanged(val);
                 },
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-  ),
-);
+    );
   }
 
 
