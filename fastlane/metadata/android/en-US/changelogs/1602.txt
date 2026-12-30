@@ -1,0 +1,6 @@
+- Fixed freeze/black screen when setting subscription update interval to Disable
+- Fixed Android YAML overwrite for proxy-groups, rule-providers, and sub-rules
+- Added DNS Advanced, Sniffer, TUN, LAN, NTP, and Core settings with save-on-pop
+- Fixed BoolToTuple highlight, non-overwrite port/bind fields, empty auth, and grouping
+- Wired live Android sync for Always-on VPN, boot auto-connect, wake lock, and recents
+- Improved Xiaomi/MIUI/HyperOS home widget discovery with raster preview icons
