@@ -16,7 +16,6 @@ import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/geo_asset_manager.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
-import 'package:wmimo/i18n/strings.g.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
@@ -574,23 +573,18 @@ class ClashSettingManager {
       _setting.ProxyGroups ??= [];
       for (var template in pgTemplates) {
         final pg = overwriteProxyGroups[template.name];
-        if (pg == null) {
-          return ReturnResult(
-            error: ReturnResultError(
-              "${t.meta.proxyGroups} [${template.name}]: not exist",
-            ),
+        if (pg == null || pg.proxies.isEmpty) {
+          Log.w(
+            "Skipping proxy group template [${template.name}]: not bound or empty node list",
           );
-        }
-        if (pg.proxies.isEmpty) {
-          return ReturnResult(
-            error: ReturnResultError(
-              "${t.meta.proxyGroups} [${template.name}]->[${t.meta.proxyNodeList}] is empty",
-            ),
-          );
+          continue;
         }
         var newTemplate = template.clone();
         newTemplate.proxies = pg.proxies;
         _setting.ProxyGroups!.add(newTemplate.toJson());
+      }
+      if (_setting.ProxyGroups!.isEmpty) {
+        _setting.OverWriteProxyGroups = false;
       }
     }
     _setting.Extension?.AppendRules = appendRules;
