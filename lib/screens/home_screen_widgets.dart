@@ -564,59 +564,110 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       ],
     );
 
-    final Widget heroConnectButton = SizedBox(
-      height: 44,
-      child: FilledButton.icon(
-        focusNode: _focusNodeConnect,
-        style: FilledButton.styleFrom(
-          backgroundColor: connected
-              ? ThemeDefine.kColorBlue
-              : (Theme.of(context).brightness == Brightness.dark
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : ThemeDefine.kColorBlue.withValues(alpha: 0.12)),
-          foregroundColor: connected
-              ? Colors.white
-              : Theme.of(context).colorScheme.onSurface,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 0,
-        ),
-        icon: isTransitioning
-            ? SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: connected
-                      ? Colors.white
-                      : Theme.of(context).colorScheme.onSurface,
-                ),
-              )
-            : Icon(
-                connected
-                    ? Icons.power_settings_new_rounded
-                    : Icons.play_arrow_rounded,
-                size: 20,
+    final topDensity = settings.ui.homeTopDensity;
+    final connectStyle = settings.ui.homeConnectStyle;
+    final topLayout = settings.ui.homeTopLayout;
+    final cardSpacing = settings.ui.homeCardSpacing;
+    final splitRatio = settings.ui.homeSplitRatio;
+
+    final double controlHeight = switch (topDensity) {
+      ThemeDefine.kDensityCompact => 36.0,
+      ThemeDefine.kDensityLarge => 46.0,
+      _ => 40.0,
+    };
+    final double cardPad = switch (topDensity) {
+      ThemeDefine.kDensityCompact => 10.0,
+      ThemeDefine.kDensityLarge => 14.0,
+      _ => 12.0,
+    };
+    final double innerGap = switch (topDensity) {
+      ThemeDefine.kDensityCompact => 8.0,
+      ThemeDefine.kDensityLarge => 10.0,
+      _ => 9.0,
+    };
+    final double buttonFontSize = switch (topDensity) {
+      ThemeDefine.kDensityCompact => 13.0,
+      ThemeDefine.kDensityLarge => 14.5,
+      _ => 13.5,
+    };
+    final int leftFlex = switch (splitRatio) {
+      ThemeDefine.kSplitRatioBalanced => 50,
+      ThemeDefine.kSplitRatioLeftWide => 58,
+      _ => 42,
+    };
+    final int rightFlex = 100 - leftFlex;
+
+    final Widget heroConnectButton = connectStyle ==
+            ThemeDefine.kConnectStyleSwitch
+        ? SizedBox(
+            height: controlHeight,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Switch.adaptive(
+                focusNode: _focusNodeConnect,
+                value: connected,
+                activeThumbColor: Colors.white,
+                activeTrackColor: ThemeDefine.kColorBlue,
+                onChanged: (val) {
+                  HapticFeedback.lightImpact();
+                  _requestToggle(val, from: "switch");
+                },
               ),
-        label: Text(
-          isTransitioning
-              ? tcontext.meta.connecting
-              : (connected
-                  ? tcontext.meta.disconnect
-                  : tcontext.meta.connect),
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          _requestToggle(!connected, from: "switch");
-        },
-      ),
-    );
+            ),
+          )
+        : SizedBox(
+            height: controlHeight,
+            child: FilledButton.icon(
+              focusNode: _focusNodeConnect,
+              style: FilledButton.styleFrom(
+                backgroundColor: connected
+                    ? ThemeDefine.kColorBlue
+                    : (Theme.of(context).brightness == Brightness.dark
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : ThemeDefine.kColorBlue.withValues(alpha: 0.12)),
+                foregroundColor: connected
+                    ? Colors.white
+                    : Theme.of(context).colorScheme.onSurface,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
+              ),
+              icon: isTransitioning
+                  ? SizedBox(
+                      width: 15,
+                      height: 15,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: connected
+                            ? Colors.white
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
+                    )
+                  : Icon(
+                      connected
+                          ? Icons.power_settings_new_rounded
+                          : Icons.play_arrow_rounded,
+                      size: topDensity == ThemeDefine.kDensityCompact ? 18 : 20,
+                    ),
+              label: Text(
+                isTransitioning
+                    ? tcontext.meta.connecting
+                    : (connected
+                        ? tcontext.meta.disconnect
+                        : tcontext.meta.connect),
+                style: TextStyle(
+                  fontSize: buttonFontSize,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                _requestToggle(!connected, from: "switch");
+              },
+            ),
+          );
 
     final Widget tuneCardsButton = Tooltip(
       message: tcontext.meta.homeCardsManage,
@@ -627,8 +678,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
           if (mounted) setState(() {});
         },
         child: Container(
-          width: 44,
-          height: 44,
+          width: controlHeight,
+          height: controlHeight,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
@@ -643,7 +694,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
           ),
           child: Icon(
             Icons.tune_rounded,
-            size: 20,
+            size: topDensity == ThemeDefine.kDensityCompact ? 18 : 20,
             color: Theme.of(context)
                 .colorScheme
                 .onSurface
@@ -654,7 +705,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     );
 
     final Widget modeSegmentedBar = SizedBox(
-      height: 44,
+      height: controlHeight,
       child: SegmentedElevatedButton(
         segments: [
           SegemntedElevatedButtonItem(
@@ -811,26 +862,36 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(cardPad),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 720;
+                final isWide = switch (topLayout) {
+                  ThemeDefine.kTopLayoutSplit => constraints.maxWidth >= 480,
+                  ThemeDefine.kTopLayoutStacked => false,
+                  _ => constraints.maxWidth >= 720,
+                };
                 if (isWide) {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
-                        flex: 42,
+                        flex: leftFlex,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             statusAndNodeInfo,
-                            const SizedBox(height: 12),
+                            SizedBox(height: innerGap + 2),
                             Row(
                               children: [
-                                Expanded(child: heroConnectButton),
-                                const SizedBox(width: 10),
+                                if (connectStyle ==
+                                    ThemeDefine.kConnectStyleSwitch) ...[
+                                  heroConnectButton,
+                                  const Spacer(),
+                                ] else ...[
+                                  Expanded(child: heroConnectButton),
+                                  SizedBox(width: innerGap),
+                                ],
                                 tuneCardsButton,
                               ],
                             ),
@@ -839,12 +900,12 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        flex: 58,
+                        flex: rightFlex,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             modeSegmentedBar,
-                            const SizedBox(height: 10),
+                            SizedBox(height: innerGap),
                             quickModeToggles,
                           ],
                         ),
@@ -858,17 +919,24 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                       children: [
                         Expanded(child: statusAndNodeInfo),
                         const SizedBox(width: 8),
+                        if (connectStyle ==
+                            ThemeDefine.kConnectStyleSwitch) ...[
+                          heroConnectButton,
+                          const SizedBox(width: 6),
+                        ],
                         tuneCardsButton,
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: heroConnectButton,
-                    ),
-                    const SizedBox(height: 10),
+                    if (connectStyle != ThemeDefine.kConnectStyleSwitch) ...[
+                      SizedBox(height: innerGap),
+                      SizedBox(
+                        width: double.infinity,
+                        child: heroConnectButton,
+                      ),
+                    ],
+                    SizedBox(height: innerGap),
                     modeSegmentedBar,
-                    const SizedBox(height: 10),
+                    SizedBox(height: innerGap),
                     quickModeToggles,
                   ],
                 );
@@ -877,7 +945,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
           ),
         ),
         if (ProfileManager.getProfiles().isEmpty) ...[
-          const SizedBox(height: 10),
+          SizedBox(height: cardSpacing),
           _buildQuickStartCard(context, tcontext),
         ],
         // 首页卡片动态排布 (支持自定义拖拽排序、卡片显隐与宽屏双栏并列)
@@ -941,7 +1009,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(child: pendingPair[0]),
-                    const SizedBox(width: 10),
+                    SizedBox(width: cardSpacing),
                     Expanded(child: pendingPair[1]),
                   ],
                 ));
@@ -976,7 +1044,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
             return Column(
               children: [
                 for (int i = 0; i < renderedRows.length; i++) ...[
-                  SizedBox(height: i == 0 ? 8 : 10),
+                  SizedBox(height: cardSpacing),
                   renderedRows[i],
                 ],
               ],
@@ -1046,6 +1114,22 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tcontext = Translations.of(context);
+    final topDensity = SettingManager.getConfig().ui.homeTopDensity;
+    final double wideMinHeight = switch (topDensity) {
+      ThemeDefine.kDensityCompact => 48.0,
+      ThemeDefine.kDensityLarge => 62.0,
+      _ => 54.0,
+    };
+    final double widePadV = switch (topDensity) {
+      ThemeDefine.kDensityCompact => 6.0,
+      ThemeDefine.kDensityLarge => 10.0,
+      _ => 8.0,
+    };
+    final double wideIconBox = switch (topDensity) {
+      ThemeDefine.kDensityCompact => 28.0,
+      ThemeDefine.kDensityLarge => 34.0,
+      _ => 32.0,
+    };
 
     return Material(
       color: Colors.transparent,
@@ -1086,8 +1170,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
             final iconBox = AnimatedContainer(
               duration: ThemeDefine.durationState,
               curve: ThemeDefine.kCurveStandard,
-              width: isCompact ? 30 : 34,
-              height: isCompact ? 30 : 34,
+              width: isCompact ? 30 : wideIconBox,
+              height: isCompact ? 30 : wideIconBox,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: (isActive ? iconColor : const Color(0xFF94A3B8))
@@ -1096,7 +1180,9 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
               ),
               child: Icon(
                 icon,
-                size: isCompact ? 16 : 18,
+                size: isCompact
+                    ? 16
+                    : (topDensity == ThemeDefine.kDensityCompact ? 16 : 18),
                 color: isActive ? iconColor : const Color(0xFF94A3B8),
               ),
             );
@@ -1129,10 +1215,12 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
             return AnimatedContainer(
               duration: ThemeDefine.durationState,
               curve: ThemeDefine.kCurveStandard,
-              constraints: BoxConstraints(minHeight: isCompact ? 76 : 60),
+              constraints: BoxConstraints(
+                minHeight: isCompact ? 76 : wideMinHeight,
+              ),
               padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 10 : 12,
-                vertical: isCompact ? 9 : 10,
+                horizontal: isCompact ? 10 : 11,
+                vertical: isCompact ? 9 : widePadV,
               ),
               decoration: BoxDecoration(
                 color: isDark

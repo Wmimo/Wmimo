@@ -88,6 +88,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$widget$en widget = Translations$widget$en._(_root);
 	late final Translations$script$en script = Translations$script$en._(_root);
 	late final Translations$settingTips$en settingTips = Translations$settingTips$en._(_root);
+	late final Translations$uiCustom$en uiCustom = Translations$uiCustom$en._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -3484,6 +3485,111 @@ class Translations$settingTips$en {
 	String get snifferPortWhitelist => 'port-whitelist\nOnly sniff traffic on these ports or ranges (e.g. 80, 443, 8080-8880).';
 }
 
+// Path: uiCustom
+class Translations$uiCustom$en {
+	Translations$uiCustom$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Appearance & Sizing'
+	String get sectionGlobal => 'Appearance & Sizing';
+
+	/// en: 'Home Card Style'
+	String get sectionHome => 'Home Card Style';
+
+	/// en: 'UI Density'
+	String get density => 'UI Density';
+
+	/// en: 'Compact'
+	String get densityCompact => 'Compact';
+
+	/// en: 'Standard'
+	String get densityStandard => 'Standard';
+
+	/// en: 'Comfortable'
+	String get densityComfortable => 'Comfortable';
+
+	/// en: 'Large'
+	String get densityLarge => 'Large';
+
+	/// en: 'Font Scale'
+	String get fontScale => 'Font Scale';
+
+	/// en: 'Card Corner Radius'
+	String get cardRadius => 'Card Corner Radius';
+
+	/// en: 'Small (6px)'
+	String get radiusSmall => 'Small (6px)';
+
+	/// en: 'Medium (14px)'
+	String get radiusMedium => 'Medium (14px)';
+
+	/// en: 'Default (18px)'
+	String get radiusDefault => 'Default (18px)';
+
+	/// en: 'Large (24px)'
+	String get radiusLarge => 'Large (24px)';
+
+	/// en: 'Card Style'
+	String get cardStyle => 'Card Style';
+
+	/// en: 'Outlined'
+	String get cardStyleOutlined => 'Outlined';
+
+	/// en: 'Shadow'
+	String get cardStyleElevated => 'Shadow';
+
+	/// en: 'Flat'
+	String get cardStyleFlat => 'Flat';
+
+	/// en: 'Pure Black (AMOLED)'
+	String get amoledDark => 'Pure Black (AMOLED)';
+
+	/// en: 'Use pure black background in dark mode'
+	String get amoledDarkTips => 'Use pure black background in dark mode';
+
+	/// en: 'Top Card Size'
+	String get homeTopDensity => 'Top Card Size';
+
+	/// en: 'Connect Control'
+	String get homeConnectStyle => 'Connect Control';
+
+	/// en: 'Button'
+	String get connectStyleButton => 'Button';
+
+	/// en: 'Switch'
+	String get connectStyleSwitch => 'Switch';
+
+	/// en: 'Top Card Layout'
+	String get homeTopLayout => 'Top Card Layout';
+
+	/// en: 'Auto'
+	String get topLayoutAuto => 'Auto';
+
+	/// en: 'Split'
+	String get topLayoutSplit => 'Split';
+
+	/// en: 'Stacked'
+	String get topLayoutStacked => 'Stacked';
+
+	/// en: 'Card Spacing'
+	String get homeCardSpacing => 'Card Spacing';
+
+	/// en: 'Split Ratio'
+	String get homeSplitRatio => 'Split Ratio';
+
+	/// en: '42:58'
+	String get ratioLeftNarrow => '42:58';
+
+	/// en: '50:50'
+	String get ratioBalanced => '50:50';
+
+	/// en: '58:42'
+	String get ratioLeftWide => '58:42';
+}
+
 // Path: main.tray
 class Translations$main$tray$en {
 	Translations$main$tray$en._(this._root);
@@ -4683,6 +4789,38 @@ extension on Translations {
 			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\nSource IP CIDR ranges excluded from sniffing.',
 			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\nDestination IP CIDR ranges excluded from sniffing.',
 			'settingTips.snifferPortWhitelist' => 'port-whitelist\nOnly sniff traffic on these ports or ranges (e.g. 80, 443, 8080-8880).',
+			'uiCustom.sectionGlobal' => 'Appearance & Sizing',
+			'uiCustom.sectionHome' => 'Home Card Style',
+			'uiCustom.density' => 'UI Density',
+			'uiCustom.densityCompact' => 'Compact',
+			'uiCustom.densityStandard' => 'Standard',
+			'uiCustom.densityComfortable' => 'Comfortable',
+			'uiCustom.densityLarge' => 'Large',
+			'uiCustom.fontScale' => 'Font Scale',
+			'uiCustom.cardRadius' => 'Card Corner Radius',
+			'uiCustom.radiusSmall' => 'Small (6px)',
+			'uiCustom.radiusMedium' => 'Medium (14px)',
+			'uiCustom.radiusDefault' => 'Default (18px)',
+			'uiCustom.radiusLarge' => 'Large (24px)',
+			'uiCustom.cardStyle' => 'Card Style',
+			'uiCustom.cardStyleOutlined' => 'Outlined',
+			'uiCustom.cardStyleElevated' => 'Shadow',
+			'uiCustom.cardStyleFlat' => 'Flat',
+			'uiCustom.amoledDark' => 'Pure Black (AMOLED)',
+			'uiCustom.amoledDarkTips' => 'Use pure black background in dark mode',
+			'uiCustom.homeTopDensity' => 'Top Card Size',
+			'uiCustom.homeConnectStyle' => 'Connect Control',
+			'uiCustom.connectStyleButton' => 'Button',
+			'uiCustom.connectStyleSwitch' => 'Switch',
+			'uiCustom.homeTopLayout' => 'Top Card Layout',
+			'uiCustom.topLayoutAuto' => 'Auto',
+			'uiCustom.topLayoutSplit' => 'Split',
+			'uiCustom.topLayoutStacked' => 'Stacked',
+			'uiCustom.homeCardSpacing' => 'Card Spacing',
+			'uiCustom.homeSplitRatio' => 'Split Ratio',
+			'uiCustom.ratioLeftNarrow' => '42:58',
+			'uiCustom.ratioBalanced' => '50:50',
+			'uiCustom.ratioLeftWide' => '58:42',
 			_ => null,
 		};
 	}

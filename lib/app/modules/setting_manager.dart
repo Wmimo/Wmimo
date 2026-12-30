@@ -40,6 +40,16 @@ class SettingConfigItemUI {
   bool perAppHideAppIcon = false;
   bool sideBySideLayout = true;
   bool enableAnimations = true;
+  String uiDensity = ThemeDefine.kDensityStandard;
+  double uiFontScale = ThemeDefine.kDefaultFontScale;
+  double uiCardRadius = ThemeDefine.kDefaultCardRadius;
+  String uiCardStyle = ThemeDefine.kCardStyleOutlined;
+  bool amoledDark = false;
+  String homeTopDensity = ThemeDefine.kDensityStandard;
+  String homeConnectStyle = ThemeDefine.kConnectStyleButton;
+  String homeTopLayout = ThemeDefine.kTopLayoutAuto;
+  double homeCardSpacing = ThemeDefine.kDefaultHomeCardSpacing;
+  String homeSplitRatio = ThemeDefine.kSplitRatioLeftNarrow;
   bool showTrafficChart = true;
   bool showWebsiteTest = true;
   bool showIpInfo = true;
@@ -70,6 +80,16 @@ class SettingConfigItemUI {
     'perapp_hide_app_icon': perAppHideAppIcon,
     'side_by_side_layout': sideBySideLayout,
     'enable_animations': enableAnimations,
+    'ui_density': uiDensity,
+    'ui_font_scale': uiFontScale,
+    'ui_card_radius': uiCardRadius,
+    'ui_card_style': uiCardStyle,
+    'amoled_dark': amoledDark,
+    'home_top_density': homeTopDensity,
+    'home_connect_style': homeConnectStyle,
+    'home_top_layout': homeTopLayout,
+    'home_card_spacing': homeCardSpacing,
+    'home_split_ratio': homeSplitRatio,
     'show_traffic_chart': showTrafficChart,
     'show_website_test': showWebsiteTest,
     'show_ip_info': showIpInfo,
@@ -114,6 +134,57 @@ class SettingConfigItemUI {
     sideBySideLayout = map["side_by_side_layout"] ?? true;
     enableAnimations = map["enable_animations"] ?? true;
     ThemeDefine.enableAnimations = enableAnimations;
+    final rawDensity = (map["ui_density"] as String?)?.trim().toLowerCase();
+    uiDensity = (rawDensity == ThemeDefine.kDensityCompact ||
+            rawDensity == ThemeDefine.kDensityComfortable)
+        ? rawDensity!
+        : ThemeDefine.kDensityStandard;
+    final rawFontScale = (map["ui_font_scale"] as num?)?.toDouble();
+    uiFontScale = (rawFontScale != null && rawFontScale >= 0.8 && rawFontScale <= 1.35)
+        ? rawFontScale
+        : ThemeDefine.kDefaultFontScale;
+    final rawRadius = (map["ui_card_radius"] as num?)?.toDouble();
+    uiCardRadius = (rawRadius != null && rawRadius >= 0 && rawRadius <= 28)
+        ? rawRadius
+        : ThemeDefine.kDefaultCardRadius;
+    final rawCardStyle = (map["ui_card_style"] as String?)?.trim().toLowerCase();
+    uiCardStyle = (rawCardStyle == ThemeDefine.kCardStyleElevated ||
+            rawCardStyle == ThemeDefine.kCardStyleFlat)
+        ? rawCardStyle!
+        : ThemeDefine.kCardStyleOutlined;
+    amoledDark = map["amoled_dark"] ?? false;
+    ThemeDefine.uiDensity = uiDensity;
+    ThemeDefine.uiFontScale = uiFontScale;
+    ThemeDefine.uiCardRadius = uiCardRadius;
+    ThemeDefine.uiCardStyle = uiCardStyle;
+    ThemeDefine.amoledDark = amoledDark;
+    final rawHomeTopDensity =
+        (map["home_top_density"] as String?)?.trim().toLowerCase();
+    homeTopDensity = (rawHomeTopDensity == ThemeDefine.kDensityCompact ||
+            rawHomeTopDensity == ThemeDefine.kDensityLarge)
+        ? rawHomeTopDensity!
+        : ThemeDefine.kDensityStandard;
+    final rawConnectStyle =
+        (map["home_connect_style"] as String?)?.trim().toLowerCase();
+    homeConnectStyle = rawConnectStyle == ThemeDefine.kConnectStyleSwitch
+        ? ThemeDefine.kConnectStyleSwitch
+        : ThemeDefine.kConnectStyleButton;
+    final rawTopLayout =
+        (map["home_top_layout"] as String?)?.trim().toLowerCase();
+    homeTopLayout = (rawTopLayout == ThemeDefine.kTopLayoutSplit ||
+            rawTopLayout == ThemeDefine.kTopLayoutStacked)
+        ? rawTopLayout!
+        : ThemeDefine.kTopLayoutAuto;
+    final rawSpacing = (map["home_card_spacing"] as num?)?.toDouble();
+    homeCardSpacing = (rawSpacing != null && rawSpacing >= 0 && rawSpacing <= 24)
+        ? rawSpacing
+        : ThemeDefine.kDefaultHomeCardSpacing;
+    final rawSplitRatio =
+        (map["home_split_ratio"] as String?)?.trim().toLowerCase();
+    homeSplitRatio = (rawSplitRatio == ThemeDefine.kSplitRatioBalanced ||
+            rawSplitRatio == ThemeDefine.kSplitRatioLeftWide)
+        ? rawSplitRatio!
+        : ThemeDefine.kSplitRatioLeftNarrow;
     showTrafficChart = map["show_traffic_chart"] ?? true;
     showWebsiteTest = map["show_website_test"] ?? true;
     showIpInfo = map["show_ip_info"] ?? true;

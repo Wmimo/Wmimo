@@ -534,13 +534,24 @@ class MyAppState extends State<MyApp>
                   : HomeScreen(launchUrl: schemeArg.trim()),
               builder: (context, widget) {
                 final ui = SettingManager.getConfig().ui;
-                if (!ui.disableFontScaler && ui.enableAnimations) {
+                final hasCustomScale = (ui.uiFontScale - 1.0).abs() > 0.005;
+                if (!ui.disableFontScaler &&
+                    ui.enableAnimations &&
+                    !hasCustomScale) {
                   return widget!;
                 }
+                final mq = MediaQuery.of(context);
+                TextScaler? scaler;
+                if (ui.disableFontScaler) {
+                  scaler = TextScaler.linear(ui.uiFontScale);
+                } else if (hasCustomScale) {
+                  scaler = TextScaler.linear(
+                    mq.textScaler.scale(1.0) * ui.uiFontScale,
+                  );
+                }
                 return MediaQuery(
-                  data: MediaQuery.of(context).copyWith(
-                    textScaler:
-                        ui.disableFontScaler ? TextScaler.noScaling : null,
+                  data: mq.copyWith(
+                    textScaler: scaler,
                     disableAnimations: !ui.enableAnimations ? true : null,
                   ),
                   child: widget!,

@@ -78,6 +78,7 @@ class TranslationsKo with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$widget$ko widget = _Translations$widget$ko._(_root);
 	@override late final _Translations$script$ko script = _Translations$script$ko._(_root);
 	@override late final _Translations$settingTips$ko settingTips = _Translations$settingTips$ko._(_root);
+	@override late final _Translations$uiCustom$ko uiCustom = _Translations$uiCustom$ko._(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1344,6 +1345,47 @@ class _Translations$settingTips$ko implements Translations$settingTips$en {
 	@override String get snifferPortWhitelist => 'port-whitelist\n스니핑 대상 포트/범위 (예: 80, 443, 8080-8880).';
 }
 
+// Path: uiCustom
+class _Translations$uiCustom$ko implements Translations$uiCustom$en {
+	_Translations$uiCustom$ko._(this._root);
+
+	final TranslationsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get sectionGlobal => 'Appearance & Sizing';
+	@override String get sectionHome => 'Home Card Style';
+	@override String get density => 'UI Density';
+	@override String get densityCompact => 'Compact';
+	@override String get densityStandard => 'Standard';
+	@override String get densityComfortable => 'Comfortable';
+	@override String get densityLarge => 'Large';
+	@override String get fontScale => 'Font Scale';
+	@override String get cardRadius => 'Card Corner Radius';
+	@override String get radiusSmall => 'Small (6px)';
+	@override String get radiusMedium => 'Medium (14px)';
+	@override String get radiusDefault => 'Default (18px)';
+	@override String get radiusLarge => 'Large (24px)';
+	@override String get cardStyle => 'Card Style';
+	@override String get cardStyleOutlined => 'Outlined';
+	@override String get cardStyleElevated => 'Shadow';
+	@override String get cardStyleFlat => 'Flat';
+	@override String get amoledDark => 'Pure Black (AMOLED)';
+	@override String get amoledDarkTips => 'Use pure black background in dark mode';
+	@override String get homeTopDensity => 'Top Card Size';
+	@override String get homeConnectStyle => 'Connect Control';
+	@override String get connectStyleButton => 'Button';
+	@override String get connectStyleSwitch => 'Switch';
+	@override String get homeTopLayout => 'Top Card Layout';
+	@override String get topLayoutAuto => 'Auto';
+	@override String get topLayoutSplit => 'Split';
+	@override String get topLayoutStacked => 'Stacked';
+	@override String get homeCardSpacing => 'Card Spacing';
+	@override String get homeSplitRatio => 'Split Ratio';
+	@override String get ratioLeftNarrow => '42:58';
+	@override String get ratioBalanced => '50:50';
+	@override String get ratioLeftWide => '58:42';
+}
+
 // Path: main.tray
 class _Translations$main$tray$ko implements Translations$main$tray$en {
 	_Translations$main$tray$ko._(this._root);
@@ -2495,6 +2537,38 @@ extension on TranslationsKo {
 			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\n스니핑에서 제외할 출발지 IP CIDR.',
 			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\n스니핑에서 제외할 목적지 IP CIDR.',
 			'settingTips.snifferPortWhitelist' => 'port-whitelist\n스니핑 대상 포트/범위 (예: 80, 443, 8080-8880).',
+			'uiCustom.sectionGlobal' => 'Appearance & Sizing',
+			'uiCustom.sectionHome' => 'Home Card Style',
+			'uiCustom.density' => 'UI Density',
+			'uiCustom.densityCompact' => 'Compact',
+			'uiCustom.densityStandard' => 'Standard',
+			'uiCustom.densityComfortable' => 'Comfortable',
+			'uiCustom.densityLarge' => 'Large',
+			'uiCustom.fontScale' => 'Font Scale',
+			'uiCustom.cardRadius' => 'Card Corner Radius',
+			'uiCustom.radiusSmall' => 'Small (6px)',
+			'uiCustom.radiusMedium' => 'Medium (14px)',
+			'uiCustom.radiusDefault' => 'Default (18px)',
+			'uiCustom.radiusLarge' => 'Large (24px)',
+			'uiCustom.cardStyle' => 'Card Style',
+			'uiCustom.cardStyleOutlined' => 'Outlined',
+			'uiCustom.cardStyleElevated' => 'Shadow',
+			'uiCustom.cardStyleFlat' => 'Flat',
+			'uiCustom.amoledDark' => 'Pure Black (AMOLED)',
+			'uiCustom.amoledDarkTips' => 'Use pure black background in dark mode',
+			'uiCustom.homeTopDensity' => 'Top Card Size',
+			'uiCustom.homeConnectStyle' => 'Connect Control',
+			'uiCustom.connectStyleButton' => 'Button',
+			'uiCustom.connectStyleSwitch' => 'Switch',
+			'uiCustom.homeTopLayout' => 'Top Card Layout',
+			'uiCustom.topLayoutAuto' => 'Auto',
+			'uiCustom.topLayoutSplit' => 'Split',
+			'uiCustom.topLayoutStacked' => 'Stacked',
+			'uiCustom.homeCardSpacing' => 'Card Spacing',
+			'uiCustom.homeSplitRatio' => 'Split Ratio',
+			'uiCustom.ratioLeftNarrow' => '42:58',
+			'uiCustom.ratioBalanced' => '50:50',
+			'uiCustom.ratioLeftWide' => '58:42',
 			_ => null,
 		};
 	}

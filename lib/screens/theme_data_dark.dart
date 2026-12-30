@@ -8,30 +8,43 @@ class ThemeDataDark {
 
   static ThemeData theme(BuildContext context) {
     final darkPrimary = ThemeDefine.adaptiveAccent(Brightness.dark);
+    final isAmoled = ThemeDefine.amoledDark;
+    final bgColor = isAmoled ? Colors.black : ThemeDefine.kColorDarkBg;
+    final sidebarColor =
+        isAmoled ? const Color(0xFF060607) : ThemeDefine.kColorDarkSidebar;
+    final cardColor =
+        isAmoled ? const Color(0xFF0D0D0F) : ThemeDefine.kColorDarkCard;
+    final elevatedColor =
+        isAmoled ? const Color(0xFF17171A) : ThemeDefine.kColorDarkElevated;
+    final borderColor =
+        isAmoled ? const Color(0xFF1F1F23) : ThemeDefine.kColorDarkBorder;
+    final cardRadius = ThemeDefine.uiCardRadius;
+
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: darkPrimary,
       primary: darkPrimary,
       onPrimary: ThemeDefine.onColor(darkPrimary),
       brightness: Brightness.dark,
-      surface: mainBgColor,
+      surface: bgColor,
     ).copyWith(
-      surface: ThemeDefine.kColorDarkBg,
-      surfaceDim: const Color(0xFF0D0D0E),
+      surface: bgColor,
+      surfaceDim: isAmoled ? Colors.black : const Color(0xFF0D0D0E),
       surfaceBright: const Color(0xFF2C2C2E),
-      surfaceContainerLowest: const Color(0xFF0E0E10),
-      surfaceContainerLow: ThemeDefine.kColorDarkSidebar,
-      surfaceContainer: ThemeDefine.kColorDarkCard,
-      surfaceContainerHigh: ThemeDefine.kColorDarkElevated,
+      surfaceContainerLowest: isAmoled ? Colors.black : const Color(0xFF0E0E10),
+      surfaceContainerLow: sidebarColor,
+      surfaceContainer: cardColor,
+      surfaceContainerHigh: elevatedColor,
       surfaceContainerHighest: const Color(0xFF323236),
       onSurface: const Color(0xFFF2F2F7),
       onSurfaceVariant: const Color(0xFF98989D),
       outline: const Color(0xFF3A3A3C),
-      outlineVariant: ThemeDefine.kColorDarkBorder,
+      outlineVariant: borderColor,
       surfaceTint: Colors.transparent,
     );
 
     return ThemeData(
       useMaterial3: true,
+      visualDensity: ThemeDefine.visualDensity,
       colorScheme: scheme,
       platform: TargetPlatform.iOS,
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -43,58 +56,50 @@ class ThemeDataDark {
           TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
         },
       ),
-      scaffoldBackgroundColor: ThemeDefine.kColorDarkBg,
-      canvasColor: ThemeDefine.kColorDarkCard,
-      cardColor: ThemeDefine.kColorDarkCard,
-      dividerColor: ThemeDefine.kColorDarkBorder,
+      scaffoldBackgroundColor: bgColor,
+      canvasColor: cardColor,
+      cardColor: cardColor,
+      dividerColor: borderColor,
       focusColor: ThemeDefine.kColorBlue.withValues(alpha: 0.22),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: ThemeDefine.kColorDarkBg,
+      appBarTheme: AppBarTheme(
+        backgroundColor: bgColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
-      cardTheme: CardThemeData(
-        color: ThemeDefine.kColorDarkCard,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(
-            color: ThemeDefine.kColorDarkBorder,
-            width: 0.8,
-          ),
-        ),
+      cardTheme: ThemeDefine.buildCardTheme(
+        color: cardColor,
+        borderColor: borderColor,
+        isDark: true,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: ThemeDefine.kColorDarkCard,
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(
-            color: ThemeDefine.kColorDarkBorder,
+          borderRadius: BorderRadius.circular(cardRadius.clamp(8.0, 22.0)),
+          side: BorderSide(
+            color: borderColor,
             width: 0.8,
           ),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: ThemeDefine.kColorDarkElevated,
+        color: elevatedColor,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(
-            color: ThemeDefine.kColorDarkBorder,
+          side: BorderSide(
+            color: borderColor,
             width: 0.8,
           ),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: ThemeDefine.kColorDarkBorder,
+      dividerTheme: DividerThemeData(
+        color: borderColor,
         thickness: 0.8,
         space: 1,
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: ThemeDefine.kColorDarkCard,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
       ),
       inputDecorationTheme: InputDecorationTheme(

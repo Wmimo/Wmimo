@@ -113,6 +113,81 @@ class ThemeDefine {
   static const String kLayoutModeDesktop = "desktop";
   static const String kLayoutModeMobile = "mobile";
 
+  // UI Customization Tokens
+  static const String kDensityCompact = "compact";
+  static const String kDensityStandard = "standard";
+  static const String kDensityComfortable = "comfortable";
+  static const String kDensityLarge = "large";
+
+  static const String kCardStyleOutlined = "outlined";
+  static const String kCardStyleElevated = "elevated";
+  static const String kCardStyleFlat = "flat";
+
+  static const String kConnectStyleButton = "button";
+  static const String kConnectStyleSwitch = "switch";
+
+  static const String kTopLayoutAuto = "auto";
+  static const String kTopLayoutSplit = "split";
+  static const String kTopLayoutStacked = "stacked";
+
+  static const String kSplitRatioLeftNarrow = "left_narrow";
+  static const String kSplitRatioBalanced = "balanced";
+  static const String kSplitRatioLeftWide = "left_wide";
+
+  static const double kDefaultCardRadius = 18.0;
+  static const double kDefaultHomeCardSpacing = 10.0;
+  static const double kDefaultFontScale = 1.0;
+
+  static String uiDensity = kDensityStandard;
+  static double uiFontScale = kDefaultFontScale;
+  static double uiCardRadius = kDefaultCardRadius;
+  static String uiCardStyle = kCardStyleOutlined;
+  static bool amoledDark = false;
+
+  static VisualDensity get visualDensity => switch (uiDensity) {
+        kDensityCompact => VisualDensity.compact,
+        kDensityComfortable => VisualDensity.comfortable,
+        _ => VisualDensity.standard,
+      };
+
+  static CardThemeData buildCardTheme({
+    required Color color,
+    required Color borderColor,
+    required bool isDark,
+  }) {
+    final radius = BorderRadius.circular(uiCardRadius);
+    switch (uiCardStyle) {
+      case kCardStyleElevated:
+        return CardThemeData(
+          color: color,
+          surfaceTintColor: Colors.transparent,
+          elevation: isDark ? 4 : 3,
+          shadowColor: Colors.black.withValues(alpha: isDark ? 0.55 : 0.14),
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: radius),
+        );
+      case kCardStyleFlat:
+        return CardThemeData(
+          color: color,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: radius),
+        );
+      default:
+        return CardThemeData(
+          color: color,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: borderColor, width: 0.8),
+          ),
+        );
+    }
+  }
+
   // 4-Tier Radius Hierarchy
   static const double kRadiusLarge = 16.0;
   static const double kRadiusMedium = 12.0;

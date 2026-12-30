@@ -78,6 +78,7 @@ class TranslationsZhCn with BaseTranslations<AppLocale, Translations> implements
 	@override late final Translations$widget$zh_CN widget = Translations$widget$zh_CN.internal(_root);
 	@override late final Translations$script$zh_CN script = Translations$script$zh_CN.internal(_root);
 	@override late final Translations$settingTips$zh_CN settingTips = Translations$settingTips$zh_CN.internal(_root);
+	@override late final Translations$uiCustom$zh_CN uiCustom = Translations$uiCustom$zh_CN.internal(_root);
 }
 
 // Path: WelcomeLanguageScreen
@@ -1344,6 +1345,47 @@ class Translations$settingTips$zh_CN implements Translations$settingTips$en {
 	@override String get snifferPortWhitelist => 'port-whitelist\n仅对指定端口或范围启用嗅探（如 80、443、8080-8880）。';
 }
 
+// Path: uiCustom
+class Translations$uiCustom$zh_CN implements Translations$uiCustom$en {
+	Translations$uiCustom$zh_CN.internal(this._root);
+
+	final TranslationsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sectionGlobal => '外观与尺寸';
+	@override String get sectionHome => '首页卡片样式';
+	@override String get density => '界面紧凑度';
+	@override String get densityCompact => '紧凑';
+	@override String get densityStandard => '标准';
+	@override String get densityComfortable => '宽松';
+	@override String get densityLarge => '大号';
+	@override String get fontScale => '字体大小倍率';
+	@override String get cardRadius => '卡片圆角';
+	@override String get radiusSmall => '小 (6px)';
+	@override String get radiusMedium => '中 (14px)';
+	@override String get radiusDefault => '默认 (18px)';
+	@override String get radiusLarge => '大 (24px)';
+	@override String get cardStyle => '卡片风格';
+	@override String get cardStyleOutlined => '描边';
+	@override String get cardStyleElevated => '阴影';
+	@override String get cardStyleFlat => '扁平';
+	@override String get amoledDark => '纯黑模式 (AMOLED)';
+	@override String get amoledDarkTips => '深色主题下使用纯黑背景';
+	@override String get homeTopDensity => '顶部控制卡尺寸';
+	@override String get homeConnectStyle => '连接控件样式';
+	@override String get connectStyleButton => '按钮';
+	@override String get connectStyleSwitch => '开关';
+	@override String get homeTopLayout => '顶部卡片布局';
+	@override String get topLayoutAuto => '自动';
+	@override String get topLayoutSplit => '双栏';
+	@override String get topLayoutStacked => '单栏';
+	@override String get homeCardSpacing => '卡片间距';
+	@override String get homeSplitRatio => '双栏列宽比例';
+	@override String get ratioLeftNarrow => '42:58';
+	@override String get ratioBalanced => '50:50';
+	@override String get ratioLeftWide => '58:42';
+}
+
 // Path: main.tray
 class Translations$main$tray$zh_CN implements Translations$main$tray$en {
 	Translations$main$tray$zh_CN.internal(this._root);
@@ -2495,6 +2537,38 @@ extension on TranslationsZhCn {
 			'settingTips.snifferSkipSrcAddress' => 'skip-src-address\n跳过嗅探的源 IP CIDR 网段列表。',
 			'settingTips.snifferSkipDstAddress' => 'skip-dst-address\n跳过嗅探的目标 IP CIDR 网段列表。',
 			'settingTips.snifferPortWhitelist' => 'port-whitelist\n仅对指定端口或范围启用嗅探（如 80、443、8080-8880）。',
+			'uiCustom.sectionGlobal' => '外观与尺寸',
+			'uiCustom.sectionHome' => '首页卡片样式',
+			'uiCustom.density' => '界面紧凑度',
+			'uiCustom.densityCompact' => '紧凑',
+			'uiCustom.densityStandard' => '标准',
+			'uiCustom.densityComfortable' => '宽松',
+			'uiCustom.densityLarge' => '大号',
+			'uiCustom.fontScale' => '字体大小倍率',
+			'uiCustom.cardRadius' => '卡片圆角',
+			'uiCustom.radiusSmall' => '小 (6px)',
+			'uiCustom.radiusMedium' => '中 (14px)',
+			'uiCustom.radiusDefault' => '默认 (18px)',
+			'uiCustom.radiusLarge' => '大 (24px)',
+			'uiCustom.cardStyle' => '卡片风格',
+			'uiCustom.cardStyleOutlined' => '描边',
+			'uiCustom.cardStyleElevated' => '阴影',
+			'uiCustom.cardStyleFlat' => '扁平',
+			'uiCustom.amoledDark' => '纯黑模式 (AMOLED)',
+			'uiCustom.amoledDarkTips' => '深色主题下使用纯黑背景',
+			'uiCustom.homeTopDensity' => '顶部控制卡尺寸',
+			'uiCustom.homeConnectStyle' => '连接控件样式',
+			'uiCustom.connectStyleButton' => '按钮',
+			'uiCustom.connectStyleSwitch' => '开关',
+			'uiCustom.homeTopLayout' => '顶部卡片布局',
+			'uiCustom.topLayoutAuto' => '自动',
+			'uiCustom.topLayoutSplit' => '双栏',
+			'uiCustom.topLayoutStacked' => '单栏',
+			'uiCustom.homeCardSpacing' => '卡片间距',
+			'uiCustom.homeSplitRatio' => '双栏列宽比例',
+			'uiCustom.ratioLeftNarrow' => '42:58',
+			'uiCustom.ratioBalanced' => '50:50',
+			'uiCustom.ratioLeftWide' => '58:42',
 			_ => null,
 		};
 	}

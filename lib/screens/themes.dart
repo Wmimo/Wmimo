@@ -42,6 +42,10 @@ class Themes with ChangeNotifier {
     }
   }
 
+  void refresh() {
+    notifyListeners();
+  }
+
   void setAccentColor(int colorValue, bool notify) {
     final normalized = (colorValue & 0x00FFFFFF) | 0xFF000000;
     _accentColor = normalized;

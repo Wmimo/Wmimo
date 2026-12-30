@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/theme_define.dart';
+import 'package:wmimo/screens/themes.dart';
 
 class HomeCardsManagerSheet extends StatefulWidget {
   final bool isDialog;
@@ -84,7 +86,21 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: _buildTilesList(context, isDark, theme, tcontext, ui),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildStyleControlsSection(
+                        context,
+                        isDark,
+                        theme,
+                        tcontext,
+                        ui,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildTilesList(context, isDark, theme, tcontext, ui),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -146,7 +162,27 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
                     Flexible(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        child: _buildTilesList(context, isDark, theme, tcontext, ui),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildStyleControlsSection(
+                              context,
+                              isDark,
+                              theme,
+                              tcontext,
+                              ui,
+                            ),
+                            const SizedBox(height: 12),
+                            _buildTilesList(
+                              context,
+                              isDark,
+                              theme,
+                              tcontext,
+                              ui,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -545,6 +581,195 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
     );
   }
 
+  Widget _buildStyleControlsSection(
+    BuildContext context,
+    bool isDark,
+    ThemeData theme,
+    Translations tcontext,
+    SettingConfigItemUI ui,
+  ) {
+    final c = tcontext.uiCustom;
+    final bg = isDark
+        ? ThemeDefine.kColorDarkInner
+        : const Color(0xFFF8FAFC);
+    final border = theme.dividerColor.withValues(alpha: isDark ? 0.3 : 0.45);
+
+    Widget choiceRow<T>({
+      required String label,
+      required T value,
+      required List<(T, String)> options,
+      required ValueChanged<T> onSelected,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 108,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                alignment: WrapAlignment.end,
+                children: [
+                  for (final opt in options)
+                    Builder(builder: (_) {
+                      final selected = opt.$1 == value;
+                      return ChoiceChip(
+                        label: Text(
+                          opt.$2,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                          ),
+                        ),
+                        selected: selected,
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        showCheckmark: false,
+                        selectedColor:
+                            ThemeDefine.kColorBlue.withValues(alpha: 0.2),
+                        side: BorderSide(
+                          color: selected
+                              ? ThemeDefine.kColorBlue.withValues(alpha: 0.65)
+                              : border,
+                          width: 0.8,
+                        ),
+                        onSelected: (_) {
+                          HapticFeedback.selectionClick();
+                          onSelected(opt.$1);
+                        },
+                      );
+                    }),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border, width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            c.sectionHome,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 6),
+          choiceRow<String>(
+            label: c.homeTopDensity,
+            value: ui.homeTopDensity,
+            options: [
+              (ThemeDefine.kDensityCompact, c.densityCompact),
+              (ThemeDefine.kDensityStandard, c.densityStandard),
+              (ThemeDefine.kDensityLarge, c.densityLarge),
+            ],
+            onSelected: (v) {
+              setState(() => ui.homeTopDensity = v);
+              _saveAndNotify();
+            },
+          ),
+          choiceRow<String>(
+            label: c.homeConnectStyle,
+            value: ui.homeConnectStyle,
+            options: [
+              (ThemeDefine.kConnectStyleButton, c.connectStyleButton),
+              (ThemeDefine.kConnectStyleSwitch, c.connectStyleSwitch),
+            ],
+            onSelected: (v) {
+              setState(() => ui.homeConnectStyle = v);
+              _saveAndNotify();
+            },
+          ),
+          choiceRow<String>(
+            label: c.homeTopLayout,
+            value: ui.homeTopLayout,
+            options: [
+              (ThemeDefine.kTopLayoutAuto, c.topLayoutAuto),
+              (ThemeDefine.kTopLayoutSplit, c.topLayoutSplit),
+              (ThemeDefine.kTopLayoutStacked, c.topLayoutStacked),
+            ],
+            onSelected: (v) {
+              setState(() => ui.homeTopLayout = v);
+              _saveAndNotify();
+            },
+          ),
+          choiceRow<double>(
+            label: c.homeCardSpacing,
+            value: ui.homeCardSpacing,
+            options: [
+              (6.0, "6px"),
+              (10.0, "10px"),
+              (14.0, "14px"),
+            ],
+            onSelected: (v) {
+              setState(() => ui.homeCardSpacing = v);
+              _saveAndNotify();
+            },
+          ),
+          choiceRow<String>(
+            label: c.homeSplitRatio,
+            value: ui.homeSplitRatio,
+            options: [
+              (ThemeDefine.kSplitRatioLeftNarrow, c.ratioLeftNarrow),
+              (ThemeDefine.kSplitRatioBalanced, c.ratioBalanced),
+              (ThemeDefine.kSplitRatioLeftWide, c.ratioLeftWide),
+            ],
+            onSelected: (v) {
+              setState(() => ui.homeSplitRatio = v);
+              _saveAndNotify();
+            },
+          ),
+          choiceRow<double>(
+            label: c.cardRadius,
+            value: ui.uiCardRadius,
+            options: [
+              (6.0, "6"),
+              (14.0, "14"),
+              (18.0, "18"),
+              (24.0, "24"),
+            ],
+            onSelected: (v) {
+              setState(() {
+                ui.uiCardRadius = v;
+                ThemeDefine.uiCardRadius = v;
+              });
+              Provider.of<Themes>(context, listen: false).refresh();
+              _saveAndNotify();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   void _collapseAll() {
     HapticFeedback.lightImpact();
     final ui = SettingManager.getConfig().ui;
@@ -586,8 +811,16 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
       ui.collapseSubscription = false;
       ui.collapseQuickActions = false;
       ui.maskIp = true;
+      ui.homeTopDensity = ThemeDefine.kDensityStandard;
+      ui.homeConnectStyle = ThemeDefine.kConnectStyleButton;
+      ui.homeTopLayout = ThemeDefine.kTopLayoutAuto;
+      ui.homeCardSpacing = ThemeDefine.kDefaultHomeCardSpacing;
+      ui.homeSplitRatio = ThemeDefine.kSplitRatioLeftNarrow;
+      ui.uiCardRadius = ThemeDefine.kDefaultCardRadius;
+      ThemeDefine.uiCardRadius = ThemeDefine.kDefaultCardRadius;
       ui.homeCardsOrder = List<String>.from(SettingConfigItemUI.kDefaultHomeCardsOrder);
     });
+    Provider.of<Themes>(context, listen: false).refresh();
     _saveAndNotify();
   }
 

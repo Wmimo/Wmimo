@@ -710,6 +710,132 @@ class GroupHelper {
           ),
         ),
         GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: tcontext.uiCustom.density,
+            selected: switch (setting.ui.uiDensity) {
+              ThemeDefine.kDensityCompact => tcontext.uiCustom.densityCompact,
+              ThemeDefine.kDensityComfortable =>
+                tcontext.uiCustom.densityComfortable,
+              _ => tcontext.uiCustom.densityStandard,
+            },
+            strings: [
+              tcontext.uiCustom.densityCompact,
+              tcontext.uiCustom.densityStandard,
+              tcontext.uiCustom.densityComfortable,
+            ],
+            textWidthPercent: 0.42,
+            onPicker: (String? selected) async {
+              if (selected == null) return;
+              final v = selected == tcontext.uiCustom.densityCompact
+                  ? ThemeDefine.kDensityCompact
+                  : selected == tcontext.uiCustom.densityComfortable
+                  ? ThemeDefine.kDensityComfortable
+                  : ThemeDefine.kDensityStandard;
+              setting.ui.uiDensity = v;
+              ThemeDefine.uiDensity = v;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: tcontext.uiCustom.fontScale,
+            selected: "${(setting.ui.uiFontScale * 100).round()}%",
+            strings: const ["85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%"],
+            textWidthPercent: 0.42,
+            onPicker: (String? selected) async {
+              if (selected == null) return;
+              final numVal = double.tryParse(selected.replaceAll("%", ""));
+              if (numVal == null) return;
+              final scale = (numVal / 100.0).clamp(0.85, 1.25);
+              setting.ui.uiFontScale = scale;
+              ThemeDefine.uiFontScale = scale;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: tcontext.uiCustom.cardRadius,
+            selected: switch (setting.ui.uiCardRadius.round()) {
+              6 => tcontext.uiCustom.radiusSmall,
+              14 => tcontext.uiCustom.radiusMedium,
+              24 => tcontext.uiCustom.radiusLarge,
+              _ => tcontext.uiCustom.radiusDefault,
+            },
+            strings: [
+              tcontext.uiCustom.radiusSmall,
+              tcontext.uiCustom.radiusMedium,
+              tcontext.uiCustom.radiusDefault,
+              tcontext.uiCustom.radiusLarge,
+            ],
+            textWidthPercent: 0.42,
+            onPicker: (String? selected) async {
+              if (selected == null) return;
+              final r = selected == tcontext.uiCustom.radiusSmall
+                  ? 6.0
+                  : selected == tcontext.uiCustom.radiusMedium
+                  ? 14.0
+                  : selected == tcontext.uiCustom.radiusLarge
+                  ? 24.0
+                  : ThemeDefine.kDefaultCardRadius;
+              setting.ui.uiCardRadius = r;
+              ThemeDefine.uiCardRadius = r;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: tcontext.uiCustom.cardStyle,
+            selected: switch (setting.ui.uiCardStyle) {
+              ThemeDefine.kCardStyleElevated =>
+                tcontext.uiCustom.cardStyleElevated,
+              ThemeDefine.kCardStyleFlat => tcontext.uiCustom.cardStyleFlat,
+              _ => tcontext.uiCustom.cardStyleOutlined,
+            },
+            strings: [
+              tcontext.uiCustom.cardStyleOutlined,
+              tcontext.uiCustom.cardStyleElevated,
+              tcontext.uiCustom.cardStyleFlat,
+            ],
+            textWidthPercent: 0.42,
+            onPicker: (String? selected) async {
+              if (selected == null) return;
+              final s = selected == tcontext.uiCustom.cardStyleElevated
+                  ? ThemeDefine.kCardStyleElevated
+                  : selected == tcontext.uiCustom.cardStyleFlat
+                  ? ThemeDefine.kCardStyleFlat
+                  : ThemeDefine.kCardStyleOutlined;
+              setting.ui.uiCardStyle = s;
+              ThemeDefine.uiCardStyle = s;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: tcontext.uiCustom.amoledDark,
+            tips: tcontext.uiCustom.amoledDarkTips,
+            switchValue: setting.ui.amoledDark,
+            onSwitch: (bool value) async {
+              setting.ui.amoledDark = value;
+              ThemeDefine.amoledDark = value;
+              Provider.of<Themes>(context, listen: false).refresh();
+              await SettingManager.save();
+              setstate?.call();
+            },
+          ),
+        ),
+        GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
             name: tcontext.meta.disableFontScaler,
             switchValue: setting.ui.disableFontScaler,

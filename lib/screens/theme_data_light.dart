@@ -16,6 +16,7 @@ class ThemeDataLight {
 
     return ThemeData(
       useMaterial3: true,
+      visualDensity: ThemeDefine.visualDensity,
       colorScheme: scheme,
       platform: TargetPlatform.iOS,
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -29,17 +30,10 @@ class ThemeDataLight {
       ),
       scaffoldBackgroundColor: scheme.surface,
       focusColor: ThemeDefine.kColorBlue.withValues(alpha: 0.18),
-      cardTheme: CardThemeData(
+      cardTheme: ThemeDefine.buildCardTheme(
         color: Colors.white,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(
-            color: Color(0xFFE2E8F0),
-            width: 0.8,
-          ),
-        ),
+        borderColor: const Color(0xFFE2E8F0),
+        isDark: false,
       ),
       dividerTheme: const DividerThemeData(
         color: Color(0xFFF1F5F9),
