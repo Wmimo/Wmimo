@@ -607,11 +607,14 @@ class GroupHelper {
           stringPickerOptions: GroupItemStringPickerOptions(
             name: tcontext.meta.theme,
             selected: setting.ui.theme,
-            strings: [
-              ThemeDefine.kThemeLight,
-              ThemeDefine.kThemeDark,
-              ThemeDefine.kThemeSystem,
-            ],
+            tupleStrings: () {
+              final isZh = LocaleSettings.currentLocale.languageCode == 'zh';
+              return [
+                Tuple2(ThemeDefine.kThemeLight, isZh ? '浅色' : 'Light'),
+                Tuple2(ThemeDefine.kThemeDark, isZh ? '深色' : 'Dark'),
+                Tuple2(ThemeDefine.kThemeSystem, isZh ? '跟随系统' : 'System'),
+              ];
+            }(),
             textWidthPercent: 0.3,
             onPicker: (String? selected) async {
               if (selected == null) {
