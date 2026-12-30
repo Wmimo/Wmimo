@@ -129,10 +129,13 @@ android {
             }
         }
     }
+    val isBundleTask = gradle.startParameter.taskNames.any {
+        it.contains("bundle", ignoreCase = true)
+    }
     splits {
         abi {
-            isEnable = true
-            isUniversalApk = true
+            isEnable = !isBundleTask
+            isUniversalApk = !isBundleTask
             reset()
             include("armeabi-v7a", "arm64-v8a", "x86_64")
         }
