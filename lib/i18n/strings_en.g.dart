@@ -1538,6 +1538,15 @@ class Translations$meta$en {
 	/// en: 'Theme'
 	String get theme => 'Theme';
 
+	/// en: 'Light'
+	String get themeLight => 'Light';
+
+	/// en: 'Dark'
+	String get themeDark => 'Dark';
+
+	/// en: 'System'
+	String get themeSystem => 'System';
+
 	/// en: 'TV Mode'
 	String get tvMode => 'TV Mode';
 
@@ -3917,6 +3926,9 @@ extension on Translations {
 			'meta.FullDiskAccessPermissionRequired' => 'Please enable wmimoServiceSE permission in [System Settings]-[Privacy and Security]-[Full Disk Access] and reconnect.',
 			'meta.proxy' => 'Proxy',
 			'meta.theme' => 'Theme',
+			'meta.themeLight' => 'Light',
+			'meta.themeDark' => 'Dark',
+			'meta.themeSystem' => 'System',
 			'meta.tvMode' => 'TV Mode',
 			'meta.autoUpdate' => 'Auto Update',
 			'meta.updateChannel' => 'Auto Update Channel',
@@ -3952,11 +3964,11 @@ extension on Translations {
 			'meta.hideAppIcon' => 'Hide App Icons',
 			'meta.openDir' => 'Open File Directory',
 			'meta.type' => 'Type',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'Select File',
 			'meta.filePathCannotEmpty' => 'The file path can not be empty',
 			'meta.fileNotExist' => ({required Object p}) => 'File does not exist:${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => 'Invalid file type:${p}',
 			'meta.uwpExemption' => 'UWP Network Isolation Exemptions',
 			'meta.getProfile' => 'Get Subscription',
@@ -4466,11 +4478,11 @@ extension on Translations {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Hop ${index}: Transit',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Hop ${index}: Exit Landing',
 			'chain_proxy.add_transit_hop' => 'Add Transit Hop',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Swap adjacent hops',
 			'chain_proxy.remove_hop' => 'Remove hop',
 			'chain_proxy.reset_name' => 'Auto-name from hops',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => 'Use Now',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'Switched "${group}" to "${name}"',
 			'chain_proxy.enable_before_use' => 'Please enable this chain proxy first',

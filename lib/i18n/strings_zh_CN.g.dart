@@ -627,6 +627,9 @@ class Translations$meta$zh_CN implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => '请在[系统设置]-[隐私与安全性]-[完全磁盘访问权限]里开启wmimoServiceSE权限后,重新连接';
 	@override String get proxy => '代理';
 	@override String get theme => '主题';
+	@override String get themeLight => '浅色';
+	@override String get themeDark => '深色';
+	@override String get themeSystem => '跟随系统';
 	@override String get tvMode => 'TV模式';
 	@override String get autoUpdate => '自动更新';
 	@override String get updateChannel => '自动更新通道';
@@ -1809,6 +1812,9 @@ extension on TranslationsZhCn {
 			'meta.FullDiskAccessPermissionRequired' => '请在[系统设置]-[隐私与安全性]-[完全磁盘访问权限]里开启wmimoServiceSE权限后,重新连接',
 			'meta.proxy' => '代理',
 			'meta.theme' => '主题',
+			'meta.themeLight' => '浅色',
+			'meta.themeDark' => '深色',
+			'meta.themeSystem' => '跟随系统',
 			'meta.tvMode' => 'TV模式',
 			'meta.autoUpdate' => '自动更新',
 			'meta.updateChannel' => '自动更新通道',
@@ -1844,11 +1850,11 @@ extension on TranslationsZhCn {
 			'meta.hideAppIcon' => '隐藏应用图标',
 			'meta.openDir' => '打开文件目录',
 			'meta.type' => '类型',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => '选择文件',
 			'meta.filePathCannotEmpty' => '文件路径不能为空',
 			'meta.fileNotExist' => ({required Object p}) => '文件不存在:${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => '无效的文件类型:${p}',
 			'meta.uwpExemption' => 'UWP网络隔离豁免',
 			'meta.getProfile' => '获取订阅',
@@ -2358,11 +2364,11 @@ extension on TranslationsZhCn {
 			'chain_proxy.hop_transit' => ({required Object index}) => '第 ${index} 跳：中转跳板',
 			'chain_proxy.hop_exit' => ({required Object index}) => '第 ${index} 跳：落地出口',
 			'chain_proxy.add_transit_hop' => '添加中转节点',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => '互换相邻节点',
 			'chain_proxy.remove_hop' => '移除此跳',
 			'chain_proxy.reset_name' => '按节点自动命名',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => '设为当前',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '已在「${group}」中切换至「${name}」',
 			'chain_proxy.enable_before_use' => '请先开启该链式代理后再应用',

@@ -627,6 +627,9 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => '[시스템 설정]-[개인정보 보호 및 보안]-[전체 디스크 액세스]에서 wmimoServiceSE 권한을 활성화하고 다시 연결하십시오.';
 	@override String get proxy => '프록시';
 	@override String get theme => '테마';
+	@override String get themeLight => '라이트';
+	@override String get themeDark => '다크';
+	@override String get themeSystem => '시스템';
 	@override String get tvMode => 'TV 모드';
 	@override String get autoUpdate => '자동 업데이트';
 	@override String get updateChannel => '자동 업데이트 채널';
@@ -1809,6 +1812,9 @@ extension on TranslationsKo {
 			'meta.FullDiskAccessPermissionRequired' => '[시스템 설정]-[개인정보 보호 및 보안]-[전체 디스크 액세스]에서 wmimoServiceSE 권한을 활성화하고 다시 연결하십시오.',
 			'meta.proxy' => '프록시',
 			'meta.theme' => '테마',
+			'meta.themeLight' => '라이트',
+			'meta.themeDark' => '다크',
+			'meta.themeSystem' => '시스템',
 			'meta.tvMode' => 'TV 모드',
 			'meta.autoUpdate' => '자동 업데이트',
 			'meta.updateChannel' => '자동 업데이트 채널',
@@ -1844,11 +1850,11 @@ extension on TranslationsKo {
 			'meta.hideAppIcon' => '앱 아이콘 숨기기',
 			'meta.openDir' => '파일 디렉토리 열기',
 			'meta.type' => '유형',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => '파일 선택',
 			'meta.filePathCannotEmpty' => '파일 경로는 비워둘 수 없습니다',
 			'meta.fileNotExist' => ({required Object p}) => '파일이 존재하지 않습니다: ${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => '유효하지 않은 파일 형식: ${p}',
 			'meta.uwpExemption' => 'UWP 네트워크 격리 면제',
 			'meta.getProfile' => '구독 가져오기',
@@ -2358,11 +2364,11 @@ extension on TranslationsKo {
 			'chain_proxy.hop_transit' => ({required Object index}) => '${index}홉: 경유 노드',
 			'chain_proxy.hop_exit' => ({required Object index}) => '${index}홉: 출구 노드',
 			'chain_proxy.add_transit_hop' => '경유 홉 추가',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => '인접 노드 맞바꾸기',
 			'chain_proxy.remove_hop' => '홉 제거',
 			'chain_proxy.reset_name' => '노드 이름으로 자동 설정',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => '바로 사용',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '"${group}"을 "${name}"(으)로 전환했습니다',
 			'chain_proxy.enable_before_use' => '먼저 이 체인 프록시를 활성화하세요',

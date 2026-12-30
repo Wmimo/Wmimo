@@ -627,6 +627,9 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => 'لطفاً مجوز wmimoServiceSE را در [تنظیمات سیستم]-[حریم خصوصی و امنیت]-[دسترسی کامل به دیسک] فعال کنید و دوباره متصل شوید.';
 	@override String get proxy => 'بازیگری';
 	@override String get theme => 'موضوع';
+	@override String get themeLight => 'روشن';
+	@override String get themeDark => 'تیره';
+	@override String get themeSystem => 'سیستم';
 	@override String get tvMode => 'حالت تلویزیون';
 	@override String get autoUpdate => 'به روز رسانی خودکار';
 	@override String get updateChannel => 'کانال به‌روزرسانی خودکار';
@@ -1809,6 +1812,9 @@ extension on TranslationsFa {
 			'meta.FullDiskAccessPermissionRequired' => 'لطفاً مجوز wmimoServiceSE را در [تنظیمات سیستم]-[حریم خصوصی و امنیت]-[دسترسی کامل به دیسک] فعال کنید و دوباره متصل شوید.',
 			'meta.proxy' => 'بازیگری',
 			'meta.theme' => 'موضوع',
+			'meta.themeLight' => 'روشن',
+			'meta.themeDark' => 'تیره',
+			'meta.themeSystem' => 'سیستم',
 			'meta.tvMode' => 'حالت تلویزیون',
 			'meta.autoUpdate' => 'به روز رسانی خودکار',
 			'meta.updateChannel' => 'کانال به‌روزرسانی خودکار',
@@ -1844,11 +1850,11 @@ extension on TranslationsFa {
 			'meta.hideAppIcon' => 'پنهان کردن نماد برنامه',
 			'meta.openDir' => 'بازکردن دایرکتوری فایل',
 			'meta.type' => 'نوع',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'انتخاب فایل',
 			'meta.filePathCannotEmpty' => 'مسیر فایل نمی‌تواند خالی باشد',
 			'meta.fileNotExist' => ({required Object p}) => 'فایل وجود ندارد:${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => 'نوع فایل نامعتبر:${p}',
 			'meta.uwpExemption' => 'معافیت جداسازی شبکه UWP',
 			'meta.getProfile' => 'دریافت اشتراک',
@@ -2358,11 +2364,11 @@ extension on TranslationsFa {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'گام ${index}: میانی',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'گام ${index}: گره خروجی',
 			'chain_proxy.add_transit_hop' => 'افزودن گام میانی',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'جابه‌جایی گام‌های مجاور',
 			'chain_proxy.remove_hop' => 'حذف گام',
 			'chain_proxy.reset_name' => 'نام‌گذاری خودکار از گام‌ها',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => 'استفاده فوری',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» به «${name}» تغییر یافت',
 			'chain_proxy.enable_before_use' => 'لطفاً ابتدا این پروکسی زنجیره‌ای را فعال کنید',

@@ -627,6 +627,9 @@ class _Translations$meta$fr implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => 'Veuillez activer l\'autorisation wmimoServiceSE dans [Réglages Système]-[Confidentialité et sécurité]-[Accès complet au disque] puis reconnectez-vous.';
 	@override String get proxy => 'Proxy';
 	@override String get theme => 'Thème';
+	@override String get themeLight => 'Clair';
+	@override String get themeDark => 'Sombre';
+	@override String get themeSystem => 'Système';
 	@override String get tvMode => 'Mode TV';
 	@override String get autoUpdate => 'Mise à jour automatique';
 	@override String get updateChannel => 'Canal de mise à jour automatique';
@@ -1809,6 +1812,9 @@ extension on TranslationsFr {
 			'meta.FullDiskAccessPermissionRequired' => 'Veuillez activer l\'autorisation wmimoServiceSE dans [Réglages Système]-[Confidentialité et sécurité]-[Accès complet au disque] puis reconnectez-vous.',
 			'meta.proxy' => 'Proxy',
 			'meta.theme' => 'Thème',
+			'meta.themeLight' => 'Clair',
+			'meta.themeDark' => 'Sombre',
+			'meta.themeSystem' => 'Système',
 			'meta.tvMode' => 'Mode TV',
 			'meta.autoUpdate' => 'Mise à jour automatique',
 			'meta.updateChannel' => 'Canal de mise à jour automatique',
@@ -1844,11 +1850,11 @@ extension on TranslationsFr {
 			'meta.hideAppIcon' => 'Masquer les icônes d\'application',
 			'meta.openDir' => 'Ouvrir le répertoire des fichiers',
 			'meta.type' => 'Type',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'Sélectionner un fichier',
 			'meta.filePathCannotEmpty' => 'Le chemin du fichier ne peut pas être vide',
 			'meta.fileNotExist' => ({required Object p}) => 'Le fichier n\'existe pas : ${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => 'Type de fichier invalide : ${p}',
 			'meta.uwpExemption' => 'Exemptions d\'isolation réseau UWP',
 			'meta.getProfile' => 'Obtenir un abonnement',
@@ -2358,11 +2364,11 @@ extension on TranslationsFr {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Saut ${index} : Transit',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Saut ${index} : Sortie finale',
 			'chain_proxy.add_transit_hop' => 'Ajouter un saut de transit',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Inverser les sauts adjacents',
 			'chain_proxy.remove_hop' => 'Supprimer le saut',
 			'chain_proxy.reset_name' => 'Nommer auto selon les sauts',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => 'Utiliser maintenant',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '« ${group} » basculé vers « ${name} »',
 			'chain_proxy.enable_before_use' => 'Veuillez d\'abord activer ce proxy en chaîne',

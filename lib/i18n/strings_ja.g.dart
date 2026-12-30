@@ -627,6 +627,9 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => '[システム設定]-[プライバシーとセキュリティ]-[フルディスクアクセス]でwmimoServiceSEの権限を有効にし、再接続してください。';
 	@override String get proxy => 'プロキシ';
 	@override String get theme => 'テーマ';
+	@override String get themeLight => 'ライト';
+	@override String get themeDark => 'ダーク';
+	@override String get themeSystem => 'システム';
 	@override String get tvMode => 'TVモード';
 	@override String get autoUpdate => '自動更新';
 	@override String get updateChannel => '自動更新チャンネル';
@@ -1809,6 +1812,9 @@ extension on TranslationsJa {
 			'meta.FullDiskAccessPermissionRequired' => '[システム設定]-[プライバシーとセキュリティ]-[フルディスクアクセス]でwmimoServiceSEの権限を有効にし、再接続してください。',
 			'meta.proxy' => 'プロキシ',
 			'meta.theme' => 'テーマ',
+			'meta.themeLight' => 'ライト',
+			'meta.themeDark' => 'ダーク',
+			'meta.themeSystem' => 'システム',
 			'meta.tvMode' => 'TVモード',
 			'meta.autoUpdate' => '自動更新',
 			'meta.updateChannel' => '自動更新チャンネル',
@@ -1844,11 +1850,11 @@ extension on TranslationsJa {
 			'meta.hideAppIcon' => 'アプリアイコンを隠す',
 			'meta.openDir' => 'ファイルディレクトリを開く',
 			'meta.type' => 'タイプ',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'ファイルを選択',
 			'meta.filePathCannotEmpty' => 'ファイルパスを空にすることはできません',
 			'meta.fileNotExist' => ({required Object p}) => 'ファイルが存在しません: ${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => '無効なファイルタイプ: ${p}',
 			'meta.uwpExemption' => 'UWPネットワーク分離免除',
 			'meta.getProfile' => 'サブスクリプションを取得',
@@ -2358,11 +2364,11 @@ extension on TranslationsJa {
 			'chain_proxy.hop_transit' => ({required Object index}) => '第${index}ホップ: 中継',
 			'chain_proxy.hop_exit' => ({required Object index}) => '第${index}ホップ: 出口',
 			'chain_proxy.add_transit_hop' => '中継ホップを追加',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => '隣接ホップを入れ替え',
 			'chain_proxy.remove_hop' => 'ホップを削除',
 			'chain_proxy.reset_name' => 'ホップ名から自動命名',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => '今すぐ使用',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '「${group}」を「${name}」に切り替えました',
 			'chain_proxy.enable_before_use' => '先にこのチェーンプロキシを有効にしてください',

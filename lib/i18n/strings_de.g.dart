@@ -627,6 +627,9 @@ class _Translations$meta$de implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => 'Bitte aktivieren Sie die Berechtigung für wmimoServiceSE unter [Systemeinstellungen]-[Datenschutz & Sicherheit]-[Festplattenvollzugriff] und verbinden Sie sich erneut.';
 	@override String get proxy => 'Proxy';
 	@override String get theme => 'Design';
+	@override String get themeLight => 'Hell';
+	@override String get themeDark => 'Dunkel';
+	@override String get themeSystem => 'System';
 	@override String get tvMode => 'TV-Modus';
 	@override String get autoUpdate => 'Automatische Updates';
 	@override String get updateChannel => 'Update-Kanal';
@@ -1809,6 +1812,9 @@ extension on TranslationsDe {
 			'meta.FullDiskAccessPermissionRequired' => 'Bitte aktivieren Sie die Berechtigung für wmimoServiceSE unter [Systemeinstellungen]-[Datenschutz & Sicherheit]-[Festplattenvollzugriff] und verbinden Sie sich erneut.',
 			'meta.proxy' => 'Proxy',
 			'meta.theme' => 'Design',
+			'meta.themeLight' => 'Hell',
+			'meta.themeDark' => 'Dunkel',
+			'meta.themeSystem' => 'System',
 			'meta.tvMode' => 'TV-Modus',
 			'meta.autoUpdate' => 'Automatische Updates',
 			'meta.updateChannel' => 'Update-Kanal',
@@ -1844,11 +1850,11 @@ extension on TranslationsDe {
 			'meta.hideAppIcon' => 'App-Symbole ausblenden',
 			'meta.openDir' => 'Dateiverzeichnis öffnen',
 			'meta.type' => 'Typ',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'Datei auswählen',
 			'meta.filePathCannotEmpty' => 'Dateipfad darf nicht leer sein',
 			'meta.fileNotExist' => ({required Object p}) => 'Datei existiert nicht: ${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => 'Ungültiger Dateityp: ${p}',
 			'meta.uwpExemption' => 'UWP-Netzwerkisolation-Ausnahmen',
 			'meta.getProfile' => 'Abonnement abrufen',
@@ -2358,11 +2364,11 @@ extension on TranslationsDe {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Hop ${index}: Transit',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Hop ${index}: Ausgangsknoten',
 			'chain_proxy.add_transit_hop' => 'Transit-Hop hinzufügen',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Benachbarte Hops tauschen',
 			'chain_proxy.remove_hop' => 'Hop entfernen',
 			'chain_proxy.reset_name' => 'Automatisch aus Hops benennen',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => 'Jetzt nutzen',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '„${group}“ zu „${name}“ gewechselt',
 			'chain_proxy.enable_before_use' => 'Bitte aktivieren Sie diesen Ketten-Proxy zuerst',

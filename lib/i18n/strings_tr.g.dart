@@ -627,6 +627,9 @@ class _Translations$meta$tr implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => 'Lütfen [Sistem Ayarları]-[Gizlilik ve Güvenlik]-[Tam Disk Erişimi] bölümünde wmimoServiceSE iznini etkinleştirin ve yeniden bağlanın.';
 	@override String get proxy => 'Proxy';
 	@override String get theme => 'Tema';
+	@override String get themeLight => 'Açık';
+	@override String get themeDark => 'Koyu';
+	@override String get themeSystem => 'Sistem';
 	@override String get tvMode => 'TV Modu';
 	@override String get autoUpdate => 'Otomatik Güncelleme';
 	@override String get updateChannel => 'Otomatik Güncelleme Kanalı';
@@ -1809,6 +1812,9 @@ extension on TranslationsTr {
 			'meta.FullDiskAccessPermissionRequired' => 'Lütfen [Sistem Ayarları]-[Gizlilik ve Güvenlik]-[Tam Disk Erişimi] bölümünde wmimoServiceSE iznini etkinleştirin ve yeniden bağlanın.',
 			'meta.proxy' => 'Proxy',
 			'meta.theme' => 'Tema',
+			'meta.themeLight' => 'Açık',
+			'meta.themeDark' => 'Koyu',
+			'meta.themeSystem' => 'Sistem',
 			'meta.tvMode' => 'TV Modu',
 			'meta.autoUpdate' => 'Otomatik Güncelleme',
 			'meta.updateChannel' => 'Otomatik Güncelleme Kanalı',
@@ -1844,11 +1850,11 @@ extension on TranslationsTr {
 			'meta.hideAppIcon' => 'Uygulama Simgelerini Gizle',
 			'meta.openDir' => 'Dosya Dizinini Aç',
 			'meta.type' => 'Tür',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'Dosya Seç',
 			'meta.filePathCannotEmpty' => 'Dosya yolu boş olamaz',
 			'meta.fileNotExist' => ({required Object p}) => 'Dosya mevcut değil: ${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => 'Geçersiz dosya türü: ${p}',
 			'meta.uwpExemption' => 'UWP Ağ Yalıtımı İstisnaları',
 			'meta.getProfile' => 'Abonelik Al',
@@ -2358,11 +2364,11 @@ extension on TranslationsTr {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Adım ${index}: Geçiş',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Adım ${index}: Çıkış Noktası',
 			'chain_proxy.add_transit_hop' => 'Geçiş Adımı Ekle',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Bitişik adımları değiştir',
 			'chain_proxy.remove_hop' => 'Adımı kaldır',
 			'chain_proxy.reset_name' => 'Adımlardan otomatik adlandır',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => 'Şimdi Kullan',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '"${group}" grubu "${name}" olarak değiştirildi',
 			'chain_proxy.enable_before_use' => 'Lütfen önce bu zincir proxy\'yi etkinleştirin',

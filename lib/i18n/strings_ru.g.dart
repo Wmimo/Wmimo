@@ -627,6 +627,9 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => 'Включите разрешение wmimoServiceSE в [Системные настройки]-[Конфиденциальность и безопасность]-[Полный доступ к диску] и переподключитесь.';
 	@override String get proxy => 'Прокси';
 	@override String get theme => 'Тема';
+	@override String get themeLight => 'Светлая';
+	@override String get themeDark => 'Тёмная';
+	@override String get themeSystem => 'Системная';
 	@override String get tvMode => 'Режим ТВ';
 	@override String get autoUpdate => 'Автоматические обновления';
 	@override String get updateChannel => 'Канал автоматического обновления';
@@ -1809,6 +1812,9 @@ extension on TranslationsRu {
 			'meta.FullDiskAccessPermissionRequired' => 'Включите разрешение wmimoServiceSE в [Системные настройки]-[Конфиденциальность и безопасность]-[Полный доступ к диску] и переподключитесь.',
 			'meta.proxy' => 'Прокси',
 			'meta.theme' => 'Тема',
+			'meta.themeLight' => 'Светлая',
+			'meta.themeDark' => 'Тёмная',
+			'meta.themeSystem' => 'Системная',
 			'meta.tvMode' => 'Режим ТВ',
 			'meta.autoUpdate' => 'Автоматические обновления',
 			'meta.updateChannel' => 'Канал автоматического обновления',
@@ -1844,11 +1850,11 @@ extension on TranslationsRu {
 			'meta.hideAppIcon' => 'Скрыть значок приложения',
 			'meta.openDir' => 'Открыть каталог файлов',
 			'meta.type' => 'Тип',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'Выбрать файл',
 			'meta.filePathCannotEmpty' => 'Путь к файлу не может быть пустым',
 			'meta.fileNotExist' => ({required Object p}) => 'Файла не существует:${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => 'Неверный тип файла:${p}',
 			'meta.uwpExemption' => 'Исключение из изоляции сети UWP',
 			'meta.getProfile' => 'Получить подписку',
@@ -2358,11 +2364,11 @@ extension on TranslationsRu {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Узел ${index}: Транзит',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Узел ${index}: Выходной узел',
 			'chain_proxy.add_transit_hop' => 'Добавить транзитный узел',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Поменять соседние узлы местами',
 			'chain_proxy.remove_hop' => 'Удалить узел',
 			'chain_proxy.reset_name' => 'Назвать по цепочке узлов',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => 'Применить сейчас',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => '«${group}» переключена на «${name}»',
 			'chain_proxy.enable_before_use' => 'Сначала включите эту цепочку прокси',

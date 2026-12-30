@@ -627,6 +627,9 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get FullDiskAccessPermissionRequired => 'يرجى تمكين إذن wmimoServiceSE في [إعدادات النظام]-[الخصوصية والأمان]-[الوصول الكامل للقرص] وإعادة الاتصال.';
 	@override String get proxy => 'التمثيل';
 	@override String get theme => 'سمة';
+	@override String get themeLight => 'فاتح';
+	@override String get themeDark => 'داكن';
+	@override String get themeSystem => 'النظام';
 	@override String get tvMode => 'وضع التلفزيون';
 	@override String get autoUpdate => 'التحديثات التلقائية';
 	@override String get updateChannel => 'تحديث القنوات تلقائيا';
@@ -1809,6 +1812,9 @@ extension on TranslationsAr {
 			'meta.FullDiskAccessPermissionRequired' => 'يرجى تمكين إذن wmimoServiceSE في [إعدادات النظام]-[الخصوصية والأمان]-[الوصول الكامل للقرص] وإعادة الاتصال.',
 			'meta.proxy' => 'التمثيل',
 			'meta.theme' => 'سمة',
+			'meta.themeLight' => 'فاتح',
+			'meta.themeDark' => 'داكن',
+			'meta.themeSystem' => 'النظام',
 			'meta.tvMode' => 'وضع التلفزيون',
 			'meta.autoUpdate' => 'التحديثات التلقائية',
 			'meta.updateChannel' => 'تحديث القنوات تلقائيا',
@@ -1844,11 +1850,11 @@ extension on TranslationsAr {
 			'meta.hideAppIcon' => 'إخفاء أيقونة التطبيق',
 			'meta.openDir' => 'فتح دليل الملف',
 			'meta.type' => 'النوع',
+			_ => null,
+		} ?? switch (path) {
 			'meta.fileChoose' => 'حدد الملف',
 			'meta.filePathCannotEmpty' => 'لا يمكن أن يكون مسار الملف فارغًا',
 			'meta.fileNotExist' => ({required Object p}) => 'الملف غير موجود: ${p}',
-			_ => null,
-		} ?? switch (path) {
 			'meta.fileTypeInvalid' => ({required Object p}) => 'نوع الملف غير صالح:${p}',
 			'meta.uwpExemption' => 'إعفاء عزل شبكة UWP',
 			'meta.getProfile' => 'الحصول على اشتراك',
@@ -2358,11 +2364,11 @@ extension on TranslationsAr {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'القفزة ${index}: العبور',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'القفزة ${index}: مخرج الخروج',
 			'chain_proxy.add_transit_hop' => 'إضافة قفزة عبور',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'تبديل القفزات المتجاورة',
 			'chain_proxy.remove_hop' => 'إزالة قفزة',
 			'chain_proxy.reset_name' => 'تسمية تلقائية حسب القفزات',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.use_now' => 'استخدام الآن',
 			'chain_proxy.switched_to_chain' => ({required Object group, required Object name}) => 'تم تبديل "${group}" إلى "${name}"',
 			'chain_proxy.enable_before_use' => 'يرجى تفعيل هذا الوكيل المتسلسل أولاً',
