@@ -1,6 +1,7 @@
 import 'package:wmimo/app/clash/clash_http_api.dart';
 import 'package:wmimo/app/modules/diversion_template_manager.dart';
 import 'package:wmimo/i18n/strings.g.dart';
+import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/geo_assets_screen.dart';
 import 'package:wmimo/screens/theme_config.dart';
 import 'package:wmimo/screens/theme_define.dart';
@@ -220,8 +221,15 @@ class _RuleProvidersScreenState
   }
 
   void onTapDelete(String name) async {
+    final tcontext = Translations.of(context);
+    final ok = await DialogUtils.showConfirmDialog(
+      context,
+      "${tcontext.meta.remove}: $name?",
+    );
+    if (ok != true) return;
     DiversionTemplateManager.removeRuleProviderByName(name);
     DiversionTemplateManager.save();
+    if (!mounted) return;
     setState(() {});
   }
 

@@ -82,6 +82,19 @@ class _ProxyGroupTemplatesAddOrEditScreenState
                       ),
                     ),
 
+                    if (widget.name.isNotEmpty)
+                      InkWell(
+                        onTap: onTapDelete,
+                        child: const SizedBox(
+                          width: 44,
+                          height: 30,
+                          child: Icon(
+                            Icons.delete_outline_rounded,
+                            size: 24,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
                     InkWell(
                       onTap: () {
                         onTapSave();
@@ -126,6 +139,19 @@ class _ProxyGroupTemplatesAddOrEditScreenState
         ),
       ),
     );
+  }
+
+  Future<void> onTapDelete() async {
+    final tcontext = Translations.of(context);
+    final ok = await DialogUtils.showConfirmDialog(
+      context,
+      "${tcontext.meta.remove}: ${widget.name}?",
+    );
+    if (ok != true) return;
+    DiversionTemplateManager.removeProxyGroupTemplateByName(widget.name);
+    DiversionTemplateManager.save();
+    if (!mounted) return;
+    Navigator.pop(context);
   }
 
   void onTapSave() async {

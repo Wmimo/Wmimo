@@ -1,5 +1,6 @@
 import 'package:wmimo/app/modules/diversion_template_manager.dart';
 import 'package:wmimo/i18n/strings.g.dart';
+import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/rule_templates_add_or_edit_screen.dart';
 import 'package:wmimo/screens/theme_config.dart';
 import 'package:wmimo/screens/theme_define.dart';
@@ -178,6 +179,12 @@ class _RuleTemplatesScreenState
   }
 
   void onTapDelete(String name) async {
+    final tcontext = Translations.of(context);
+    final ok = await DialogUtils.showConfirmDialog(
+      context,
+      "${tcontext.meta.remove}: $name?",
+    );
+    if (ok != true) return;
     DiversionTemplateManager.removeRuleTemplateByName(name);
     DiversionTemplateManager.save();
     if (!mounted) return;

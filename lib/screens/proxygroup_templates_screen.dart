@@ -1,5 +1,6 @@
 import 'package:wmimo/app/modules/diversion_template_manager.dart';
 import 'package:wmimo/i18n/strings.g.dart';
+import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/proxygroup_templates_add_or_edit_screen.dart';
 
 import 'package:wmimo/screens/theme_config.dart';
@@ -197,6 +198,12 @@ class _ProxyGroupsScreenState
   }
 
   void onTapDelete(String name) async {
+    final tcontext = Translations.of(context);
+    final ok = await DialogUtils.showConfirmDialog(
+      context,
+      "${tcontext.meta.remove}: $name?",
+    );
+    if (ok != true) return;
     DiversionTemplateManager.removeProxyGroupTemplateByName(name);
     DiversionTemplateManager.save();
     if (!mounted) return;
