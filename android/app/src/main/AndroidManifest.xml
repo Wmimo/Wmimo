@@ -158,10 +158,13 @@
         </receiver>
         <receiver
             android:name=".WmimoCompactToggleWidgetProvider"
+            android:enabled="true"
             android:exported="true"
             android:label="@string/widget_compact_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="com.wmimo.app.widget.ACTION_TOGGLE_VPN" />
             </intent-filter>
             <meta-data
@@ -170,10 +173,13 @@
         </receiver>
         <receiver
             android:name=".WmimoStatusWidgetProvider"
+            android:enabled="true"
             android:exported="true"
             android:label="@string/widget_status_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="com.wmimo.app.widget.ACTION_REFRESH" />
                 <action android:name="com.wmimo.app.widget.ACTION_TOGGLE_VPN" />
                 <action android:name="com.wmimo.app.widget.ACTION_CYCLE_MODE" />
@@ -184,10 +190,13 @@
         </receiver>
         <receiver
             android:name=".WmimoTrafficWidgetProvider"
+            android:enabled="true"
             android:exported="true"
             android:label="@string/widget_traffic_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="com.wmimo.app.widget.ACTION_REFRESH" />
             </intent-filter>
             <meta-data
@@ -196,10 +205,13 @@
         </receiver>
         <receiver
             android:name=".WmimoQuickSwitchWidgetProvider"
+            android:enabled="true"
             android:exported="true"
             android:label="@string/widget_quick_switch_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="com.wmimo.app.widget.ACTION_REFRESH" />
                 <action android:name="com.wmimo.app.widget.ACTION_TOGGLE_VPN" />
                 <action android:name="com.wmimo.app.widget.ACTION_SET_MODE" />

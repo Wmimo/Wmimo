@@ -5,7 +5,7 @@
     android:initialLayout="@layout/widget_compact_toggle"
     android:minWidth="40dp"
     android:minHeight="40dp"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/widget_preview_icon"
     android:previewLayout="@layout/widget_compact_toggle"
     android:resizeMode="none"
     android:targetCellWidth="1"
