@@ -17,6 +17,7 @@ class GroupScreen extends LasyRenderingStatefulWidget {
   }
 
   final String title;
+  final String Function(BuildContext context)? titleBuilder;
   final Future<List<GroupItem>> Function(
     BuildContext context,
     SetStateCallback? setstate,
@@ -31,6 +32,7 @@ class GroupScreen extends LasyRenderingStatefulWidget {
   const GroupScreen({
     super.key,
     required this.title,
+    this.titleBuilder,
     required this.getOptions,
     this.hasReturn = true,
     this.onDone,
@@ -108,7 +110,7 @@ class GroupScreenState extends LasyRenderingState<GroupScreen>
 
     return Scaffold(
       appBar: WmimoAppBar(
-        title: widget.title,
+        title: widget.titleBuilder?.call(context) ?? widget.title,
         leading: !widget.hasReturn ? const SizedBox.shrink() : null,
         leadingWidth: !widget.hasReturn ? 16 : null,
         actions: actions.isNotEmpty ? actions : null,

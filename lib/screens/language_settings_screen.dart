@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/utils/home_widget_service.dart';
 import 'package:wmimo/i18n/strings.g.dart';
+import 'package:wmimo/screens/home_screen_widgets.dart';
 import 'package:wmimo/screens/theme_config.dart';
 import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/widgets/framework.dart';
@@ -336,6 +337,7 @@ class _LanguageSettingsScreenState
       );
     }
     unawaited(HomeWidgetService.syncNow(forceReload: true));
+    unawaited(HomeScreenWidgetPart1.refreshQuickActions());
     if (widget.nextText == null) {
       if (!mounted) {
         return;

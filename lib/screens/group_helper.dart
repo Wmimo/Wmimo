@@ -1508,6 +1508,7 @@ class GroupHelper {
         settings: GroupScreen.routSettings("appSettings"),
         builder: (context) => GroupScreen(
           title: tcontext.meta.settingApp,
+          titleBuilder: (ctx) => Translations.of(ctx).meta.settingApp,
           getOptions: getOptions,
         ),
       ),

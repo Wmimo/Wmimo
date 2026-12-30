@@ -80,6 +80,39 @@ class HomeScreenWidgetPart1 extends StatefulWidget {
   final Function(int tabIndex)? onNavigateToTab;
   const HomeScreenWidgetPart1({super.key, this.onNavigateToTab});
 
+  static Future<void> refreshQuickActions() async {
+    if (!Platform.isIOS && !Platform.isAndroid) {
+      return;
+    }
+    try {
+      final qa = QuickActions();
+      await qa.setShortcutItems(<ShortcutItem>[
+        ShortcutItem(
+          type: AppSchemeActions.connectAction(),
+          localizedTitle: t.meta.connect,
+          icon: 'ic_launcher',
+        ),
+        ShortcutItem(
+          type: AppSchemeActions.disconnectAction(),
+          localizedTitle: t.meta.disconnect,
+          icon: 'ic_launcher',
+        ),
+        ShortcutItem(
+          type: 'open_proxies',
+          localizedTitle: t.meta.proxy,
+          icon: 'ic_launcher',
+        ),
+        ShortcutItem(
+          type: 'open_profiles',
+          localizedTitle: t.meta.myProfiles,
+          icon: 'ic_launcher',
+        ),
+      ]);
+    } catch (err) {
+      Log.w("refreshQuickActions exception ${err.toString()}");
+    }
+  }
+
   @override
   State<HomeScreenWidgetPart1> createState() => _HomeScreenWidgetPart1();
 }
