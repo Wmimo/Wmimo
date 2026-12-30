@@ -1,0 +1,6 @@
+- Global & home UI customization: density, font scale, card radius/style, AMOLED dark, sidebar collapse/width, list density & reset
+- Home card manager: top card size, connect button/switch style, layout, spacing & split ratio
+- Modernized proxy group node selector with cards, badges & Select All
+- Fixed overwrite proxy group node selection with local profile fallback
+- Fixed narrow mobile toggle overflow
+- Fixed live language refresh for App Settings title & launcher quick actions
