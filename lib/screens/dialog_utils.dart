@@ -749,7 +749,10 @@ class DialogUtils {
                           return;
                         }
                         if (selected == tcontext.meta.disable) {
-                          Navigator.pop(context, DialogUtilsResult(null));
+                          Navigator.pop(
+                            context,
+                            DialogUtilsResult<Duration>(null),
+                          );
                           return;
                         }
                         int? value = int.tryParse(textController.text);
