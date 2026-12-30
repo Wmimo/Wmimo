@@ -1433,6 +1433,116 @@ class GroupHelper {
             },
           ),
         ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "Redir Port",
+            tips: "redir-port",
+            text: setting.RedirPort?.toString() ?? "",
+            textWidthPercent: 0.4,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              setting.RedirPort = int.tryParse(value);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "TProxy Port",
+            tips: "tproxy-port",
+            text: setting.TProxyPort?.toString() ?? "",
+            textWidthPercent: 0.4,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              setting.TProxyPort = int.tryParse(value);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: tcontext.meta.globalUa,
+            tips: "global-ua",
+            text: setting.GlobalUA ?? "",
+            textWidthPercent: 0.5,
+            onChanged: (String value) {
+              setting.GlobalUA = value.trim().isEmpty ? null : value.trim();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: tcontext.meta.etagSupport,
+            tips: "etag-support",
+            switchValue: setting.ETagSupport,
+            onSwitch: (bool value) async {
+              setting.ETagSupport = value;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "inbound-tfo",
+            tips: "inbound-tfo",
+            switchValue: setting.InboundTfo ?? false,
+            onSwitch: (bool value) async {
+              setting.InboundTfo = value;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "inbound-mptcp",
+            tips: "inbound-mptcp",
+            switchValue: setting.InboundMPTCP ?? false,
+            onSwitch: (bool value) async {
+              setting.InboundMPTCP = value;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "interface-name",
+            tips: "interface-name",
+            text: setting.Interface ?? "",
+            textWidthPercent: 0.5,
+            onChanged: (String value) {
+              setting.Interface = value.trim().isEmpty ? null : value.trim();
+            },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "routing-mark",
+            tips: "routing-mark",
+            text: setting.RoutingMark?.toString() ?? "",
+            textWidthPercent: 0.4,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              setting.RoutingMark = int.tryParse(value);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: "geodata-loader",
+            tips: "geodata-loader",
+            selected: setting.GeodataLoader ?? "memconservative",
+            strings: const ["standard", "memconservative"],
+            onPicker: (String? selected) async {
+              setting.GeodataLoader = selected;
+            },
+          ),
+        ),
+        GroupItemOptions(
+          stringPickerOptions: GroupItemStringPickerOptions(
+            name: "geosite-matcher",
+            tips: "geosite-matcher",
+            selected: setting.GeositeMatcher ?? "succinct",
+            strings: const ["succinct", "mph"],
+            onPicker: (String? selected) async {
+              setting.GeositeMatcher = selected;
+            },
+          ),
+        ),
       ];
 
       List<GroupItemOptions> options2 = [
@@ -1752,24 +1862,66 @@ class GroupHelper {
           ),
         ),
         GroupItemOptions(
-          textFormFieldOptions: GroupItemTextFieldOptions(
-            name: tcontext.meta.globalUa,
-            tips: "global-ua",
-            text: setting.GlobalUA ?? "",
-            textWidthPercent: 0.5,
-            onChanged: (String value) {
-              setting.GlobalUA = value.trim().isEmpty ? null : value.trim();
-            },
+          pushOptions: GroupItemPushOptions(
+            name: "skip-auth-prefixes",
+            tips: "skip-auth-prefixes",
+            onPush: setting.AllowLan != true
+                ? null
+                : () async {
+                    setting.SkipAuthPrefixes ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings("SkipAuthPrefixes"),
+                        builder: (context) => ListAddScreen(
+                          title: "skip-auth-prefixes",
+                          data: setting.SkipAuthPrefixes!,
+                        ),
+                      ),
+                    );
+                  },
           ),
         ),
         GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: tcontext.meta.etagSupport,
-            tips: "etag-support",
-            switchValue: setting.ETagSupport,
-            onSwitch: (bool value) async {
-              setting.ETagSupport = value;
-            },
+          pushOptions: GroupItemPushOptions(
+            name: "lan-allowed-ips",
+            tips: "lan-allowed-ips",
+            onPush: setting.AllowLan != true
+                ? null
+                : () async {
+                    setting.LanAllowedIPs ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings("LanAllowedIPs"),
+                        builder: (context) => ListAddScreen(
+                          title: "lan-allowed-ips",
+                          data: setting.LanAllowedIPs!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "lan-disallowed-ips",
+            tips: "lan-disallowed-ips",
+            onPush: setting.AllowLan != true
+                ? null
+                : () async {
+                    setting.LanDisAllowedIPs ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings("LanDisAllowedIPs"),
+                        builder: (context) => ListAddScreen(
+                          title: "lan-disallowed-ips",
+                          data: setting.LanDisAllowedIPs!,
+                        ),
+                      ),
+                    );
+                  },
           ),
         ),
       ];
@@ -1787,6 +1939,7 @@ class GroupHelper {
         ),
       ),
     );
+    await ClashSettingManager.save();
   }
 
   static Future<void> showClashSettingsTUN(BuildContext context) async {
@@ -1940,6 +2093,242 @@ class GroupHelper {
                 ? null
                 : (bool value) async {
                     tun.DisableICMPForwarding = !value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "gso",
+            tips: "gso",
+            switchValue: tun.GSO ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    tun.GSO = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "gso-max-size",
+            tips: "gso-max-size",
+            text: tun.GSOMaxSize?.toString() ?? "",
+            textWidthPercent: 0.4,
+            readOnly: tun.OverWrite != true || tun.Enable != true,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (String value) {
+              tun.GSOMaxSize = int.tryParse(value);
+            },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "route-address",
+            tips: "route-address",
+            onPush: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : () async {
+                    tun.RouteAddress ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings("TunRouteAddress"),
+                        builder: (context) => ListAddScreen(
+                          title: "route-address",
+                          data: tun.RouteAddress!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        if (!Platform.isIOS)
+          GroupItemOptions(
+            pushOptions: GroupItemPushOptions(
+              name: "route-exclude-address",
+              tips: "route-exclude-address",
+              onPush: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : () async {
+                      tun.RouteExcludeAddress ??= [];
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          settings: ListAddScreen.routSettings(
+                            "TunRouteExcludeAddress",
+                          ),
+                          builder: (context) => ListAddScreen(
+                            title: "route-exclude-address",
+                            data: tun.RouteExcludeAddress!,
+                          ),
+                        ),
+                      );
+                    },
+            ),
+          ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "include-interface",
+            tips: "include-interface",
+            onPush: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : () async {
+                    tun.IncludeInterface ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings(
+                          "TunIncludeInterface",
+                        ),
+                        builder: (context) => ListAddScreen(
+                          title: "include-interface",
+                          data: tun.IncludeInterface!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "exclude-interface",
+            tips: "exclude-interface",
+            onPush: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : () async {
+                    tun.ExcludeInterface ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings(
+                          "TunExcludeInterface",
+                        ),
+                        builder: (context) => ListAddScreen(
+                          title: "exclude-interface",
+                          data: tun.ExcludeInterface!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        if (Platform.isAndroid || Platform.isLinux) ...[
+          GroupItemOptions(
+            textFormFieldOptions: GroupItemTextFieldOptions(
+              name: "include-uid",
+              tips: "include-uid (comma separated)",
+              text: tun.IncludeUID?.join(",") ?? "",
+              textWidthPercent: 0.45,
+              readOnly: tun.OverWrite != true || tun.Enable != true,
+              onChanged: (String value) {
+                final parsed = value
+                    .split(",")
+                    .map((e) => int.tryParse(e.trim()))
+                    .whereType<int>()
+                    .toList();
+                tun.IncludeUID = parsed.isEmpty ? null : parsed;
+              },
+            ),
+          ),
+          GroupItemOptions(
+            textFormFieldOptions: GroupItemTextFieldOptions(
+              name: "exclude-uid",
+              tips: "exclude-uid (comma separated)",
+              text: tun.ExcludeUID?.join(",") ?? "",
+              textWidthPercent: 0.45,
+              readOnly: tun.OverWrite != true || tun.Enable != true,
+              onChanged: (String value) {
+                final parsed = value
+                    .split(",")
+                    .map((e) => int.tryParse(e.trim()))
+                    .whereType<int>()
+                    .toList();
+                tun.ExcludeUID = parsed.isEmpty ? null : parsed;
+              },
+            ),
+          ),
+        ],
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "include-all-networks",
+            tips: "includeAllNetworks",
+            switchValue: extensions.Tun.includeAllNetworks ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    extensions.Tun.includeAllNetworks = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "exclude-local-networks",
+            tips: "excludeLocalNetworks",
+            switchValue: extensions.Tun.excludeLocalNetworks ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    extensions.Tun.excludeLocalNetworks = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "exclude-cellular-services",
+            tips: "excludeCellularServices",
+            switchValue: extensions.Tun.excludeCellularServices ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    extensions.Tun.excludeCellularServices = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "exclude-apns",
+            tips: "excludeApns",
+            switchValue: extensions.Tun.excludeApns ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    extensions.Tun.excludeApns = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "exclude-device-communication",
+            tips: "excludeDeviceCommunication",
+            switchValue: extensions.Tun.excludeDeviceCommunication ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    extensions.Tun.excludeDeviceCommunication = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "enforce-routes",
+            tips: "enforceRoutes",
+            switchValue: extensions.Tun.enforceRoutes ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    extensions.Tun.enforceRoutes = value;
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          switchOptions: GroupItemSwitchOptions(
+            name: "auto-route-use-sub-ranges-by-default",
+            tips: "autoRouteUseSubRangesByDefault",
+            switchValue: extensions.Tun.autoRouteUseSubRangesByDefault ?? false,
+            onSwitch: tun.OverWrite != true || tun.Enable != true
+                ? null
+                : (bool value) async {
+                    extensions.Tun.autoRouteUseSubRangesByDefault = value;
                   },
           ),
         ),
@@ -2107,6 +2496,7 @@ class GroupHelper {
             GroupScreen(title: "hosts", getOptions: getOptions),
       ),
     );
+    await ClashSettingManager.save();
   }
 
   static Future<void> showClashSettingsNTP(BuildContext context) async {
@@ -2191,6 +2581,18 @@ class GroupHelper {
                   },
           ),
         ),
+        GroupItemOptions(
+          textFormFieldOptions: GroupItemTextFieldOptions(
+            name: "dialer-proxy",
+            tips: "dialer-proxy",
+            text: ntp.DialerProxy ?? "",
+            textWidthPercent: 0.5,
+            readOnly: ntp.OverWrite != true || ntp.Enable != true,
+            onChanged: (String value) {
+              ntp.DialerProxy = value.trim().isEmpty ? null : value.trim();
+            },
+          ),
+        ),
       ];
 
       return [GroupItem(options: options)];
@@ -2204,6 +2606,7 @@ class GroupHelper {
             GroupScreen(title: tcontext.meta.ntp, getOptions: getOptions),
       ),
     );
+    await ClashSettingManager.save();
   }
 
   static Future<void> showClashSettingsTLS(BuildContext context) async {
@@ -2282,6 +2685,7 @@ class GroupHelper {
             GroupScreen(title: tcontext.meta.tls, getOptions: getOptions),
       ),
     );
+    await ClashSettingManager.save();
   }
 
   static Future<void> showClashSettingsSniffer(BuildContext context) async {
@@ -2350,6 +2754,119 @@ class GroupHelper {
                   },
           ),
         ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "force-domain",
+            tips: "force-domain",
+            onPush: sniffer.OverWrite != true || sniffer.Enable != true
+                ? null
+                : () async {
+                    sniffer.ForceDomain ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings(
+                          "SnifferForceDomain",
+                        ),
+                        builder: (context) => ListAddScreen(
+                          title: "force-domain",
+                          data: sniffer.ForceDomain!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "skip-domain",
+            tips: "skip-domain",
+            onPush: sniffer.OverWrite != true || sniffer.Enable != true
+                ? null
+                : () async {
+                    sniffer.SkipDomain ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings(
+                          "SnifferSkipDomain",
+                        ),
+                        builder: (context) => ListAddScreen(
+                          title: "skip-domain",
+                          data: sniffer.SkipDomain!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "skip-src-address",
+            tips: "skip-src-address",
+            onPush: sniffer.OverWrite != true || sniffer.Enable != true
+                ? null
+                : () async {
+                    sniffer.SkipSrcAddress ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings(
+                          "SnifferSkipSrcAddress",
+                        ),
+                        builder: (context) => ListAddScreen(
+                          title: "skip-src-address",
+                          data: sniffer.SkipSrcAddress!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "skip-dst-address",
+            tips: "skip-dst-address",
+            onPush: sniffer.OverWrite != true || sniffer.Enable != true
+                ? null
+                : () async {
+                    sniffer.SkipDstAddress ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings(
+                          "SnifferSkipDstAddress",
+                        ),
+                        builder: (context) => ListAddScreen(
+                          title: "skip-dst-address",
+                          data: sniffer.SkipDstAddress!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
+        GroupItemOptions(
+          pushOptions: GroupItemPushOptions(
+            name: "port-whitelist",
+            tips: "port-whitelist",
+            onPush: sniffer.OverWrite != true || sniffer.Enable != true
+                ? null
+                : () async {
+                    sniffer.Ports ??= [];
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        settings: ListAddScreen.routSettings("SnifferPorts"),
+                        builder: (context) => ListAddScreen(
+                          title: "port-whitelist",
+                          data: sniffer.Ports!,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ),
       ];
 
       return [GroupItem(options: options)];
@@ -2363,6 +2880,7 @@ class GroupHelper {
             GroupScreen(title: tcontext.meta.sniffer, getOptions: getOptions),
       ),
     );
+    await ClashSettingManager.save();
   }
 
   static Future<void> showClashSettingsDiversionTemplates(
@@ -2570,6 +3088,7 @@ class GroupHelper {
             GroupScreen(title: "Geo RuleSet", getOptions: getOptions),
       ),
     );
+    await ClashSettingManager.save();
   }
 
   static bool canShowVpnProvider(BoardProviderConfig provider) {

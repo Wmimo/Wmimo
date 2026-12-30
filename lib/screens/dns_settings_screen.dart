@@ -1,6 +1,8 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:tuple/tuple.dart';
 import 'package:wmimo/app/clash/clash_config.dart';
 import 'package:wmimo/app/clash/clash_http_api.dart';
 import 'package:wmimo/app/modules/clash_setting_manager.dart';
@@ -8,6 +10,7 @@ import 'package:wmimo/app/utils/dns_helper.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/list_add_screen.dart';
+import 'package:wmimo/screens/map_string_and_string_add_screen.dart';
 import 'package:wmimo/screens/theme_config.dart';
 import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/widgets/framework.dart';
@@ -266,6 +269,8 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
                     _buildServerListsCard(tcontext, theme),
                     const SizedBox(height: 16),
                     _buildFakeIpFilterCard(tcontext, theme),
+                    const SizedBox(height: 16),
+                    _buildAdvancedCard(tcontext, theme),
                   ],
                 ),
               ),
@@ -607,6 +612,12 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
               subtitle: "Default NameServer",
               servers: dns.DefaultNameserver ??= [],
             ),
+            const Divider(height: 16),
+            _buildServerRow(
+              title: "Proxy Server NameServer",
+              subtitle: "proxy-server-nameserver",
+              servers: dns.ProxyServerNameserver ??= [],
+            ),
           ],
         ),
       ),
@@ -864,6 +875,301 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editDnsTextField({
+    required String title,
+    required String current,
+    String? hint,
+    bool numericOnly = false,
+    required void Function(String value) onSave,
+  }) async {
+    final text = await DialogUtils.showTextInputDialog(
+      context,
+      title,
+      current,
+      hint,
+      numericOnly ? TextInputType.number : null,
+      numericOnly ? [FilteringTextInputFormatter.digitsOnly] : null,
+      (_) => true,
+    );
+    if (text == null) return;
+    onSave(text.trim());
+    await _saveSettings();
+  }
+
+  Future<void> _openDnsListEditor({
+    required String title,
+    required String routeName,
+    required List<String> data,
+  }) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        settings: ListAddScreen.routSettings(routeName),
+        builder: (context) => ListAddScreen(
+          title: title,
+          data: data,
+          onChanged: (_) => _saveSettings(),
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openNameServerPolicyEditor() async {
+    dns.NameServerPolicy ??= {};
+    final items = <Tuple2<String, String>>[];
+    dns.NameServerPolicy!.forEach((k, v) {
+      items.add(Tuple2(k, v?.toString() ?? ""));
+    });
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        settings: MapStringAndStringAddScreen.routSettings(),
+        builder: (context) => MapStringAndStringAddScreen(
+          title: "nameserver-policy",
+          data: items,
+        ),
+      ),
+    );
+    dns.NameServerPolicy!.clear();
+    for (final item in items) {
+      dns.NameServerPolicy![item.item1] = item.item2;
+    }
+    await _saveSettings();
+  }
+
+  Widget _buildAdvancedCard(Translations tcontext, ThemeData theme) {
+    dns.FallbackFilter ??= RawFallbackFilter.by(
+      GeoIP: true,
+      GeoIPCode: "CN",
+      IPCIDR: [],
+      Domain: [],
+      GeoSite: [],
+    );
+    final ff = dns.FallbackFilter!;
+
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerHighest.withAlpha(120),
+      shape: RoundedRectangleBorder(
+        borderRadius: ThemeDefine.kBorderRadius,
+        side: BorderSide(color: theme.dividerColor.withAlpha(60)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.tune_rounded, size: 20, color: Colors.indigo),
+                const SizedBox(width: 8),
+                Text(
+                  "DNS Advanced",
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("use-hosts", style: TextStyle(fontWeight: FontWeight.w600)),
+              value: dns.UseHosts ?? true,
+              onChanged: (val) async {
+                dns.UseHosts = val;
+                await _saveSettings();
+              },
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                "direct-nameserver-follow-policy",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              value: dns.DirectNameServerFollowPolicy ?? false,
+              onChanged: (val) async {
+                dns.DirectNameServerFollowPolicy = val;
+                await _saveSettings();
+              },
+            ),
+            const Divider(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("listen", style: TextStyle(fontWeight: FontWeight.w600)),
+              trailing: Text(
+                (dns.Listen != null && dns.Listen!.isNotEmpty) ? dns.Listen! : "-",
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+              onTap: () => _editDnsTextField(
+                title: "listen",
+                current: dns.Listen ?? "",
+                hint: "0.0.0.0:1053",
+                onSave: (v) => dns.Listen = v.isEmpty ? null : v,
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("ipv6-timeout (ms)", style: TextStyle(fontWeight: FontWeight.w600)),
+              trailing: Text(
+                dns.IPv6Timeout?.toString() ?? "300",
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+              onTap: () => _editDnsTextField(
+                title: "ipv6-timeout (ms)",
+                current: dns.IPv6Timeout?.toString() ?? "",
+                hint: "300",
+                numericOnly: true,
+                onSave: (v) => dns.IPv6Timeout = int.tryParse(v),
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("fake-ip-range", style: TextStyle(fontWeight: FontWeight.w600)),
+              trailing: Text(
+                dns.FakeIPRange ?? "198.18.0.1/16",
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+              onTap: () => _editDnsTextField(
+                title: "fake-ip-range",
+                current: dns.FakeIPRange ?? "",
+                hint: "198.18.0.1/16",
+                onSave: (v) => dns.FakeIPRange = v.isEmpty ? null : v,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text("fake-ip-filter-mode", style: TextStyle(fontWeight: FontWeight.w600)),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: "blacklist", label: Text("blacklist")),
+                    ButtonSegment(value: "whitelist", label: Text("whitelist")),
+                  ],
+                  selected: {
+                    dns.FakeIPFilterMode == "whitelist" ? "whitelist" : "blacklist"
+                  },
+                  onSelectionChanged: (sel) async {
+                    dns.FakeIPFilterMode = sel.first;
+                    await _saveSettings();
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text("cache-algorithm", style: TextStyle(fontWeight: FontWeight.w600)),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: "arc", label: Text("arc")),
+                    ButtonSegment(value: "lru", label: Text("lru")),
+                  ],
+                  selected: {dns.CacheAlgorithm == "lru" ? "lru" : "arc"},
+                  onSelectionChanged: (sel) async {
+                    dns.CacheAlgorithm = sel.first;
+                    await _saveSettings();
+                  },
+                ),
+              ],
+            ),
+            const Divider(height: 20),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                "overwrite-nameserver-policy",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              value: dns.OverwriteNameServerPolicy ?? false,
+              onChanged: (val) async {
+                dns.OverwriteNameServerPolicy = val;
+                await _saveSettings();
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("nameserver-policy", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                "${dns.NameServerPolicy?.length ?? 0} entries",
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: _openNameServerPolicyEditor,
+            ),
+            const Divider(height: 20),
+            const Text("fallback-filter", style: TextStyle(fontWeight: FontWeight.bold)),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("geoip", style: TextStyle(fontWeight: FontWeight.w600)),
+              value: ff.GeoIP ?? true,
+              onChanged: (val) async {
+                ff.GeoIP = val;
+                await _saveSettings();
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("geoip-code", style: TextStyle(fontWeight: FontWeight.w600)),
+              trailing: Text(
+                ff.GeoIPCode ?? "CN",
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+              onTap: () => _editDnsTextField(
+                title: "geoip-code",
+                current: ff.GeoIPCode ?? "",
+                hint: "CN",
+                onSave: (v) => ff.GeoIPCode = v.isEmpty ? null : v,
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("fallback-filter.ipcidr", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                "${ff.IPCIDR?.length ?? 0} entries",
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: () => _openDnsListEditor(
+                title: "fallback-filter.ipcidr",
+                routeName: "FallbackFilterIPCIDR",
+                data: ff.IPCIDR ??= [],
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("fallback-filter.domain", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                "${ff.Domain?.length ?? 0} entries",
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: () => _openDnsListEditor(
+                title: "fallback-filter.domain",
+                routeName: "FallbackFilterDomain",
+                data: ff.Domain ??= [],
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text("fallback-filter.geosite", style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(
+                "${ff.GeoSite?.length ?? 0} entries",
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: () => _openDnsListEditor(
+                title: "fallback-filter.geosite",
+                routeName: "FallbackFilterGeoSite",
+                data: ff.GeoSite ??= [],
+              ),
+            ),
           ],
         ),
       ),
