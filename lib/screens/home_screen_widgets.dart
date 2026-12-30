@@ -1056,104 +1056,147 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
               HapticFeedback.selectionClick();
               onChanged(!isActive);
             },
-        child: AnimatedContainer(
-          duration: ThemeDefine.durationState,
-          curve: ThemeDefine.kCurveStandard,
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: isDark
-                ? ThemeDefine.kColorDarkInner
-                : const Color(0xFFF1F5F9).withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isActive
-                  ? iconColor.withValues(alpha: 0.5)
-                  : theme.dividerColor.withValues(alpha: 0.35),
-              width: isActive ? 1.2 : 0.8,
-            ),
-          ),
-          child: Row(
-            children: [
-              AnimatedContainer(
-                duration: ThemeDefine.durationState,
-                curve: ThemeDefine.kCurveStandard,
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: (isActive ? iconColor : const Color(0xFF94A3B8))
-                      .withValues(alpha: isDark ? 0.22 : 0.14),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: isActive ? iconColor : const Color(0xFF94A3B8),
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isCompact = constraints.maxWidth < 210;
+            final titleWidget = Text(
+              title,
+              style: TextStyle(
+                fontSize: isCompact ? 13 : 13.5,
+                fontWeight: FontWeight.w600,
+                color: isActive
+                    ? theme.colorScheme.onSurface
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.78),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: isActive
-                            ? theme.colorScheme.onSurface
-                            : theme.colorScheme.onSurface.withValues(alpha: 0.78),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            );
+            final subtitleWidget = Text(
+              subtitle ?? (isActive ? tcontext.meta.enable : tcontext.meta.disable),
+              style: TextStyle(
+                fontSize: isCompact ? 11 : 11.5,
+                fontWeight: FontWeight.w500,
+                color: isActive
+                    ? iconColor
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            );
+            final iconBox = AnimatedContainer(
+              duration: ThemeDefine.durationState,
+              curve: ThemeDefine.kCurveStandard,
+              width: isCompact ? 30 : 34,
+              height: isCompact ? 30 : 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: (isActive ? iconColor : const Color(0xFF94A3B8))
+                    .withValues(alpha: isDark ? 0.22 : 0.14),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
+                icon,
+                size: isCompact ? 16 : 18,
+                color: isActive ? iconColor : const Color(0xFF94A3B8),
+              ),
+            );
+            final settingsBtn = onSettingsTap == null
+                ? null
+                : InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: onSettingsTap,
+                    child: SizedBox(
+                      width: isCompact ? 30 : 36,
+                      height: isCompact ? 30 : 36,
+                      child: Icon(
+                        Icons.settings_outlined,
+                        size: isCompact ? 17 : 18,
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 1),
-                    Text(
-                      subtitle ?? (isActive ? tcontext.meta.enable : tcontext.meta.disable),
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: isActive
-                            ? iconColor
-                            : theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                  );
+            final switchWidget = Switch.adaptive(
+              value: isActive,
+              activeThumbColor: Colors.white,
+              activeTrackColor: iconColor,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onChanged: (val) {
+                HapticFeedback.selectionClick();
+                onChanged(val);
+              },
+            );
+
+            return AnimatedContainer(
+              duration: ThemeDefine.durationState,
+              curve: ThemeDefine.kCurveStandard,
+              constraints: BoxConstraints(minHeight: isCompact ? 76 : 60),
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 10 : 12,
+                vertical: isCompact ? 9 : 10,
+              ),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? ThemeDefine.kColorDarkInner
+                    : const Color(0xFFF1F5F9).withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isActive
+                      ? iconColor.withValues(alpha: 0.5)
+                      : theme.dividerColor.withValues(alpha: 0.35),
+                  width: isActive ? 1.2 : 0.8,
                 ),
               ),
-              if (onSettingsTap != null) ...[
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: onSettingsTap,
-                  child: SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: Icon(
-                      Icons.settings_outlined,
-                      size: 18,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+              child: isCompact
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            iconBox,
+                            const Spacer(),
+                            if (settingsBtn != null) settingsBtn,
+                            SizedBox(
+                              width: 44,
+                              height: 28,
+                              child: FittedBox(
+                                fit: BoxFit.contain,
+                                alignment: Alignment.centerRight,
+                                child: switchWidget,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        titleWidget,
+                        const SizedBox(height: 1),
+                        subtitleWidget,
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        iconBox,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              titleWidget,
+                              const SizedBox(height: 1),
+                              subtitleWidget,
+                            ],
+                          ),
+                        ),
+                        if (settingsBtn != null) ...[
+                          settingsBtn,
+                          const SizedBox(width: 2),
+                        ],
+                        switchWidget,
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(width: 2),
-              ],
-              Switch.adaptive(
-                value: isActive,
-                activeThumbColor: Colors.white,
-                activeTrackColor: iconColor,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                onChanged: (val) {
-                  HapticFeedback.selectionClick();
-                  onChanged(val);
-                },
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
