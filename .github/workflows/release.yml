@@ -724,9 +724,9 @@ jobs:
           PUBSPEC_VER=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1 | tr -d ' \r\n')
           PUBSPEC_BUILD=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2 | tr -d ' \r\n')
           [ -z "$PUBSPEC_BUILD" ] && PUBSPEC_BUILD="1"
+          flutter build appbundle --release --flavor standard --android-skip-build-dependency-validation --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
           flutter build apk --release --flavor standard --split-per-abi --android-skip-build-dependency-validation --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
           flutter build apk --release --flavor standard --android-skip-build-dependency-validation --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
-          flutter build appbundle --release --flavor standard --android-skip-build-dependency-validation --build-name=$PUBSPEC_VER --build-number=$PUBSPEC_BUILD
 
       - name: Package Android Artifacts
         run: |
