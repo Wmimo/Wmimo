@@ -977,7 +977,10 @@
     "assetCountryName": "База стран GeoLite2 (MMDB)",
     "assetCountryDesc": "Необходимая база стран MaxMind для DNS-защиты и маршрутизации ядра",
     "assetAsnName": "База автономных систем GeoLite2 ASN",
-    "assetAsnDesc": "Определяет провайдера и номер автономной системы IP (правила IP-ASN)"
+    "assetAsnDesc": "Определяет провайдера и номер автономной системы IP (правила IP-ASN)",
+    "advanced": "Расширенный DNS",
+    "proxyServerNameServer": "DNS прокси-сервера",
+    "entriesCount": "$n зап."
   },
   "sniffer": {
     "overrideDest": "Переназначить"

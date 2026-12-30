@@ -977,7 +977,10 @@
     "assetCountryName": "GeoLite2 国家地理位置库 (MMDB)",
     "assetCountryDesc": "Mihomo 核心内置 DNS 防污染与目标 IP 国家快速查询必用库",
     "assetAsnName": "GeoLite2 ASN 自治系统数据库",
-    "assetAsnDesc": "识别目标 IP 所属运营商与自治系统号（支持 IP-ASN 分流规则）"
+    "assetAsnDesc": "识别目标 IP 所属运营商与自治系统号（支持 IP-ASN 分流规则）",
+    "advanced": "DNS 高级设置",
+    "proxyServerNameServer": "代理服务器 DNS",
+    "entriesCount": "$n 项"
   },
   "sniffer": {
     "overrideDest": "覆盖"

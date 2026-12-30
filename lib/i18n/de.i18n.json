@@ -977,7 +977,10 @@
     "assetCountryName": "GeoLite2-Länderdatenbank (MMDB)",
     "assetCountryDesc": "Wichtige MaxMind-Länderdatenbank für Kern-DNS & Routing",
     "assetAsnName": "GeoLite2-ASN-Anbieterdatenbank",
-    "assetAsnDesc": "Erkennt Ziel-IP-Netzbetreiber und ASN (IP-ASN-Regeln)"
+    "assetAsnDesc": "Erkennt Ziel-IP-Netzbetreiber und ASN (IP-ASN-Regeln)",
+    "advanced": "DNS Erweitert",
+    "proxyServerNameServer": "Proxy-Server-DNS",
+    "entriesCount": "$n Einträge"
   },
   "sniffer": {
     "overrideDest": "Überschreiben"

@@ -1138,6 +1138,9 @@ class _Translations$dns$es implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Base de datos esencial de países MaxMind para DNS y enrutamiento del núcleo';
 	@override String get assetAsnName => 'Base de datos de sistemas autónomos GeoLite2 ASN';
 	@override String get assetAsnDesc => 'Identifica el operador y número de sistema autónomo de la IP (reglas IP-ASN)';
+	@override String get advanced => 'DNS Avanzado';
+	@override String get proxyServerNameServer => 'DNS de servidor proxy';
+	@override String entriesCount({required Object n}) => '${n} entradas';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsEs {
 			'dns.assetCountryDesc' => 'Base de datos esencial de países MaxMind para DNS y enrutamiento del núcleo',
 			'dns.assetAsnName' => 'Base de datos de sistemas autónomos GeoLite2 ASN',
 			'dns.assetAsnDesc' => 'Identifica el operador y número de sistema autónomo de la IP (reglas IP-ASN)',
+			'dns.advanced' => 'DNS Avanzado',
+			'dns.proxyServerNameServer' => 'DNS de servidor proxy',
+			'dns.entriesCount' => ({required Object n}) => '${n} entradas',
 			'sniffer.overrideDest' => 'Sobrescribir',
 			'profilePatchMode.currentSelected' => 'Seleccionado Actual',
 			'profilePatchMode.overwrite' => 'Sobrescritura Integrada',
@@ -2405,11 +2411,11 @@ extension on TranslationsEs {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} activos',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} Saltos',
 			'chain_proxy.hop_entry' => 'Salto 1: Entrada',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Salto ${index}: Tránsito',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Salto ${index}: Salida Final',
 			'chain_proxy.add_transit_hop' => 'Añadir salto intermedio',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Intercambiar saltos adyacentes',
 			'chain_proxy.remove_hop' => 'Eliminar salto',
 			'chain_proxy.reset_name' => 'Autonombrar según saltos',

@@ -977,7 +977,10 @@
     "assetCountryName": "GeoLite2 Ülke Veritabanı (MMDB)",
     "assetCountryDesc": "Çekirdek DNS ve yönlendirme için temel MaxMind ülke arama veritabanı",
     "assetAsnName": "GeoLite2 ASN Operatör Veritabanı",
-    "assetAsnDesc": "Hedef IP operatörünü ve Otonom Sistem Numarasını (IP-ASN kuralları) tanımlar"
+    "assetAsnDesc": "Hedef IP operatörünü ve Otonom Sistem Numarasını (IP-ASN kuralları) tanımlar",
+    "advanced": "Gelişmiş DNS",
+    "proxyServerNameServer": "Proxy Sunucu DNS",
+    "entriesCount": "$n kayıt"
   },
   "sniffer": {
     "overrideDest": "Geçersiz Kıl"

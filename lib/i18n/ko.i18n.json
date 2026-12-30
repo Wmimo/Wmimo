@@ -977,7 +977,10 @@
     "assetCountryName": "GeoLite2 국가 지리 데이터베이스 (MMDB)",
     "assetCountryDesc": "Mihomo 코어 내장 DNS 오염 방지 및 대상 IP 국가 빠른 조회용 필수 데이터베이스",
     "assetAsnName": "GeoLite2 ASN 자율 시스템 데이터베이스",
-    "assetAsnDesc": "대상 IP의 통신사 및 자율 시스템 번호 식별 (IP-ASN 규칙 지원)"
+    "assetAsnDesc": "대상 IP의 통신사 및 자율 시스템 번호 식별 (IP-ASN 규칙 지원)",
+    "advanced": "DNS 고급 설정",
+    "proxyServerNameServer": "프록시 서버 DNS",
+    "entriesCount": "$n개"
   },
   "sniffer": {
     "overrideDest": "덮어쓰기"

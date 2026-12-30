@@ -1138,6 +1138,9 @@ class _Translations$dns$fa implements Translations$dns$en {
 	@override String get assetCountryDesc => 'پایگاه داده ضروری MaxMind برای استعلام سریع کشور IP و محافظت DNS هسته';
 	@override String get assetAsnName => 'پایگاه داده سیستم‌های مستقل GeoLite2 ASN';
 	@override String get assetAsnDesc => 'شناسایی اپراتور و شماره سیستم مستقل IP مقصد (پشتیبانی از قوانین IP-ASN)';
+	@override String get advanced => 'تنظیمات پیشرفته DNS';
+	@override String get proxyServerNameServer => 'DNS سرور پراکسی';
+	@override String entriesCount({required Object n}) => '${n} مورد';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsFa {
 			'dns.assetCountryDesc' => 'پایگاه داده ضروری MaxMind برای استعلام سریع کشور IP و محافظت DNS هسته',
 			'dns.assetAsnName' => 'پایگاه داده سیستم‌های مستقل GeoLite2 ASN',
 			'dns.assetAsnDesc' => 'شناسایی اپراتور و شماره سیستم مستقل IP مقصد (پشتیبانی از قوانین IP-ASN)',
+			'dns.advanced' => 'تنظیمات پیشرفته DNS',
+			'dns.proxyServerNameServer' => 'DNS سرور پراکسی',
+			'dns.entriesCount' => ({required Object n}) => '${n} مورد',
 			'sniffer.overrideDest' => 'پوشش',
 			'profilePatchMode.currentSelected' => 'فعلی انتخاب شده',
 			'profilePatchMode.overwrite' => 'Overwrite داخلی',
@@ -2405,11 +2411,11 @@ extension on TranslationsFa {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} فعال',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} گام',
 			'chain_proxy.hop_entry' => 'گام ۱: رله ورودی',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'گام ${index}: میانی',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'گام ${index}: گره خروجی',
 			'chain_proxy.add_transit_hop' => 'افزودن گام میانی',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'جابه‌جایی گام‌های مجاور',
 			'chain_proxy.remove_hop' => 'حذف گام',
 			'chain_proxy.reset_name' => 'نام‌گذاری خودکار از گام‌ها',

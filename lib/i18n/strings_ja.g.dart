@@ -1138,6 +1138,9 @@ class _Translations$dns$ja implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Mihomo コア内蔵の DNS 汚染対策および IP 国別高速照会用必須データベース';
 	@override String get assetAsnName => 'GeoLite2 ASN 自律システムデータベース';
 	@override String get assetAsnDesc => '対象 IP の通信事業者と AS 番号を識別（IP-ASN ルール対応）';
+	@override String get advanced => 'DNS 詳細設定';
+	@override String get proxyServerNameServer => 'プロキシサーバー DNS';
+	@override String entriesCount({required Object n}) => '${n} 件';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsJa {
 			'dns.assetCountryDesc' => 'Mihomo コア内蔵の DNS 汚染対策および IP 国別高速照会用必須データベース',
 			'dns.assetAsnName' => 'GeoLite2 ASN 自律システムデータベース',
 			'dns.assetAsnDesc' => '対象 IP の通信事業者と AS 番号を識別（IP-ASN ルール対応）',
+			'dns.advanced' => 'DNS 詳細設定',
+			'dns.proxyServerNameServer' => 'プロキシサーバー DNS',
+			'dns.entriesCount' => ({required Object n}) => '${n} 件',
 			'sniffer.overrideDest' => '上書き',
 			'profilePatchMode.currentSelected' => '現在選択中',
 			'profilePatchMode.overwrite' => '内蔵 - 上書き',
@@ -2405,11 +2411,11 @@ extension on TranslationsJa {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} 有効',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} ホップ',
 			'chain_proxy.hop_entry' => '第1ホップ: 入口リレー',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => '第${index}ホップ: 中継',
 			'chain_proxy.hop_exit' => ({required Object index}) => '第${index}ホップ: 出口',
 			'chain_proxy.add_transit_hop' => '中継ホップを追加',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => '隣接ホップを入れ替え',
 			'chain_proxy.remove_hop' => 'ホップを削除',
 			'chain_proxy.reset_name' => 'ホップ名から自動命名',

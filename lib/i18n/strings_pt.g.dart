@@ -1138,6 +1138,9 @@ class _Translations$dns$pt implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Banco de dados MaxMind essencial de países para DNS e roteamento do núcleo';
 	@override String get assetAsnName => 'Banco de dados de operadoras GeoLite2 ASN';
 	@override String get assetAsnDesc => 'Identifica a operadora do IP de destino e o número de sistema autônomo (regras IP-ASN)';
+	@override String get advanced => 'DNS Avançado';
+	@override String get proxyServerNameServer => 'DNS do servidor proxy';
+	@override String entriesCount({required Object n}) => '${n} entradas';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsPt {
 			'dns.assetCountryDesc' => 'Banco de dados MaxMind essencial de países para DNS e roteamento do núcleo',
 			'dns.assetAsnName' => 'Banco de dados de operadoras GeoLite2 ASN',
 			'dns.assetAsnDesc' => 'Identifica a operadora do IP de destino e o número de sistema autônomo (regras IP-ASN)',
+			'dns.advanced' => 'DNS Avançado',
+			'dns.proxyServerNameServer' => 'DNS do servidor proxy',
+			'dns.entriesCount' => ({required Object n}) => '${n} entradas',
 			'sniffer.overrideDest' => 'Sobrescrever',
 			'profilePatchMode.currentSelected' => 'Selecionado atualmente',
 			'profilePatchMode.overwrite' => 'Sobrescrita integrada',
@@ -2405,11 +2411,11 @@ extension on TranslationsPt {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} ativos',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} saltos',
 			'chain_proxy.hop_entry' => 'Salto 1: Relé de entrada',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Salto ${index}: Trânsito',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Salto ${index}: Destino de saída',
 			'chain_proxy.add_transit_hop' => 'Adicionar salto de trânsito',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Trocar saltos adjacentes',
 			'chain_proxy.remove_hop' => 'Remover salto',
 			'chain_proxy.reset_name' => 'Nomear automaticamente pelos saltos',

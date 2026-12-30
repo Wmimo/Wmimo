@@ -977,7 +977,10 @@
     "assetCountryName": "قاعدة بيانات الدول GeoLite2 (MMDB)",
     "assetCountryDesc": "قاعدة بيانات أساسية للاستعلام السريع عن دولة IP وحماية DNS في النواة",
     "assetAsnName": "قاعدة بيانات الأنظمة المستقلة GeoLite2 ASN",
-    "assetAsnDesc": "تحديد مزود الخدمة ورقم النظام المستقل لعنوان IP (يدعم قواعد IP-ASN)"
+    "assetAsnDesc": "تحديد مزود الخدمة ورقم النظام المستقل لعنوان IP (يدعم قواعد IP-ASN)",
+    "advanced": "DNS المتقدم",
+    "proxyServerNameServer": "DNS لخادم البروكسي",
+    "entriesCount": "$n عنصر"
   },
   "sniffer": {
     "overrideDest": "غطاء"

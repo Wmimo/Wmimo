@@ -1138,6 +1138,9 @@ class _Translations$dns$ko implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Mihomo 코어 내장 DNS 오염 방지 및 대상 IP 국가 빠른 조회용 필수 데이터베이스';
 	@override String get assetAsnName => 'GeoLite2 ASN 자율 시스템 데이터베이스';
 	@override String get assetAsnDesc => '대상 IP의 통신사 및 자율 시스템 번호 식별 (IP-ASN 규칙 지원)';
+	@override String get advanced => 'DNS 고급 설정';
+	@override String get proxyServerNameServer => '프록시 서버 DNS';
+	@override String entriesCount({required Object n}) => '${n}개';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsKo {
 			'dns.assetCountryDesc' => 'Mihomo 코어 내장 DNS 오염 방지 및 대상 IP 국가 빠른 조회용 필수 데이터베이스',
 			'dns.assetAsnName' => 'GeoLite2 ASN 자율 시스템 데이터베이스',
 			'dns.assetAsnDesc' => '대상 IP의 통신사 및 자율 시스템 번호 식별 (IP-ASN 규칙 지원)',
+			'dns.advanced' => 'DNS 고급 설정',
+			'dns.proxyServerNameServer' => '프록시 서버 DNS',
+			'dns.entriesCount' => ({required Object n}) => '${n}개',
 			'sniffer.overrideDest' => '덮어쓰기',
 			'profilePatchMode.currentSelected' => '현재 선택됨',
 			'profilePatchMode.overwrite' => '내장 - 덮어쓰기',
@@ -2405,11 +2411,11 @@ extension on TranslationsKo {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} 활성화',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} 홉',
 			'chain_proxy.hop_entry' => '1홉: 진입 릴레이',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => '${index}홉: 경유 노드',
 			'chain_proxy.hop_exit' => ({required Object index}) => '${index}홉: 출구 노드',
 			'chain_proxy.add_transit_hop' => '경유 홉 추가',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => '인접 노드 맞바꾸기',
 			'chain_proxy.remove_hop' => '홉 제거',
 			'chain_proxy.reset_name' => '노드 이름으로 자동 설정',

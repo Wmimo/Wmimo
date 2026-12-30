@@ -977,7 +977,10 @@
     "assetCountryName": "Base de datos de países GeoLite2 (MMDB)",
     "assetCountryDesc": "Base de datos esencial de países MaxMind para DNS y enrutamiento del núcleo",
     "assetAsnName": "Base de datos de sistemas autónomos GeoLite2 ASN",
-    "assetAsnDesc": "Identifica el operador y número de sistema autónomo de la IP (reglas IP-ASN)"
+    "assetAsnDesc": "Identifica el operador y número de sistema autónomo de la IP (reglas IP-ASN)",
+    "advanced": "DNS Avanzado",
+    "proxyServerNameServer": "DNS de servidor proxy",
+    "entriesCount": "$n entradas"
   },
   "sniffer": {
     "overrideDest": "Sobrescribir"

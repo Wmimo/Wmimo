@@ -2996,6 +2996,15 @@ class Translations$dns$en {
 
 	/// en: 'Identifies target IP carrier and Autonomous System Number (IP-ASN rules)'
 	String get assetAsnDesc => 'Identifies target IP carrier and Autonomous System Number (IP-ASN rules)';
+
+	/// en: 'DNS Advanced'
+	String get advanced => 'DNS Advanced';
+
+	/// en: 'Proxy Server NameServer'
+	String get proxyServerNameServer => 'Proxy Server NameServer';
+
+	/// en: '$n entries'
+	String entriesCount({required Object n}) => '${n} entries';
 }
 
 // Path: sniffer
@@ -4514,6 +4523,9 @@ extension on Translations {
 			'dns.assetCountryDesc' => 'Essential MaxMind country lookup database for core DNS & routing',
 			'dns.assetAsnName' => 'GeoLite2 ASN Carrier Database',
 			'dns.assetAsnDesc' => 'Identifies target IP carrier and Autonomous System Number (IP-ASN rules)',
+			'dns.advanced' => 'DNS Advanced',
+			'dns.proxyServerNameServer' => 'Proxy Server NameServer',
+			'dns.entriesCount' => ({required Object n}) => '${n} entries',
 			'sniffer.overrideDest' => 'Override',
 			'profilePatchMode.currentSelected' => 'Current Selected',
 			'profilePatchMode.overwrite' => 'Built-in Overwrite',
@@ -4587,11 +4599,11 @@ extension on Translations {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} active',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} Hops',
 			'chain_proxy.hop_entry' => 'Hop 1: Entry Relay',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Hop ${index}: Transit',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Hop ${index}: Exit Landing',
 			'chain_proxy.add_transit_hop' => 'Add Transit Hop',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Swap adjacent hops',
 			'chain_proxy.remove_hop' => 'Remove hop',
 			'chain_proxy.reset_name' => 'Auto-name from hops',

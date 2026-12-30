@@ -1138,6 +1138,9 @@ class _Translations$dns$de implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Wichtige MaxMind-Länderdatenbank für Kern-DNS & Routing';
 	@override String get assetAsnName => 'GeoLite2-ASN-Anbieterdatenbank';
 	@override String get assetAsnDesc => 'Erkennt Ziel-IP-Netzbetreiber und ASN (IP-ASN-Regeln)';
+	@override String get advanced => 'DNS Erweitert';
+	@override String get proxyServerNameServer => 'Proxy-Server-DNS';
+	@override String entriesCount({required Object n}) => '${n} Einträge';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsDe {
 			'dns.assetCountryDesc' => 'Wichtige MaxMind-Länderdatenbank für Kern-DNS & Routing',
 			'dns.assetAsnName' => 'GeoLite2-ASN-Anbieterdatenbank',
 			'dns.assetAsnDesc' => 'Erkennt Ziel-IP-Netzbetreiber und ASN (IP-ASN-Regeln)',
+			'dns.advanced' => 'DNS Erweitert',
+			'dns.proxyServerNameServer' => 'Proxy-Server-DNS',
+			'dns.entriesCount' => ({required Object n}) => '${n} Einträge',
 			'sniffer.overrideDest' => 'Überschreiben',
 			'profilePatchMode.currentSelected' => 'Aktuell ausgewählt',
 			'profilePatchMode.overwrite' => 'Integrierte Überschreibung',
@@ -2405,11 +2411,11 @@ extension on TranslationsDe {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} aktiv',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} Hops',
 			'chain_proxy.hop_entry' => 'Hop 1: Eingangs-Relay',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Hop ${index}: Transit',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Hop ${index}: Ausgangsknoten',
 			'chain_proxy.add_transit_hop' => 'Transit-Hop hinzufügen',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Benachbarte Hops tauschen',
 			'chain_proxy.remove_hop' => 'Hop entfernen',
 			'chain_proxy.reset_name' => 'Automatisch aus Hops benennen',

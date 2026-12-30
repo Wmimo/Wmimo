@@ -614,7 +614,7 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
             ),
             const Divider(height: 16),
             _buildServerRow(
-              title: "Proxy Server NameServer",
+              title: tcontext.dns.proxyServerNameServer,
               subtitle: "proxy-server-nameserver",
               servers: dns.ProxyServerNameserver ??= [],
             ),
@@ -971,7 +971,7 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
                 const Icon(Icons.tune_rounded, size: 20, color: Colors.indigo),
                 const SizedBox(width: 8),
                 Text(
-                  "DNS Advanced",
+                  tcontext.dns.advanced,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -1097,7 +1097,7 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text("nameserver-policy", style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
-                "${dns.NameServerPolicy?.length ?? 0} entries",
+                tcontext.dns.entriesCount(n: dns.NameServerPolicy?.length ?? 0),
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
@@ -1132,7 +1132,7 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text("fallback-filter.ipcidr", style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
-                "${ff.IPCIDR?.length ?? 0} entries",
+                tcontext.dns.entriesCount(n: ff.IPCIDR?.length ?? 0),
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
@@ -1146,7 +1146,7 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text("fallback-filter.domain", style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
-                "${ff.Domain?.length ?? 0} entries",
+                tcontext.dns.entriesCount(n: ff.Domain?.length ?? 0),
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),
@@ -1160,7 +1160,7 @@ class _DnsSettingsScreenState extends LasyRenderingState<DnsSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text("fallback-filter.geosite", style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
-                "${ff.GeoSite?.length ?? 0} entries",
+                tcontext.dns.entriesCount(n: ff.GeoSite?.length ?? 0),
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.grey),

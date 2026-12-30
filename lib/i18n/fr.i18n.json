@@ -977,7 +977,10 @@
     "assetCountryName": "Base GeoLite2 Country (MMDB)",
     "assetCountryDesc": "Base MaxMind essentielle pour la localisation par pays DNS et le routage du noyau",
     "assetAsnName": "Base d'opérateurs GeoLite2 ASN",
-    "assetAsnDesc": "Identifie l'opérateur et le numéro de système autonome de l'IP cible (règles IP-ASN)"
+    "assetAsnDesc": "Identifie l'opérateur et le numéro de système autonome de l'IP cible (règles IP-ASN)",
+    "advanced": "DNS Avancé",
+    "proxyServerNameServer": "DNS du serveur proxy",
+    "entriesCount": "$n entrées"
   },
   "sniffer": {
     "overrideDest": "Remplacer"

@@ -1138,6 +1138,9 @@ class _Translations$dns$fr implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Base MaxMind essentielle pour la localisation par pays DNS et le routage du noyau';
 	@override String get assetAsnName => 'Base d\'opérateurs GeoLite2 ASN';
 	@override String get assetAsnDesc => 'Identifie l\'opérateur et le numéro de système autonome de l\'IP cible (règles IP-ASN)';
+	@override String get advanced => 'DNS Avancé';
+	@override String get proxyServerNameServer => 'DNS du serveur proxy';
+	@override String entriesCount({required Object n}) => '${n} entrées';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsFr {
 			'dns.assetCountryDesc' => 'Base MaxMind essentielle pour la localisation par pays DNS et le routage du noyau',
 			'dns.assetAsnName' => 'Base d\'opérateurs GeoLite2 ASN',
 			'dns.assetAsnDesc' => 'Identifie l\'opérateur et le numéro de système autonome de l\'IP cible (règles IP-ASN)',
+			'dns.advanced' => 'DNS Avancé',
+			'dns.proxyServerNameServer' => 'DNS du serveur proxy',
+			'dns.entriesCount' => ({required Object n}) => '${n} entrées',
 			'sniffer.overrideDest' => 'Remplacer',
 			'profilePatchMode.currentSelected' => 'Sélection actuelle',
 			'profilePatchMode.overwrite' => 'Surcharge intégrée',
@@ -2405,11 +2411,11 @@ extension on TranslationsFr {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} actifs',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} sauts',
 			'chain_proxy.hop_entry' => 'Saut 1 : Relais d\'entrée',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Saut ${index} : Transit',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Saut ${index} : Sortie finale',
 			'chain_proxy.add_transit_hop' => 'Ajouter un saut de transit',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Inverser les sauts adjacents',
 			'chain_proxy.remove_hop' => 'Supprimer le saut',
 			'chain_proxy.reset_name' => 'Nommer auto selon les sauts',

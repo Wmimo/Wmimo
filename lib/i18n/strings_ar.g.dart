@@ -1138,6 +1138,9 @@ class _Translations$dns$ar implements Translations$dns$en {
 	@override String get assetCountryDesc => 'قاعدة بيانات أساسية للاستعلام السريع عن دولة IP وحماية DNS في النواة';
 	@override String get assetAsnName => 'قاعدة بيانات الأنظمة المستقلة GeoLite2 ASN';
 	@override String get assetAsnDesc => 'تحديد مزود الخدمة ورقم النظام المستقل لعنوان IP (يدعم قواعد IP-ASN)';
+	@override String get advanced => 'DNS المتقدم';
+	@override String get proxyServerNameServer => 'DNS لخادم البروكسي';
+	@override String entriesCount({required Object n}) => '${n} عنصر';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsAr {
 			'dns.assetCountryDesc' => 'قاعدة بيانات أساسية للاستعلام السريع عن دولة IP وحماية DNS في النواة',
 			'dns.assetAsnName' => 'قاعدة بيانات الأنظمة المستقلة GeoLite2 ASN',
 			'dns.assetAsnDesc' => 'تحديد مزود الخدمة ورقم النظام المستقل لعنوان IP (يدعم قواعد IP-ASN)',
+			'dns.advanced' => 'DNS المتقدم',
+			'dns.proxyServerNameServer' => 'DNS لخادم البروكسي',
+			'dns.entriesCount' => ({required Object n}) => '${n} عنصر',
 			'sniffer.overrideDest' => 'غطاء',
 			'profilePatchMode.currentSelected' => 'المحدد الحالي',
 			'profilePatchMode.overwrite' => 'التجاوز المدمج',
@@ -2405,11 +2411,11 @@ extension on TranslationsAr {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} نشط',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} قفزات',
 			'chain_proxy.hop_entry' => 'القفزة 1: مرحّل الدخول',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'القفزة ${index}: العبور',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'القفزة ${index}: مخرج الخروج',
 			'chain_proxy.add_transit_hop' => 'إضافة قفزة عبور',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'تبديل القفزات المتجاورة',
 			'chain_proxy.remove_hop' => 'إزالة قفزة',
 			'chain_proxy.reset_name' => 'تسمية تلقائية حسب القفزات',

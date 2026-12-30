@@ -1138,6 +1138,9 @@ class _Translations$dns$tr implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Çekirdek DNS ve yönlendirme için temel MaxMind ülke arama veritabanı';
 	@override String get assetAsnName => 'GeoLite2 ASN Operatör Veritabanı';
 	@override String get assetAsnDesc => 'Hedef IP operatörünü ve Otonom Sistem Numarasını (IP-ASN kuralları) tanımlar';
+	@override String get advanced => 'Gelişmiş DNS';
+	@override String get proxyServerNameServer => 'Proxy Sunucu DNS';
+	@override String entriesCount({required Object n}) => '${n} kayıt';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsTr {
 			'dns.assetCountryDesc' => 'Çekirdek DNS ve yönlendirme için temel MaxMind ülke arama veritabanı',
 			'dns.assetAsnName' => 'GeoLite2 ASN Operatör Veritabanı',
 			'dns.assetAsnDesc' => 'Hedef IP operatörünü ve Otonom Sistem Numarasını (IP-ASN kuralları) tanımlar',
+			'dns.advanced' => 'Gelişmiş DNS',
+			'dns.proxyServerNameServer' => 'Proxy Sunucu DNS',
+			'dns.entriesCount' => ({required Object n}) => '${n} kayıt',
 			'sniffer.overrideDest' => 'Geçersiz Kıl',
 			'profilePatchMode.currentSelected' => 'Geçerli Seçili',
 			'profilePatchMode.overwrite' => 'Yerleşik Geçersiz Kılma',
@@ -2405,11 +2411,11 @@ extension on TranslationsTr {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} etkin',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} Adım',
 			'chain_proxy.hop_entry' => 'Adım 1: Giriş Aktarıcı',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Adım ${index}: Geçiş',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Adım ${index}: Çıkış Noktası',
 			'chain_proxy.add_transit_hop' => 'Geçiş Adımı Ekle',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Bitişik adımları değiştir',
 			'chain_proxy.remove_hop' => 'Adımı kaldır',
 			'chain_proxy.reset_name' => 'Adımlardan otomatik adlandır',

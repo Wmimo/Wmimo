@@ -1138,6 +1138,9 @@ class Translations$dns$zh_CN implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Mihomo 核心内置 DNS 防污染与目标 IP 国家快速查询必用库';
 	@override String get assetAsnName => 'GeoLite2 ASN 自治系统数据库';
 	@override String get assetAsnDesc => '识别目标 IP 所属运营商与自治系统号（支持 IP-ASN 分流规则）';
+	@override String get advanced => 'DNS 高级设置';
+	@override String get proxyServerNameServer => '代理服务器 DNS';
+	@override String entriesCount({required Object n}) => '${n} 项';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsZhCn {
 			'dns.assetCountryDesc' => 'Mihomo 核心内置 DNS 防污染与目标 IP 国家快速查询必用库',
 			'dns.assetAsnName' => 'GeoLite2 ASN 自治系统数据库',
 			'dns.assetAsnDesc' => '识别目标 IP 所属运营商与自治系统号（支持 IP-ASN 分流规则）',
+			'dns.advanced' => 'DNS 高级设置',
+			'dns.proxyServerNameServer' => '代理服务器 DNS',
+			'dns.entriesCount' => ({required Object n}) => '${n} 项',
 			'sniffer.overrideDest' => '覆盖',
 			'profilePatchMode.currentSelected' => '当前选择',
 			'profilePatchMode.overwrite' => '内置-覆写',
@@ -2405,11 +2411,11 @@ extension on TranslationsZhCn {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '已启用 ${active} / ${total} 条',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} 跳',
 			'chain_proxy.hop_entry' => '第 1 跳：前置入口',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => '第 ${index} 跳：中转跳板',
 			'chain_proxy.hop_exit' => ({required Object index}) => '第 ${index} 跳：落地出口',
 			'chain_proxy.add_transit_hop' => '添加中转节点',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => '互换相邻节点',
 			'chain_proxy.remove_hop' => '移除此跳',
 			'chain_proxy.reset_name' => '按节点自动命名',

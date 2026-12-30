@@ -977,7 +977,10 @@
     "assetCountryName": "پایگاه داده کشورها GeoLite2 (MMDB)",
     "assetCountryDesc": "پایگاه داده ضروری MaxMind برای استعلام سریع کشور IP و محافظت DNS هسته",
     "assetAsnName": "پایگاه داده سیستم‌های مستقل GeoLite2 ASN",
-    "assetAsnDesc": "شناسایی اپراتور و شماره سیستم مستقل IP مقصد (پشتیبانی از قوانین IP-ASN)"
+    "assetAsnDesc": "شناسایی اپراتور و شماره سیستم مستقل IP مقصد (پشتیبانی از قوانین IP-ASN)",
+    "advanced": "تنظیمات پیشرفته DNS",
+    "proxyServerNameServer": "DNS سرور پراکسی",
+    "entriesCount": "$n مورد"
   },
   "sniffer": {
     "overrideDest": "پوشش"

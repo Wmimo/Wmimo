@@ -977,7 +977,10 @@
     "assetCountryName": "GeoLite2 Country Database (MMDB)",
     "assetCountryDesc": "Essential MaxMind country lookup database for core DNS & routing",
     "assetAsnName": "GeoLite2 ASN Carrier Database",
-    "assetAsnDesc": "Identifies target IP carrier and Autonomous System Number (IP-ASN rules)"
+    "assetAsnDesc": "Identifies target IP carrier and Autonomous System Number (IP-ASN rules)",
+    "advanced": "DNS Advanced",
+    "proxyServerNameServer": "Proxy Server NameServer",
+    "entriesCount": "$n entries"
   },
   "sniffer": {
     "overrideDest": "Override"

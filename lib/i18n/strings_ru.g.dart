@@ -1138,6 +1138,9 @@ class _Translations$dns$ru implements Translations$dns$en {
 	@override String get assetCountryDesc => 'Необходимая база стран MaxMind для DNS-защиты и маршрутизации ядра';
 	@override String get assetAsnName => 'База автономных систем GeoLite2 ASN';
 	@override String get assetAsnDesc => 'Определяет провайдера и номер автономной системы IP (правила IP-ASN)';
+	@override String get advanced => 'Расширенный DNS';
+	@override String get proxyServerNameServer => 'DNS прокси-сервера';
+	@override String entriesCount({required Object n}) => '${n} зап.';
 }
 
 // Path: sniffer
@@ -2332,6 +2335,9 @@ extension on TranslationsRu {
 			'dns.assetCountryDesc' => 'Необходимая база стран MaxMind для DNS-защиты и маршрутизации ядра',
 			'dns.assetAsnName' => 'База автономных систем GeoLite2 ASN',
 			'dns.assetAsnDesc' => 'Определяет провайдера и номер автономной системы IP (правила IP-ASN)',
+			'dns.advanced' => 'Расширенный DNS',
+			'dns.proxyServerNameServer' => 'DNS прокси-сервера',
+			'dns.entriesCount' => ({required Object n}) => '${n} зап.',
 			'sniffer.overrideDest' => 'Переназначить',
 			'profilePatchMode.currentSelected' => 'Текущий сервер',
 			'profilePatchMode.overwrite' => 'Встроенная функция переопределения',
@@ -2405,11 +2411,11 @@ extension on TranslationsRu {
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => 'Активно ${active} / ${total}',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => 'Узлов: ${count}',
 			'chain_proxy.hop_entry' => 'Узел 1: Входной ретранслятор',
+			_ => null,
+		} ?? switch (path) {
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Узел ${index}: Транзит',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Узел ${index}: Выходной узел',
 			'chain_proxy.add_transit_hop' => 'Добавить транзитный узел',
-			_ => null,
-		} ?? switch (path) {
 			'chain_proxy.swap_hops' => 'Поменять соседние узлы местами',
 			'chain_proxy.remove_hop' => 'Удалить узел',
 			'chain_proxy.reset_name' => 'Назвать по цепочке узлов',
