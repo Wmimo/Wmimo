@@ -11,6 +11,7 @@ import 'package:wmimo/screens/theme_define.dart';
 import 'package:wmimo/screens/widgets/framework.dart';
 import 'package:wmimo/screens/widgets/wmimo_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class ProxyGroupScreenScreen extends LasyRenderingStatefulWidget {
   static RouteSettings routSettings() {
@@ -106,6 +107,11 @@ class _ProxyGroupScreenScreenState
   @override
   Widget build(BuildContext context) {
     final tcontext = Translations.of(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final allVisibleSelected = _searchedData.isNotEmpty &&
+        _searchedData.every((n) => _checked.contains(n.name));
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -114,55 +120,117 @@ class _ProxyGroupScreenScreenState
         }
       },
       child: Scaffold(
-        appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
+        appBar: WmimoAppBar(
+          title: tcontext.meta.proxyNodeList,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+            onPressed: () => Navigator.pop(context, _checked),
+          ),
+          actions: [
+            IconButton(
+              tooltip: tcontext.meta.save,
+              icon: Icon(
+                Icons.check_rounded,
+                size: 22,
+                color: ThemeDefine.adaptiveAccent(theme.brightness),
+              ),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                Navigator.pop(context, _checked);
+              },
+            ),
+          ],
+        ),
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: () => Navigator.pop(context, _checked),
-                        child: const SizedBox(
-                          width: 50,
-                          height: 30,
-                          child: Icon(Icons.arrow_back_ios_outlined, size: 26),
+          top: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: WmimoSearchBar(
+                  controller: _searchController,
+                  hintText: tcontext.meta.search,
+                  textInputAction: TextInputAction.done,
+                  onChanged: _loadSearch,
+                  onClear: _clearSearch,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: ThemeDefine.kColorBlue.withValues(
+                          alpha: isDark ? 0.18 : 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        "${widget.name} · ${_checked.length}/${widget.nodes.length}",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: ThemeDefine.adaptiveAccent(theme.brightness),
                         ),
                       ),
-                      Expanded(
-                        child: Text(
-                          tcontext.meta.proxyNodeList,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
+                    ),
+                    const Spacer(),
+                    if (_searchedData.isNotEmpty)
+                      TextButton.icon(
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            if (allVisibleSelected) {
+                              final visibleNames =
+                                  _searchedData.map((n) => n.name).toSet();
+                              _checked.removeWhere(visibleNames.contains);
+                            } else {
+                              for (final node in _searchedData) {
+                                if (!_checked.contains(node.name)) {
+                                  _checked.add(node.name);
+                                }
+                              }
+                            }
+                          });
+                        },
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          foregroundColor: allVisibleSelected
+                              ? theme.colorScheme.onSurfaceVariant
+                              : ThemeDefine.adaptiveAccent(theme.brightness),
+                        ),
+                        icon: Icon(
+                          allVisibleSelected
+                              ? Icons.deselect_rounded
+                              : Icons.select_all_rounded,
+                          size: 16,
+                        ),
+                        label: Text(
+                          allVisibleSelected
+                              ? tcontext.meta.deselectAll
+                              : tcontext.meta.selectAll,
                           style: const TextStyle(
-                            fontWeight: ThemeConfig.kFontWeightTitle,
-                            fontSize: ThemeConfig.kFontSizeTitle,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 50, height: 30),
-                    ],
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: WmimoSearchBar(
-                    controller: _searchController,
-                    hintText: tcontext.meta.search,
-                    textInputAction: TextInputAction.done,
-                    onChanged: _loadSearch,
-                    onClear: _clearSearch,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(child: _loadListView()),
-              ],
-            ),
+              ),
+              Expanded(child: _loadListView()),
+            ],
           ),
         ),
       ),
@@ -172,127 +240,209 @@ class _ProxyGroupScreenScreenState
   Widget _loadListView() {
     if (_searchedData.isEmpty) {
       final tcontext = Translations.of(context);
+      final theme = Theme.of(context);
       return Center(
-        child: Text(
-          tcontext.meta.none,
-          style: TextStyle(
-            fontSize: ThemeConfig.kFontSizeGroupItem,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.dns_outlined,
+              size: 40,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              tcontext.meta.none,
+              style: TextStyle(
+                fontSize: ThemeConfig.kFontSizeGroupItem,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       );
     }
-    return ListView.separated(
-      itemCount: _searchedData.length,
-      itemBuilder: (BuildContext context, int index) {
-        ClashProxiesNode current = _searchedData[index];
-        return createWidget(current, index);
-      },
-      separatorBuilder: (BuildContext context, int index) {
-        return const Divider(height: 1, thickness: 0.3);
-      },
+    return Scrollbar(
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        itemCount: _searchedData.length,
+        itemBuilder: (BuildContext context, int index) {
+          ClashProxiesNode current = _searchedData[index];
+          return createWidget(current, index);
+        },
+      ),
     );
   }
 
   Widget createWidget(ClashProxiesNode current, int index) {
-    String subtitle = "";
-    Color? color;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = ThemeDefine.adaptiveAccent(theme.brightness);
+    final isChecked = _checked.contains(current.name);
+    final cardColor = isChecked
+        ? accent.withValues(alpha: isDark ? 0.14 : 0.08)
+        : (isDark ? ThemeDefine.kColorDarkCard : Colors.white);
+    final borderColor = isChecked
+        ? accent.withValues(alpha: 0.55)
+        : theme.dividerColor.withValues(alpha: isDark ? 0.35 : 0.55);
+
+    String? delayText;
+    Color? delayColor;
     if (current.delay != null && current.delay! > 0) {
-      subtitle = " (${current.delay} ms)";
+      delayText = "${current.delay} ms";
       if (current.delay! < 800) {
-        color = ThemeDefine.kColorGreenBright;
+        delayColor = ThemeDefine.kColorGreenBright;
       } else if (current.delay! < 1500) {
-        color = Theme.of(context).colorScheme.onSurface;
+        delayColor = ThemeDefine.kColorAmber;
       } else {
-        color = Colors.red;
+        delayColor = ThemeDefine.kColorRed;
       }
     }
-    final isChecked = _checked.contains(current.name);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 2),
+    final radius = BorderRadius.circular(
+      ThemeDefine.uiCardRadius.clamp(10.0, 16.0),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        borderRadius: ThemeDefine.kBorderRadius,
+        color: Colors.transparent,
         child: InkWell(
-          borderRadius: ThemeDefine.kBorderRadius,
+          borderRadius: radius,
           onTap: () {
-            if (!isChecked) {
-              _checked.add(current.name);
-            } else {
-              _checked.remove(current.name);
-            }
-            setState(() {});
+            HapticFeedback.selectionClick();
+            setState(() {
+              if (!isChecked) {
+                _checked.add(current.name);
+              } else {
+                _checked.remove(current.name);
+              }
+            });
           },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 66),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 36,
-                    child: Text(
-                      (index + 1).toString(),
-                      style: TextStyle(
-                        fontSize: ThemeConfig.kFontSizeGroupItem,
-                      ),
+          child: AnimatedContainer(
+            duration: ThemeDefine.durationMicro,
+            curve: ThemeDefine.kCurveStandard,
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: radius,
+              border: Border.all(
+                color: borderColor,
+                width: isChecked ? 1.1 : 0.8,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: (isChecked ? accent : theme.colorScheme.onSurface)
+                        .withValues(alpha: isChecked ? 0.16 : 0.06),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    (index + 1).toString(),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isChecked
+                          ? accent
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          current.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: ThemeConfig.kFontSizeGroupItem,
-                            fontFamilyFallback: Platform.isWindows
-                                ? const ['Emoji']
-                                : null,
-                          ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        current.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface,
+                          fontFamilyFallback: Platform.isWindows
+                              ? const ['Emoji']
+                              : null,
                         ),
-                        Row(
-                          children: [
-                            Flexible(
+                      ),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: isDark ? 0.1 : 0.06,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              current.type,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          if (delayText != null && delayColor != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: delayColor.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                               child: Text(
-                                current.type,
-                                overflow: TextOverflow.ellipsis,
+                                delayText,
                                 style: TextStyle(
-                                  fontSize: ThemeConfig.kFontSizeGroupItem,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: delayColor,
                                 ),
                               ),
                             ),
-                            if (subtitle.isNotEmpty)
-                              Text(
-                                subtitle,
-                                style: TextStyle(
-                                  fontSize: ThemeConfig.kFontSizeGroupItem,
-                                  color: color,
-                                ),
-                              ),
-                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                AnimatedSwitcher(
+                  duration: ThemeDefine.durationMicro,
+                  child: isChecked
+                      ? Icon(
+                          Icons.check_circle_rounded,
+                          key: const ValueKey('checked'),
+                          color: accent,
+                          size: 24,
+                        )
+                      : Icon(
+                          Icons.radio_button_unchecked_rounded,
+                          key: const ValueKey('unchecked'),
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.45,
+                          ),
+                          size: 24,
                         ),
-                      ],
-                    ),
-                  ),
-                  Checkbox(
-                    value: isChecked,
-                    onChanged: (bool? value) {
-                      if (value == true) {
-                        if (!_checked.contains(current.name)) {
-                          _checked.add(current.name);
-                        }
-                      } else {
-                        _checked.remove(current.name);
-                      }
-                      setState(() {});
-                    },
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
