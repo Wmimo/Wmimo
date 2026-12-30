@@ -91,82 +91,80 @@ class _ProxyGroupsScreenState extends LasyRenderingState<ProxyGroupsScreen> {
   }
 
   Widget _loadListView() {
-    Size windowSize = MediaQuery.of(context).size;
+    final tcontext = Translations.of(context);
     final proxyGroups = DiversionTemplateManager.getProxyGroupTemplates();
-
-    List<Widget> widgets = [];
-    for (int i = 0; i < proxyGroups.length; ++i) {
-      widgets.add(
-        SizedBox(
-          key: Key(i.toString()),
-          child: createWidget(i, proxyGroups[i], windowSize),
+    if (proxyGroups.isEmpty) {
+      return Center(
+        child: Text(
+          tcontext.meta.none,
+          style: TextStyle(
+            fontSize: ThemeConfig.kFontSizeGroupItem,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     }
 
     return Scrollbar(
-      child: ListView(
-        children: widgets,
+      child: ListView.builder(
+        itemCount: proxyGroups.length,
+        itemBuilder: (context, i) => createWidget(i, proxyGroups[i]),
       ),
     );
   }
 
-  Widget createWidget(int index, ProxyGroupTemplate current, Size windowSize) {
-    const double rightWidth = 30.0;
-    double centerWidth = windowSize.width - rightWidth - 20 - 20 * 2;
+  Widget createWidget(int index, ProxyGroupTemplate current) {
+    final selectedCount =
+        widget.profile.proxyGroups[current.name]?.proxies.length ?? 0;
+    final typeLabel =
+        ProxyGroupTemplate.toClashProtocolTypeString(current.type);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
       child: Material(
         borderRadius: ThemeDefine.kBorderRadius,
         child: InkWell(
+          borderRadius: ThemeDefine.kBorderRadius,
           onTap: () {
             onTapEdit(current.name);
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             width: double.infinity,
             height: ThemeConfig.kListItemHeight2 - 2,
             child: Row(
               children: [
-                Row(
-                  children: [
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            SizedBox(
-                              width: centerWidth,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    current.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: ThemeConfig.kFontSizeGroupItem,
-                                      fontFamilyFallback: Platform.isWindows
-                                          ? const ['Emoji']
-                                          : null,
-                                    ),
-                                  ),
-                                  Text(
-                                    ProxyGroupTemplate.toClashProtocolTypeString(
-                                      current.type,
-                                    ),
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        current.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: ThemeConfig.kFontSizeGroupItem,
+                          fontFamilyFallback: Platform.isWindows
+                              ? const ['Emoji']
+                              : null,
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      Text(
+                        "$typeLabel ($selectedCount)",
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -202,6 +200,9 @@ class _ProxyGroupsScreenState extends LasyRenderingState<ProxyGroupsScreen> {
     );
     if (pg != null) {
       widget.profile.proxyGroups[name]?.proxies = pg;
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
 }

@@ -170,12 +170,23 @@ class _ProxyGroupScreenScreenState
   }
 
   Widget _loadListView() {
-    Size windowSize = MediaQuery.of(context).size;
+    if (_searchedData.isEmpty) {
+      final tcontext = Translations.of(context);
+      return Center(
+        child: Text(
+          tcontext.meta.none,
+          style: TextStyle(
+            fontSize: ThemeConfig.kFontSizeGroupItem,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
     return ListView.separated(
       itemCount: _searchedData.length,
       itemBuilder: (BuildContext context, int index) {
         ClashProxiesNode current = _searchedData[index];
-        return createWidget(current, index, windowSize);
+        return createWidget(current, index);
       },
       separatorBuilder: (BuildContext context, int index) {
         return const Divider(height: 1, thickness: 0.3);
@@ -183,7 +194,7 @@ class _ProxyGroupScreenScreenState
     );
   }
 
-  Widget createWidget(ClashProxiesNode current, int index, Size windowSize) {
+  Widget createWidget(ClashProxiesNode current, int index) {
     String subtitle = "";
     Color? color;
     if (current.delay != null && current.delay! > 0) {
@@ -196,104 +207,92 @@ class _ProxyGroupScreenScreenState
         color = Colors.red;
       }
     }
+    final isChecked = _checked.contains(current.name);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
       child: Material(
         borderRadius: ThemeDefine.kBorderRadius,
         child: InkWell(
+          borderRadius: ThemeDefine.kBorderRadius,
           onTap: () {
-            bool value = _checked.contains(current.name);
-            if (value != true) {
+            if (!isChecked) {
               _checked.add(current.name);
             } else {
               _checked.remove(current.name);
             }
-
             setState(() {});
           },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            width: double.infinity,
-            height: 66,
-            child: Row(
-              children: [
-                Row(
-                  children: [
-                    Column(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 66),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 36,
+                    child: Text(
+                      (index + 1).toString(),
+                      style: TextStyle(
+                        fontSize: ThemeConfig.kFontSizeGroupItem,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text(
+                          current.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: ThemeConfig.kFontSizeGroupItem,
+                            fontFamilyFallback: Platform.isWindows
+                                ? const ['Emoji']
+                                : null,
+                          ),
+                        ),
                         Row(
                           children: [
-                            SizedBox(
-                              width: 40,
+                            Flexible(
                               child: Text(
-                                (index + 1).toString(),
+                                current.type,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: ThemeConfig.kFontSizeGroupItem,
                                 ),
                               ),
                             ),
-
-                            SizedBox(
-                              width: windowSize.width - 120,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    current.name,
-                                    style: TextStyle(
-                                      fontSize: ThemeConfig.kFontSizeGroupItem,
-                                      fontFamilyFallback: Platform.isWindows
-                                          ? const ['Emoji']
-                                          : null,
-                                    ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        current.type,
-                                        style: TextStyle(
-                                          fontSize:
-                                              ThemeConfig.kFontSizeGroupItem,
-                                        ),
-                                      ),
-                                      Text(
-                                        subtitle,
-                                        style: TextStyle(
-                                          fontSize:
-                                              ThemeConfig.kFontSizeGroupItem,
-                                          color: color,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                            if (subtitle.isNotEmpty)
+                              Text(
+                                subtitle,
+                                style: TextStyle(
+                                  fontSize: ThemeConfig.kFontSizeGroupItem,
+                                  color: color,
+                                ),
                               ),
-                            ),
-                            Checkbox(
-                              tristate: true,
-                              value: _checked.contains(current.name),
-                              onChanged: (bool? value) {
-                                bool value1 = _checked.contains(current.name);
-                                if (value1 != true) {
-                                  _checked.add(current.name);
-                                } else {
-                                  _checked.remove(current.name);
-                                }
-
-                                setState(() {});
-                              },
-                            ),
                           ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  Checkbox(
+                    value: isChecked,
+                    onChanged: (bool? value) {
+                      if (value == true) {
+                        if (!_checked.contains(current.name)) {
+                          _checked.add(current.name);
+                        }
+                      } else {
+                        _checked.remove(current.name);
+                      }
+                      setState(() {});
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

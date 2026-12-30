@@ -8,6 +8,7 @@ import 'package:wmimo/app/modules/diversion_template_manager.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/profile_patch_manager.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
+import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/i18n/strings.g.dart';
 import 'package:wmimo/screens/dialog_utils.dart';
 import 'package:wmimo/screens/group_item_creator.dart';
@@ -365,19 +366,22 @@ class _ProfilesSettingsEditScreenState
     if (!mounted) {
       return;
     }
-    if (!connected || current == null || current.id != _profile.id) {
-      final tcontext = Translations.of(context);
-      DialogUtils.showAlertDialog(context, tcontext.meta.profileNeedActive);
-      return;
-    }
     if (_nodes.isEmpty) {
-      _nodes = await getProxies();
+      _nodes = await getProxies(
+        preferLive: connected && current != null && current.id == _profile.id,
+      );
     }
     var newNodes = _nodes.toList();
     newNodes.removeWhere((ClashProxiesNode node) {
       return ClashProtocolType.isGroupType(node.type);
     });
     if (!mounted) {
+      return;
+    }
+    if (newNodes.isEmpty &&
+        (!connected || current == null || current.id != _profile.id)) {
+      final tcontext = Translations.of(context);
+      DialogUtils.showAlertDialog(context, tcontext.meta.profileNeedActive);
       return;
     }
     Navigator.push(
@@ -454,13 +458,16 @@ class _ProfilesSettingsEditScreenState
     );
   }
 
-  Future<List<ClashProxiesNode>> getProxies() async {
-    var result = await ClashHttpApi.getProxies();
-    if (result.error == null) {
-      return result.data!;
+  Future<List<ClashProxiesNode>> getProxies({bool preferLive = true}) async {
+    if (preferLive) {
+      var result = await ClashHttpApi.getProxies();
+      if (result.error == null &&
+          result.data != null &&
+          result.data!.isNotEmpty) {
+        return result.data!;
+      }
     }
-
-    return [];
+    return ProxyNodeLoader.loadNodesFromProfile(_profile.id);
   }
 
   Future<void> onTapRule(String ruleName, SetStateCallback? setstate) async {
