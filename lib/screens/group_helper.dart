@@ -1442,34 +1442,36 @@ class GroupHelper {
             },
           ),
         ),
-        GroupItemOptions(
-          textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "Redir Port",
-            tips: "redir-port",
-            text: setting.RedirPort?.toString() ?? "",
-            textWidthPercent: 0.4,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (String value) {
-              setting.RedirPort = int.tryParse(value);
-            },
+        if (Platform.isLinux) ...[
+          GroupItemOptions(
+            textFormFieldOptions: GroupItemTextFieldOptions(
+              name: "Redir Port",
+              tips: "redir-port\nLinux iptables/nftables REDIRECT 透明代理监听端口（留空表示禁用）。",
+              text: setting.RedirPort?.toString() ?? "",
+              textWidthPercent: 0.4,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (String value) {
+                setting.RedirPort = int.tryParse(value);
+              },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "TProxy Port",
-            tips: "tproxy-port",
-            text: setting.TProxyPort?.toString() ?? "",
-            textWidthPercent: 0.4,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (String value) {
-              setting.TProxyPort = int.tryParse(value);
-            },
+          GroupItemOptions(
+            textFormFieldOptions: GroupItemTextFieldOptions(
+              name: "TProxy Port",
+              tips: "tproxy-port\nLinux TPROXY 透明代理监听端口，支持 TCP/UDP（留空表示禁用）。",
+              text: setting.TProxyPort?.toString() ?? "",
+              textWidthPercent: 0.4,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (String value) {
+                setting.TProxyPort = int.tryParse(value);
+              },
+            ),
           ),
-        ),
+        ],
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
             name: tcontext.meta.globalUa,
-            tips: "global-ua",
+            tips: "global-ua\n全局默认 HTTP User-Agent，用于拉取订阅与远程规则集（留空使用内核默认值）。",
             text: setting.GlobalUA ?? "",
             textWidthPercent: 0.5,
             onChanged: (String value) {
@@ -1480,7 +1482,7 @@ class GroupHelper {
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
             name: tcontext.meta.etagSupport,
-            tips: "etag-support",
+            tips: "etag-support\n启用 HTTP ETag 协商缓存，远程资源未变更时跳过重复下载。",
             switchValue: setting.ETagSupport,
             onSwitch: (bool value) async {
               setting.ETagSupport = value;
@@ -1490,7 +1492,7 @@ class GroupHelper {
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
             name: "inbound-tfo",
-            tips: "inbound-tfo",
+            tips: "inbound-tfo\n启用入站 TCP Fast Open，可减少握手延迟（需操作系统内核支持）。",
             switchValue: setting.InboundTfo ?? false,
             onSwitch: (bool value) async {
               setting.InboundTfo = value;
@@ -1500,7 +1502,7 @@ class GroupHelper {
         GroupItemOptions(
           switchOptions: GroupItemSwitchOptions(
             name: "inbound-mptcp",
-            tips: "inbound-mptcp",
+            tips: "inbound-mptcp\n启用入站 MultiPath TCP（多路径传输，需系统内核支持）。",
             switchValue: setting.InboundMPTCP ?? false,
             onSwitch: (bool value) async {
               setting.InboundMPTCP = value;
@@ -1510,7 +1512,7 @@ class GroupHelper {
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
             name: "interface-name",
-            tips: "interface-name",
+            tips: "interface-name\n强制绑定默认出站物理网卡名称（如 eth0、en0、wlan0），多网卡环境常用。",
             text: setting.Interface ?? "",
             textWidthPercent: 0.5,
             onChanged: (String value) {
@@ -1518,22 +1520,23 @@ class GroupHelper {
             },
           ),
         ),
-        GroupItemOptions(
-          textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "routing-mark",
-            tips: "routing-mark",
-            text: setting.RoutingMark?.toString() ?? "",
-            textWidthPercent: 0.4,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (String value) {
-              setting.RoutingMark = int.tryParse(value);
-            },
+        if (Platform.isLinux)
+          GroupItemOptions(
+            textFormFieldOptions: GroupItemTextFieldOptions(
+              name: "routing-mark",
+              tips: "routing-mark\n为出站流量打上 Linux fwmark 策略路由标记（避免与透明代理回环冲突）。",
+              text: setting.RoutingMark?.toString() ?? "",
+              textWidthPercent: 0.4,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (String value) {
+                setting.RoutingMark = int.tryParse(value);
+              },
+            ),
           ),
-        ),
         GroupItemOptions(
           stringPickerOptions: GroupItemStringPickerOptions(
             name: "geodata-loader",
-            tips: "geodata-loader",
+            tips: "geodata-loader\nGeoIP/GeoSite 加载模式：\n• memconservative：省内存模式（推荐移动端）\n• standard：全内存加载，查询更快但占用更高",
             selected: setting.GeodataLoader ?? "memconservative",
             strings: const ["standard", "memconservative"],
             onPicker: (String? selected) async {
@@ -1544,7 +1547,7 @@ class GroupHelper {
         GroupItemOptions(
           stringPickerOptions: GroupItemStringPickerOptions(
             name: "geosite-matcher",
-            tips: "geosite-matcher",
+            tips: "geosite-matcher\nGeoSite 域名匹配器：\n• succinct：紧凑省内存（推荐默认）\n• mph：最小完美哈希，规则极多时匹配更快",
             selected: setting.GeositeMatcher ?? "succinct",
             strings: const ["succinct", "mph"],
             onPicker: (String? selected) async {
@@ -1873,7 +1876,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "skip-auth-prefixes",
-            tips: "skip-auth-prefixes",
+            tips: "skip-auth-prefixes\n跳过局域网代理鉴权（用户名/密码）的 IP CIDR 网段（如 127.0.0.1/32）。",
             onPush: setting.AllowLan != true
                 ? null
                 : () async {
@@ -1894,7 +1897,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "lan-allowed-ips",
-            tips: "lan-allowed-ips",
+            tips: "lan-allowed-ips\n允许连接局域网代理端口的 IP CIDR 白名单（留空默认允许所有）。",
             onPush: setting.AllowLan != true
                 ? null
                 : () async {
@@ -1915,7 +1918,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "lan-disallowed-ips",
-            tips: "lan-disallowed-ips",
+            tips: "lan-disallowed-ips\n禁止连接局域网代理端口的 IP CIDR 黑名单。",
             onPush: setting.AllowLan != true
                 ? null
                 : () async {
@@ -2105,35 +2108,37 @@ class GroupHelper {
                   },
           ),
         ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "gso",
-            tips: "gso",
-            switchValue: tun.GSO ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    tun.GSO = value;
-                  },
+        if (Platform.isLinux) ...[
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "gso",
+              tips: "gso\n启用 Linux 通用分段卸载（Generic Segmentation Offload），可提升高吞吐 TUN 性能。",
+              switchValue: tun.GSO ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      tun.GSO = value;
+                    },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          textFormFieldOptions: GroupItemTextFieldOptions(
-            name: "gso-max-size",
-            tips: "gso-max-size",
-            text: tun.GSOMaxSize?.toString() ?? "",
-            textWidthPercent: 0.4,
-            readOnly: tun.OverWrite != true || tun.Enable != true,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (String value) {
-              tun.GSOMaxSize = int.tryParse(value);
-            },
+          GroupItemOptions(
+            textFormFieldOptions: GroupItemTextFieldOptions(
+              name: "gso-max-size",
+              tips: "gso-max-size\nGSO 最大数据包字节数（默认 65536）。",
+              text: tun.GSOMaxSize?.toString() ?? "",
+              textWidthPercent: 0.4,
+              readOnly: tun.OverWrite != true || tun.Enable != true,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (String value) {
+                tun.GSOMaxSize = int.tryParse(value);
+              },
+            ),
           ),
-        ),
+        ],
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "route-address",
-            tips: "route-address",
+            tips: "route-address\n自定义需要导入 TUN 的 IP CIDR 网段（如 0.0.0.0/0、::/0）。留空使用默认全路由。",
             onPush: tun.OverWrite != true || tun.Enable != true
                 ? null
                 : () async {
@@ -2155,7 +2160,7 @@ class GroupHelper {
           GroupItemOptions(
             pushOptions: GroupItemPushOptions(
               name: "route-exclude-address",
-              tips: "route-exclude-address",
+              tips: "route-exclude-address\n排除不走 TUN 的 IP CIDR 网段（如内网网段 192.168.0.0/16）。",
               onPush: tun.OverWrite != true || tun.Enable != true
                   ? null
                   : () async {
@@ -2178,7 +2183,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "include-interface",
-            tips: "include-interface",
+            tips: "include-interface\n仅接管指定网卡名称的流量（如 eth0、wlan0）。",
             onPush: tun.OverWrite != true || tun.Enable != true
                 ? null
                 : () async {
@@ -2201,7 +2206,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "exclude-interface",
-            tips: "exclude-interface",
+            tips: "exclude-interface\n排除指定网卡名称，不将其流量导入 TUN。",
             onPush: tun.OverWrite != true || tun.Enable != true
                 ? null
                 : () async {
@@ -2225,7 +2230,7 @@ class GroupHelper {
           GroupItemOptions(
             textFormFieldOptions: GroupItemTextFieldOptions(
               name: "include-uid",
-              tips: "include-uid (comma separated)",
+              tips: "include-uid\n仅代理指定系统 UID 的流量（多个用英文逗号分隔，如 1000,1001）。",
               text: tun.IncludeUID?.join(",") ?? "",
               textWidthPercent: 0.45,
               readOnly: tun.OverWrite != true || tun.Enable != true,
@@ -2242,7 +2247,7 @@ class GroupHelper {
           GroupItemOptions(
             textFormFieldOptions: GroupItemTextFieldOptions(
               name: "exclude-uid",
-              tips: "exclude-uid (comma separated)",
+              tips: "exclude-uid\n排除指定系统 UID 不走代理（多个用英文逗号分隔）。",
               text: tun.ExcludeUID?.join(",") ?? "",
               textWidthPercent: 0.45,
               readOnly: tun.OverWrite != true || tun.Enable != true,
@@ -2257,90 +2262,92 @@ class GroupHelper {
             ),
           ),
         ],
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "include-all-networks",
-            tips: "includeAllNetworks",
-            switchValue: extensions.Tun.includeAllNetworks ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    extensions.Tun.includeAllNetworks = value;
-                  },
+        if (Platform.isIOS || Platform.isMacOS) ...[
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "include-all-networks",
+              tips: "includeAllNetworks (iOS / macOS)\n将所有网络流量强制路由进 NetworkExtension 隧道（可能导致部分系统服务异常）。",
+              switchValue: extensions.Tun.includeAllNetworks ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      extensions.Tun.includeAllNetworks = value;
+                    },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "exclude-local-networks",
-            tips: "excludeLocalNetworks",
-            switchValue: extensions.Tun.excludeLocalNetworks ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    extensions.Tun.excludeLocalNetworks = value;
-                  },
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "exclude-local-networks",
+              tips: "excludeLocalNetworks (iOS / macOS)\n排除局域网流量（AirPlay、隔空投送、本地打印等），保持局域网直连。",
+              switchValue: extensions.Tun.excludeLocalNetworks ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      extensions.Tun.excludeLocalNetworks = value;
+                    },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "exclude-cellular-services",
-            tips: "excludeCellularServices",
-            switchValue: extensions.Tun.excludeCellularServices ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    extensions.Tun.excludeCellularServices = value;
-                  },
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "exclude-cellular-services",
+              tips: "excludeCellularServices (iOS / macOS)\n排除运营商蜂窝服务（如 VoWiFi、短信、运营商鉴权）不经过 VPN。",
+              switchValue: extensions.Tun.excludeCellularServices ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      extensions.Tun.excludeCellularServices = value;
+                    },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "exclude-apns",
-            tips: "excludeApns",
-            switchValue: extensions.Tun.excludeApns ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    extensions.Tun.excludeApns = value;
-                  },
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "exclude-apns",
+              tips: "excludeApns (iOS / macOS)\n排除 Apple 推送通知服务（APNs），确保后台消息推送及时到达。",
+              switchValue: extensions.Tun.excludeApns ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      extensions.Tun.excludeApns = value;
+                    },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "exclude-device-communication",
-            tips: "excludeDeviceCommunication",
-            switchValue: extensions.Tun.excludeDeviceCommunication ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    extensions.Tun.excludeDeviceCommunication = value;
-                  },
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "exclude-device-communication",
+              tips: "excludeDeviceCommunication (iOS / macOS)\n排除设备间点对点通信流量（如隔空投送、通用控制）。",
+              switchValue: extensions.Tun.excludeDeviceCommunication ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      extensions.Tun.excludeDeviceCommunication = value;
+                    },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "enforce-routes",
-            tips: "enforceRoutes",
-            switchValue: extensions.Tun.enforceRoutes ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    extensions.Tun.enforceRoutes = value;
-                  },
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "enforce-routes",
+              tips: "enforceRoutes (iOS / macOS)\n强制优先使用隧道路由表，防止流量泄漏到其他接口。",
+              switchValue: extensions.Tun.enforceRoutes ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      extensions.Tun.enforceRoutes = value;
+                    },
+            ),
           ),
-        ),
-        GroupItemOptions(
-          switchOptions: GroupItemSwitchOptions(
-            name: "auto-route-use-sub-ranges-by-default",
-            tips: "autoRouteUseSubRangesByDefault",
-            switchValue: extensions.Tun.autoRouteUseSubRangesByDefault ?? false,
-            onSwitch: tun.OverWrite != true || tun.Enable != true
-                ? null
-                : (bool value) async {
-                    extensions.Tun.autoRouteUseSubRangesByDefault = value;
-                  },
+          GroupItemOptions(
+            switchOptions: GroupItemSwitchOptions(
+              name: "auto-route-use-sub-ranges-by-default",
+              tips: "autoRouteUseSubRangesByDefault (iOS / macOS)\n使用细分子网段路由（替代 0.0.0.0/0），提高与系统路由共存的兼容性。",
+              switchValue: extensions.Tun.autoRouteUseSubRangesByDefault ?? false,
+              onSwitch: tun.OverWrite != true || tun.Enable != true
+                  ? null
+                  : (bool value) async {
+                      extensions.Tun.autoRouteUseSubRangesByDefault = value;
+                    },
+            ),
           ),
-        ),
+        ],
       ];
       List<GroupItemOptions> options1 = [];
       if (Platform.isAndroid) {
@@ -2593,7 +2600,7 @@ class GroupHelper {
         GroupItemOptions(
           textFormFieldOptions: GroupItemTextFieldOptions(
             name: "dialer-proxy",
-            tips: "dialer-proxy",
+            tips: "dialer-proxy\n指定用于发起 NTP 对时请求的出站代理/策略组名称（留空直连）。",
             text: ntp.DialerProxy ?? "",
             textWidthPercent: 0.5,
             readOnly: ntp.OverWrite != true || ntp.Enable != true,
@@ -2766,7 +2773,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "force-domain",
-            tips: "force-domain",
+            tips: "force-domain\n强制执行域名嗅探的域名列表（即使已有映射也重新嗅探）。",
             onPush: sniffer.OverWrite != true || sniffer.Enable != true
                 ? null
                 : () async {
@@ -2789,7 +2796,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "skip-domain",
-            tips: "skip-domain",
+            tips: "skip-domain\n跳过嗅探的域名列表（如米家、Apple 推送等易受干扰域名）。",
             onPush: sniffer.OverWrite != true || sniffer.Enable != true
                 ? null
                 : () async {
@@ -2812,7 +2819,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "skip-src-address",
-            tips: "skip-src-address",
+            tips: "skip-src-address\n跳过嗅探的源 IP CIDR 网段列表。",
             onPush: sniffer.OverWrite != true || sniffer.Enable != true
                 ? null
                 : () async {
@@ -2835,7 +2842,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "skip-dst-address",
-            tips: "skip-dst-address",
+            tips: "skip-dst-address\n跳过嗅探的目标 IP CIDR 网段列表。",
             onPush: sniffer.OverWrite != true || sniffer.Enable != true
                 ? null
                 : () async {
@@ -2858,7 +2865,7 @@ class GroupHelper {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: "port-whitelist",
-            tips: "port-whitelist",
+            tips: "port-whitelist\n仅对指定端口或端口范围启用嗅探（如 80、443、8080-8880）。",
             onPush: sniffer.OverWrite != true || sniffer.Enable != true
                 ? null
                 : () async {
