@@ -248,7 +248,10 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     }
     String connect = AppSchemeActions.connectAction();
     String disconnect = AppSchemeActions.disconnectAction();
+    const String openProxies = 'open_proxies';
+    const String openProfiles = 'open_profiles';
     try {
+      final tcontext = Translations.of(context);
       _quickActions ??= QuickActions();
       await _quickActions!.initialize((String shortcutType) async {
         if (_quickActionWorking) {
@@ -279,15 +282,45 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
           MoveToBackgroundUtils.moveToBackground(
             duration: const Duration(milliseconds: 300),
           );
+        } else if (shortcutType == openProxies) {
+          if (widget.onNavigateToTab != null) {
+            widget.onNavigateToTab!(1);
+          } else if (mounted) {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                settings: ProxyBoardScreen.routSettings(),
+                builder: (context) => ProxyBoardScreen(),
+              ),
+            );
+          }
+        } else if (shortcutType == openProfiles) {
+          if (widget.onNavigateToTab != null) {
+            widget.onNavigateToTab!(2);
+          }
         }
         _quickActionWorking = false;
       });
 
       await _quickActions!.setShortcutItems(<ShortcutItem>[
-        ShortcutItem(type: connect, localizedTitle: 'ON', icon: 'ic_launcher'),
+        ShortcutItem(
+          type: connect,
+          localizedTitle: tcontext.meta.connect,
+          icon: 'ic_launcher',
+        ),
         ShortcutItem(
           type: disconnect,
-          localizedTitle: 'OFF',
+          localizedTitle: tcontext.meta.disconnect,
+          icon: 'ic_launcher',
+        ),
+        ShortcutItem(
+          type: openProxies,
+          localizedTitle: tcontext.meta.proxy,
+          icon: 'ic_launcher',
+        ),
+        ShortcutItem(
+          type: openProfiles,
+          localizedTitle: tcontext.meta.myProfiles,
           icon: 'ic_launcher',
         ),
       ]);
