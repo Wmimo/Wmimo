@@ -761,7 +761,7 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
                 ui.uiCardRadius = v;
                 ThemeDefine.uiCardRadius = v;
               });
-              Provider.of<Themes>(context, listen: false).refresh();
+              _refreshThemesIfProvided();
               _saveAndNotify();
             },
           ),
@@ -820,8 +820,16 @@ class _HomeCardsManagerSheetState extends State<HomeCardsManagerSheet> {
       ThemeDefine.uiCardRadius = ThemeDefine.kDefaultCardRadius;
       ui.homeCardsOrder = List<String>.from(SettingConfigItemUI.kDefaultHomeCardsOrder);
     });
-    Provider.of<Themes>(context, listen: false).refresh();
+    _refreshThemesIfProvided();
     _saveAndNotify();
+  }
+
+  void _refreshThemesIfProvided() {
+    try {
+      Provider.of<Themes>(context, listen: false).refresh();
+    } on ProviderNotFoundException {
+      // Optional in standalone widget tests.
+    }
   }
 
   void _saveAndNotify() {
