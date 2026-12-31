@@ -179,7 +179,7 @@ sequenceDiagram
 dart run tool/download_all_cores.dart
 
 # 2. 从 Mihomo 源码交叉编译 Android 核心（F-Droid / 自定义内核）
-bash tool/build_mihomo_android.sh --mihomo-src /path/to/mihomo --abi arm64-v8a --version v1.19.35 --ndk "$ANDROID_NDK_HOME"
+bash tool/build_mihomo_android.sh --mihomo-src /path/to/mihomo --abi arm64-v8a --version v1.19.36 --ndk "$ANDROID_NDK_HOME"
 
 # 3. 构建分架构 Release APK（standard 风味）
 flutter build apk --release --flavor standard --split-per-abi
@@ -193,6 +193,7 @@ flutter test test/fdroid_metadata_test.dart
 # 6. 通过 ADB 查看 VPN 服务与微件日志
 adb logcat -s WmimoVpnService:* MainActivity:* VpnService:*
 
-# 7. 通过 ADB 触发自动化广播测试（需使用相同签名包或 root/shell 权限）
-adb shell am broadcast -a com.wmimo.app.action.CONNECT -n com.wmimo.app/.AutomationCommandReceiver
+# 7. 自动化广播受 signature 权限保护，普通 adb shell 无法直接发送。
+#    需由与应用相同签名的调用方发出 CONNECT / DISCONNECT / RECONNECT；
+#    调试启停可改用桌面微件、快捷磁贴，或带确认的 wmimo:// / clash:// 链接。
 ```

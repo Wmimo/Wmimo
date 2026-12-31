@@ -83,5 +83,70 @@ void main() {
       expect(Crypto.decrypt(portablePassword), equals(secret));
       expect(Crypto.takeLegacyDecryptUsed(), isTrue);
     });
+
+    test('portable backup fails closed when a secret cannot be decrypted', () async {
+      Crypto.setDefaultKey('device-install-id-aaa');
+      final deviceCipher = Crypto.encrypt('webdav-secret-value');
+      Crypto.setDefaultKey('another-device-id-bbb');
+
+      final tempDir = await Directory.systemTemp.createTemp('wmimo_portable_fail_');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final settingFile = File(path.join(tempDir.path, 'setting.json'));
+      await settingFile.writeAsString(jsonEncode({
+        'webdav': {
+          'url': 'https://dav.example.com',
+          'user': 'alice',
+          'password': deviceCipher,
+        },
+      }));
+
+      expect(
+        () => BackupAndSyncUtils.materializePortableBackupFile(
+          settingFile.path,
+          path.join(tempDir.path, 'stage'),
+        ),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('device key bind requires a persisted DID and watchdog reports disconnect', () {
+      final cryptoKey = File('lib/app/utils/crypto_device_key.dart').readAsStringSync();
+      expect(cryptoKey, contains('Did.isPersisted'));
+
+      final did = File('lib/app/utils/did.dart').readAsStringSync();
+      expect(did, contains('wmimo_device_id'));
+      expect(did, contains('_persistDid'));
+
+      final watchdog = File('lib/app/modules/core_watchdog.dart').readAsStringSync();
+      expect(watchdog, contains('FlutterVpnServiceState.disconnected'));
+      expect(
+        watchdog,
+        contains('VPNService.notifyStateChanged(FlutterVpnServiceState.disconnected)'),
+      );
+    });
+
+    test('fallback and packaging versions match pubspec 1.5.3+1604', () {
+      expect(
+        File('lib/app/utils/app_utils.dart').readAsStringSync(),
+        contains('kDefaultFallbackVersion = "1.5.3.1604"'),
+      );
+      expect(
+        File('linux/packaging/arch/PKGBUILD').readAsStringSync(),
+        contains('pkgver=1.5.3.1604'),
+      );
+      expect(
+        File('packaging/windows/setup.iss').readAsStringSync(),
+        contains('#define MyAppVersion "1.5.3.1604"'),
+      );
+      expect(
+        File('windows/runner/Runner.rc').readAsStringSync(),
+        contains('VERSION_AS_STRING "1.5.3.1604"'),
+      );
+    });
   });
 }

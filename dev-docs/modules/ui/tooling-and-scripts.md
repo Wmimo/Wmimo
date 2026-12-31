@@ -93,7 +93,7 @@ flowchart TD
 ### 4.1 内核下载与源码编译工具链
 
 #### `tool/download_all_cores.dart`
-以常量 `kVersion = 'v1.19.35'` 为基准，从 MetaCubeX 官方 Release 批量拉取并部署全平台 Mihomo 内核：
+以常量 `kVersion = 'v1.19.36'` 为基准，从 MetaCubeX 官方 Release 批量拉取并部署全平台 Mihomo 内核：
 1. **多架构目标映射（`targets`）**：
    - **Windows**：`amd64` 解压至 `bind/windows/core/wmimoService.exe` 与 `build/windows/x64/runner/Release/wmimoService.exe`；`arm64` 解压至 `bind/windows/core_arm64/wmimoService.exe`。
    - **Android**：将 `arm64-v8`、`armv7`、`amd64` 的 `.gz` 分别解压为 `android/app/src/main/jniLibs/{arm64-v8a,armeabi-v7a,x86_64}/libwmimoService.so`。
@@ -113,7 +113,7 @@ flowchart TD
 #### F-Droid 与 Apple 源码构建脚本
 - [build_mihomo_android.sh](../../../tool/build_mihomo_android.sh)：供 F-Droid 可复现构建使用，接收 `--mihomo-src`、`--abi`（`arm64-v8a | armeabi-v7a | x86_64 | all`）、`--version`、`--ndk`、`--api`（默认 `26`）。通过 `CGO_ENABLED=1`、`GOOS=android`、`GOARCH` 与 `-tags with_gvisor`，并固定 `-trimpath -buildvcs=false` 与链接器时间戳 `-X github.com/metacubex/mihomo/constant.BuildTime=1970-01-01T00:00:00Z -buildid=` 确保产物二进制可复现。
 - [prepare_fdroid_source.sh](../../../tool/prepare_fdroid_source.sh)：向 `pubspec.yaml` 的 `dependency_overrides:` 注入 `flutter_js` 与 `app_installer` 的纯 Dart FOSS stub（`third_party/flutter_js_fdroid_stub`、`third_party/app_installer_fdroid_stub`），清理 keystore 与 `bind/apple`、`bind/windows`、`android/libclash` 及 `jniLibs/*.so`，移除 `android/settings.gradle.kts` 中的 `include(":libclash")`，可选 `--strip-asn` 剔除 `assets/datas/ASN.mmdb`。
-- [build_apple_core.sh](../../../tool/build_apple_core.sh)：克隆 Mihomo `v1.19.35` 并注入 [libclash.go](../../../tool/apple_bridge/libclash.go)，通过 `gomobile bind -target=ios,iossimulator,macos -bundleid=com.wmimo.app.libclash -ldflags="-s -w"` 生成 `bind/apple/Libclash.xcframework`。
+- [build_apple_core.sh](../../../tool/build_apple_core.sh)：克隆 Mihomo `v1.19.36` 并注入 [libclash.go](../../../tool/apple_bridge/libclash.go)，通过 `gomobile bind -target=ios,iossimulator,macos -bundleid=com.wmimo.app.libclash -ldflags="-s -w"` 生成 `bind/apple/Libclash.xcframework`。
 - [patch_macos_deps.sh](../../../tool/patch_macos_deps.sh)：扫描 `$HOME/.pub-cache` 与 `third_party/` 下的 `WebAuthenticationSession.swift`，为 `presentationAnchor(for session: ASWebAuthenticationSession)` 补齐 `@objc` 标记并清理重复的 `ASWebAuthenticationPresentationContextProviding` 声明，规避 Xcode 16 / Swift 6 编译报错。
 
 ---
@@ -165,18 +165,18 @@ flowchart TD
 
 ### 5.1 八大版本号与元数据同步矩阵
 
-Wmimo 采用 `MAJOR.MINOR.PATCH+BUILD`（`pubspec.yaml`）与四段点分 `MAJOR.MINOR.PATCH.BUILD`（Git Tag `v1.4.5.1531`、桌面展示与安装包）双格式协同。发版升级版本时需逐一核对以下 8 处文件（以当前 `1.4.5+1531` 为参照）：
+Wmimo 采用 `MAJOR.MINOR.PATCH+BUILD`（`pubspec.yaml`）与四段点分 `MAJOR.MINOR.PATCH.BUILD`（Git Tag `v1.5.3.1604`、桌面展示与安装包）双格式协同。发版升级版本时需逐一核对以下 8 处文件（以当前 `1.5.3+1604` 为参照）：
 
 | 序号 | 文件路径 | 需同步的字段 / 路径 | 当前格式示例 | 作用说明 |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | [pubspec.yaml](../../../pubspec.yaml#L10) | `version:` | `1.4.5+1531` | **单一事实来源**：CI 解析 `--build-name` 与 `--build-number`，以及所有打包脚本未传 `TAG` 时的默认 Tag 推导均源于此 |
-| **2** | [app_utils.dart](../../../lib/app/utils/app_utils.dart#L9) | `kDefaultFallbackVersion`（及 `getCoreVersion()`、`build_time.dart`） | `"1.4.5.1531"` | 平台信息读取异常时的兜底版本号；若升级 Mihomo 内核需同步 `getCoreVersion()` 与 `download_all_cores.dart` 的 `kVersion`；[build_time.dart](../../../lib/generated/build_time.dart) 记录静态构建日期 |
-| **3** | [SECURITY.md](../../../SECURITY.md#L13-L49) | 支持通道表格、`apksigner` / `keytool` 验证命令示例 | `v1.4.x`、`Wmimo-Android-arm64-v8a-v1.4.5.1531.apk` | 若跨越主/次版本（如 `v1.5.x`）需更新第 1 节支持版本通道表与第 2 节验签示例文件名 |
-| **4** | [PKGBUILD](../../../linux/packaging/arch/PKGBUILD#L3-L4) | `pkgver=`、`pkgrel=`（及可选 `sha256sums`） | `pkgver=1.4.5.1531`、`pkgrel=1` | Arch Linux AUR 打包配方，直接决定下载 URL 中的 `v${pkgver}` 路径 |
-| **5** | [setup.iss](../../../packaging/windows/setup.iss#L9) | `#define MyAppVersion` | `"1.4.5.1531"` | Windows Inno Setup 脚本默认版本宏（CI 通过 `/DMyAppVersion` 覆写，本地直接用 IDE 编译依赖此值） |
-| **6** | [Runner.rc](../../../windows/runner/Runner.rc#L66-L72) | `VERSION_AS_NUMBER`、`VERSION_AS_STRING` | `1,4,5,1531`、`"1.4.5.1531"` | Windows `.exe` 文件属性 `VS_VERSION_INFO` 的兜底版本宏（`FLUTTER_VERSION_*` 未定义时生效） |
-| **7** | [com.wmimo.app.yml](../../../fdroid/com.wmimo.app.yml#L16-L46) | `Builds` 段 `versionName`/`versionCode`/`commit` + 底部 `CurrentVersion`/`CurrentVersionCode` | `1.4.5` / `1531` / `v1.4.5.1531` | F-Droid 构建配方与自动更新检查基准（升级内核时还需同步 `srclibs: mihomo@...` 与 `build_mihomo_android.sh --version`） |
-| **8** | `fastlane/metadata/android/*/changelogs/` | `en-US/changelogs/<buildNumber>.txt` 与 `zh-CN/changelogs/<buildNumber>.txt` | `1531.txt` | F-Droid / IzzyOnDroid 更新日志，文件名**必须**与 `pubspec.yaml` 的 `+buildNumber` 严格一致 |
+| **1** | [pubspec.yaml](../../../pubspec.yaml#L10) | `version:` | `1.5.3+1604` | **单一事实来源**：CI 解析 `--build-name` 与 `--build-number`，以及所有打包脚本未传 `TAG` 时的默认 Tag 推导均源于此 |
+| **2** | [app_utils.dart](../../../lib/app/utils/app_utils.dart#L9) | `kDefaultFallbackVersion`（及 `getCoreVersion()`、`build_time.dart`） | `"1.5.3.1604"` | 平台信息读取异常时的兜底版本号；若升级 Mihomo 内核需同步 `getCoreVersion()` 与 `download_all_cores.dart` 的 `kVersion`；[build_time.dart](../../../lib/generated/build_time.dart) 记录静态构建日期 |
+| **3** | [SECURITY.md](../../../SECURITY.md#L13-L49) | 支持通道表格、`apksigner` / `keytool` 验证命令示例 | `v1.5.x`、`Wmimo-Android-arm64-v8a-v1.5.3.1604.apk` | 若跨越主/次版本（如 `v1.5.x`）需更新第 1 节支持版本通道表与第 2 节验签示例文件名 |
+| **4** | [PKGBUILD](../../../linux/packaging/arch/PKGBUILD#L3-L4) | `pkgver=`、`pkgrel=`（及可选 `sha256sums`） | `pkgver=1.5.3.1604`、`pkgrel=1` | Arch Linux AUR 打包配方，直接决定下载 URL 中的 `v${pkgver}` 路径 |
+| **5** | [setup.iss](../../../packaging/windows/setup.iss#L9) | `#define MyAppVersion` | `"1.5.3.1604"` | Windows Inno Setup 脚本默认版本宏（CI 通过 `/DMyAppVersion` 覆写，本地直接用 IDE 编译依赖此值） |
+| **6** | [Runner.rc](../../../windows/runner/Runner.rc#L66-L72) | `VERSION_AS_NUMBER`、`VERSION_AS_STRING` | `1,5,3,1604`、`"1.5.3.1604"` | Windows `.exe` 文件属性 `VS_VERSION_INFO` 的兜底版本宏（`FLUTTER_VERSION_*` 未定义时生效） |
+| **7** | [com.wmimo.app.yml](../../../fdroid/com.wmimo.app.yml#L16-L46) | `Builds` 段 `versionName`/`versionCode`/`commit` + 底部 `CurrentVersion`/`CurrentVersionCode` | `1.5.3` / `1604` / `v1.5.3.1604` | F-Droid 构建配方与自动更新检查基准（升级内核时还需同步 `srclibs: mihomo@...` 与 `build_mihomo_android.sh --version`） |
+| **8** | `fastlane/metadata/android/*/changelogs/` | `en-US/changelogs/<buildNumber>.txt` 与 `zh-CN/changelogs/<buildNumber>.txt` | `1604.txt` | F-Droid / IzzyOnDroid 更新日志，文件名**必须**与 `pubspec.yaml` 的 `+buildNumber` 严格一致 |
 
 ---
 

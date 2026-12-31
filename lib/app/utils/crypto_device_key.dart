@@ -9,7 +9,7 @@ import 'package:wmimo/app/utils/did.dart';
 abstract final class CryptoDeviceKey {
   static Future<void> bind() async {
     final did = await Did.getDid();
-    if (did.isNotEmpty) {
+    if (Did.isPersisted && did.isNotEmpty) {
       Crypto.setDefaultKey(did);
     }
   }

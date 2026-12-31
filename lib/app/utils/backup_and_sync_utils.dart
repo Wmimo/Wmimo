@@ -7,6 +7,7 @@ import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/profile_patch_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
+import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
 import 'package:wmimo/app/utils/zip_utils.dart';
 import 'package:path/path.dart' as path;
@@ -135,6 +136,132 @@ class BackupAndSyncUtils {
     return null;
   }
 
+  static List<String> restorableRootNames() => [
+    PathUtils.serviceCoreSettingFileName(),
+    PathUtils.settingFileName(),
+    PathUtils.profilesFileName(),
+    PathUtils.profilePatchsFileName(),
+    PathUtils.diversionTemplateFileName(),
+    PathUtils.providersConfigFileName(),
+    PathUtils.boardSessionFileName(),
+    chainProxiesFileName,
+    PathUtils.profilesName(),
+    PathUtils.profilePatchsName(),
+  ];
+
+  /// Replaces live restorable config with a fully extracted staging tree.
+  /// Live files stay intact until staging is complete; a failed replace rolls
+  /// back from the snapshot taken just before the swap.
+  static Future<ReturnResultError?> applyStagedRestore({
+    required String stagingDir,
+    required String profileDir,
+  }) async {
+    final stagedNames = await _existingRestorableNames(stagingDir);
+    if (stagedNames.isEmpty) {
+      return ReturnResultError('staged backup is empty');
+    }
+
+    final rollbackDir = path.join(
+      path.dirname(stagingDir),
+      'restore_rollback_${DateTime.now().microsecondsSinceEpoch}',
+    );
+    try {
+      await Directory(rollbackDir).create(recursive: true);
+      await _copyRestorableEntries(profileDir, rollbackDir);
+      try {
+        await _replaceLiveFromStaging(
+          stagingDir: stagingDir,
+          profileDir: profileDir,
+          stagedNames: stagedNames,
+        );
+      } catch (err) {
+        await _wipeRestorableEntries(profileDir);
+        await _copyRestorableEntries(rollbackDir, profileDir);
+        return ReturnResultError('restore replace failed: $err');
+      }
+      return null;
+    } catch (err) {
+      return ReturnResultError(err.toString());
+    } finally {
+      await FileUtils.deletePath(rollbackDir, recursive: true);
+    }
+  }
+
+  static Future<List<String>> _existingRestorableNames(String dir) async {
+    final names = <String>[];
+    for (final name in restorableRootNames()) {
+      final filePath = path.join(dir, name);
+      if (await File(filePath).exists() || await Directory(filePath).exists()) {
+        names.add(name);
+      }
+    }
+    return names;
+  }
+
+  static Future<void> _copyRestorableEntries(String fromDir, String toDir) async {
+    for (final name in restorableRootNames()) {
+      final src = path.join(fromDir, name);
+      if (await File(src).exists() || await Directory(src).exists()) {
+        await _copyPath(src, path.join(toDir, name));
+      }
+    }
+  }
+
+  static Future<void> _wipeRestorableEntries(String dir) async {
+    for (final name in restorableRootNames()) {
+      await FileUtils.deletePath(path.join(dir, name), recursive: true);
+    }
+  }
+
+  static Future<void> _replaceLiveFromStaging({
+    required String stagingDir,
+    required String profileDir,
+    required List<String> stagedNames,
+  }) async {
+    // Drop leftover profiles/patches so a restore cannot keep configs that
+    // were absent from the backup archive.
+    await FileUtils.deletePath(
+      path.join(profileDir, PathUtils.profilesName()),
+      recursive: true,
+    );
+    await FileUtils.deletePath(
+      path.join(profileDir, PathUtils.profilePatchsName()),
+      recursive: true,
+    );
+    await FileUtils.deletePath(path.join(profileDir, PathUtils.profilesFileName()));
+    await FileUtils.deletePath(
+      path.join(profileDir, PathUtils.profilePatchsFileName()),
+    );
+
+    for (final name in stagedNames) {
+      final dest = path.join(profileDir, name);
+      await FileUtils.deletePath(dest, recursive: true);
+      await _copyPath(path.join(stagingDir, name), dest);
+    }
+  }
+
+  static Future<void> _copyPath(String src, String dest) async {
+    final type = await FileSystemEntity.type(src, followLinks: false);
+    if (type == FileSystemEntityType.directory) {
+      await Directory(dest).create(recursive: true);
+      await for (final entity in Directory(src).list(recursive: true, followLinks: false)) {
+        final relative = path.relative(entity.path, from: src);
+        final target = path.join(dest, relative);
+        if (entity is Directory) {
+          await Directory(target).create(recursive: true);
+        } else if (entity is File) {
+          await Directory(path.dirname(target)).create(recursive: true);
+          await entity.copy(target);
+        }
+      }
+      return;
+    }
+    if (type == FileSystemEntityType.file) {
+      await Directory(path.dirname(dest)).create(recursive: true);
+      await File(src).copy(dest);
+    }
+  }
+
   /// Rewrites device-bound secrets into the portable legacy key so a backup
   /// restored on another install can still decrypt WebDAV / profile passwords.
   static Future<String> materializePortableBackupFile(
@@ -179,9 +306,7 @@ class BackupAndSyncUtils {
     if (password.isEmpty) {
       return;
     }
-    final plain = Crypto.decrypt(password);
-    webdavMap['password'] =
-        plain.isEmpty ? password : Crypto.encryptPortable(plain);
+    webdavMap['password'] = _portableSecret(password);
     map['webdav'] = webdavMap;
   }
 
@@ -199,10 +324,16 @@ class BackupAndSyncUtils {
       if (password.isEmpty) {
         return profile;
       }
-      final plain = Crypto.decrypt(password);
-      profile['decrypt_password'] =
-          plain.isEmpty ? password : Crypto.encryptPortable(plain);
+      profile['decrypt_password'] = _portableSecret(password);
       return profile;
     }).toList();
+  }
+
+  static String _portableSecret(String ciphertext) {
+    final plain = Crypto.decrypt(ciphertext);
+    if (plain.isEmpty) {
+      throw StateError('Unable to decrypt backup secret for portable export');
+    }
+    return Crypto.encryptPortable(plain);
   }
 }

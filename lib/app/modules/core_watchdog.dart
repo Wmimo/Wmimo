@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:libclash_vpn_service/state.dart';
 import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/app/utils/log.dart';
@@ -97,6 +98,7 @@ class CoreWatchdog {
           Log.w("CoreWatchdog: Max crash recovery retries reached ($_maxRetries), stopping auto-recovery");
           _userWantsConnected = false;
           _stopTimer();
+          VPNService.notifyStateChanged(FlutterVpnServiceState.disconnected);
           return;
         }
 

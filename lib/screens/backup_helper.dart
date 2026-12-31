@@ -78,7 +78,8 @@ class BackupHelper {
       return result;
     }
 
-    // Verify full extraction in staging dir before wiping active configs
+    // Extract fully into staging first. Live config is replaced only after
+    // the archive is known to unpack, and a failed swap rolls back.
     final cacheRoot = await PathUtils.cacheDir();
     final stagingDir = path.join(
       cacheRoot,
@@ -90,84 +91,84 @@ class BackupHelper {
       if (stageError != null) {
         return stageError;
       }
+
+      // Snapshot local Android per-app proxy settings before overwriting so
+      // cross-device backups (e.g. from PC/iOS where perApp is empty) don't wipe it.
+      RawExtensionTunPerApp? previousAndroidPerApp;
+      if (Platform.isAndroid) {
+        final cur = ClashSettingManager.getConfig().Extension?.Tun.perApp;
+        if (cur != null &&
+            (cur.Enable == true ||
+                (cur.PackageIds != null && cur.PackageIds!.isNotEmpty))) {
+          previousAndroidPerApp = RawExtensionTunPerApp.by(
+            Enable: cur.Enable,
+            WhiteList: cur.WhiteList,
+            PackageIds: cur.PackageIds != null
+                ? List<String>.from(cur.PackageIds!)
+                : null,
+          );
+        }
+      }
+
+      await VPNService.stop();
+      var dir = await PathUtils.profileDir();
+      final applyError = await BackupAndSyncUtils.applyStagedRestore(
+        stagingDir: stagingDir,
+        profileDir: dir,
+      );
+      if (applyError != null) {
+        return applyError;
+      }
+
+      // Remove stale .bak/.tmp fallback files after a successful swap so
+      // reload() never accidentally falls back to pre-restore snapshots.
+      final settingPath = await PathUtils.settingFilePath();
+      final coreSettingPath = await PathUtils.serviceCoreSettingFilePath();
+      final profilesConfigPath = await PathUtils.profilesConfigFilePath();
+      for (final stale in [
+        '$settingPath.bak',
+        '$settingPath.tmp',
+        '$coreSettingPath.bak',
+        '$coreSettingPath.tmp',
+        '$profilesConfigPath.bak',
+        '$profilesConfigPath.tmp',
+      ]) {
+        await FileUtils.deletePath(stale);
+      }
+
+      await SettingManager.reload();
+      await SettingManager.parseConfig();
+      await ClashSettingManager.reload();
+
+      if (Platform.isAndroid && previousAndroidPerApp != null) {
+        final restored = ClashSettingManager.getConfig().Extension?.Tun.perApp;
+        final restoredEmpty = restored == null ||
+            (restored.Enable != true &&
+                (restored.PackageIds == null || restored.PackageIds!.isEmpty));
+        if (restoredEmpty && ClashSettingManager.getConfig().Extension != null) {
+          ClashSettingManager.getConfig().Extension!.Tun.perApp =
+              previousAndroidPerApp;
+        }
+      }
+
+      // Re-persist both configs atomically so `.bak` snapshots stay in sync
+      // with the restored files and survive abrupt exit/reboot.
+      await SettingManager.save();
+      await ClashSettingManager.save();
+
+      await ProfileManager.reload();
+      await ProfilePatchManager.reload();
+      await DiversionTemplateManager.reload();
+      await ChainProxyManager.load();
+
+      SettingManager.notifyTvModeChanged();
+      SettingManager.notifySideBySideLayoutChanged();
+      SettingManager.notifyHomeCardsChanged();
+      SettingManager.notifyAnimationsChanged();
+      return null;
     } finally {
       await FileUtils.deletePath(stagingDir, recursive: true);
     }
-
-    // Snapshot local Android per-app proxy settings before overwriting so
-    // cross-device backups (e.g. from PC/iOS where perApp is empty) don't wipe it.
-    RawExtensionTunPerApp? previousAndroidPerApp;
-    if (Platform.isAndroid) {
-      final cur = ClashSettingManager.getConfig().Extension?.Tun.perApp;
-      if (cur != null &&
-          (cur.Enable == true ||
-              (cur.PackageIds != null && cur.PackageIds!.isNotEmpty))) {
-        previousAndroidPerApp = RawExtensionTunPerApp.by(
-          Enable: cur.Enable,
-          WhiteList: cur.WhiteList,
-          PackageIds: cur.PackageIds != null
-              ? List<String>.from(cur.PackageIds!)
-              : null,
-        );
-      }
-    }
-
-    await VPNService.stop();
-    await ProfileManager.removeAllProfile();
-    await ProfilePatchManager.removeAllProfile();
-
-    // Remove stale .bak/.tmp fallback files before extracting so reload()
-    // never accidentally falls back to pre-restore config snapshots.
-    final settingPath = await PathUtils.settingFilePath();
-    final coreSettingPath = await PathUtils.serviceCoreSettingFilePath();
-    final profilesConfigPath = await PathUtils.profilesConfigFilePath();
-    for (final stale in [
-      '$settingPath.bak',
-      '$settingPath.tmp',
-      '$coreSettingPath.bak',
-      '$coreSettingPath.tmp',
-      '$profilesConfigPath.bak',
-      '$profilesConfigPath.tmp',
-    ]) {
-      await FileUtils.deletePath(stale);
-    }
-
-    var dir = await PathUtils.profileDir();
-    var error = await ZipUtils.unzip(zipPath, dir);
-    if (error != null) {
-      return error;
-    }
-
-    await SettingManager.reload();
-    await SettingManager.parseConfig();
-    await ClashSettingManager.reload();
-
-    if (Platform.isAndroid && previousAndroidPerApp != null) {
-      final restored = ClashSettingManager.getConfig().Extension?.Tun.perApp;
-      final restoredEmpty = restored == null ||
-          (restored.Enable != true &&
-              (restored.PackageIds == null || restored.PackageIds!.isEmpty));
-      if (restoredEmpty && ClashSettingManager.getConfig().Extension != null) {
-        ClashSettingManager.getConfig().Extension!.Tun.perApp =
-            previousAndroidPerApp;
-      }
-    }
-
-    // Re-persist both configs atomically so `.bak` snapshots stay in sync
-    // with the restored files and survive abrupt exit/reboot.
-    await SettingManager.save();
-    await ClashSettingManager.save();
-
-    await ProfileManager.reload();
-    await ProfilePatchManager.reload();
-    await DiversionTemplateManager.reload();
-    await ChainProxyManager.load();
-
-    SettingManager.notifyTvModeChanged();
-    SettingManager.notifySideBySideLayoutChanged();
-    SettingManager.notifyHomeCardsChanged();
-    SettingManager.notifyAnimationsChanged();
-    return null;
   }
 
   static Future<ReturnResultError?> restoreBackupFromUrl(

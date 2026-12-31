@@ -61,5 +61,62 @@ void main() {
       expect(slipRes, isNotNull);
       expect(slipRes!.message, contains('Insecure file path'));
     });
+
+    test('applyStagedRestore replaces live config only after staging is complete', () async {
+      final tempDir = await Directory.systemTemp.createTemp('wmimo_restore_apply_');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final liveDir = Directory(path.join(tempDir.path, 'live'));
+      final stagingDir = Directory(path.join(tempDir.path, 'stage'));
+      await liveDir.create();
+      await stagingDir.create();
+
+      await File(path.join(liveDir.path, 'setting.json')).writeAsString('{"live":true}');
+      await File(path.join(liveDir.path, 'keep.log')).writeAsString('keep-me');
+      final liveProfiles = Directory(path.join(liveDir.path, 'profiles'));
+      await liveProfiles.create();
+      await File(path.join(liveProfiles.path, 'old.yaml')).writeAsString('old-profile');
+
+      await File(path.join(stagingDir.path, 'setting.json')).writeAsString('{"live":false}');
+      final stagedProfiles = Directory(path.join(stagingDir.path, 'profiles'));
+      await stagedProfiles.create();
+      await File(path.join(stagedProfiles.path, 'new.yaml')).writeAsString('new-profile');
+
+      final error = await BackupAndSyncUtils.applyStagedRestore(
+        stagingDir: stagingDir.path,
+        profileDir: liveDir.path,
+      );
+      expect(error, isNull);
+      expect(await File(path.join(liveDir.path, 'setting.json')).readAsString(), '{"live":false}');
+      expect(await File(path.join(liveDir.path, 'keep.log')).readAsString(), 'keep-me');
+      expect(await File(path.join(liveProfiles.path, 'old.yaml')).exists(), isFalse);
+      expect(await File(path.join(liveProfiles.path, 'new.yaml')).readAsString(), 'new-profile');
+    });
+
+    test('applyStagedRestore leaves live config untouched when staging is empty', () async {
+      final tempDir = await Directory.systemTemp.createTemp('wmimo_restore_empty_');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final liveDir = Directory(path.join(tempDir.path, 'live'));
+      final stagingDir = Directory(path.join(tempDir.path, 'stage'));
+      await liveDir.create();
+      await stagingDir.create();
+      await File(path.join(liveDir.path, 'setting.json')).writeAsString('{"live":true}');
+
+      final error = await BackupAndSyncUtils.applyStagedRestore(
+        stagingDir: stagingDir.path,
+        profileDir: liveDir.path,
+      );
+      expect(error, isNotNull);
+      expect(await File(path.join(liveDir.path, 'setting.json')).readAsString(), '{"live":true}');
+    });
   });
 }
