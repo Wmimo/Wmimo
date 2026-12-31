@@ -4,7 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Internationalization (i18n) Completeness & Integrity Tests', () {
-    const locales = ['ar', 'de', 'en', 'es', 'fa', 'ja', 'ko', 'ru', 'zh-CN', 'zh-TW'];
+    const locales = [
+      'ar',
+      'de',
+      'en',
+      'es',
+      'fa',
+      'fr',
+      'ja',
+      'ko',
+      'pt',
+      'ru',
+      'tr',
+      'zh-CN',
+      'zh-HK',
+      'zh-TW',
+    ];
     final Map<String, Map<String, dynamic>> rawJsonMaps = {};
     final Map<String, Map<String, String>> flattenedKeyMaps = {};
 
@@ -34,8 +49,8 @@ void main() {
       }
     });
 
-    test('All 10 locales are present and load valid non-empty JSON', () {
-      expect(flattenedKeyMaps.length, equals(10));
+    test('All 14 locales are present and load valid non-empty JSON', () {
+      expect(flattenedKeyMaps.length, equals(14));
       for (final locale in locales) {
         expect(flattenedKeyMaps[locale]!.length, greaterThan(300),
             reason: '$locale key count should be substantial');

@@ -45,6 +45,8 @@ void main() {
     test('AndroidManifest.xml has no Crashlytics tag and fdroid manifest strips self-install permissions', () {
       final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
       expect(manifest, isNot(contains('firebase_crashlytics')));
+      expect(manifest, contains('android:allowBackup="false"'));
+      expect(manifest, contains('protectionLevel="signature"'));
 
       final fdroidManifest = File('android/app/src/fdroid/AndroidManifest.xml').readAsStringSync();
       expect(fdroidManifest, contains('<uses-permission'));

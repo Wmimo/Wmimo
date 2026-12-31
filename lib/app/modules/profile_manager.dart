@@ -512,6 +512,8 @@ class ProfileManager {
       return;
     }
 
+    var reencryptLegacySecrets = Crypto.takeLegacyDecryptUsed();
+
     Map<String, String?> existProfiles = {};
     String dir = await PathUtils.profilesDir();
     var files = FileUtils.recursionFile(
@@ -563,6 +565,9 @@ class ProfileManager {
 
     _config._currentId = tempConfig._currentId;
     _config.profiles = tempConfig.profiles;
+    if (reencryptLegacySecrets) {
+      await save();
+    }
   }
 
   static ProfileSetting? getCurrent() {

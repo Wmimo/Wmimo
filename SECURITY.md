@@ -10,9 +10,9 @@ Security patches and bug fixes are actively maintained on the following channels
 
 | Version Channel | Supported | Notes |
 |:---|:---:|:---|
-| Current Stable Release (`v1.4.x`) | :white_check_mark: | Fully supported with security and stability updates |
-| Beta Preview Channel (`v1.4.x-beta`) | :white_check_mark: | Early validation builds |
-| Older Versions (`< v1.4.0`) | :x: | End of life; please upgrade to the latest stable release |
+| Current Stable Release (`v1.5.x`) | :white_check_mark: | Fully supported with security and stability updates |
+| Beta Preview Channel (`v1.5.x-beta`) | :white_check_mark: | Early validation builds |
+| Older Versions (`< v1.5.0`) | :x: | End of life; please upgrade to the latest stable release |
 
 ---
 
@@ -43,10 +43,10 @@ You can independently verify any downloaded APK using the official Android SDK `
 
 ```bash
 # Method 1: Using Android SDK apksigner
-apksigner verify --print-certs Wmimo-Android-arm64-v8a-v1.4.9.1535.apk
+apksigner verify --print-certs Wmimo-Android-arm64-v8a-v1.5.3.1604.apk
 
 # Method 2: Using standard JDK keytool
-keytool -printcert -jarfile Wmimo-Android-arm64-v8a-v1.4.9.1535.apk
+keytool -printcert -jarfile Wmimo-Android-arm64-v8a-v1.5.3.1604.apk
 ```
 
 The output SHA-256 certificate fingerprint **must match** `4D:29:23:87:5A:FC:F3:...` above. If the fingerprints differ, do not install the APK.

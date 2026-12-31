@@ -66,7 +66,7 @@ Flutter ve Mihomo (`v1.19.36`) ile geliştirildi — sıfır telemetri, dinamik 
 - **Geçersiz Kılmalar, JS Betikleri ve Profil Kararlılığı** — Şablon oluşturma, otomatik algılama, sözdizimi vurgulama, `Ctrl/Cmd+S` ile kaydetme, süre ölçümüyle deneme çalıştırması (dry-run) önizlemesi ve sıralı genel çoklu betik zincirleme özelliklerine sahip YAML ve JavaScript betikleri (`main(config, profileName)`); `.bak` kurtarmalı atomik `profiles.json` yazımları, sürükle-bırak ile yeniden sıralama, gerçek zamanlı kural eşleşmeli Çekirdek Günlükleri ve 5 MB günlük döndürme.
 - **Tanılama ve Hız Testi** — Otomatik onarımlı eşzamanlı 5 adımlı `NetCheck` işlem hattı ve canlı dalga formu grafiği, Ping/Jitter ile CDN gecikme rozetlerine sahip çok akışlı `SpeedTest`.
 - **Eşitleme ve Akışlı Güncellemeler** — Önceden hazırlanmış atomik geri yüklemeye sahip WebDAV, iCloud Drive ve yerel/URL `.zip` yedeklemeleri; canlı ilerleme, iptal ve SHA-256 doğrulamalı akışlı güncelleyici.
-- **Android Uygulama Bazlı Proxy ve 14 Dil** — Canlı VPN sıcak geçişi ve boş beyaz liste korumasına sahip izin/engelleme listesi; **14 dil × 1.066 anahtar** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
+- **Android Uygulama Bazlı Proxy ve 14 Dil** — Canlı VPN sıcak geçişi ve boş beyaz liste korumasına sahip izin/engelleme listesi; **14 dil × 1.141 anahtar** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
 
 <a id="sec-quickstart"></a>
 

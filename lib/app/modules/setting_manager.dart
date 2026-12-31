@@ -723,6 +723,9 @@ class SettingManager {
     }
     TextFieldEx.setPopupEdit(_config.ui.tvMode);
     bool needSave = await parseConfig();
+    if (Crypto.takeLegacyDecryptUsed()) {
+      needSave = true;
+    }
     if (needSave) {
       await save();
     }

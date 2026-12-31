@@ -66,7 +66,7 @@ Built with Flutter & Mihomo (`v1.19.36`) — zero telemetry, dynamic themed UI &
 - **Overrides, JS Scripts & Profile Stability** — YAML & JavaScript scripts (`main(config, profileName)`) with template creation, auto-detect, syntax highlighting, `Ctrl/Cmd+S` save, dry-run preview with timing, and ordered global multi-script chaining; atomic `profiles.json` writes with `.bak` recovery, drag-to-reorder, real-time rule-matched Core Logs, and 5 MB log rotation.
 - **Diagnostics & Speed Test** — Concurrent 5-step `NetCheck` pipeline with auto-repair, plus multi-stream `SpeedTest` with live waveform chart, Ping/Jitter, and CDN latency badges.
 - **Sync & Streaming Updates** — WebDAV, iCloud Drive, and local/URL `.zip` backups with pre-staged atomic restore; streaming updater with live progress, cancel, and SHA-256 verification.
-- **Android Per-App Proxy & 14 Languages** — Allowlist/blocklist with live VPN hot-swap and empty-whitelist guard; **14 languages × 1,066 keys** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
+- **Android Per-App Proxy & 14 Languages** — Allowlist/blocklist with live VPN hot-swap and empty-whitelist guard; **14 languages × 1,141 keys** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
 
 <a id="sec-quickstart"></a>
 

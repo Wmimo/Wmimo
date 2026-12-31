@@ -45,6 +45,17 @@ import 'package:protocol_handler/protocol_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:wmimo/app/utils/app_hotkey_manager.dart';
 
+String _redactProtocolUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null) {
+    return '<invalid>';
+  }
+  if (uri.query.isEmpty) {
+    return uri.replace(query: '', fragment: '').toString();
+  }
+  return uri.replace(query: 'redacted', fragment: '').toString();
+}
+
 class HomeScreen extends StatefulWidget {
   static RouteSettings routSettings() {
     return const RouteSettings(name: "/");
@@ -336,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void onProtocolUrlReceived(String url) {
-    Log.i("onProtocolUrlReceived: $url");
+    Log.i("onProtocolUrlReceived: ${_redactProtocolUrl(url)}");
     if (!mounted) {
       return;
     }

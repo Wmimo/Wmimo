@@ -16,6 +16,7 @@ import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/remote_config_manager.dart';
 import 'package:wmimo/app/modules/setting_manager.dart';
 import 'package:wmimo/app/utils/app_args.dart';
+import 'package:wmimo/app/utils/crypto_device_key.dart';
 import 'package:wmimo/app/utils/app_hotkey_manager.dart';
 import 'package:wmimo/app/utils/app_lifecycle_state_notify.dart';
 import 'package:wmimo/app/utils/app_scheme_actions.dart';
@@ -63,6 +64,7 @@ void main(List<String> args) async {
   PaintingBinding.instance.imageCache.maximumSize = 150;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 30 << 20;
   _initLicenses();
+  await CryptoDeviceKey.bind();
   await Future.wait([
     LocaleSettings.useDeviceLocale(),
     VPNService.initABI(),

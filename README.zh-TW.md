@@ -66,7 +66,7 @@
 - **設定覆寫、JS 腳本與穩定性** — 支援 YAML 覆寫與 JavaScript 腳本（`main(config, profileName)`），內建範本建立、自動識別、語法醒目提示、`Ctrl/Cmd+S` 儲存、一鍵試執行（含耗時）與全域多腳本依序疊加執行；`profiles.json` 原子寫入與 `.bak` 還原、拖曳排序、即時規則匹配日誌與 5 MB 自動輪轉。
 - **鏈路診斷與網路測速** — 並行 5 步 `NetCheck` 體檢與一鍵自癒；多串流 `SpeedTest` 支援即時雙線波形圖、Ping/抖動與 CDN 延遲徽章。
 - **備份同步與串流更新** — 支援 WebDAV、iCloud Drive 與本機/URL `.zip` 原子備份還原；串流自動更新支援即時進度、取消與 SHA-256 驗證。
-- **分應用代理與 14 種語言** — Android 黑白名單支援不斷線熱生效與空清單防漏流保護；內建 **14 種語言 × 1,066 個詞條**（简体中文、繁體中文、繁體中文（香港）、English、日本語、한국어、Русский、Deutsch、Español、Français、Türkçe、Português、العربية、فارسی）。
+- **分應用代理與 14 種語言** — Android 黑白名單支援不斷線熱生效與空清單防漏流保護；內建 **14 種語言 × 1,141 個詞條**（简体中文、繁體中文、繁體中文（香港）、English、日本語、한국어、Русский、Deutsch、Español、Français、Türkçe、Português、العربية、فارسی）。
 
 <a id="sec-quickstart"></a>
 

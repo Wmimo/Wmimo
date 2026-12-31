@@ -32,6 +32,10 @@ class BackupHelper {
     var dir = await PathUtils.profileDir();
     var fileList = BackupAndSyncUtils.getZipFileNameList();
     List<String> zipFileList = [];
+    final stagingDir = path.join(
+      await PathUtils.cacheDir(),
+      'backup_portable_${DateTime.now().microsecondsSinceEpoch}',
+    );
     try {
       for (var file in fileList) {
         var filePath = path.join(dir, file.item1);
@@ -49,7 +53,12 @@ class BackupHelper {
           final tcontext = Translations.of(context);
           return ReturnResultError(tcontext.meta.fileNotExist(p: filePath));
         }
-        zipFileList.add(filePath);
+        zipFileList.add(
+          await BackupAndSyncUtils.materializePortableBackupFile(
+            filePath,
+            stagingDir,
+          ),
+        );
       }
       if (zipFileList.isEmpty) {
         return ReturnResultError('No configuration files found to backup');
@@ -58,6 +67,8 @@ class BackupHelper {
       return error;
     } catch (err) {
       return ReturnResultError(err.toString());
+    } finally {
+      await FileUtils.deletePath(stagingDir, recursive: true);
     }
   }
 

@@ -2034,6 +2034,7 @@ dependencies = [
 name = "wmimo_firewall"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "tracing",
  "wmimo_common",
 ]

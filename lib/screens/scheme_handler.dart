@@ -33,52 +33,31 @@ class SchemeHandler {
         }
         return await _installConfig(context, uri);
       } else if (uri.host == AppSchemeActions.connectAction()) {
-        if (!background) {
-          if (PlatformUtils.isPC()) {
-            await windowManager.show();
-          }
-          if (!context.mounted) return null;
-          final tcontext = Translations.of(context);
-          bool? ok = await DialogUtils.showConfirmDialog(
-            context,
-            tcontext.meta.schemeConnectConfirm,
-          );
-          if (ok != true) return null;
-        }
+        final confirmed = await _confirmExternalVpnAction(
+          context,
+          (t) => t.meta.schemeConnectConfirm,
+        );
+        if (!confirmed) return null;
         if (VpnActionHandler.vpnConnect != null) {
           VpnActionHandler.vpnConnect!.call("scheme", background);
         }
         return null;
       } else if (uri.host == AppSchemeActions.disconnectAction()) {
-        if (!background) {
-          if (PlatformUtils.isPC()) {
-            await windowManager.show();
-          }
-          if (!context.mounted) return null;
-          final tcontext = Translations.of(context);
-          bool? ok = await DialogUtils.showConfirmDialog(
-            context,
-            tcontext.meta.schemeDisconnectConfirm,
-          );
-          if (ok != true) return null;
-        }
+        final confirmed = await _confirmExternalVpnAction(
+          context,
+          (t) => t.meta.schemeDisconnectConfirm,
+        );
+        if (!confirmed) return null;
         if (VpnActionHandler.vpnDisconnect != null) {
           VpnActionHandler.vpnDisconnect!.call("scheme", background);
         }
         return null;
       } else if (uri.host == AppSchemeActions.reconnectAction()) {
-        if (!background) {
-          if (PlatformUtils.isPC()) {
-            await windowManager.show();
-          }
-          if (!context.mounted) return null;
-          final tcontext = Translations.of(context);
-          bool? ok = await DialogUtils.showConfirmDialog(
-            context,
-            tcontext.meta.schemeReconnectConfirm,
-          );
-          if (ok != true) return null;
-        }
+        final confirmed = await _confirmExternalVpnAction(
+          context,
+          (t) => t.meta.schemeReconnectConfirm,
+        );
+        if (!confirmed) return null;
         if (VpnActionHandler.vpnReconnect != null) {
           VpnActionHandler.vpnReconnect!.call("scheme", background);
         }
@@ -95,6 +74,24 @@ class SchemeHandler {
     }
 
     return ReturnResultError("unsupported scheme: ${uri.scheme}");
+  }
+
+  /// External URL schemes must always ask the user. `background=true` is not
+  /// treated as authorization, because any app or webpage can open these URIs.
+  static Future<bool> _confirmExternalVpnAction(
+    BuildContext context,
+    String Function(Translations t) messageOf,
+  ) async {
+    if (PlatformUtils.isPC()) {
+      await windowManager.show();
+    }
+    if (!context.mounted) return false;
+    final tcontext = Translations.of(context);
+    final ok = await DialogUtils.showConfirmDialog(
+      context,
+      messageOf(tcontext),
+    );
+    return ok == true;
   }
 
   static Future<ReturnResultError?> _installConfig(

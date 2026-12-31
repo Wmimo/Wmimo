@@ -660,15 +660,19 @@ jobs:
       - name: Verify or Prepare Android Keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          WMIMO_KEYSTORE_PASSWORD: ${{ secrets.WMIMO_KEYSTORE_PASSWORD || 'wmimo' }}
-          WMIMO_KEY_PASSWORD: ${{ secrets.WMIMO_KEY_PASSWORD || 'wmimo' }}
-          WMIMO_KEY_ALIAS: ${{ secrets.WMIMO_KEY_ALIAS || 'wmimo' }}
+          WMIMO_KEYSTORE_PASSWORD: ${{ secrets.WMIMO_KEYSTORE_PASSWORD }}
+          WMIMO_KEY_PASSWORD: ${{ secrets.WMIMO_KEY_PASSWORD }}
+          WMIMO_KEY_ALIAS: ${{ secrets.WMIMO_KEY_ALIAS }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "Restoring Android release keystore from ANDROID_KEYSTORE_BASE64 secret..."
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/wmimo.release.keystore
           fi
           if [ -f "android/app/wmimo.release.keystore" ]; then
+            if [ -z "$WMIMO_KEYSTORE_PASSWORD" ] || [ -z "$WMIMO_KEY_PASSWORD" ] || [ -z "$WMIMO_KEY_ALIAS" ]; then
+              echo "::error::Android signing secrets WMIMO_KEYSTORE_PASSWORD, WMIMO_KEY_PASSWORD, and WMIMO_KEY_ALIAS must be set." >&2
+              exit 1
+            fi
             echo "Verifying android/app/wmimo.release.keystore with keytool..."
             keytool -list -v -keystore android/app/wmimo.release.keystore -storepass "$WMIMO_KEYSTORE_PASSWORD" -alias "$WMIMO_KEY_ALIAS"
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
@@ -717,9 +721,9 @@ jobs:
 
       - name: Build Android APK & AAB
         env:
-          WMIMO_KEYSTORE_PASSWORD: ${{ secrets.WMIMO_KEYSTORE_PASSWORD || 'wmimo' }}
-          WMIMO_KEY_PASSWORD: ${{ secrets.WMIMO_KEY_PASSWORD || 'wmimo' }}
-          WMIMO_KEY_ALIAS: ${{ secrets.WMIMO_KEY_ALIAS || 'wmimo' }}
+          WMIMO_KEYSTORE_PASSWORD: ${{ secrets.WMIMO_KEYSTORE_PASSWORD }}
+          WMIMO_KEY_PASSWORD: ${{ secrets.WMIMO_KEY_PASSWORD }}
+          WMIMO_KEY_ALIAS: ${{ secrets.WMIMO_KEY_ALIAS }}
         run: |
           PUBSPEC_VER=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f1 | tr -d ' \r\n')
           PUBSPEC_BUILD=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d'+' -f2 | tr -d ' \r\n')

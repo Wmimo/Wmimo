@@ -66,7 +66,7 @@ Développé avec Flutter et Mihomo (`v1.19.36`) — zéro télémétrie, interfa
 - **Surcharges, scripts JS &amp; stabilité des profils** — Scripts YAML et JavaScript (`main(config, profileName)`) avec création à partir de modèles, détection automatique, coloration syntaxique, sauvegarde via `Ctrl/Cmd+S`, aperçu en simulation (dry-run) avec mesure du temps d'exécution et chaînage global ordonné de plusieurs scripts ; écritures atomiques de `profiles.json` avec récupération `.bak`, réorganisation par glisser-déposer, journaux du cœur filtrés par règles en temps réel et rotation des journaux à 5 Mo.
 - **Diagnostics &amp; test de débit** — Pipeline concurrent `NetCheck` en 5 étapes avec réparation automatique, ainsi que `SpeedTest` multi-flux avec graphique de forme d'onde en direct, Ping/Jitter et badges de latence CDN.
 - **Synchronisation &amp; mises à jour en flux** — Sauvegardes WebDAV, iCloud Drive et `.zip` local/URL avec restauration atomique pré-préparée ; mise à jour en streaming avec progression en temps réel, annulation et vérification SHA-256.
-- **Proxy par application Android &amp; 14 langues** — Liste autorisée/bloquée avec bascule VPN à chaud et protection contre les listes blanches vides ; **14 langues × 1 066 clés** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
+- **Proxy par application Android &amp; 14 langues** — Liste autorisée/bloquée avec bascule VPN à chaud et protection contre les listes blanches vides ; **14 langues × 1 141 clés** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
 
 <a id="sec-quickstart"></a>
 

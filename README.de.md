@@ -66,7 +66,7 @@ Entwickelt mit Flutter & Mihomo (`v1.19.36`) — null Telemetrie, dynamische The
 - **Overrides, JS-Skripte & Profil-Stabilität** — YAML- & JavaScript-Skripte (`main(config, profileName)`) mit Vorlagenerstellung, automatischer Erkennung, Syntaxhervorhebung, Speichern per `Ctrl/Cmd+S`, Testlauf-Vorschau mit Zeitmessung und geordneter globaler Multi-Skript-Verkettung; atomare `profiles.json`-Schreibvorgänge mit `.bak`-Wiederherstellung, Drag-and-Drop-Sortierung, regelbasierte Echtzeit-Core-Logs und 5-MB-Log-Rotation.
 - **Diagnose & Geschwindigkeitstest** — Nebenläufige 5-stufige `NetCheck`-Pipeline mit automatischer Reparatur sowie Multi-Stream-`SpeedTest` mit Live-Wellenformdiagramm, Ping/Jitter und CDN-Latenz-Badges.
 - **Synchronisierung & Streaming-Updates** — WebDAV, iCloud Drive und lokale/URL-`.zip`-Backups mit vorgestufter atomarer Wiederherstellung; Streaming-Updater mit Live-Fortschritt, Abbruch und SHA-256-Verifizierung.
-- **Android Per-App-Proxy & 14 Sprachen** — Positiv-/Negativliste mit Live-VPN-Hot-Swap und Schutz vor leerer Whitelist; **14 Sprachen × 1.066 Schlüssel** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
+- **Android Per-App-Proxy & 14 Sprachen** — Positiv-/Negativliste mit Live-VPN-Hot-Swap und Schutz vor leerer Whitelist; **14 Sprachen × 1.141 Schlüssel** (`en`, `zh-CN`, `zh-TW`, `zh-HK`, `ja`, `ko`, `ru`, `de`, `es`, `fr`, `tr`, `pt`, `ar`, `fa`).
 
 <a id="sec-quickstart"></a>
 

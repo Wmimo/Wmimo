@@ -1,6 +1,7 @@
-
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:board_service/crypto.dart';
 import 'package:wmimo/app/extension/datetime.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/modules/profile_patch_manager.dart';
@@ -132,5 +133,76 @@ class BackupAndSyncUtils {
       }
     }
     return null;
+  }
+
+  /// Rewrites device-bound secrets into the portable legacy key so a backup
+  /// restored on another install can still decrypt WebDAV / profile passwords.
+  static Future<String> materializePortableBackupFile(
+    String filePath,
+    String stagingDir,
+  ) async {
+    final name = path.basename(filePath).toLowerCase();
+    if (name != PathUtils.settingFileName() &&
+        name != PathUtils.profilesFileName()) {
+      return filePath;
+    }
+    final source = File(filePath);
+    if (!await source.exists()) {
+      return filePath;
+    }
+    final decoded = jsonDecode(await source.readAsString());
+    if (decoded is! Map) {
+      return filePath;
+    }
+    final map = Map<String, dynamic>.from(decoded);
+    if (name == PathUtils.settingFileName()) {
+      _reencryptSettingSecrets(map);
+    } else {
+      _reencryptProfileSecrets(map);
+    }
+    await Directory(stagingDir).create(recursive: true);
+    final staged = path.join(stagingDir, path.basename(filePath));
+    await File(staged).writeAsString(
+      const JsonEncoder.withIndent('  ').convert(map),
+      flush: true,
+    );
+    return staged;
+  }
+
+  static void _reencryptSettingSecrets(Map<String, dynamic> map) {
+    final webdav = map['webdav'];
+    if (webdav is! Map) {
+      return;
+    }
+    final webdavMap = Map<String, dynamic>.from(webdav);
+    final password = webdavMap['password']?.toString() ?? '';
+    if (password.isEmpty) {
+      return;
+    }
+    final plain = Crypto.decrypt(password);
+    webdavMap['password'] =
+        plain.isEmpty ? password : Crypto.encryptPortable(plain);
+    map['webdav'] = webdavMap;
+  }
+
+  static void _reencryptProfileSecrets(Map<String, dynamic> map) {
+    final profiles = map['profiles'];
+    if (profiles is! List) {
+      return;
+    }
+    map['profiles'] = profiles.map((item) {
+      if (item is! Map) {
+        return item;
+      }
+      final profile = Map<String, dynamic>.from(item);
+      final password = profile['decrypt_password']?.toString() ?? '';
+      if (password.isEmpty) {
+        return profile;
+      }
+      final plain = Crypto.decrypt(password);
+      profile['decrypt_password'] =
+          plain.isEmpty ? password : Crypto.encryptPortable(plain);
+      return profile;
+    }).toList();
   }
 }

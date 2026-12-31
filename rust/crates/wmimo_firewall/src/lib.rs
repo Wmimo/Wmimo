@@ -1,5 +1,4 @@
 use std::path::Path;
-use tracing::{info, warn};
 use wmimo_common::Result;
 
 pub struct FirewallManager;
@@ -60,6 +59,7 @@ unsafe fn libc_check_root() -> bool {
 mod windows {
     use super::*;
     use std::process::Command;
+    use tracing::{info, warn};
     use wmimo_common::WmimoError;
 
     pub fn is_windows_admin() -> bool {
