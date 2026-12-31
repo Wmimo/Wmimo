@@ -833,6 +833,7 @@
     "schemeConnectConfirm": "外部请求连接代理，是否允许？",
     "schemeDisconnectConfirm": "外部请求断开代理，是否允许？",
     "schemeReconnectConfirm": "外部请求重新连接代理，是否允许？",
+    "schemeInstallConfirm": "外部请求导入订阅，是否允许？",
     "tvModeTips": "专为 Android TV 与遥控器优化：方向键防卡焦点、确认键弹窗输入及高对比度焦点边框",
     "tapQrToEnlarge": "点击二维码放大预览",
     "keepVpnOnTaskRemoved": "移除后台任务时保持连接",

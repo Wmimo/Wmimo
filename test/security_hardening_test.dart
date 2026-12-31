@@ -30,10 +30,18 @@ void main() {
       );
     });
 
-    test('scheme handler always confirms connect/disconnect/reconnect', () {
+    test('scheme handler always confirms connect/disconnect/reconnect/install', () {
       final source = File('lib/screens/scheme_handler.dart').readAsStringSync();
       expect(source, contains('_confirmExternalVpnAction'));
+      expect(source, contains('schemeInstallConfirm'));
       expect(source, isNot(contains('if (!background)')));
+    });
+
+    test('widget token does not invent a mismatched fallback', () {
+      final source =
+          File('lib/app/utils/home_widget_service.dart').readAsStringSync();
+      expect(source, isNot(contains('_generateFallbackToken')));
+      expect(source, contains('_loadNativeWidgetToken'));
     });
 
     test('device-bound Crypto decrypts legacy ciphertext and portable backup stays restorable', () async {
@@ -82,6 +90,39 @@ void main() {
       Crypto.setDefaultKey('another-device-id-bbb');
       expect(Crypto.decrypt(portablePassword), equals(secret));
       expect(Crypto.takeLegacyDecryptUsed(), isTrue);
+    });
+
+    test('portable backup rewrites encrypted subscription URLs', () async {
+      const url = 'https://example.com/sub?token=abc';
+      Crypto.setDefaultKey('device-install-id-aaa');
+      final encryptedUrl = Crypto.encrypt(url);
+
+      final tempDir = await Directory.systemTemp.createTemp('wmimo_portable_url_');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final profilesFile = File(path.join(tempDir.path, 'profiles.json'));
+      await profilesFile.writeAsString(jsonEncode({
+        'profiles': [
+          {'id': 'a.yaml', 'url': encryptedUrl, 'decrypt_password': ''},
+        ],
+      }));
+
+      final staged = await BackupAndSyncUtils.materializePortableBackupFile(
+        profilesFile.path,
+        path.join(tempDir.path, 'stage'),
+      );
+      final stagedMap =
+          jsonDecode(await File(staged).readAsString()) as Map<String, dynamic>;
+      final portableUrl =
+          ((stagedMap['profiles'] as List).first as Map)['url'] as String;
+      expect(
+        Crypto.decryptWithKey(portableUrl, Crypto.legacyDefaultKey),
+        equals(url),
+      );
     });
 
     test('portable backup fails closed when a secret cannot be decrypted', () async {

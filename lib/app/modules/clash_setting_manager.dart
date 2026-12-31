@@ -12,10 +12,12 @@ import 'package:wmimo/app/local_services/vpn_service.dart';
 import 'package:wmimo/app/modules/diversion_template_manager.dart';
 import 'package:wmimo/app/modules/profile_manager.dart';
 import 'package:wmimo/app/runtime/return_result.dart';
+import 'package:board_service/crypto.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/geo_asset_manager.dart';
 import 'package:wmimo/app/utils/log.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
+import 'package:wmimo/app/utils/stored_secret.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
@@ -31,6 +33,7 @@ class ClashSettingManager {
   static RawConfig _setting = defaultConfig();
   static bool _saving = false;
   static bool _hasPendingSave = false;
+  static bool _secretNeedsRewrite = false;
 
   static Future<void> init() async {
     ClashHttpApi.getControlPort = () {
@@ -416,6 +419,10 @@ class ClashSettingManager {
         final map = _setting.toJson();
         MapHelper.removeNullOrEmpty(map, false, false);
         _ensureExtensionStructure(map);
+        final secret = map['secret']?.toString() ?? '';
+        if (secret.isNotEmpty) {
+          map['secret'] = StoredSecret.encrypt(secret);
+        }
         String content = encoder.convert(map);
         try {
           // Write-then-rename keeps the old file intact if the app is killed
@@ -468,7 +475,18 @@ class ClashSettingManager {
     }
     try {
       _ensureExtensionStructure(map);
-      return RawConfig.fromJson(map);
+      final setting = RawConfig.fromJson(map);
+      final rawSecret = setting.Secret ?? '';
+      if (rawSecret.isNotEmpty) {
+        final plain = StoredSecret.decrypt(rawSecret);
+        setting.Secret = plain;
+        if (plain.isNotEmpty &&
+            (!StoredSecret.isEncrypted(rawSecret) ||
+                Crypto.takeLegacyDecryptUsed())) {
+          _secretNeedsRewrite = true;
+        }
+      }
+      return setting;
     } catch (err) {
       Log.w("ClashSettingManager.load exception ${err.toString()} ");
       return null;
@@ -666,6 +684,10 @@ class ClashSettingManager {
       Log.w("ClashSettingManager.load exception ${err.toString()} ");
     }
     await _initFixed();
+    if (_secretNeedsRewrite) {
+      _secretNeedsRewrite = false;
+      await save();
+    }
     for (var callback in onEventModeChanged) {
       try {
         callback();

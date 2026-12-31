@@ -966,6 +966,7 @@ class _Translations$meta$fa implements Translations$meta$en {
 	@override String get schemeConnectConfirm => 'یک درخواست خارجی می‌خواهد به پروکسی متصل شود. اجازه می‌دهید؟';
 	@override String get schemeDisconnectConfirm => 'یک درخواست خارجی می‌خواهد اتصال پروکسی را قطع کند. اجازه می‌دهید؟';
 	@override String get schemeReconnectConfirm => 'یک درخواست خارجی می‌خواهد دوباره به پروکسی متصل شود. اجازه می‌دهید؟';
+	@override String get schemeInstallConfirm => 'یک درخواست خارجی می‌خواهد یک اشتراک را وارد کند. اجازه می‌دهید؟';
 	@override String get tvModeTips => 'بهینه‌شده برای تلویزیون اندروید و ریموت کنترل: پیمایش روان با دکمه‌های جهت‌نما، پنجره ورودی متن و کادر تمرکز واضح';
 	@override String get tapQrToEnlarge => 'برای بزرگ‌نمایی روی کد QR ضربه بزنید';
 	@override String get keepVpnOnTaskRemoved => 'حفظ اتصال هنگام حذف از وظایف پس‌زمینه';
@@ -2243,6 +2244,7 @@ extension on TranslationsFa {
 			'meta.schemeConnectConfirm' => 'یک درخواست خارجی می‌خواهد به پروکسی متصل شود. اجازه می‌دهید؟',
 			'meta.schemeDisconnectConfirm' => 'یک درخواست خارجی می‌خواهد اتصال پروکسی را قطع کند. اجازه می‌دهید؟',
 			'meta.schemeReconnectConfirm' => 'یک درخواست خارجی می‌خواهد دوباره به پروکسی متصل شود. اجازه می‌دهید؟',
+			'meta.schemeInstallConfirm' => 'یک درخواست خارجی می‌خواهد یک اشتراک را وارد کند. اجازه می‌دهید؟',
 			'meta.tvModeTips' => 'بهینه‌شده برای تلویزیون اندروید و ریموت کنترل: پیمایش روان با دکمه‌های جهت‌نما، پنجره ورودی متن و کادر تمرکز واضح',
 			'meta.tapQrToEnlarge' => 'برای بزرگ‌نمایی روی کد QR ضربه بزنید',
 			'meta.keepVpnOnTaskRemoved' => 'حفظ اتصال هنگام حذف از وظایف پس‌زمینه',
@@ -2455,9 +2457,9 @@ extension on TranslationsFa {
 			'chain_proxy.hop_same_warning' => 'گره اول و دوم نمی‌توانند یکسان باشند',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} فعال',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} گام',
-			'chain_proxy.hop_entry' => 'گام ۱: رله ورودی',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => 'گام ۱: رله ورودی',
 			'chain_proxy.hop_transit' => ({required Object index}) => 'گام ${index}: میانی',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'گام ${index}: گره خروجی',
 			'chain_proxy.add_transit_hop' => 'افزودن گام میانی',

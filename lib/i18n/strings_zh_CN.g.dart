@@ -966,6 +966,7 @@ class Translations$meta$zh_CN implements Translations$meta$en {
 	@override String get schemeConnectConfirm => '外部请求连接代理，是否允许？';
 	@override String get schemeDisconnectConfirm => '外部请求断开代理，是否允许？';
 	@override String get schemeReconnectConfirm => '外部请求重新连接代理，是否允许？';
+	@override String get schemeInstallConfirm => '外部请求导入订阅，是否允许？';
 	@override String get tvModeTips => '专为 Android TV 与遥控器优化：方向键防卡焦点、确认键弹窗输入及高对比度焦点边框';
 	@override String get tapQrToEnlarge => '点击二维码放大预览';
 	@override String get keepVpnOnTaskRemoved => '移除后台任务时保持连接';
@@ -2243,6 +2244,7 @@ extension on TranslationsZhCn {
 			'meta.schemeConnectConfirm' => '外部请求连接代理，是否允许？',
 			'meta.schemeDisconnectConfirm' => '外部请求断开代理，是否允许？',
 			'meta.schemeReconnectConfirm' => '外部请求重新连接代理，是否允许？',
+			'meta.schemeInstallConfirm' => '外部请求导入订阅，是否允许？',
 			'meta.tvModeTips' => '专为 Android TV 与遥控器优化：方向键防卡焦点、确认键弹窗输入及高对比度焦点边框',
 			'meta.tapQrToEnlarge' => '点击二维码放大预览',
 			'meta.keepVpnOnTaskRemoved' => '移除后台任务时保持连接',
@@ -2455,9 +2457,9 @@ extension on TranslationsZhCn {
 			'chain_proxy.hop_same_warning' => '同一链路中不能重复选择相同的节点',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '已启用 ${active} / ${total} 条',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} 跳',
-			'chain_proxy.hop_entry' => '第 1 跳：前置入口',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => '第 1 跳：前置入口',
 			'chain_proxy.hop_transit' => ({required Object index}) => '第 ${index} 跳：中转跳板',
 			'chain_proxy.hop_exit' => ({required Object index}) => '第 ${index} 跳：落地出口',
 			'chain_proxy.add_transit_hop' => '添加中转节点',

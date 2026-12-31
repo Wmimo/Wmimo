@@ -966,6 +966,7 @@ class _Translations$meta$pt implements Translations$meta$en {
 	@override String get schemeConnectConfirm => 'Uma solicitação externa deseja conectar o proxy. Permitir?';
 	@override String get schemeDisconnectConfirm => 'Uma solicitação externa deseja desconectar o proxy. Permitir?';
 	@override String get schemeReconnectConfirm => 'Uma solicitação externa deseja reconectar o proxy. Permitir?';
+	@override String get schemeInstallConfirm => 'Uma solicitação externa deseja importar uma assinatura. Permitir?';
 	@override String get tvModeTips => 'Otimizado para Android TV e controles direcionais: proteção de navegação de foco, entrada pop-up ao selecionar e anel de foco de alto contraste';
 	@override String get tapQrToEnlarge => 'Toque no código QR para ampliar';
 	@override String get keepVpnOnTaskRemoved => 'Manter conectado ao remover tarefa';
@@ -2243,6 +2244,7 @@ extension on TranslationsPt {
 			'meta.schemeConnectConfirm' => 'Uma solicitação externa deseja conectar o proxy. Permitir?',
 			'meta.schemeDisconnectConfirm' => 'Uma solicitação externa deseja desconectar o proxy. Permitir?',
 			'meta.schemeReconnectConfirm' => 'Uma solicitação externa deseja reconectar o proxy. Permitir?',
+			'meta.schemeInstallConfirm' => 'Uma solicitação externa deseja importar uma assinatura. Permitir?',
 			'meta.tvModeTips' => 'Otimizado para Android TV e controles direcionais: proteção de navegação de foco, entrada pop-up ao selecionar e anel de foco de alto contraste',
 			'meta.tapQrToEnlarge' => 'Toque no código QR para ampliar',
 			'meta.keepVpnOnTaskRemoved' => 'Manter conectado ao remover tarefa',
@@ -2455,9 +2457,9 @@ extension on TranslationsPt {
 			'chain_proxy.hop_same_warning' => 'Saltos na mesma cadeia não podem repetir o mesmo nó',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} ativos',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} saltos',
-			'chain_proxy.hop_entry' => 'Salto 1: Relé de entrada',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => 'Salto 1: Relé de entrada',
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Salto ${index}: Trânsito',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Salto ${index}: Destino de saída',
 			'chain_proxy.add_transit_hop' => 'Adicionar salto de trânsito',

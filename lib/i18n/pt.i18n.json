@@ -833,6 +833,7 @@
     "schemeConnectConfirm": "Uma solicitação externa deseja conectar o proxy. Permitir?",
     "schemeDisconnectConfirm": "Uma solicitação externa deseja desconectar o proxy. Permitir?",
     "schemeReconnectConfirm": "Uma solicitação externa deseja reconectar o proxy. Permitir?",
+    "schemeInstallConfirm": "Uma solicitação externa deseja importar uma assinatura. Permitir?",
     "tvModeTips": "Otimizado para Android TV e controles direcionais: proteção de navegação de foco, entrada pop-up ao selecionar e anel de foco de alto contraste",
     "tapQrToEnlarge": "Toque no código QR para ampliar",
     "keepVpnOnTaskRemoved": "Manter conectado ao remover tarefa",

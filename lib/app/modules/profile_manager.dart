@@ -32,6 +32,7 @@ import 'package:tuple/tuple.dart';
 import 'package:uuid/uuid.dart';
 import 'package:wmimo/app/utils/proxy_node_loader.dart';
 import 'package:wmimo/app/utils/profile_merger.dart';
+import 'package:wmimo/app/utils/stored_secret.dart';
 import 'package:wmimo/app/utils/subscription_converter.dart';
 
 const int kRemarkMaxLength = 32;
@@ -118,7 +119,7 @@ class ProfileSetting {
     'update_interval_by_profile': updateIntervalByProfile?.inSeconds,
     'update_interval_prefer_by_profile': updateIntervalPreferByProfile,
     'update': update.toString(),
-    'url': url,
+    'url': StoredSecret.encrypt(url),
     'user_agent': userAgent,
     'xhwid': xhwid,
     'decrypt_password': Crypto.encrypt(decryptPassword),
@@ -166,7 +167,11 @@ class ProfileSetting {
     if (updateTime is String) {
       update = DateTime.tryParse(updateTime);
     }
-    url = map['url'] ?? '';
+    final rawUrl = map['url']?.toString() ?? '';
+    url = StoredSecret.decrypt(rawUrl);
+    if (rawUrl.isNotEmpty && !StoredSecret.isEncrypted(rawUrl)) {
+      ProfileManager.markPlaintextSecretFound();
+    }
     userAgent = map['user_agent'] ?? '';
     xhwid = map['xhwid'] ?? false;
     decryptPassword = Crypto.decrypt(map['decrypt_password'] ?? '');
@@ -377,7 +382,12 @@ class ProfileConfig {
 
 class ProfileManager {
   static const String yamlExtension = "yaml";
-  static const String urlComment = "#url:";
+  static const String urlComment = StoredSecret.urlComment;
+  static bool _plaintextSecretFound = false;
+
+  static void markPlaintextSecretFound() {
+    _plaintextSecretFound = true;
+  }
   static final ProfileConfig _config = ProfileConfig();
 
   static final List<void Function(String)> onEventCurrentChanged = [];
@@ -512,7 +522,9 @@ class ProfileManager {
       return;
     }
 
-    var reencryptLegacySecrets = Crypto.takeLegacyDecryptUsed();
+    var reencryptLegacySecrets =
+        Crypto.takeLegacyDecryptUsed() || _plaintextSecretFound;
+    _plaintextSecretFound = false;
 
     Map<String, String?> existProfiles = {};
     String dir = await PathUtils.profilesDir();
@@ -522,9 +534,12 @@ class ProfileManager {
     );
     for (var file in files) {
       String? line = await FileUtils.readLastLineStartWith(file, urlComment);
-      existProfiles[path.basename(file)] = line
-          ?.substring(urlComment.length)
-          .trim();
+      final rawComment = line?.substring(urlComment.length).trim() ?? '';
+      if (rawComment.isNotEmpty && !StoredSecret.isEncrypted(rawComment)) {
+        markPlaintextSecretFound();
+      }
+      existProfiles[path.basename(file)] =
+          StoredSecret.decodeUrlCommentValue(rawComment);
     }
     for (int i = 0; i < tempConfig.profiles.length; ++i) {
       if (!existProfiles.containsKey(tempConfig.profiles[i].id) &&
@@ -567,6 +582,16 @@ class ProfileManager {
     _config.profiles = tempConfig.profiles;
     if (reencryptLegacySecrets) {
       await save();
+      final profilesDir = await PathUtils.profilesDir();
+      for (final profile in _config.profiles) {
+        if (profile.url.isEmpty) {
+          continue;
+        }
+        await StoredSecret.rewriteUrlCommentFile(
+          path.join(profilesDir, profile.id),
+          profile.url,
+        );
+      }
     }
   }
 
@@ -1119,7 +1144,7 @@ class ProfileManager {
     if (stageErr != null) {
       return ReturnResult(error: stageErr);
     }
-    await FileUtils.append(savePath, "\n$urlComment$url\n");
+    await FileUtils.append(savePath, "\n${StoredSecret.encodeUrlComment(url)}\n");
 
     int index = _config.profiles.indexWhere((value) {
       return value.id == id;
@@ -1245,7 +1270,10 @@ class ProfileManager {
               final err = await validFileContentFormat(savePathTmp);
               if (err == null) {
                 await File(savePathTmp).rename(savePath);
-                await FileUtils.append(savePath, "\n$urlComment${profile.url}\n");
+                await FileUtils.append(
+                  savePath,
+                  "\n${StoredSecret.encodeUrlComment(profile.url)}\n",
+                );
                 await ProxyNodeLoader.ensureProfileHasProxyGroups(savePath);
                 await ChainProxyManager.applyToProfile(savePath);
                 ProxyNodeLoader.clearCache(id);
@@ -1355,7 +1383,10 @@ class ProfileManager {
         );
       }
 
-      await FileUtils.append(savePath, "\n$urlComment${profile.url}\n");
+      await FileUtils.append(
+        savePath,
+        "\n${StoredSecret.encodeUrlComment(profile.url)}\n",
+      );
       await ProxyNodeLoader.ensureProfileHasProxyGroups(savePath);
       await ChainProxyManager.applyToProfile(savePath);
       ProxyNodeLoader.clearCache(id);

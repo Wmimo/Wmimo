@@ -34,8 +34,23 @@ class _ProfileCountEntry {
 }
 
 class ProxyNodeLoader {
+  static const int maxCacheEntries = 24;
   static final Map<String, _ProfileCacheEntry> _nodesCache = {};
   static final Map<String, _ProfileCountEntry> _nodeCountCache = {};
+
+  static void _trimCache<T>(Map<String, T> cache) {
+    while (cache.length > maxCacheEntries) {
+      cache.remove(cache.keys.first);
+    }
+  }
+
+  static T? _takeCached<T>(Map<String, T> cache, String profileId) {
+    final cached = cache.remove(profileId);
+    if (cached != null) {
+      cache[profileId] = cached;
+    }
+    return cached;
+  }
   static final RegExp _proxyGroupsHeader = RegExp(r'(?:^|\n)\s*proxy-groups\s*:', caseSensitive: false);
 
   /// Clears in-memory profile node cache
@@ -116,7 +131,7 @@ class ProxyNodeLoader {
       }
 
       final stat = await file.stat();
-      final cached = _nodesCache[profileId];
+      final cached = _takeCached(_nodesCache, profileId);
       if (cached != null &&
           cached.modified == stat.modified &&
           cached.size == stat.size) {
@@ -142,6 +157,8 @@ class ProxyNodeLoader {
         size: freshStat.size,
         count: leafCount,
       );
+      _trimCache(_nodesCache);
+      _trimCache(_nodeCountCache);
       return nodes;
     } catch (_) {
       return [];
@@ -159,13 +176,13 @@ class ProxyNodeLoader {
       if (!await file.exists()) return 0;
 
       final stat = await file.stat();
-      final cachedNodes = _nodesCache[profileId];
+      final cachedNodes = _takeCached(_nodesCache, profileId);
       if (cachedNodes != null &&
           cachedNodes.modified == stat.modified &&
           cachedNodes.size == stat.size) {
         return cachedNodes.nodes.where((n) => n.all.isEmpty).length;
       }
-      final cachedCount = _nodeCountCache[profileId];
+      final cachedCount = _takeCached(_nodeCountCache, profileId);
       if (cachedCount != null &&
           cachedCount.modified == stat.modified &&
           cachedCount.size == stat.size) {
@@ -178,6 +195,7 @@ class ProxyNodeLoader {
         size: stat.size,
         count: count,
       );
+      _trimCache(_nodeCountCache);
       return count;
     } catch (_) {
       return 0;

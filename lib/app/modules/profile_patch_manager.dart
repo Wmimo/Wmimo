@@ -20,6 +20,7 @@ import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as path;
 import 'package:flutter_js/flutter_js.dart';
 import 'package:wmimo/app/utils/emoji_utils.dart';
+import 'package:wmimo/app/utils/stored_secret.dart';
 import 'package:yaml/yaml.dart';
 
 const int kRemarkMaxLength = 32;
@@ -64,7 +65,7 @@ class ProfilePatchSetting {
     'remark': remark,
     'update_interval': updateInterval?.inSeconds,
     'update': update.toString(),
-    'url': url,
+    'url': StoredSecret.encrypt(url),
     'type': type.name,
     'append_patch_buildin': appendPatchBuildin,
   };
@@ -86,7 +87,11 @@ class ProfilePatchSetting {
     if (updateTime is String) {
       update = DateTime.tryParse(updateTime);
     }
-    url = map['url'] ?? '';
+    final rawUrl = map['url']?.toString() ?? '';
+    url = StoredSecret.decrypt(rawUrl);
+    if (rawUrl.isNotEmpty && !StoredSecret.isEncrypted(rawUrl)) {
+      ProfilePatchManager.markPlaintextSecretFound();
+    }
     type = ProfilePatchFileType.values.firstWhere(
       (e) => e.name == map['type'],
       orElse: () => ProfilePatchFileType.yaml,
@@ -201,7 +206,12 @@ class ProfilePatchConfig {
 
 class ProfilePatchManager {
   static const String yamlExtension = "yaml";
-  static const String urlComment = "#url:";
+  static const String urlComment = StoredSecret.urlComment;
+  static bool _plaintextSecretFound = false;
+
+  static void markPlaintextSecretFound() {
+    _plaintextSecretFound = true;
+  }
 
   static final ProfilePatchConfig _config = ProfilePatchConfig();
 
@@ -371,6 +381,20 @@ class ProfilePatchManager {
 
       if (index < 0) {
         _config._currentId = kProfilePatchBuildinOverwrite;
+      }
+    }
+
+    if (_plaintextSecretFound) {
+      _plaintextSecretFound = false;
+      await save();
+      for (final profile in _config.profiles) {
+        if (profile.url.isEmpty) {
+          continue;
+        }
+        await StoredSecret.rewriteUrlCommentFile(
+          path.join(dir, profile.id),
+          profile.url,
+        );
       }
     }
   }
@@ -617,7 +641,7 @@ class ProfilePatchManager {
       return ReturnResult(error: err);
     }
     if (type == ProfilePatchFileType.yaml) {
-      await FileUtils.append(savePath, "\n$urlComment$url\n");
+      await FileUtils.append(savePath, "\n${StoredSecret.encodeUrlComment(url)}\n");
     }
 
     if (remark.trim().isEmpty) {
@@ -778,7 +802,10 @@ class ProfilePatchManager {
         );
       }
       if (profile.type == ProfilePatchFileType.yaml) {
-        await FileUtils.append(savePath, "\n$urlComment${profile.url}\n");
+        await FileUtils.append(
+          savePath,
+          "\n${StoredSecret.encodeUrlComment(profile.url)}\n",
+        );
       }
       if (profile.remark.isEmpty) {
         final result = await HttpUtils.httpGetTitle(profile.url, userAgent);

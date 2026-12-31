@@ -966,6 +966,7 @@ class _Translations$meta$ko implements Translations$meta$en {
 	@override String get schemeConnectConfirm => '외부에서 프록시 연결을 요청했습니다. 허용하시겠습니까?';
 	@override String get schemeDisconnectConfirm => '외부에서 프록시 연결 해제를 요청했습니다. 허용하시겠습니까?';
 	@override String get schemeReconnectConfirm => '외부에서 프록시 재연결을 요청했습니다. 허용하시겠습니까?';
+	@override String get schemeInstallConfirm => '외부에서 구독 가져오기를 요청했습니다. 허용하시겠습니까?';
 	@override String get tvModeTips => 'Android TV 및 리모컨 최적화: 방향키 포커스 갇힘 방지, 확인 키 팝업 입력 및 고대비 포커스 테두리';
 	@override String get tapQrToEnlarge => 'QR 코드를 탭하여 확대';
 	@override String get keepVpnOnTaskRemoved => '백그라운드 작업 제거 시 연결 유지';
@@ -2243,6 +2244,7 @@ extension on TranslationsKo {
 			'meta.schemeConnectConfirm' => '외부에서 프록시 연결을 요청했습니다. 허용하시겠습니까?',
 			'meta.schemeDisconnectConfirm' => '외부에서 프록시 연결 해제를 요청했습니다. 허용하시겠습니까?',
 			'meta.schemeReconnectConfirm' => '외부에서 프록시 재연결을 요청했습니다. 허용하시겠습니까?',
+			'meta.schemeInstallConfirm' => '외부에서 구독 가져오기를 요청했습니다. 허용하시겠습니까?',
 			'meta.tvModeTips' => 'Android TV 및 리모컨 최적화: 방향키 포커스 갇힘 방지, 확인 키 팝업 입력 및 고대비 포커스 테두리',
 			'meta.tapQrToEnlarge' => 'QR 코드를 탭하여 확대',
 			'meta.keepVpnOnTaskRemoved' => '백그라운드 작업 제거 시 연결 유지',
@@ -2455,9 +2457,9 @@ extension on TranslationsKo {
 			'chain_proxy.hop_same_warning' => '같은 체인에 동일한 노드를 중복 선택할 수 없습니다',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} 활성화',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} 홉',
-			'chain_proxy.hop_entry' => '1홉: 진입 릴레이',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => '1홉: 진입 릴레이',
 			'chain_proxy.hop_transit' => ({required Object index}) => '${index}홉: 경유 노드',
 			'chain_proxy.hop_exit' => ({required Object index}) => '${index}홉: 출구 노드',
 			'chain_proxy.add_transit_hop' => '경유 홉 추가',

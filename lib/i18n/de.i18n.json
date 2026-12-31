@@ -833,6 +833,7 @@
     "schemeConnectConfirm": "Eine externe Anfrage möchte den Proxy verbinden. Erlauben?",
     "schemeDisconnectConfirm": "Eine externe Anfrage möchte den Proxy trennen. Erlauben?",
     "schemeReconnectConfirm": "Eine externe Anfrage möchte den Proxy neu verbinden. Erlauben?",
+    "schemeInstallConfirm": "Eine externe Anfrage möchte ein Abonnement importieren. Erlauben?",
     "tvModeTips": "Optimiert für Android TV & Steuerkreuz-Fernbedienungen: Fokus-Führung, Eingabedialog bei Auswahl und kontrastreicher Fokusrahmen",
     "tapQrToEnlarge": "QR-Code zum Vergrößern antippen",
     "keepVpnOnTaskRemoved": "Verbindung beim Entfernen aus letzten Apps halten",

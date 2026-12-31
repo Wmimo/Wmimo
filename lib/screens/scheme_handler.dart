@@ -28,9 +28,11 @@ class SchemeHandler {
         uri.isScheme(SystemSchemeUtils.getClashScheme())) {
       final bool background = uri.queryParameters["background"] == "true";
       if (uri.host == AppSchemeActions.installConfigAction()) {
-        if (PlatformUtils.isPC()) {
-          await windowManager.show();
-        }
+        final confirmed = await _confirmExternalVpnAction(
+          context,
+          (t) => t.meta.schemeInstallConfirm,
+        );
+        if (!confirmed) return null;
         return await _installConfig(context, uri);
       } else if (uri.host == AppSchemeActions.connectAction()) {
         final confirmed = await _confirmExternalVpnAction(

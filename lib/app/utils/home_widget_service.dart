@@ -3,8 +3,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:libclash_vpn_service/state.dart';
@@ -229,17 +227,8 @@ class HomeWidgetService {
     );
 
     try {
-      if (_isMobilePlatform) {
-        final token = await _channel.invokeMethod<String>('getWidgetToken');
-        if (token != null && token.isNotEmpty) {
-          _actionToken = token;
-        }
-      }
-    } catch (_) {
+      await _loadNativeWidgetToken();
     } finally {
-      if (_actionToken.isEmpty) {
-        _actionToken = _generateFallbackToken();
-      }
       if (!tokenCompleter.isCompleted) {
         tokenCompleter.complete();
       }
@@ -249,10 +238,20 @@ class HomeWidgetService {
     unawaited(refreshNodesAndSync(forceReload: true));
   }
 
-  static String _generateFallbackToken() {
-    final rnd = Random.secure();
-    final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
-    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  static Future<void> _loadNativeWidgetToken() async {
+    if (!_isMobilePlatform) {
+      return;
+    }
+    try {
+      final token = await _channel.invokeMethod<String>('getWidgetToken');
+      if (token != null && token.isNotEmpty) {
+        _actionToken = token;
+      } else {
+        Log.w('HomeWidgetService: native widget token unavailable');
+      }
+    } catch (err) {
+      Log.w('HomeWidgetService: failed to read native widget token: $err');
+    }
   }
 
   static void _onInitAllFinished() {
@@ -364,6 +363,9 @@ class HomeWidgetService {
   }
 
   static void _onAppResumed() {
+    if (_actionToken.isEmpty) {
+      unawaited(_loadNativeWidgetToken());
+    }
     unawaited(syncFromNativeOnResume());
   }
 

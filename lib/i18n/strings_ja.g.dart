@@ -966,6 +966,7 @@ class _Translations$meta$ja implements Translations$meta$en {
 	@override String get schemeConnectConfirm => '外部からプロキシ接続のリクエストがあります。許可しますか？';
 	@override String get schemeDisconnectConfirm => '外部からプロキシ切断のリクエストがあります。許可しますか？';
 	@override String get schemeReconnectConfirm => '外部からプロキシ再接続のリクエストがあります。許可しますか？';
+	@override String get schemeInstallConfirm => '外部からサブスクリプションのインポート要求があります。許可しますか？';
 	@override String get tvModeTips => 'Android TV・リモコン操作に最適化：十字キーのフォーカス移動保護、決定キーでのポップアップ入力、高コントラスト枠線';
 	@override String get tapQrToEnlarge => 'QR コードをタップして拡大';
 	@override String get keepVpnOnTaskRemoved => 'バックグラウンドタスク削除時も接続を維持';
@@ -2243,6 +2244,7 @@ extension on TranslationsJa {
 			'meta.schemeConnectConfirm' => '外部からプロキシ接続のリクエストがあります。許可しますか？',
 			'meta.schemeDisconnectConfirm' => '外部からプロキシ切断のリクエストがあります。許可しますか？',
 			'meta.schemeReconnectConfirm' => '外部からプロキシ再接続のリクエストがあります。許可しますか？',
+			'meta.schemeInstallConfirm' => '外部からサブスクリプションのインポート要求があります。許可しますか？',
 			'meta.tvModeTips' => 'Android TV・リモコン操作に最適化：十字キーのフォーカス移動保護、決定キーでのポップアップ入力、高コントラスト枠線',
 			'meta.tapQrToEnlarge' => 'QR コードをタップして拡大',
 			'meta.keepVpnOnTaskRemoved' => 'バックグラウンドタスク削除時も接続を維持',
@@ -2455,9 +2457,9 @@ extension on TranslationsJa {
 			'chain_proxy.hop_same_warning' => '同じチェーン内で同一ノードは指定できません',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} 有効',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} ホップ',
-			'chain_proxy.hop_entry' => '第1ホップ: 入口リレー',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => '第1ホップ: 入口リレー',
 			'chain_proxy.hop_transit' => ({required Object index}) => '第${index}ホップ: 中継',
 			'chain_proxy.hop_exit' => ({required Object index}) => '第${index}ホップ: 出口',
 			'chain_proxy.add_transit_hop' => '中継ホップを追加',

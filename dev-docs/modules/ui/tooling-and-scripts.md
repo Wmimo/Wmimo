@@ -219,10 +219,10 @@ sequenceDiagram
 ## 6. 实操坑点与已知局限（源码实测）
 
 1. **`fdroid/com.wmimo.app.yml` 底部版本字段滞后风险**：
-   - 在当前仓库的 [com.wmimo.app.yml](../../../fdroid/com.wmimo.app.yml#L16-L46) 中，顶部 `Builds` 条目已更新至 `versionName: 1.4.5`、`versionCode: 1531`、`commit: v1.4.5.1531`，但末尾的 `CurrentVersion: 1.4.4` 与 `CurrentVersionCode: 1530` 尚未同步。发版前务必同时修改顶部 `Builds` 与底部 `CurrentVersion*`。
-2. **`verify_i18n.dart` 与 `generate_readmes.dart` 尚未同步德语（`de`）及最新键数**：
-   - `lib/i18n/` 已包含 10 种语言（各 998 个 key），但 [verify_i18n.dart](../../../tool/verify_i18n.dart#L5) 的 `const locales` 数组仍只列了 9 种语言（缺少 `'de'`），统计输出不会覆盖德语；此外该脚本不校验 `{param}` 插值一致性，完整校验应以 `flutter test test/i18n_integrity_test.dart` 为准（注：`i18n_integrity_test.dart` 同样需手动补入 `'de'`）。
-   - [generate_readmes.dart](../../../tool/generate_readmes.dart) 目前仅生成 9 份 README（不含 `README.de.md`），且 `_ReadmeSpec` 文案中仍写着 `"9 languages × 898 keys"`；每次大版本发布或更新 Mihomo 内核前应先同步脚本内的硬编码字符串再执行生成。
+   - 当前仓库的 [com.wmimo.app.yml](../../../fdroid/com.wmimo.app.yml#L16-L46) 顶部 `Builds` 与底部 `CurrentVersion*` 均应对齐 `pubspec.yaml`。发版前务必同时修改这两处。
+2. **i18n 校验与 README 生成脚本**：
+   - `lib/i18n/` 当前包含 14 种语言；[verify_i18n.dart](../../../tool/verify_i18n.dart) 与 [test/i18n_integrity_test.dart](../../../test/i18n_integrity_test.dart) 已覆盖这 14 个 locale。完整校验以 `flutter test test/i18n_integrity_test.dart` 为准。
+   - [generate_readmes.dart](../../../tool/generate_readmes.dart) 仍有部分硬编码文案停留在旧的语言数与 key 数；每次大版本发布或更新 Mihomo 内核前应先核对这些字符串再执行生成。
 3. **`package_windows.ps1` 本地脚本仅覆盖 `x64`，`arm64` 打包逻辑在 CI 中**：
    - [package_windows.ps1](../../../tool/package_windows.ps1#L21) 硬编码读取 `build/windows/x64/runner/Release` 并仅传 `/DMyAppArch=x64` 给 `setup.iss`。而 `.github/workflows/release.yml` 的 `build-windows` Job 会将 x64 构建产物复制一份后替换 `bind/windows/core_arm64/{wmimoService.exe,wintun.dll}`，再以 `/DMyAppArch=arm64` 编译 ARM64 安装包与 Zip。如需在本地打 ARM64 包需参照 `release.yml` 逻辑操作。
 4. **`generate_release_notes.py` 的参数与标签前缀约定**：
@@ -258,8 +258,8 @@ flutter test test/fdroid_metadata_test.dart test/i18n_integrity_test.dart
 flutter test
 
 # 6. 各平台本地打包示例（在对应 OS 执行 flutter build --release 后）
-bash tool/package_linux.sh v1.4.5.1531 x64
-bash tool/package_macos.sh v1.4.5.1531
-bash tool/package_ios.sh v1.4.5.1531
-pwsh -File tool/package_windows.ps1 -Tag v1.4.5.1531
+bash tool/package_linux.sh v1.5.3.1604 x64
+bash tool/package_macos.sh v1.5.3.1604
+bash tool/package_ios.sh v1.5.3.1604
+pwsh -File tool/package_windows.ps1 -Tag v1.5.3.1604
 ```

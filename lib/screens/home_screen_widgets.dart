@@ -2526,7 +2526,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
   }
 
   void _startStateCheckTimer() {
-    const Duration duration = Duration(seconds: 1);
+    const Duration duration = Duration(seconds: 3);
     _timerStateChecker ??= Timer.periodic(duration, (timer) async {
       if (AppLifecycleStateNofity.isPaused()) {
         return;

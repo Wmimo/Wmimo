@@ -833,6 +833,7 @@
     "schemeConnectConfirm": "An external request wants to connect the proxy. Allow?",
     "schemeDisconnectConfirm": "An external request wants to disconnect the proxy. Allow?",
     "schemeReconnectConfirm": "An external request wants to reconnect the proxy. Allow?",
+    "schemeInstallConfirm": "An external request wants to import a subscription. Allow?",
     "tvModeTips": "Optimized for Android TV & D-pad remotes: focus traversal guard, popup input on Select, and high-contrast focus ring",
     "tapQrToEnlarge": "Tap QR code to enlarge",
     "keepVpnOnTaskRemoved": "Keep Connected on Task Removal",

@@ -966,6 +966,7 @@ class _Translations$meta$ru implements Translations$meta$en {
 	@override String get schemeConnectConfirm => 'Внешний запрос на подключение прокси. Разрешить?';
 	@override String get schemeDisconnectConfirm => 'Внешний запрос на отключение прокси. Разрешить?';
 	@override String get schemeReconnectConfirm => 'Внешний запрос на переподключение прокси. Разрешить?';
+	@override String get schemeInstallConfirm => 'Внешний запрос на импорт подписки. Разрешить?';
 	@override String get tvModeTips => 'Оптимизировано для Android TV и пульта: защита фокуса, ввод во всплывающем окне по кнопке ОК и яркая рамка фокуса';
 	@override String get tapQrToEnlarge => 'Нажмите на QR-код, чтобы увеличить';
 	@override String get keepVpnOnTaskRemoved => 'Сохранять подключение при закрытии задачи';
@@ -2243,6 +2244,7 @@ extension on TranslationsRu {
 			'meta.schemeConnectConfirm' => 'Внешний запрос на подключение прокси. Разрешить?',
 			'meta.schemeDisconnectConfirm' => 'Внешний запрос на отключение прокси. Разрешить?',
 			'meta.schemeReconnectConfirm' => 'Внешний запрос на переподключение прокси. Разрешить?',
+			'meta.schemeInstallConfirm' => 'Внешний запрос на импорт подписки. Разрешить?',
 			'meta.tvModeTips' => 'Оптимизировано для Android TV и пульта: защита фокуса, ввод во всплывающем окне по кнопке ОК и яркая рамка фокуса',
 			'meta.tapQrToEnlarge' => 'Нажмите на QR-код, чтобы увеличить',
 			'meta.keepVpnOnTaskRemoved' => 'Сохранять подключение при закрытии задачи',
@@ -2455,9 +2457,9 @@ extension on TranslationsRu {
 			'chain_proxy.hop_same_warning' => 'Первый и второй узлы не могут совпадать',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => 'Активно ${active} / ${total}',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => 'Узлов: ${count}',
-			'chain_proxy.hop_entry' => 'Узел 1: Входной ретранслятор',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => 'Узел 1: Входной ретранслятор',
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Узел ${index}: Транзит',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Узел ${index}: Выходной узел',
 			'chain_proxy.add_transit_hop' => 'Добавить транзитный узел',

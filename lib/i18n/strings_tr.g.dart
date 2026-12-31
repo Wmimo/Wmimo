@@ -966,6 +966,7 @@ class _Translations$meta$tr implements Translations$meta$en {
 	@override String get schemeConnectConfirm => 'Harici bir istek proxy\'ye bağlanmak istiyor. İzin verilsin mi?';
 	@override String get schemeDisconnectConfirm => 'Harici bir istek proxy bağlantısını kesmek istiyor. İzin verilsin mi?';
 	@override String get schemeReconnectConfirm => 'Harici bir istek proxy\'ye yeniden bağlanmak istiyor. İzin verilsin mi?';
+	@override String get schemeInstallConfirm => 'Harici bir istek abonelik içe aktarmak istiyor. İzin verilsin mi?';
 	@override String get tvModeTips => 'Android TV ve D-pad kumandalar için optimize edilmiştir: odak geçiş koruması, Seç\'te açılır giriş ve yüksek kontrastlı odak halkası';
 	@override String get tapQrToEnlarge => 'Büyütmek için QR koduna dokunun';
 	@override String get keepVpnOnTaskRemoved => 'Görev Kaldırıldığında Bağlı Kal';
@@ -2243,6 +2244,7 @@ extension on TranslationsTr {
 			'meta.schemeConnectConfirm' => 'Harici bir istek proxy\'ye bağlanmak istiyor. İzin verilsin mi?',
 			'meta.schemeDisconnectConfirm' => 'Harici bir istek proxy bağlantısını kesmek istiyor. İzin verilsin mi?',
 			'meta.schemeReconnectConfirm' => 'Harici bir istek proxy\'ye yeniden bağlanmak istiyor. İzin verilsin mi?',
+			'meta.schemeInstallConfirm' => 'Harici bir istek abonelik içe aktarmak istiyor. İzin verilsin mi?',
 			'meta.tvModeTips' => 'Android TV ve D-pad kumandalar için optimize edilmiştir: odak geçiş koruması, Seç\'te açılır giriş ve yüksek kontrastlı odak halkası',
 			'meta.tapQrToEnlarge' => 'Büyütmek için QR koduna dokunun',
 			'meta.keepVpnOnTaskRemoved' => 'Görev Kaldırıldığında Bağlı Kal',
@@ -2455,9 +2457,9 @@ extension on TranslationsTr {
 			'chain_proxy.hop_same_warning' => 'Aynı zincirdeki adımlar aynı düğümü tekrarlayamaz',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} etkin',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} Adım',
-			'chain_proxy.hop_entry' => 'Adım 1: Giriş Aktarıcı',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => 'Adım 1: Giriş Aktarıcı',
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Adım ${index}: Geçiş',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Adım ${index}: Çıkış Noktası',
 			'chain_proxy.add_transit_hop' => 'Geçiş Adımı Ekle',

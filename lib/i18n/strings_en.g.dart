@@ -2551,6 +2551,9 @@ class Translations$meta$en {
 	/// en: 'An external request wants to reconnect the proxy. Allow?'
 	String get schemeReconnectConfirm => 'An external request wants to reconnect the proxy. Allow?';
 
+	/// en: 'An external request wants to import a subscription. Allow?'
+	String get schemeInstallConfirm => 'An external request wants to import a subscription. Allow?';
+
 	/// en: 'Optimized for Android TV & D-pad remotes: focus traversal guard, popup input on Select, and high-contrast focus ring'
 	String get tvModeTips => 'Optimized for Android TV & D-pad remotes: focus traversal guard, popup input on Select, and high-contrast focus ring';
 
@@ -4501,6 +4504,7 @@ extension on Translations {
 			'meta.schemeConnectConfirm' => 'An external request wants to connect the proxy. Allow?',
 			'meta.schemeDisconnectConfirm' => 'An external request wants to disconnect the proxy. Allow?',
 			'meta.schemeReconnectConfirm' => 'An external request wants to reconnect the proxy. Allow?',
+			'meta.schemeInstallConfirm' => 'An external request wants to import a subscription. Allow?',
 			'meta.tvModeTips' => 'Optimized for Android TV & D-pad remotes: focus traversal guard, popup input on Select, and high-contrast focus ring',
 			'meta.tapQrToEnlarge' => 'Tap QR code to enlarge',
 			'meta.keepVpnOnTaskRemoved' => 'Keep Connected on Task Removal',
@@ -4713,9 +4717,9 @@ extension on Translations {
 			'chain_proxy.hop_same_warning' => 'Hops in the same chain cannot repeat the same node',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} active',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} Hops',
-			'chain_proxy.hop_entry' => 'Hop 1: Entry Relay',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => 'Hop 1: Entry Relay',
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Hop ${index}: Transit',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Hop ${index}: Exit Landing',
 			'chain_proxy.add_transit_hop' => 'Add Transit Hop',

@@ -966,6 +966,7 @@ class _Translations$meta$ar implements Translations$meta$en {
 	@override String get schemeConnectConfirm => 'طلب خارجي يريد الاتصال بالوكيل. هل تسمح؟';
 	@override String get schemeDisconnectConfirm => 'طلب خارجي يريد قطع الاتصال بالوكيل. هل تسمح؟';
 	@override String get schemeReconnectConfirm => 'طلب خارجي يريد إعادة الاتصال بالوكيل. هل تسمح؟';
+	@override String get schemeInstallConfirm => 'طلب خارجي يريد استيراد اشتراك. هل تسمح؟';
 	@override String get tvModeTips => 'محسّن لتلفزيون أندرويد وجهاز التحكم: تنقل سلس بالأسهم، إدخال منبثق بزر التأكيد وإطار تركيز واضح';
 	@override String get tapQrToEnlarge => 'اضغط على رمز QR للتكبير';
 	@override String get keepVpnOnTaskRemoved => 'إبقاء الاتصال عند إزالة المهمة بالخلفية';
@@ -2243,6 +2244,7 @@ extension on TranslationsAr {
 			'meta.schemeConnectConfirm' => 'طلب خارجي يريد الاتصال بالوكيل. هل تسمح؟',
 			'meta.schemeDisconnectConfirm' => 'طلب خارجي يريد قطع الاتصال بالوكيل. هل تسمح؟',
 			'meta.schemeReconnectConfirm' => 'طلب خارجي يريد إعادة الاتصال بالوكيل. هل تسمح؟',
+			'meta.schemeInstallConfirm' => 'طلب خارجي يريد استيراد اشتراك. هل تسمح؟',
 			'meta.tvModeTips' => 'محسّن لتلفزيون أندرويد وجهاز التحكم: تنقل سلس بالأسهم، إدخال منبثق بزر التأكيد وإطار تركيز واضح',
 			'meta.tapQrToEnlarge' => 'اضغط على رمز QR للتكبير',
 			'meta.keepVpnOnTaskRemoved' => 'إبقاء الاتصال عند إزالة المهمة بالخلفية',
@@ -2455,9 +2457,9 @@ extension on TranslationsAr {
 			'chain_proxy.hop_same_warning' => 'لا يمكن أن تكون القفزة الأولى والثانية نفس العقدة',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} نشط',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} قفزات',
-			'chain_proxy.hop_entry' => 'القفزة 1: مرحّل الدخول',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => 'القفزة 1: مرحّل الدخول',
 			'chain_proxy.hop_transit' => ({required Object index}) => 'القفزة ${index}: العبور',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'القفزة ${index}: مخرج الخروج',
 			'chain_proxy.add_transit_hop' => 'إضافة قفزة عبور',

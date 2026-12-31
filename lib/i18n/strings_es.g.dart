@@ -966,6 +966,7 @@ class _Translations$meta$es implements Translations$meta$en {
 	@override String get schemeConnectConfirm => 'Una solicitud externa desea conectar el proxy. ¿Permitir?';
 	@override String get schemeDisconnectConfirm => 'Una solicitud externa desea desconectar el proxy. ¿Permitir?';
 	@override String get schemeReconnectConfirm => 'Una solicitud externa desea reconectar el proxy. ¿Permitir?';
+	@override String get schemeInstallConfirm => 'Una solicitud externa desea importar una suscripción. ¿Permitir?';
 	@override String get tvModeTips => 'Optimizado para Android TV y control remoto: navegación fluida con cruceta, entrada emergente y borde de enfoque';
 	@override String get tapQrToEnlarge => 'Toca el código QR para ampliar';
 	@override String get keepVpnOnTaskRemoved => 'Mantener conexión al quitar tarea en segundo plano';
@@ -2243,6 +2244,7 @@ extension on TranslationsEs {
 			'meta.schemeConnectConfirm' => 'Una solicitud externa desea conectar el proxy. ¿Permitir?',
 			'meta.schemeDisconnectConfirm' => 'Una solicitud externa desea desconectar el proxy. ¿Permitir?',
 			'meta.schemeReconnectConfirm' => 'Una solicitud externa desea reconectar el proxy. ¿Permitir?',
+			'meta.schemeInstallConfirm' => 'Una solicitud externa desea importar una suscripción. ¿Permitir?',
 			'meta.tvModeTips' => 'Optimizado para Android TV y control remoto: navegación fluida con cruceta, entrada emergente y borde de enfoque',
 			'meta.tapQrToEnlarge' => 'Toca el código QR para ampliar',
 			'meta.keepVpnOnTaskRemoved' => 'Mantener conexión al quitar tarea en segundo plano',
@@ -2455,9 +2457,9 @@ extension on TranslationsEs {
 			'chain_proxy.hop_same_warning' => 'El salto 1 y el salto 2 no pueden ser el mismo nodo',
 			'chain_proxy.active_count' => ({required Object active, required Object total}) => '${active} / ${total} activos',
 			'chain_proxy.hop_count_badge' => ({required Object count}) => '${count} Saltos',
-			'chain_proxy.hop_entry' => 'Salto 1: Entrada',
 			_ => null,
 		} ?? switch (path) {
+			'chain_proxy.hop_entry' => 'Salto 1: Entrada',
 			'chain_proxy.hop_transit' => ({required Object index}) => 'Salto ${index}: Tránsito',
 			'chain_proxy.hop_exit' => ({required Object index}) => 'Salto ${index}: Salida Final',
 			'chain_proxy.add_transit_hop' => 'Añadir salto intermedio',

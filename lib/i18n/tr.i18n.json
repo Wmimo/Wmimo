@@ -833,6 +833,7 @@
     "schemeConnectConfirm": "Harici bir istek proxy'ye bağlanmak istiyor. İzin verilsin mi?",
     "schemeDisconnectConfirm": "Harici bir istek proxy bağlantısını kesmek istiyor. İzin verilsin mi?",
     "schemeReconnectConfirm": "Harici bir istek proxy'ye yeniden bağlanmak istiyor. İzin verilsin mi?",
+    "schemeInstallConfirm": "Harici bir istek abonelik içe aktarmak istiyor. İzin verilsin mi?",
     "tvModeTips": "Android TV ve D-pad kumandalar için optimize edilmiştir: odak geçiş koruması, Seç'te açılır giriş ve yüksek kontrastlı odak halkası",
     "tapQrToEnlarge": "Büyütmek için QR koduna dokunun",
     "keepVpnOnTaskRemoved": "Görev Kaldırıldığında Bağlı Kal",

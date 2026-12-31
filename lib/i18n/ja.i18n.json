@@ -833,6 +833,7 @@
     "schemeConnectConfirm": "外部からプロキシ接続のリクエストがあります。許可しますか？",
     "schemeDisconnectConfirm": "外部からプロキシ切断のリクエストがあります。許可しますか？",
     "schemeReconnectConfirm": "外部からプロキシ再接続のリクエストがあります。許可しますか？",
+    "schemeInstallConfirm": "外部からサブスクリプションのインポート要求があります。許可しますか？",
     "tvModeTips": "Android TV・リモコン操作に最適化：十字キーのフォーカス移動保護、決定キーでのポップアップ入力、高コントラスト枠線",
     "tapQrToEnlarge": "QR コードをタップして拡大",
     "keepVpnOnTaskRemoved": "バックグラウンドタスク削除時も接続を維持",

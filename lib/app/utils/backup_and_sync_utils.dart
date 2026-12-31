@@ -9,6 +9,7 @@ import 'package:wmimo/app/runtime/return_result.dart';
 import 'package:wmimo/app/utils/app_utils.dart';
 import 'package:wmimo/app/utils/file_utils.dart';
 import 'package:wmimo/app/utils/path_utils.dart';
+import 'package:wmimo/app/utils/stored_secret.dart';
 import 'package:wmimo/app/utils/zip_utils.dart';
 import 'package:path/path.dart' as path;
 import 'package:tuple/tuple.dart';
@@ -269,8 +270,14 @@ class BackupAndSyncUtils {
     String stagingDir,
   ) async {
     final name = path.basename(filePath).toLowerCase();
+    if (name == PathUtils.profilesName() ||
+        name == PathUtils.profilePatchsName()) {
+      return _materializePortableProfileDir(filePath, stagingDir);
+    }
     if (name != PathUtils.settingFileName() &&
-        name != PathUtils.profilesFileName()) {
+        name != PathUtils.profilesFileName() &&
+        name != PathUtils.serviceCoreSettingFileName() &&
+        name != PathUtils.profilePatchsFileName()) {
       return filePath;
     }
     final source = File(filePath);
@@ -284,6 +291,8 @@ class BackupAndSyncUtils {
     final map = Map<String, dynamic>.from(decoded);
     if (name == PathUtils.settingFileName()) {
       _reencryptSettingSecrets(map);
+    } else if (name == PathUtils.serviceCoreSettingFileName()) {
+      _reencryptClashSecret(map);
     } else {
       _reencryptProfileSecrets(map);
     }
@@ -321,12 +330,71 @@ class BackupAndSyncUtils {
       }
       final profile = Map<String, dynamic>.from(item);
       final password = profile['decrypt_password']?.toString() ?? '';
-      if (password.isEmpty) {
-        return profile;
+      if (password.isNotEmpty) {
+        profile['decrypt_password'] = _portableSecret(password);
       }
-      profile['decrypt_password'] = _portableSecret(password);
+      final url = profile['url']?.toString() ?? '';
+      if (url.isNotEmpty) {
+        profile['url'] = _portableSecret(url);
+      }
       return profile;
     }).toList();
+  }
+
+  static void _reencryptClashSecret(Map<String, dynamic> map) {
+    final secret = map['secret']?.toString() ?? '';
+    if (secret.isEmpty) {
+      return;
+    }
+    map['secret'] = _portableSecret(secret);
+  }
+
+  static Future<String> _materializePortableProfileDir(
+    String dirPath,
+    String stagingDir,
+  ) async {
+    final source = Directory(dirPath);
+    if (!await source.exists()) {
+      return dirPath;
+    }
+    final staged = path.join(stagingDir, path.basename(dirPath));
+    await Directory(staged).create(recursive: true);
+    await for (final entity in source.list(followLinks: false)) {
+      if (entity is! File) {
+        continue;
+      }
+      final dest = path.join(staged, path.basename(entity.path));
+      final lower = entity.path.toLowerCase();
+      if (lower.endsWith('.yaml') ||
+          lower.endsWith('.yml') ||
+          lower.endsWith('.js')) {
+        final content = await entity.readAsString();
+        await File(dest).writeAsString(
+          _rewriteUrlCommentPortable(content),
+          flush: true,
+        );
+      } else {
+        await entity.copy(dest);
+      }
+    }
+    return staged;
+  }
+
+  static String _rewriteUrlCommentPortable(String content) {
+    final lines = content.split('\n');
+    for (var i = lines.length - 1; i >= 0; i--) {
+      final line = lines[i].replaceAll('\r', '');
+      if (!line.startsWith(StoredSecret.urlComment)) {
+        continue;
+      }
+      final raw = line.substring(StoredSecret.urlComment.length).trim();
+      if (raw.isEmpty) {
+        break;
+      }
+      lines[i] = '${StoredSecret.urlComment}${_portableSecret(raw)}';
+      break;
+    }
+    return lines.join('\n');
   }
 
   static String _portableSecret(String ciphertext) {

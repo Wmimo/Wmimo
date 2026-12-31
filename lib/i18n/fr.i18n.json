@@ -833,6 +833,7 @@
     "schemeConnectConfirm": "Une requête externe souhaite connecter le proxy. Autoriser ?",
     "schemeDisconnectConfirm": "Une requête externe souhaite déconnecter le proxy. Autoriser ?",
     "schemeReconnectConfirm": "Une requête externe souhaite reconnecter le proxy. Autoriser ?",
+    "schemeInstallConfirm": "Une requête externe souhaite importer un abonnement. Autoriser ?",
     "tvModeTips": "Optimisé pour Android TV et télécommandes D-pad : protection du focus, saisie en fenêtre contextuelle et anneau de focus contrasté",
     "tapQrToEnlarge": "Appuyez sur le code QR pour l'agrandir",
     "keepVpnOnTaskRemoved": "Rester connecté lors de la fermeture de la tâche",
