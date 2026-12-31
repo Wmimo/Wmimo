@@ -1,0 +1,4 @@
+- Fixed proxy group template delete button getting pushed off-screen when sidebar is shown
+- Added confirmation dialogs before deleting proxy group templates, rule templates, and rule providers
+- Added delete button to the proxy group template edit screen
+- Added Telegram releases channel @WmimoReleases across all 14 READMEs
