@@ -117,11 +117,11 @@ flutter build apk --flavor fdroid --dart-define=FDROID=true --release
 ## Histórico de Estrelas
 
 <div align="center">
-  <a href="https://www.star-history.com/#Wmimo/Wmimo&type=date">
+  <a href="https://www.star-history.com/?repos=Wmimo%2FWmimo&type=date&legend=top-left">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=wmimo/wmimo&type=date&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=wmimo/wmimo&type=date" />
-      <img alt="Star History Chart" src="https://api.star-history.com/image?repos=wmimo/wmimo&type=date" width="720" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=wmimo/wmimo&type=date&theme=dark&legend=top-left" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=wmimo/wmimo&type=date&legend=top-left" />
+      <img alt="Star History Chart" src="https://api.star-history.com/image?repos=wmimo/wmimo&type=date&legend=top-left" width="720" />
     </picture>
   </a>
 </div>
